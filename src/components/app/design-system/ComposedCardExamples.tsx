@@ -6,6 +6,7 @@ import { DropCard } from "@/components/app/xsed/DropCard";
 import BlogCard from "@/components/BlogCard";
 import { ExperienceCard } from "@/components/by-type/shared/ExperienceCard";
 import TravelerTypeCard from "@/components/TravelerTypeCard";
+import { TestimonialCard } from "@/components/Testimonials/TestimonialCard";
 import TripperCard from "@/components/TripperCard";
 import { useLocale } from "@/hooks/useDictionary";
 import { BRAND_BOOK_PHOTOS } from "@/lib/constants/BRAND_BOOK_PHOTOS";
@@ -89,12 +90,39 @@ export function ComposedCardExamples({ copy }: ComposedCardExamplesProps) {
               }}
             />
           </div>
+          <div className={CARD_SLOT}>
+            <p className={CARD_CAPTION}>{labels.testimonial}</p>
+            <TestimonialCard
+              testimonial={{
+                author: labels.testimonialAuthor,
+                country: labels.testimonialCountry,
+                countryCode: "AR",
+                quote: labels.testimonialQuote,
+                reviewUrl: "#cards",
+              }}
+              viewFullReviewLabel={labels.testimonialLink}
+            />
+          </div>
+          <div className={CARD_SLOT}>
+            <p className={CARD_CAPTION}>{labels.testimonial} · XSED</p>
+            <TestimonialCard
+              testimonial={{
+                author: labels.testimonialAuthor,
+                country: labels.testimonialCountry,
+                countryCode: "AR",
+                quote: labels.testimonialQuote,
+              }}
+              variant="xsed"
+              viewFullReviewLabel={labels.testimonialLink}
+            />
+          </div>
         </div>
       </div>
       <UsageExample
         code={`<ExperienceCard href={href} level={level} travelerType="solo" />
 <TripperCard href={slug} imageUrl={photo} name={copy.name} />
-<TravelerTypeCard className="aspect-3/4" fill href={href} imageUrl={photo} title={copy.title} />`}
+<TravelerTypeCard className="aspect-3/4" fill href={href} imageUrl={photo} title={copy.title} />
+<TestimonialCard testimonial={review} variant="xsed" viewFullReviewLabel={copy.viewFullReviewLabel} />`}
         label={copy.usage}
       />
     </>

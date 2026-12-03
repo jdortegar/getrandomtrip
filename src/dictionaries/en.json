@@ -123,7 +123,7 @@
       "cards": {
         "nav": "Cards",
         "title": "Surfaces with a job",
-        "description": "Experience, tripper, traveler type, blog, and drop cards. Use the real component; do not restyle a copy."
+        "description": "Experience, tripper, traveler type, blog, drop, and testimonial cards. Use the real component; do not restyle a copy."
       },
       "journey": {
         "nav": "Journey",
@@ -844,6 +844,11 @@
       "blogTitle": "Lunch that lasted until dusk",
       "dropLabel": "Nº1",
       "dropTitle": "A table by the water",
+      "testimonial": "Testimonial card",
+      "testimonialQuote": "I would never have picked that town in a thousand years. Now it is the first thing I tell everyone about.",
+      "testimonialAuthor": "Lucía M.",
+      "testimonialCountry": "Argentina",
+      "testimonialLink": "View full review",
       "featureDuration": "Duration",
       "featureDurationValue": "4 nights"
     },
@@ -3303,6 +3308,12 @@
       "title": "This profile isn't available",
       "description": "{name} has paused their profile for now. You can explore other trippers in the meantime.",
       "ctaLabel": "See all trippers"
+    },
+    "blogSection": {
+      "title": "Inspiration from {name}",
+      "subtitle": "Notes, guides, and moments from this tripper's road.",
+      "viewAllTitle": "View all",
+      "viewAllSubtitle": "Explore more stories"
     },
     "travelerTypesSection": {
       "eyebrow": "Traveler types",

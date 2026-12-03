@@ -180,24 +180,21 @@ export default async function Page(props: {
         <Blog
           id="tripper-blog"
           posts={publishedBlogs}
-          subtitle="Notas, guías y momentos que inspiran de este tripper."
-          title={`Inspiración de ${tripperData.name}`}
+          subtitle={dict.trippers.blogSection.subtitle}
+          title={dict.trippers.blogSection.title.replace("{name}", tripperData.name)}
           viewAll={{
             href: pathForLocale(
               locale,
               `/blog?tripperId=${tripperData.id}&tripper=${encodeURIComponent(tripperData.name)}`,
             ),
-            subtitle: "Explora más contenido",
-            title: "Ver Todo",
+            subtitle: dict.trippers.blogSection.viewAllSubtitle,
+            title: dict.trippers.blogSection.viewAllTitle,
           }}
         />
       )}
       <Testimonials
         testimonials={await getAllTestimonialsForTripper(tripperData, locale)}
-        title={`Lo que dicen sobre ${tripperData.name}`}
-        subtitle={`Lo que dicen sobre ${tripperData.name}`}
-        eyebrow={`Lo que dicen sobre ${tripperData.name}`}
-        viewFullReviewLabel={`Lo que dicen sobre ${tripperData.name}`}
+        title={dict.blogPage.detail.testimonials.replace("{name}", tripperData.name)}
       />
     </main>
   );

@@ -50,7 +50,14 @@ export default async function XsedDropsPage(props: LocaleParams) {
           useForm={true}
         />
       ) : null}
-      <Testimonials featureColor="#D97E4A" testimonials={xsedTestimonials} />
+      <Testimonials
+        eyebrow={dict.xsedPage.testimonials.eyebrow}
+        subtitle={dict.xsedPage.testimonials.subtitle}
+        testimonials={xsedTestimonials}
+        title={dict.xsedPage.testimonials.title}
+        variant="xsed"
+        viewFullReviewLabel={dict.xsedPage.testimonials.viewFullReviewLabel}
+      />
     </>
   );
 }

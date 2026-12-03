@@ -527,6 +527,11 @@ export interface DesignSystemDict {
     blogTitle: string;
     dropLabel: string;
     dropTitle: string;
+    testimonial: string;
+    testimonialQuote: string;
+    testimonialAuthor: string;
+    testimonialCountry: string;
+    testimonialLink: string;
     featureDuration: string;
     featureDurationValue: string;
   };
@@ -4688,6 +4693,13 @@ export interface MarketingDictionary {
       /** Contains a literal "{name}" placeholder interpolated at render time. */
       description: string;
       title: string;
+    };
+    blogSection: {
+      /** Contains `{name}`. */
+      title: string;
+      subtitle: string;
+      viewAllTitle: string;
+      viewAllSubtitle: string;
     };
     /**
      * `TripperTravelerTypesSection` copy (review finding #2) — the section

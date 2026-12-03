@@ -93,7 +93,7 @@ export default async function XsedPage(props: LocaleParams) {
         subtitle={dict.xsedPage.testimonials.subtitle}
         eyebrow={dict.xsedPage.testimonials.eyebrow}
         viewFullReviewLabel={dict.xsedPage.testimonials.viewFullReviewLabel}
-        featureColor="#D97E4A"
+        variant="xsed"
         testimonials={xsedTestimonials}
       />
     </>
