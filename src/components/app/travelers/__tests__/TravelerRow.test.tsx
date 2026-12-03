@@ -27,7 +27,7 @@ const copy: InviteTravelersDict = {
   fullNamePlaceholder: "",
   emailLabel: "Email",
   emailPlaceholder: "",
-  idDocumentLabel: "DNI",
+  idDocumentLabel: "ID",
   idDocumentPlaceholder: "",
   idDocumentPendingPlaceholder: "",
   dateOfBirthLabel: "",
