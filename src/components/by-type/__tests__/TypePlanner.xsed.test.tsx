@@ -263,13 +263,14 @@ it("keeps default planner levels, tripper badges, selection and ordinary card na
   expect(onSelect).not.toHaveBeenCalled();
 });
 
-it("does not add XSED to the real journey BudgetStep", () => {
+it("leads the real journey BudgetStep with XSED, outside level selection", () => {
+  const handleExperienceSelect = vi.fn();
   act(() =>
     root.render(
       <BudgetStep
         accordionValue="experience"
         experienceContent=""
-        handleExperienceSelect={vi.fn()}
+        handleExperienceSelect={handleExperienceSelect}
         handleTravelTypeSelect={vi.fn()}
         labels={{
           browseGeneralExperiences: "Browse",
@@ -288,12 +289,21 @@ it("does not add XSED to the real journey BudgetStep", () => {
       />,
     ),
   );
-  expect(names()).toEqual(
-    getPlannerContentForType("couple", "en").levels.map(
+  expect(names()).toEqual([
+    "TGIS™",
+    ...getPlannerContentForType("couple", "en").levels.map(
       (level) => level.card!.name,
     ),
-  );
-  expect(container.querySelector('a[href*="xsed"]')).toBeNull();
+  ]);
+  const [xsed, firstLevel] = cards();
+  expect(xsed.querySelector("a")?.getAttribute("href")).toBe("/en/xsed");
+  expect(xsed.textContent).toContain(`USD ${XSED_PRICE_PER_PERSON}`);
+  // XSED books through its own flow: it links out, never selects a level.
+  act(() => xsed.click());
+  expect(navigation.push).toHaveBeenLastCalledWith("/en/xsed");
+  expect(handleExperienceSelect).not.toHaveBeenCalled();
+  act(() => firstLevel.querySelector("button")?.click());
+  expect(handleExperienceSelect).toHaveBeenCalledWith("essenza");
   expectWhiteCardPalette();
 });
 
