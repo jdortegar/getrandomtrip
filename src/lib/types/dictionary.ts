@@ -1136,6 +1136,7 @@ export interface TripperDashboardDict {
     notifications: { title: string; description: string };
     newDrop: { title: string; description: string };
     profile: { title: string; description: string };
+    settings: { title: string; description: string };
   };
   stats: {
     totalBookings: string;
@@ -2127,9 +2128,11 @@ export interface AdminDashboardDict {
     experiencesDetail: { description: string; title: string };
     home: { description: string; title: string };
     notifications: { description: string; title: string };
+    packages: { description: string; title: string };
     payments: { description: string; title: string };
     reviews: { description: string; title: string };
     settings: { description: string; title: string };
+    socialApprovals: { description: string; title: string };
     tripRequests: { description: string; title: string };
     xsedNew: { description: string; title: string };
   };
@@ -4160,7 +4163,24 @@ export interface TripperPublicProfileDict {
   };
 }
 
+/** Title + description for a page's `<title>`, meta description and share previews. */
+export interface PageMetaCopy {
+  description: string;
+  title: string;
+}
+
+/** Pages whose metadata comes from `dict.pageMeta` via `staticPageMetadata`. */
+export type PageMetaKey =
+  "login" | "resetPassword" | "verifyEmail" | "accessInvite" | "travelerInvite" | "review" | "unsubscribe" | "xsedBook" | "checkout" | "shareCheckout" | "tripDestination" | "blogPreview" | "account" | "brandBook" | "uiComponents" | "sentryExample";
+
+/** Copy used only inside JSON-LD structured data. */
+export interface StructuredDataDict {
+  breadcrumbHome: string;
+}
+
 export interface MarketingDictionary {
+  pageMeta: Record<PageMetaKey, PageMetaCopy>;
+  structuredData: StructuredDataDict;
   socialImport: import("./SocialImportCopy").SocialImportCopy;
   tripTransport: {
     ownCar: string;
@@ -5167,6 +5187,8 @@ export interface MarketingDictionary {
     meta: {
       description: string;
       title: string;
+      /** Share title when `?travelType=` is known; `{type}` is the localized type label. */
+      typeTitle: string;
     };
   };
   confirmation: {

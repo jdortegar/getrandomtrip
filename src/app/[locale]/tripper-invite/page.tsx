@@ -6,6 +6,9 @@ import Navbar from "@/components/Navbar";
 import TripperInviteClient, {
   type TripperInviteResolution,
 } from "@/components/auth/TripperInviteClient";
+import { staticPageMetadata } from "@/lib/seo/pageMetadata";
+
+export const generateMetadata = staticPageMetadata("accessInvite");
 
 type Props = {
   params: Promise<{ locale?: string | string[] }>;

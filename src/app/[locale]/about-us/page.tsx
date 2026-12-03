@@ -16,7 +16,11 @@ import { getDiscoverableTrippers } from "@/lib/tripper/discovery.server";
 import { getTravelerTypeLabel } from "@/lib/helpers/traveler-types";
 import { FaqBlock } from "@/components/display/FaqBlock";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { buildFAQPageSchema } from "@/lib/seo/schemas";
+import {
+  buildFAQPageSchema,
+  buildWebPageSchema,
+  schemaPageName,
+} from "@/lib/seo/schemas";
 
 type LocaleParams = { params: Promise<{ locale?: string | string[] }> };
 
@@ -66,6 +70,17 @@ export default async function AboutUsPage(props: LocaleParams) {
 
   return (
     <div className="bg-white font-barlow rt-content-layout text-ink">
+      <JsonLd
+        schema={buildWebPageSchema({
+          breadcrumbs: [{ name: dict.nav.labelNosotros, path: "/about-us" }],
+          description: aboutUs.meta.description,
+          homeLabel: dict.structuredData.breadcrumbHome,
+          locale,
+          name: schemaPageName(aboutUs.meta.title),
+          path: "/about-us",
+          type: "AboutPage",
+        })}
+      />
       <JsonLd schema={buildFAQPageSchema(aboutUs.faq.items)} />
       <Hero content={aboutUs.hero} scrollIndicator />
       <AboutUsValues items={aboutUs.valueProps.items} />

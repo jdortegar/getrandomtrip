@@ -10,7 +10,12 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { normalizeUploadUrl } from "@/lib/media/upload-url";
 import { hasLocale } from "@/lib/i18n/config";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { buildBlogPostingSchema } from "@/lib/seo/schemas";
+import {
+  buildBlogPostingSchema,
+  buildBreadcrumbSchema,
+  schemaPageName,
+} from "@/lib/seo/schemas";
+import { getDictionary } from "@/lib/i18n/dictionaries";
 import BlogPostClient, {
   type BlogPost,
   BlogPostLoading,
@@ -166,9 +171,20 @@ export default async function BlogDetailPage(props: {
     updatedAt: blog.updatedAt,
   });
 
+  const { blogPage, structuredData } = await getDictionary(locale);
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    ...buildBreadcrumbSchema(locale, [
+      { name: structuredData.breadcrumbHome, path: "/" },
+      { name: schemaPageName(blogPage.meta.title), path: "/blog" },
+      { name: blog.title, path: `/blog/${blog.slug}` },
+    ]),
+  };
+
   return (
     <>
       <JsonLd schema={jsonLdSchema} />
+      <JsonLd schema={breadcrumbSchema} />
       <Suspense fallback={<BlogPostLoading />}>
         <BlogPostClient blog={blog} locale={locale} />
       </Suspense>

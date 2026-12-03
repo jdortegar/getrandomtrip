@@ -1,3 +1,10 @@
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  buildItemListSchema,
+  buildWebPageSchema,
+  schemaPageName,
+} from "@/lib/seo/schemas";
+import { canonicalUrl } from "@/lib/seo/urls";
 import type { Metadata } from "next";
 import React from "react";
 import { TripperBlogTeaser } from "@/components/tripper/TripperBlogTeaser";
@@ -34,8 +41,28 @@ export default async function TrippersPage(props: {
     getBlogTeaserPosts(3, locale),
   ]);
 
+  const name = schemaPageName(dict.trippers.meta.title);
   return (
     <main className="min-h-screen bg-white">
+      <JsonLd
+        schema={buildWebPageSchema({
+          breadcrumbs: [{ name, path: "/trippers" }],
+          description: dict.trippers.meta.description,
+          homeLabel: dict.structuredData.breadcrumbHome,
+          locale,
+          mainEntity: buildItemListSchema(
+            trippers
+              .filter((tripper) => tripper.tripperSlug)
+              .map((tripper) => ({
+                name: tripper.name,
+                url: canonicalUrl(locale, `/trippers/${tripper.tripperSlug}`),
+              })),
+          ),
+          name,
+          path: "/trippers",
+          type: "CollectionPage",
+        })}
+      />
       <HeaderHero
         className="min-h-[50vh]!"
         description={hero.description}

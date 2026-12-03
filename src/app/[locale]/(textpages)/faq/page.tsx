@@ -5,7 +5,11 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { hasLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo/og";
-import { buildFAQPageSchema } from "@/lib/seo/schemas";
+import {
+  buildFAQPageSchema,
+  buildWebPageSchema,
+  schemaPageName,
+} from "@/lib/seo/schemas";
 import Section from "@/components/layout/Section";
 
 type LocaleParams = { params: Promise<{ locale?: string | string[] }> };
@@ -40,7 +44,20 @@ export default async function FaqPage(props: LocaleParams) {
 
   return (
     <>
-      <JsonLd schema={buildFAQPageSchema(block.items)} />
+      <JsonLd
+        schema={{
+          ...buildWebPageSchema({
+            breadcrumbs: [{ name: schemaPageName(dict.faqPage.meta.title), path: "/faq" }],
+            description: dict.faqPage.meta.description,
+            homeLabel: dict.structuredData.breadcrumbHome,
+            locale,
+            name: schemaPageName(dict.faqPage.meta.title),
+            path: "/faq",
+            type: "FAQPage",
+          }),
+          mainEntity: buildFAQPageSchema(block.items).mainEntity,
+        }}
+      />
       <HeaderHero
         className="min-h-[40vh]!"
         description={hero.description}

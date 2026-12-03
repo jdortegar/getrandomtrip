@@ -33,3 +33,27 @@ export function dashboardPageMetadata(route: string) {
     return { title: heading.title, description: heading.description };
   };
 }
+
+/** Title template the `(secure)` layout applies to account pages. */
+export const SECURE_TITLE_TEMPLATE = "%s - Randomtrip";
+
+/**
+ * `dashboardPageMetadata` for a layout that wraps child pages. A layout's
+ * plain-string title drops the inherited template for its children, so this
+ * renders the full title itself and passes the template on.
+ */
+export function dashboardLayoutMetadata(route: string) {
+  const pageMetadata = dashboardPageMetadata(route);
+  return async function generateMetadata(
+    props: DashboardMetadataProps,
+  ): Promise<Metadata> {
+    const { description, title } = await pageMetadata(props);
+    return {
+      description,
+      title: {
+        absolute: SECURE_TITLE_TEMPLATE.replace("%s", title),
+        template: SECURE_TITLE_TEMPLATE,
+      },
+    };
+  };
+}

@@ -1,4 +1,11 @@
 import { getXsedCampaignCounter } from "@/lib/siteSettings";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  buildItemListSchema,
+  buildWebPageSchema,
+  schemaPageName,
+} from "@/lib/seo/schemas";
+import { canonicalUrl } from "@/lib/seo/urls";
 import { hasLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import {
@@ -31,8 +38,29 @@ export default async function XsedDropsPage(props: LocaleParams) {
   );
   const xsedTestimonials = await getAllXsedTestimonials();
 
+  const name = schemaPageName(dict.xsedDropsPage.meta.title);
   return (
     <>
+      <JsonLd
+        schema={buildWebPageSchema({
+          breadcrumbs: [
+            { name: dict.nav.labelXsed, path: "/xsed" },
+            { name, path: "/xsed/drops" },
+          ],
+          description: dict.xsedDropsPage.description,
+          homeLabel: dict.structuredData.breadcrumbHome,
+          locale: normalizedLocale,
+          mainEntity: buildItemListSchema(
+            drops.map((drop) => ({
+              name: drop.title,
+              url: canonicalUrl(normalizedLocale, `/blog/${drop.slug}`),
+            })),
+          ),
+          name,
+          path: "/xsed/drops",
+          type: "CollectionPage",
+        })}
+      />
       <XsedInternalHero
         content={{ videoSrc: dict.xsedPage.hero.videoSrc }}
         dropsPage={dict.xsedDropsPage}

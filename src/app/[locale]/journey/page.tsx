@@ -6,7 +6,10 @@ import { resolveJourneyPricing } from "@/lib/pricing/journey-pricing.server";
 import { journeyPricingKey } from "@/lib/pricing/journey-pricing-context";
 import type { Metadata } from "next";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { hasLocale } from "@/lib/i18n/config";
+import { hasLocale, type Locale } from "@/lib/i18n/config";
+import { getTravelerType } from "@/lib/data/traveler-types";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo/og";
+import { canonicalUrl } from "@/lib/seo/urls";
 import { readAttributionSlug } from "@/lib/tripper/attribution-server";
 import { getTripperJourneyContext } from "@/lib/db/tripper-queries";
 import type { TripperContextState } from "@/types/tripper";
@@ -44,17 +47,51 @@ async function resolveTripperState(
   }
 }
 
+/**
+ * Share-preview metadata. The page stays noindex, but links to it get pasted
+ * into WhatsApp/Slack/social, so it carries full Open Graph + Twitter tags.
+ * A known `?travelType=` tailors title/description to that traveler type.
+ * `openGraph`/`twitter` are not deep-merged with the root layout, so the
+ * image is repeated here (see DEFAULT_OG_IMAGE).
+ */
 export async function generateMetadata(props: {
   params: Promise<{ locale?: string }>;
+  searchParams?: Promise<{ travelType?: string | string[] }>;
 }): Promise<Metadata> {
   const params = await props.params;
-  const locale = params?.locale;
-  const dict = await getDictionary(hasLocale(locale) ? locale! : "es");
+  const search = await props.searchParams;
+  const locale: Locale = hasLocale(params?.locale) ? params.locale : "es";
+  const dict = await getDictionary(locale);
   const meta = dict.journey.meta;
+  const travelType = getTravelerType(
+    firstSearchValue(search?.travelType) ?? "",
+    locale,
+  );
+  const title = travelType
+    ? meta.typeTitle.replace("{type}", travelType.meta.label)
+    : meta.title;
+  const description = travelType?.content.hero.subtitle ?? meta.description;
+  const url = travelType
+    ? `${canonicalUrl(locale, "/journey")}?travelType=${travelType.meta.slug}`
+    : canonicalUrl(locale, "/journey");
   return {
-    description: meta.description,
+    description,
+    openGraph: {
+      description,
+      images: [DEFAULT_OG_IMAGE],
+      siteName: "Randomtrip",
+      title,
+      type: "website",
+      url,
+    },
     robots: { follow: false, index: false },
-    title: meta.title,
+    title,
+    twitter: {
+      card: "summary_large_image",
+      description,
+      images: [DEFAULT_OG_IMAGE.url],
+      title,
+    },
   };
 }
 

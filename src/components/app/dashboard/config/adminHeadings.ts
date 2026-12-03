@@ -47,5 +47,9 @@ export function resolveAdminPageHeading(
   }
   if (pathname.startsWith(base("/payments"))) return headings.payments;
   if (pathname.startsWith(base("/reviews"))) return headings.reviews;
+  if (pathname.startsWith(base("/packages"))) return headings.packages;
+  if (pathname.startsWith(base("/social-approvals"))) {
+    return headings.socialApprovals;
+  }
   return headings.home;
 }

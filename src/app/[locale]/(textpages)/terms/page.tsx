@@ -1,3 +1,5 @@
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildWebPageSchema, schemaPageName } from "@/lib/seo/schemas";
 import type { Metadata } from "next";
 import { LegalDocumentPage } from "@/components/layout/LegalDocumentPage";
 import { hasLocale, type Locale } from "@/lib/i18n/config";
@@ -32,5 +34,20 @@ export default async function TermsPage(props: LocaleParams) {
   const params = await props.params;
   const locale = resolveLocale(params?.locale);
   const dict = await getDictionary(locale);
-  return <LegalDocumentPage document={dict.legalTerms} locale={locale} />;
+  const name = schemaPageName(dict.legalTerms.meta.title);
+  return (
+    <>
+      <JsonLd
+        schema={buildWebPageSchema({
+          breadcrumbs: [{ name, path: "/terms" }],
+          description: dict.legalTerms.meta.description,
+          homeLabel: dict.structuredData.breadcrumbHome,
+          locale,
+          name,
+          path: "/terms",
+        })}
+      />
+      <LegalDocumentPage document={dict.legalTerms} locale={locale} />
+    </>
+  );
 }

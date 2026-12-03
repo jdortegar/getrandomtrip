@@ -10,6 +10,9 @@ import { getCurrentXsedDrop } from "@/lib/data/xsed";
 import { isXsedWindowEnforcementEnabled } from "@/lib/siteSettings";
 import { XsedUnavailablePage } from "@/components/app/xsed/XsedUnavailablePage";
 import { XsedBookClient } from "@/components/app/xsed/XsedBookClient";
+import { staticPageMetadata } from "@/lib/seo/pageMetadata";
+
+export const generateMetadata = staticPageMetadata("xsedBook");
 
 type Props = {
   params: Promise<{ locale?: string }>;

@@ -4,6 +4,9 @@ import { prisma } from "@/lib/prisma";
 import HeaderHero from "@/components/journey/HeaderHero";
 import Section from "@/components/layout/Section";
 import ReviewFormClient from "./ReviewFormClient";
+import { staticPageMetadata } from "@/lib/seo/pageMetadata";
+
+export const generateMetadata = staticPageMetadata("review");
 
 export const dynamic = "force-dynamic";
 

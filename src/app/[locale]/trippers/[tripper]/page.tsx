@@ -26,7 +26,12 @@ import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { pathForLocale } from "@/lib/i18n/pathForLocale";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { toMetaDescription } from "@/lib/seo/metaDescription";
-import { buildPersonSchema } from "@/lib/seo/schemas";
+import {
+  asNestedSchema,
+  buildPersonSchema,
+  buildWebPageSchema,
+  schemaPageName,
+} from "@/lib/seo/schemas";
 
 // 👇 Modal de video (client component)
 import TripperIntroVideoGate from "@/components/tripper/TripperIntroVideoGate";
@@ -127,16 +132,30 @@ export default async function Page(props: {
   return (
     <main className="bg-white text-slate-900">
       <JsonLd
-        schema={buildPersonSchema(
-          {
-            avatarUrl: tripperData.avatarUrl,
-            bio: tripperData.bio,
-            heroImage: tripperData.heroImage,
-            name: tripperData.name,
-            slug: tripperData.tripperSlug,
-          },
+        schema={buildWebPageSchema({
+          breadcrumbs: [
+            { name: schemaPageName(dict.trippers.meta.title), path: "/trippers" },
+            { name: tripperData.name, path: `/trippers/${tripperData.tripperSlug}` },
+          ],
+          description: tripperData.bio ?? undefined,
+          homeLabel: dict.structuredData.breadcrumbHome,
           locale,
-        )}
+          mainEntity: asNestedSchema(
+            buildPersonSchema(
+              {
+                avatarUrl: tripperData.avatarUrl,
+                bio: tripperData.bio,
+                heroImage: tripperData.heroImage,
+                name: tripperData.name,
+                slug: tripperData.tripperSlug,
+              },
+              locale,
+            ),
+          ),
+          name: tripperData.name,
+          path: `/trippers/${tripperData.tripperSlug}`,
+          type: "ProfilePage",
+        })}
       />
       <TripperHero tripper={tripperData} />
 

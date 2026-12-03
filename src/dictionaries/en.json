@@ -1490,6 +1490,14 @@
       "emailCampaigns": "Email campaigns"
     },
     "pageHeadings": {
+      "packages": {
+        "title": "Packages",
+        "description": "The platform's travel packages."
+      },
+      "socialApprovals": {
+        "title": "Social posts",
+        "description": "Review the Instagram queue before anything goes live."
+      },
       "blog": {
         "title": "Blog",
         "description": "Moderate posts submitted by trippers."
@@ -4950,6 +4958,7 @@
     "userNamePlaceholder": "User name",
     "meta": {
       "title": "Plan your trip | Randomtrip",
+      "typeTitle": "{type} · Plan your trip | Randomtrip",
       "description": "Set up your surprise travel experience and let our trippers do the rest."
     }
   },
@@ -6218,6 +6227,10 @@
     },
     "roleToast": "You're viewing this as a Tripper.",
     "pageHeadings": {
+      "settings": {
+        "title": "Settings",
+        "description": "Your account, preferences and Tripper numbers."
+      },
       "dashboard": {
         "title": "Tripper OS",
         "description": "Manage your travel packages and clients"
@@ -8366,6 +8379,75 @@
     "mobileCta": {
       "cta": "Start your trip",
       "text": "A route seen through {{name}}'s eyes."
+    }
+  },
+  "structuredData": {
+    "breadcrumbHome": "Home"
+  },
+  "pageMeta": {
+    "login": {
+      "title": "Sign in | Randomtrip",
+      "description": "Sign in and pick up where your next trip left off."
+    },
+    "resetPassword": {
+      "title": "Reset your password | Randomtrip",
+      "description": "Create a new password and get back to your account."
+    },
+    "verifyEmail": {
+      "title": "Verify your email | Randomtrip",
+      "description": "Confirm your email to activate your account."
+    },
+    "accessInvite": {
+      "title": "Your Randomtrip invite | Randomtrip",
+      "description": "You've been invited to join Randomtrip. Activate your access."
+    },
+    "travelerInvite": {
+      "title": "You're invited on a trip | Randomtrip",
+      "description": "Someone saved you a seat. Add your details and join the trip."
+    },
+    "review": {
+      "title": "Tell us about your trip | Randomtrip",
+      "description": "How did it go? Your story helps make the next trip even better."
+    },
+    "unsubscribe": {
+      "title": "Unsubscribe | Randomtrip",
+      "description": "Stop receiving our emails in one click."
+    },
+    "xsedBook": {
+      "title": "Book your XSED | Randomtrip",
+      "description": "One night, one dinner, one local experience close to home. Save your spot."
+    },
+    "checkout": {
+      "title": "Confirm your trip | Randomtrip",
+      "description": "Review the details and confirm your next trip."
+    },
+    "shareCheckout": {
+      "title": "Pay your share of the trip | Randomtrip",
+      "description": "Your seat on the trip is waiting. Pay your share and you're set."
+    },
+    "tripDestination": {
+      "title": "Your destination | Randomtrip",
+      "description": "Your destination, guide and itinerary, all in one place."
+    },
+    "blogPreview": {
+      "title": "Article preview | Randomtrip",
+      "description": "This is how your article will look once it's published."
+    },
+    "account": {
+      "title": "My account | Randomtrip",
+      "description": "Your trips, payments and preferences in one place."
+    },
+    "brandBook": {
+      "title": "Brand Book | Randomtrip",
+      "description": "Randomtrip's colors, type, voice and photography."
+    },
+    "uiComponents": {
+      "title": "UI components | Randomtrip",
+      "description": "Randomtrip's interface component kit."
+    },
+    "sentryExample": {
+      "title": "Sentry test | Randomtrip",
+      "description": "Internal page for testing error reporting."
     }
   }
 }

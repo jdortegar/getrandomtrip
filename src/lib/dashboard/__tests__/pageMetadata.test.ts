@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import en from "@/dictionaries/en.json";
 import es from "@/dictionaries/es.json";
-import { dashboardPageMetadata } from "../pageMetadata";
+import { dashboardLayoutMetadata, dashboardPageMetadata } from "../pageMetadata";
 
 const params = (locale: string) => ({ params: Promise.resolve({ locale }) });
 
@@ -57,5 +57,18 @@ describe("dashboardPageMetadata", () => {
   it("falls back to the default locale for an unknown locale", async () => {
     const metadata = await dashboardPageMetadata("/dashboard/tripper/blog")(params("xx"));
     expect(metadata.title).toBe(es.tripperDashboard.pageHeadings.blogs.title);
+  });
+
+  it("gives tripper settings its own title instead of the dashboard home's", async () => {
+    const metadata = await dashboardPageMetadata("/dashboard/tripper/settings")(params("en"));
+    expect(metadata.title).toBe(en.tripperDashboard.pageHeadings.settings.title);
+  });
+
+  it("layout variant renders the full title and passes the template to children", async () => {
+    const metadata = await dashboardLayoutMetadata("/dashboard/tripper/blog/x")(params("es"));
+    expect(metadata.title).toEqual({
+      absolute: `${es.tripperDashboard.pageHeadings.blogs.title} - Randomtrip`,
+      template: "%s - Randomtrip",
+    });
   });
 });
