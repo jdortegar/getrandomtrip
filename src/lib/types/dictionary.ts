@@ -4865,6 +4865,8 @@ export interface MarketingDictionary {
       cityPlaceholder: string;
       countryLabel: string;
       countryPlaceholder: string;
+      /** Hint under an origin field holding text that wasn't picked from the suggestions. */
+      originPickFromList: string;
       datesLabel: string;
       datesPlaceholder: string;
       datesPicker?: {

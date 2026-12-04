@@ -124,3 +124,77 @@ describe("JourneyDetailsStep — Travellers substep", () => {
     container.remove();
   });
 });
+
+describe("JourneyDetailsStep — Origin", () => {
+  function type(input: HTMLInputElement, text: string) {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    setter.call(input, text);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  const settle = () => act(() => new Promise((r) => setTimeout(r, 250)));
+
+  it("sets origin only from a picked suggestion, never from half-typed text", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => ({
+        json: async () => ({
+          results: url.includes("/countries")
+            ? [{ code: "AR", name: "Argentina" }]
+            : [{ countryCode: "AR", name: "Buenos Aires", placeName: "Buenos Aires" }],
+        }),
+        ok: true,
+      })),
+    );
+    const onOriginCountryChange = vi.fn();
+    const onOriginCityChange = vi.fn();
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    const render = (originCountry: string, originCity: string) =>
+      act(() => {
+        root.render(
+          <JourneyDetailsStep
+            {...baseProps}
+            onOriginCityChange={onOriginCityChange}
+            onOriginCountryChange={onOriginCountryChange}
+            originCity={originCity}
+            originCountry={originCountry}
+            travelType="couple"
+          />,
+        );
+      });
+    const inputs = () => container.querySelectorAll<HTMLInputElement>("input[type=text]");
+    const option = (name: string) =>
+      Array.from(container.querySelectorAll("button")).find((b) => b.textContent?.startsWith(name))!;
+    const hint = () => container.textContent?.includes("Elige una opción de la lista.");
+
+    render("", "");
+    act(() => type(inputs()[0], "Argen"));
+    await settle();
+    expect(onOriginCountryChange).not.toHaveBeenCalledWith("Argen");
+    expect(inputs()[0].value).toBe("Argen");
+    expect(hint()).toBe(true);
+
+    act(() => option("Argentina").click());
+    expect(onOriginCountryChange).toHaveBeenLastCalledWith("Argentina");
+    render("Argentina", "");
+    act(() => type(inputs()[1], "Buen"));
+    await settle();
+    expect(onOriginCityChange).not.toHaveBeenCalledWith("Buen");
+
+    act(() => option("Buenos Aires").click());
+    expect(onOriginCityChange).toHaveBeenLastCalledWith("Buenos Aires");
+    render("Argentina", "Buenos Aires");
+    expect(hint()).toBe(false);
+
+    // Editing a picked city clears origin but keeps the typed text.
+    act(() => type(inputs()[1], "Buenos Ai"));
+    expect(onOriginCityChange).toHaveBeenLastCalledWith("");
+    render("Argentina", "");
+    expect(inputs()[1].value).toBe("Buenos Ai");
+
+    act(() => root.unmount());
+    container.remove();
+    vi.unstubAllGlobals();
+  });
+});

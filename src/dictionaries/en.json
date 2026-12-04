@@ -3528,6 +3528,7 @@
       "cityPlaceholder": "Type departure city",
       "countryLabel": "Departure country",
       "countryPlaceholder": "Type departure country",
+      "originPickFromList": "Pick one from the list.",
       "datesLabel": "Dates",
       "datesPlaceholder": "Choose number of days and start date",
       "datesPicker": {

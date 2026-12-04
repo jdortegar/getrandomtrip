@@ -87,6 +87,8 @@ export interface JourneyDetailsStepLabels {
   datesPicker?: JourneyDatesPickerLabels;
   monthNames: string[];
   originLabel: string;
+  /** Hint under an origin field holding text that wasn't picked from the suggestions. */
+  originPickFromList?: string;
   originPlaceholder: string;
   pax?: JourneyDetailsStepPaxLabels;
   paxLabel?: string;
@@ -148,6 +150,26 @@ export function JourneyDetailsStep({
   // This is separate from originCountry (display name) and scopes city search.
   const [originCountryCode, setOriginCountryCode] = useState("");
 
+  // What the user typed. Origin itself (originCountry/originCity) is only set
+  // from a picked suggestion, so half-typed text ("Buen") never counts as a
+  // valid origin or enables Next. The text follows the committed value when
+  // that changes from outside (URL reseed, picking, "clear all"), but keeps
+  // what the user is typing when the change came from their own edit.
+  const [countryText, setCountryText] = useState(originCountry);
+  const [syncedCountry, setSyncedCountry] = useState(originCountry);
+  if (syncedCountry !== originCountry) {
+    setSyncedCountry(originCountry);
+    if (originCountry || countryText === syncedCountry) {
+      setCountryText(originCountry);
+    }
+  }
+  const [cityText, setCityText] = useState(originCity);
+  const [syncedCity, setSyncedCity] = useState(originCity);
+  if (syncedCity !== originCity) {
+    setSyncedCity(originCity);
+    if (originCity || cityText === syncedCity) setCityText(originCity);
+  }
+
   const labels = useMemo(
     () => ({
       cityLabel: labelsProp?.cityLabel ?? "Ciudad de salida",
@@ -165,6 +187,8 @@ export function JourneyDetailsStep({
           ? labelsProp.monthNames
           : DEFAULT_MONTH_NAMES,
       originLabel: labelsProp?.originLabel ?? "Origen",
+      originPickFromList:
+        labelsProp?.originPickFromList ?? "Elige una opción de la lista.",
       originPlaceholder:
         labelsProp?.originPlaceholder ?? "Elegí país y ciudad de salida",
       paxLabel: labelsProp?.paxLabel ?? "Viajeros",
@@ -287,14 +311,23 @@ export function JourneyDetailsStep({
                 </label>
                 <CountrySelector
                   onChange={(name, code) => {
-                    onOriginCountryChange(name);
+                    // `code` is set only when a suggestion is picked.
+                    setCountryText(name);
                     setOriginCountryCode(code);
+                    const picked = code ? name : "";
+                    if (picked !== originCountry) onOriginCountryChange(picked);
+                    setCityText("");
                     if (originCity) onOriginCityChange("");
                   }}
                   placeholder={labels.countryPlaceholder}
                   size="lg"
-                  value={originCountry}
+                  value={countryText}
                 />
+                {countryText.trim() && !originCountry ? (
+                  <p className="text-xs text-neutral-500">
+                    {labels.originPickFromList}
+                  </p>
+                ) : null}
               </div>
 
               <div className="flex min-w-0 flex-col gap-2">
@@ -303,11 +336,25 @@ export function JourneyDetailsStep({
                 </label>
                 <CitySelector
                   countryCode={originCountryCode}
-                  onChange={onOriginCityChange}
+                  onChange={(text) => {
+                    setCityText(text);
+                    if (originCity && text !== originCity) {
+                      onOriginCityChange("");
+                    }
+                  }}
+                  onSelect={(city) => {
+                    setCityText(city.name);
+                    onOriginCityChange(city.name);
+                  }}
                   placeholder={labels.cityPlaceholder}
                   size="lg"
-                  value={originCity}
+                  value={cityText}
                 />
+                {cityText.trim() && !originCity ? (
+                  <p className="text-xs text-neutral-500">
+                    {labels.originPickFromList}
+                  </p>
+                ) : null}
               </div>
             </div>
           </JourneyDropdown>

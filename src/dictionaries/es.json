@@ -3535,6 +3535,7 @@
       "cityPlaceholder": "Escribir ciudad de salida",
       "countryLabel": "País de salida",
       "countryPlaceholder": "Escribir país de salida",
+      "originPickFromList": "Elige una opción de la lista.",
       "datesLabel": "Fechas",
       "datesPlaceholder": "Elige cantidad de días y fecha de inicio",
       "datesPicker": {
