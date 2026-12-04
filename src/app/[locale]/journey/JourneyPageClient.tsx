@@ -23,6 +23,7 @@ import { isCompleteTransportOrderParam } from "@/lib/helpers/transport";
 import type { TripperContextState } from "@/types/tripper";
 import { JOURNEY_ADDONS_ENABLED } from "config/journey-features";
 import type { JourneyDetailsProgress } from "@/hooks/useJourneyDetailsProgress";
+import type { DraftDetailsUrlValues } from "@/hooks/useJourneyDraftDetails";
 import {
   clearPendingJourneyDraftIdSession,
   consumePendingJourneyDraftId,
@@ -131,6 +132,11 @@ function JourneyPageContent({
     }),
     [detailsProgress.origin, detailsProgress.dates, detailsProgress.transport],
   );
+
+  // Live Origin/Dates/Transport values relayed from JourneyMainContent (draft
+  // + optimistic URL) so JourneySummary, a sibling, shows them as they're set.
+  // Null until JourneyMainContent reports; the summary reads the URL then.
+  const [liveDetails, setLiveDetails] = useState<DraftDetailsUrlValues | null>(null);
 
   const resolvedLocale = hasLocale(locale) ? locale : "es";
 
@@ -281,6 +287,7 @@ function JourneyPageContent({
               localizedTravelerTypes={dict.home.exploration.travelerTypes}
               mainContentLabels={journey.mainContent}
               onDetailsProgressChange={handleDetailsProgressChange}
+              onLiveDetailsChange={setLiveDetails}
               onOpenSection={setOpenSectionId}
               onTabChange={handleTabChange}
               openSectionId={openSectionId}
@@ -300,6 +307,7 @@ function JourneyPageContent({
           <JourneySummary
             addonLabels={journey.addons}
             filterOptions={journey.preferencesStep.filterOptions}
+            liveDetails={liveDetails}
             tripperPriceOverrides={pricing.overrides}
             localizedExcuses={hasExcuseStep ? journey.excuses : undefined}
             onEdit={handleSummaryEdit}

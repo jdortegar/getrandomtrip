@@ -45,9 +45,13 @@ import {
   hasPaxSubstep,
 } from "@/lib/helpers/pax-details";
 import { useJourneyAccordion } from "@/hooks/useJourneyAccordion";
-import { useJourneyDraftDetails } from "@/hooks/useJourneyDraftDetails";
+import {
+  useJourneyDraftDetails,
+  type DraftDetailsUrlValues,
+} from "@/hooks/useJourneyDraftDetails";
 import {
   useJourneyDetailsProgressCallback,
+  useJourneyLiveDetailsCallback,
   type JourneyDetailsProgress,
 } from "@/hooks/useJourneyDetailsProgress";
 import { useJourneyDraftPreferences } from "@/hooks/useJourneyDraftPreferences";
@@ -155,6 +159,8 @@ interface JourneyMainContentProps {
    * relays this into the sidebar's completion-override props instead.
    */
   onDetailsProgressChange?: (progress: JourneyDetailsProgress) => void;
+  /** Fires when the live Origin/Dates/Transport values change; relayed to JourneySummary. */
+  onLiveDetailsChange?: (liveDetails: DraftDetailsUrlValues) => void;
   onOpenSection?: (sectionId: string) => void;
   onTabChange?: (tabId: string) => void;
   openSectionId?: string;
@@ -182,6 +188,7 @@ export default function JourneyMainContent({
   mainContentLabels,
   mobileActionBarSlot,
   onDetailsProgressChange,
+  onLiveDetailsChange,
   onOpenSection,
   onTabChange,
   openSectionId,
@@ -299,6 +306,7 @@ export default function JourneyMainContent({
     },
     onDetailsProgressChange,
   );
+  useJourneyLiveDetailsCallback(draftDetails.liveDetails, onLiveDetailsChange);
 
   const scrollToJourneyBar = () => {
     requestAnimationFrame(() => {

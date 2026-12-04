@@ -107,3 +107,21 @@ it("keeps a preference edit until its URL input actually changes", () => {
   act(() => root.render(<Drafts climate="temperate" tab="preferences" />));
   expect(preferences().effectiveClimate).toBe("temperate");
 });
+
+it("exposes the details draft as liveDetails until the flushed URL lands", () => {
+  act(() => root.render(<Drafts tab="budget" />));
+  expect(details().liveDetails).toMatchObject({ originCity: "Buenos Aires" });
+  act(() => root.render(<Drafts tab="details" />));
+  act(() => details().setDraftOriginCity("Mendoza"));
+  expect(details().liveDetails).toMatchObject({ originCity: "Mendoza" });
+  // Left the tab, flush sent, URL not updated yet: the draft still wins.
+  act(() => root.render(<Drafts tab="preferences" />));
+  expect(details().effectiveOriginCity).toBe("Buenos Aires");
+  expect(details().liveDetails).toMatchObject({ originCity: "Mendoza" });
+  // The flush lands: the URL is the source of truth again.
+  act(() => root.render(<Drafts city="Mendoza" tab="preferences" />));
+  expect(details().liveDetails).toMatchObject({ originCity: "Mendoza" });
+  // A later URL change (e.g. "Borrar todo") is reflected, not the old draft.
+  act(() => root.render(<Drafts city="" tab="preferences" />));
+  expect(details().liveDetails).toMatchObject({ originCity: "" });
+});

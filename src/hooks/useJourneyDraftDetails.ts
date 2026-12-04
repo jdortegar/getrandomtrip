@@ -7,7 +7,7 @@ type UpdateQuery = (
   patch: Record<string, string | string[] | undefined>,
 ) => void;
 
-interface DraftDetailsUrlValues {
+export interface DraftDetailsUrlValues {
   originCountry: string;
   originCity: string;
   startDate: string | undefined;
@@ -31,6 +31,14 @@ export interface JourneyDraftDetailsResult {
   effectiveStartDate: string | undefined;
   effectiveNights: number;
   effectiveTransportOrder: string[];
+  /**
+   * Details values as the journey shows them, for readers of the real URL
+   * (JourneySummary) to prefer: the draft while on the details tab and until
+   * the flush reaches `urlValues`, then `urlValues`. `urlValues` come from
+   * the optimistic query state, which runs ahead of `useSearchParams` by a
+   * server round trip, so the real URL alone would flash empty in between.
+   */
+  liveDetails: DraftDetailsUrlValues;
 }
 
 /**
@@ -65,6 +73,19 @@ export function useJourneyDraftDetails(
   });
 
   const prevActiveTabRef = useRef(activeTab);
+
+  // URL snapshot taken in the render that left the details tab. Kept until
+  // the URL changes (the flush landing, or any later edit), so the draft
+  // covers the gap without ever going stale.
+  const urlKey = JSON.stringify(urlValues);
+  const [renderedTab, setRenderedTab] = useState(activeTab);
+  const [awaitingFlushFromUrlKey, setAwaitingFlushFromUrlKey] = useState<
+    string | null
+  >(null);
+  if (renderedTab !== activeTab) {
+    setRenderedTab(activeTab);
+    setAwaitingFlushFromUrlKey(renderedTab === "details" ? urlKey : null);
+  }
 
   const inputKey = JSON.stringify([activeTab, urlValues]);
   const [previousInputKey, setPreviousInputKey] = useState<string | null>(null);
@@ -113,7 +134,19 @@ export function useJourneyDraftDetails(
   const effectiveTransportOrder =
     activeTab === "details" ? draftTransportOrder : urlValues.transportOrder;
 
+  const liveDetails: DraftDetailsUrlValues =
+    activeTab === "details" || awaitingFlushFromUrlKey === urlKey
+      ? {
+          originCountry: draftOriginCountry,
+          originCity: draftOriginCity,
+          startDate: draftStartDate,
+          nights: draftNights,
+          transportOrder: draftTransportOrder,
+        }
+      : urlValues;
+
   return {
+    liveDetails,
     draftOriginCountry,
     draftOriginCity,
     draftStartDate,

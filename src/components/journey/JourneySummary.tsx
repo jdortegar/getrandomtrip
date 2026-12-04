@@ -4,6 +4,7 @@ import { Calendar, MapPin, Sparkle, X } from "lucide-react";
 import { useCallback, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuerySync } from "@/hooks/useQuerySync";
+import type { DraftDetailsUrlValues } from "@/hooks/useJourneyDraftDetails";
 import Img from "@/components/common/Img";
 import { TRAVELER_TYPE_LABELS } from "@/lib/data/journey-labels";
 import { formatUSD } from "@/lib/format";
@@ -129,6 +130,8 @@ interface JourneySummaryProps {
       options: Array<{ key: string; label: string }>;
     };
   };
+  /** Live Origin/Dates/Transport values from the journey (draft-aware); override the URL when set. */
+  liveDetails?: DraftDetailsUrlValues | null;
   onDetailRemove?: (detail: string) => void;
   onEdit?: (section: string) => void;
   /** Localized excuse titles/descriptions (journey.excuses). Used for excuse section label. */
@@ -149,6 +152,7 @@ export default function JourneySummary({
   addonLabels,
   className,
   filterOptions,
+  liveDetails = null,
   localizedExcuses,
   onDetailRemove,
   onEdit,
@@ -188,16 +192,28 @@ export default function JourneySummary({
     () => (refineDetailsRaw ? refineDetailsRaw.split(",").filter(Boolean) : []),
     [refineDetailsRaw],
   );
-  const originCountry = searchParams.get("originCountry") || "";
-  const originCity = searchParams.get("originCity") || "";
-  const startDate = searchParams.get("startDate") || undefined;
-  const nightsParam = searchParams.get("nights");
+  const originCountry = liveDetails
+    ? liveDetails.originCountry
+    : searchParams.get("originCountry") || "";
+  const originCity = liveDetails
+    ? liveDetails.originCity
+    : searchParams.get("originCity") || "";
+  const startDate = liveDetails
+    ? liveDetails.startDate
+    : searchParams.get("startDate") || undefined;
+  const nightsParam = liveDetails
+    ? String(liveDetails.nights)
+    : searchParams.get("nights");
   const nights = useMemo(() => {
     const n = nightsParam ? Number(nightsParam) : NaN;
     return Number.isFinite(n) && n > 0 ? n : 1;
   }, [nightsParam]);
   const transport = getOptionalPrimaryTransportFromOrderParam(
-    searchParams.get("transportOrder"),
+    liveDetails
+      ? liveDetails.transportOrder.length === 4
+        ? liveDetails.transportOrder.join(",")
+        : null
+      : searchParams.get("transportOrder"),
   );
   const accommodationType = searchParams.get("accommodationType") || undefined;
   const departPref = searchParams.get("departPref") || undefined;
