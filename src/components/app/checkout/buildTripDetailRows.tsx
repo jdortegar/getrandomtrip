@@ -91,6 +91,7 @@ export function buildTripDetailRows({
   const arrivePref = trip.arrivePref ?? undefined;
   const maxTravelTime = trip.maxTravelTime ?? undefined;
   const climate = trip.climate ?? undefined;
+  const accommodationType = trip.accommodationType ?? undefined;
   const avoidDestinations = trip.avoidDestinations ?? [];
 
   const experienceLabel = resolveExperienceLabel(trip, copy, locale);
@@ -142,6 +143,12 @@ export function buildTripDetailRows({
     activeFilters.push({
       id: `climate-${climate}`,
       label: `${summary.filterLabelClimate}: ${getFilterLabel("climate", climate, filterOpts)}`,
+    });
+  }
+  if (accommodationType && accommodationType !== "any") {
+    activeFilters.push({
+      id: `accommodation-${accommodationType}`,
+      label: `${summary.filterLabelAccommodation}: ${getFilterLabel("accommodationType", accommodationType, filterOpts)}`,
     });
   }
   avoidDestinations.forEach((city) => {

@@ -96,6 +96,7 @@ export async function loadShareCheckout(
       arrivePref: trip.arrivePref,
       maxTravelTime: trip.maxTravelTime,
       climate: trip.climate,
+      accommodationType: trip.accommodationType,
       avoidDestinations: trip.avoidDestinations,
       addons: Array.isArray(trip.addons) ? (trip.addons as Array<{ id: string; qty: number }>) : [],
     },
