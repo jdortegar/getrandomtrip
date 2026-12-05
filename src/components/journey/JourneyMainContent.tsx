@@ -2,7 +2,6 @@
 
 import { isTripStartDateEligible } from "@/lib/helpers/tripCalendarDate";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
 import { trackCustomEvent } from "@/lib/helpers/tracking/gtm";
 import { trackProductSelection, useProductView } from "@/lib/hooks/useCommerceTracking";
 import { useParams, useRouter } from "next/navigation";
@@ -104,7 +103,6 @@ interface JourneyMainContentLabels {
 
 interface JourneyMainContentProps {
   activeTab: string;
-  mobileActionBarSlot?: HTMLElement | null;
   /** Localized addon copy keyed by addon id (journey.addons). */
   addonLabels?: Record<
     string,
@@ -188,7 +186,6 @@ export default function JourneyMainContent({
   localizedRefineOptions,
   localizedTravelerTypes,
   mainContentLabels,
-  mobileActionBarSlot,
   onDetailsProgressChange,
   onLiveDetailsChange,
   onOpenSection,
@@ -208,9 +205,6 @@ export default function JourneyMainContent({
   const locale = (params?.locale as string) ?? "es";
   const { data: session, status: sessionStatus } = useSession();
   const [isSavingAndRedirecting, setIsSavingAndRedirecting] = useState(false);
-  // Mobile puts the action bar after JourneySummary (a DOM sibling this
-  // component can't reach by nesting), so it's portaled into a target slot
-  // JourneyPageClient renders there; the in-flow copy below stays desktop-only.
   const { filters, setPartial } = useStore();
 
   const url = useJourneySearchParams(searchParams);
@@ -860,9 +854,7 @@ export default function JourneyMainContent({
       <div className="flex-1" id="journey-actions">
         {renderContent()}
       </div>
-      <JourneyActionBar {...actionBarProps} className="hidden lg:flex" />
-      {mobileActionBarSlot &&
-        createPortal(<JourneyActionBar {...actionBarProps} />, mobileActionBarSlot)}
+      <JourneyActionBar {...actionBarProps} />
     </div>
   );
 }

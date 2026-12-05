@@ -8,6 +8,7 @@ import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { getHasExcuseStep } from "@/lib/helpers/excuse-helper";
 import { isCompleteTransportOrderParam } from "@/lib/helpers/transport";
+import { isJourneyStepReachable } from "@/lib/helpers/journey";
 import { JOURNEY_ADDONS_ENABLED } from "config/journey-features";
 
 interface Substep {
@@ -188,6 +189,14 @@ export default function JourneyProgressSidebar({
       ? Math.round((completedTabIds.length / tabs.length) * 100)
       : Math.round((tabs.filter((t) => isTabComplete(t.id)).length / tabs.length) * 100);
 
+  const completions = tabs.map((tab) =>
+    tabCompletionOverrides && tab.id in tabCompletionOverrides
+      ? tabCompletionOverrides[tab.id]
+      : completedTabIds
+        ? completedTabIds.includes(tab.id)
+        : isTabComplete(tab.id),
+  );
+
   return (
     <aside
       className={cn(
@@ -219,12 +228,12 @@ export default function JourneyProgressSidebar({
         <div className="space-y-8">
           {tabs.map((tab, tabIndex) => {
             const isActive = tab.id === activeTab;
-            const isCompleted =
-              tabCompletionOverrides && tab.id in tabCompletionOverrides
-                ? tabCompletionOverrides[tab.id]
-                : completedTabIds
-                  ? completedTabIds.includes(tab.id)
-                  : isTabComplete(tab.id);
+            const isCompleted = completions[tabIndex];
+            const isReachable = isJourneyStepReachable(
+              tabIndex,
+              activeIndex,
+              completions,
+            );
             const isUpcoming = tabIndex > activeIndex;
             const stepNumber = tabIndex + 1;
             const hasSubsteps = tab.substeps.length > 0;
@@ -237,17 +246,24 @@ export default function JourneyProgressSidebar({
                     ? `${completionId}-${isCompleted ? "completed" : "incomplete"}`
                     : undefined
                 }
-                className="cursor-pointer relative"
+                aria-disabled={!isReachable || undefined}
+                className={cn(
+                  "relative",
+                  isReachable ? "cursor-pointer" : "cursor-not-allowed",
+                )}
                 key={tab.id}
-                onClick={() => onStepClick?.(tab.id)}
+                onClick={() => {
+                  if (isReachable) onStepClick?.(tab.id);
+                }}
                 onKeyDown={(e) => {
+                  if (!isReachable) return;
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
                     onStepClick?.(tab.id);
                   }
                 }}
                 role="button"
-                tabIndex={0}
+                tabIndex={isReachable ? 0 : -1}
               >
                 {/* Connecting line from main circle to next step */}
                 {tabIndex < tabs.length - 1 && (
