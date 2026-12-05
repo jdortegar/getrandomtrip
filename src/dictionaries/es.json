@@ -3528,7 +3528,8 @@
       "photoCreditUnsplash": "Fotos: Unsplash",
       "travelTypeLabel": "Tipo de Viaje",
       "travelTypePlaceholder": "Elige tu experiencia",
-      "viewCheckout": "Pagar"
+      "viewCheckout": "Pagar",
+      "viewCheckoutGuest": "Continuar"
     },
     "detailsStep": {
       "cityLabel": "Ciudad de salida",

@@ -97,6 +97,8 @@ interface JourneyMainContentLabels {
   travelTypeLabel: string;
   travelTypePlaceholder: string;
   viewCheckout: string;
+  /** Last-step button label for guests: it opens sign-in, not payment. */
+  viewCheckoutGuest?: string;
   viewSummary?: string;
 }
 
@@ -838,7 +840,11 @@ export default function JourneyMainContent({
       clearAll: labels.clearAll,
       next: labels.next,
       processingCheckout: labels.processingCheckout,
-      viewCheckout: labels.viewCheckout,
+      // Guests get the sign-in dialog from this button, not payment.
+      viewCheckout:
+        !session?.user?.email && labels.viewCheckoutGuest
+          ? labels.viewCheckoutGuest
+          : labels.viewCheckout,
     },
     onBack: previousTab ? handleBack : undefined,
     onClearAll: handleClearAll,

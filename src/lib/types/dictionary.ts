@@ -4858,6 +4858,8 @@ export interface MarketingDictionary {
       travelTypeLabel: string;
       travelTypePlaceholder: string;
       viewCheckout: string;
+      /** Last-step button label for guests: it opens sign-in, not payment. */
+      viewCheckoutGuest: string;
       viewSummary?: string;
     };
     detailsStep?: {
