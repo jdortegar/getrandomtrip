@@ -2726,8 +2726,10 @@
     "loadMore": "Ver más"
   },
   "experienceCard": {
+    "hideDetails": "Ocultar detalles",
     "perPerson": "por persona",
-    "selected": "Seleccionado"
+    "selected": "Seleccionado",
+    "showDetails": "Ver qué incluye"
   },
   "xsedLevelCard": {
     "badge": "Sunday Glitch",

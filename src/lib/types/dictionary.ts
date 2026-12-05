@@ -1993,10 +1993,14 @@ export type XsedNotifyFormCopy = Pick<
 >;
 
 export interface ExperienceCardDict {
+  /** Compact card: collapses the details list. */
+  hideDetails: string;
   /** Price footnote fallback when the level has none. */
   perPerson: string;
-  /** Accessible label of the selected-state check. */
+  /** Accessible label of the selected-state check; also the compact card's CTA once selected. */
   selected: string;
+  /** Compact card: opens the collapsed details list. */
+  showDetails: string;
 }
 
 export interface XsedLevelCardDict {

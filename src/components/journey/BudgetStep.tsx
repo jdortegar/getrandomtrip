@@ -194,6 +194,7 @@ export default function BudgetStep({
               </p>
               <TypePlanner
                 compact
+                compactCards
                 allowedLevelIds={allowedLevelIds}
                 content={plannerContent}
                 itemsPerView={2}
@@ -201,7 +202,6 @@ export default function BudgetStep({
                 selectedLevel={selectedExperienceLevel}
                 tripperBadge={tripperBadge}
                 type={travelerType as TravelerTypeSlug}
-                cardClassName="min-h-[450px]!"
               />
             </div>
           ) : hasTravelType &&
