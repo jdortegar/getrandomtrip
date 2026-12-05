@@ -700,7 +700,9 @@ export default function JourneyMainContent({
         );
       }
       case "excuse":
-        if (!hasExcuseStep) return null;
+        // Before a level is picked the step is listed and ExcuseStep asks to
+        // finish step 1; once a level without excuses is picked it's gone.
+        if (!hasExcuseStep && url.experience) return null;
         return (
           <ExcuseStep
             accordionValue={accordionValue}

@@ -18,6 +18,12 @@ interface JourneyContentNavigationProps {
   activeTab: string;
   className?: string;
   completedTabIds?: string[];
+  /**
+   * Live per-tab completion that wins over the URL-based check (the details
+   * draft lags the URL until the step is left). Same as JourneyProgressSidebar's,
+   * so the top bar and the sidebar never disagree.
+   */
+  tabCompletionOverrides?: Record<string, boolean>;
   hideProfile?: boolean;
   onBack?: () => void;
   onTabChange: (tabId: string) => void;
@@ -29,6 +35,7 @@ export default function JourneyContentNavigation({
   activeTab,
   className,
   completedTabIds,
+  tabCompletionOverrides,
   hideProfile = false,
   onBack,
   onTabChange,
@@ -112,9 +119,12 @@ export default function JourneyContentNavigation({
                 const isActive = tab.id === activeTab;
                 const isClickable = index <= activeTabIndex;
                 const stepNumber = index + 1;
-                const isCompleted = completedTabIds
-                  ? completedTabIds.includes(tab.id)
-                  : isTabComplete(tab.id);
+                const isCompleted =
+                  tabCompletionOverrides && tab.id in tabCompletionOverrides
+                    ? tabCompletionOverrides[tab.id]
+                    : completedTabIds
+                      ? completedTabIds.includes(tab.id)
+                      : isTabComplete(tab.id);
 
                 return (
                   <div key={tab.id} className="flex items-center gap-1">

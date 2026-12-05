@@ -16,7 +16,7 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { hasLocale } from "@/lib/i18n/config";
 import { pathForLocale } from "@/lib/i18n/pathForLocale";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
-import { getHasExcuseStep } from "@/lib/helpers/excuse-helper";
+import { getHasExcuseStep, showsExcuseStepInJourney } from "@/lib/helpers/excuse-helper";
 import { filterContentTabsForUI, getAccordionForStep } from "@/lib/helpers/journey";
 import { isTripStartDateEligible } from "@/lib/helpers/tripCalendarDate";
 import { isCompleteTransportOrderParam } from "@/lib/helpers/transport";
@@ -223,9 +223,10 @@ function JourneyPageContent({
   const travelType = searchParams.get("travelType");
   const experience = searchParams.get("experience");
   const hasExcuseStep = getHasExcuseStep(travelType ?? "", experience ?? "");
+  // Listed before a level is picked too, so the step count doesn't change.
   const contentTabsForUI = filterContentTabsForUI(journey.contentTabs, {
     travelType,
-    hasExcuseStep,
+    hasExcuseStep: showsExcuseStepInJourney(travelType, experience),
   });
 
   return (
@@ -252,6 +253,7 @@ function JourneyPageContent({
         <JourneyContentNavigation
           activeTab={activeTab}
           onTabChange={handleTabChange}
+          tabCompletionOverrides={detailsTabCompletionOverrides}
           tabs={contentTabsForUI.map((tab) => ({ id: tab.id, label: tab.label }))}
           userBadgeLabels={journey.userBadge}
         />
