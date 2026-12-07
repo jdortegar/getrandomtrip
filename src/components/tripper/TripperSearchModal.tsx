@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "@/components/common/LocalizedLink";
 import { X } from "lucide-react";
+import { useDictionary } from "@/hooks/useDictionary";
 
 const DEBOUNCE_MS = 300;
 
@@ -71,6 +72,7 @@ export default function TripperSearchModal({
   open,
   trippers,
 }: TripperSearchModalProps) {
+  const copy = useDictionary((d) => d.trippers.searchModal);
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
 
@@ -120,7 +122,7 @@ export default function TripperSearchModal({
     >
       <div className="relative w-full max-w-xl rounded-lg border border-gray-200 bg-white shadow-2xl">
         <button
-          aria-label="Cerrar"
+          aria-label={copy.closeLabel}
           className="absolute right-4 top-4 z-20 cursor-pointer rounded-md p-1 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600"
           onClick={onClose}
           type="button"
@@ -134,18 +136,18 @@ export default function TripperSearchModal({
               className="font-barlow-condensed text-3xl font-bold uppercase text-neutral-800"
               id="tripper-search-modal-title"
             >
-              Busca tu Tripper
+              {copy.title}
             </h2>
             <p className="mt-2 text-lg font-light text-ink">
-              Encuentra el experto perfecto para tu aventura
+              {copy.description}
             </p>
           </div>
 
           <input
-            aria-label="Buscar tripper por nombre"
+            aria-label={copy.searchLabel}
             className="w-full rounded-sm border border-gray-200 px-3 py-2 text-sm text-ink placeholder:text-gray-500 focus:border-secondary focus:outline-none focus:ring-1 focus:ring-secondary"
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Escribe un nombre..."
+            placeholder={copy.searchPlaceholder}
             type="search"
             value={query}
           />
@@ -154,8 +156,8 @@ export default function TripperSearchModal({
             {matches.length === 0 ? (
               <p className="p-4 text-center text-sm text-gray-500">
                 {debouncedQuery.trim()
-                  ? "Ningún tripper coincide con la búsqueda."
-                  : "Escribe para buscar."}
+                  ? copy.noMatches
+                  : copy.typeToSearch}
               </p>
             ) : (
               <ul className="divide-y divide-gray-100">
@@ -182,7 +184,7 @@ export default function TripperSearchModal({
                           )}
                         </div>
                         <span className="shrink-0 text-sm text-secondary">
-                          Ver perfil →
+                          {copy.viewProfile}
                         </span>
                       </Link>
                     </li>

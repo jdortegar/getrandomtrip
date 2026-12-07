@@ -196,7 +196,7 @@ export default function JourneyMainContent({
   tripperSlug,
 }: JourneyMainContentProps) {
   const labels = mainContentLabels;
-  const invalidDatesCopy = useDictionary((dict) => dict.journey.checkout.errors.invalidDates);
+  const checkoutErrors = useDictionary((dict) => dict.journey.checkout.errors);
   const params = useParams();
   const router = useRouter();
   // Optimistic: a card click shows as selected at once while router.replace
@@ -324,17 +324,17 @@ export default function JourneyMainContent({
     const { originCountry, originCity } = tripPayload;
     const timeZoneInputs = getBookingTimeZoneInputs({ countryName: originCountry });
     if (!originCountry || !originCity) {
-      toast.error("Completa ciudad y país de origen para continuar.");
+      toast.error(checkoutErrors.originRequired);
       return;
     }
     if (sessionStatus === "loading") {
-      toast.info("Cargando sesión…");
+      toast.info(checkoutErrors.sessionLoading);
       return;
     }
     if (!session?.user?.email) {
       const { openAuth } = useUserStore.getState();
       openAuth("signin");
-      toast.info("Inicia sesión para continuar al checkout.");
+      toast.info(checkoutErrors.signInToCheckout);
       return;
     }
     setIsSavingAndRedirecting(true);
@@ -349,12 +349,12 @@ export default function JourneyMainContent({
         if (res.status === 401) {
           const { openAuth } = useUserStore.getState();
           openAuth("signin");
-          toast.info("Inicia sesión para continuar al checkout.");
+          toast.info(checkoutErrors.signInToCheckout);
         } else {
           toast.error(
             data.errorCode === "INVALID_TRIP_DATES"
-              ? invalidDatesCopy
-              : data.error ?? "No se pudo guardar el viaje. Intenta de nuevo.",
+              ? checkoutErrors.invalidDates
+              : data.error ?? checkoutErrors.saveTripFailed,
           );
         }
         setIsSavingAndRedirecting(false);
@@ -366,11 +366,11 @@ export default function JourneyMainContent({
       router.push(`/${locale}/checkout?tripId=${data.tripRequest.id}`);
     } catch (err) {
       console.error("Error saving trip:", err);
-      toast.error("Error de conexión. Intenta de nuevo.");
+      toast.error(checkoutErrors.connectionTryAgain);
       setIsSavingAndRedirecting(false);
     }
   }, [
-    invalidDatesCopy,
+    checkoutErrors,
     locale,
     router,
     searchParams,

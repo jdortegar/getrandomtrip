@@ -3299,6 +3299,16 @@
       "searchCardDescription": "Encuentra el experto perfecto para tu aventura.",
       "searchCardCta": "Explorar Trippers"
     },
+    "searchModal": {
+      "title": "Busca tu Tripper",
+      "description": "Encuentra el experto perfecto para tu aventura",
+      "closeLabel": "Cerrar",
+      "searchLabel": "Buscar tripper por nombre",
+      "searchPlaceholder": "Escribe un nombre...",
+      "noMatches": "Ningún tripper coincide con la búsqueda.",
+      "typeToSearch": "Escribe para buscar.",
+      "viewProfile": "Ver perfil →"
+    },
     "blogTeaser": {
       "eyebrow": "Tres pasos, cero stress",
       "heading": "Tripper's Inspiration",
@@ -4883,6 +4893,10 @@
       "errors": {
         "invalidDates": "Las fechas del viaje faltan, no son válidas o ya no están disponibles. Ve a tus viajes para revisar las fechas antes de pagar.",
         "connectionTryAgain": "Error de conexión. Intenta de nuevo.",
+        "originRequired": "Completa ciudad y país de origen para continuar.",
+        "sessionLoading": "Cargando sesión…",
+        "signInToCheckout": "Inicia sesión para continuar al checkout.",
+        "saveTripFailed": "No se pudo guardar el viaje. Intenta de nuevo.",
         "idDocumentRequired": "Ingresa tu ID o número de pasaporte.",
         "loadTripFailed": "Error al cargar el viaje",
         "loadTripsFailed": "No se pudieron cargar tus viajes",

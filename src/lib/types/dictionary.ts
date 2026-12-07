@@ -4695,6 +4695,16 @@ export interface MarketingDictionary {
       searchCardDescription: string;
       searchCardTitle: string;
     };
+    searchModal: {
+      title: string;
+      description: string;
+      closeLabel: string;
+      searchLabel: string;
+      searchPlaceholder: string;
+      noMatches: string;
+      typeToSearch: string;
+      viewProfile: string;
+    };
     blogTeaser: {
       eyebrow: string;
       heading: string;
@@ -5114,6 +5124,10 @@ export interface MarketingDictionary {
       errors: {
         invalidDates: string;
         connectionTryAgain: string;
+        originRequired: string;
+        sessionLoading: string;
+        signInToCheckout: string;
+        saveTripFailed: string;
         idDocumentRequired: string;
         loadTripFailed: string;
         loadTripsFailed: string;

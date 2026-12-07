@@ -3299,6 +3299,16 @@
       "searchCardDescription": "Find the perfect expert for your adventure.",
       "searchCardCta": "Explore Trippers"
     },
+    "searchModal": {
+      "title": "Find your Tripper",
+      "description": "Find the perfect expert for your adventure",
+      "closeLabel": "Close",
+      "searchLabel": "Search trippers by name",
+      "searchPlaceholder": "Type a name...",
+      "noMatches": "No tripper matches your search.",
+      "typeToSearch": "Type to search.",
+      "viewProfile": "View profile →"
+    },
     "blogTeaser": {
       "eyebrow": "Three steps, zero stress",
       "heading": "Tripper's Inspiration",
@@ -4876,6 +4886,10 @@
       "errors": {
         "invalidDates": "Your trip dates are missing, invalid, or no longer available. Go to your trips to review the dates before paying.",
         "connectionTryAgain": "Connection error. Please try again.",
+        "originRequired": "Add your departure city and country to continue.",
+        "sessionLoading": "Loading your session…",
+        "signInToCheckout": "Sign in to continue to checkout.",
+        "saveTripFailed": "We couldn't save your trip. Please try again.",
         "idDocumentRequired": "Please enter your ID or passport number.",
         "loadTripFailed": "Error loading trip",
         "loadTripsFailed": "Couldn't load your trips",
