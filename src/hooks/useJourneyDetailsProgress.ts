@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { DraftDetailsUrlValues } from "@/hooks/useJourneyDraftDetails";
 
 export interface JourneyDetailsProgress {
   origin: boolean;
@@ -45,4 +46,25 @@ export function useJourneyDetailsProgressCallback(
     onChangeRef.current?.({ origin, dates, transport, complete });
 
   }, [origin, dates, transport, complete]);
+}
+
+/**
+ * Reports the live details values (useJourneyDraftDetails' `liveDetails`)
+ * to a callback, re-firing only when they change. Same sibling problem as
+ * above, for JourneySummary: it reads the real URL, so without this its
+ * Origin/Dates/Transport rows stay empty while the user fills them in.
+ */
+export function useJourneyLiveDetailsCallback(
+  liveDetails: DraftDetailsUrlValues,
+  onChange: ((liveDetails: DraftDetailsUrlValues) => void) | undefined,
+): void {
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  });
+
+  const key = JSON.stringify(liveDetails);
+  useEffect(() => {
+    onChangeRef.current?.(JSON.parse(key) as DraftDetailsUrlValues);
+  }, [key]);
 }

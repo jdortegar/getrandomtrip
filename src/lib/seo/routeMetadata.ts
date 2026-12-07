@@ -9,8 +9,13 @@ export function routeMetadata(
   locale: Locale,
   dict: Pick<Dictionary, "blogPage" | "experiences" | "home" | "xsedDropsPage">,
 ): Metadata {
+  // Private pages stay out of search but still get the site description, so
+  // a shared link never previews empty if the page sets none of its own.
   if (!isIndexablePath(path))
-    return { robots: { index: false, follow: false } };
+    return {
+      description: dict.home.meta.description,
+      robots: { index: false, follow: false },
+    };
   const clean = pathWithoutLocale(path);
   // Titles come from dedicated sentence-case meta keys: the visible hero titles
   // are typed in all caps and would make the search result title shout.

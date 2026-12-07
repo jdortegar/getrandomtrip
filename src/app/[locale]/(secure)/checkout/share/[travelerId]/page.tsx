@@ -5,6 +5,9 @@ import { hasLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { loadShareCheckout } from "@/lib/payments/share-checkout.server";
 import { ShareCheckoutPageClient } from "./ShareCheckoutPageClient";
+import { staticPageMetadata } from "@/lib/seo/pageMetadata";
+
+export const generateMetadata = staticPageMetadata("shareCheckout");
 
 type Props = {
   params: Promise<{ locale?: string; travelerId?: string }>;

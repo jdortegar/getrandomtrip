@@ -2,6 +2,9 @@ import AnalyticsConsent from "@/components/tracking/AnalyticsConsent";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { routeMetadata } from "@/lib/seo/routeMetadata";
+import { privatePageSchema } from "@/lib/seo/privatePageSchema";
+import { isIndexablePath } from "@/lib/seo/urls";
+import { JsonLd } from "@/components/seo/JsonLd";
 import React, { Suspense } from "react";
 import { notFound } from "next/navigation";
 import BackToTopButton from "@/components/chrome/BackToTopButton";
@@ -52,11 +55,22 @@ export default async function LocaleLayout(props: {
     notFound();
   }
 
-  const dict = await getDictionary(locale);
+  const [dict, requestHeaders] = await Promise.all([
+    getDictionary(locale),
+    headers(),
+  ]);
   const localeTyped = locale as Locale;
+  // Public pages render their own, richer page schema; private/flow pages get
+  // a WebPage node here (the layout knows the request path, the page doesn't).
+  const pathname = requestHeaders.get("x-pathname");
+  const pageSchema =
+    pathname && !isIndexablePath(pathname)
+      ? privatePageSchema(pathname, localeTyped, dict)
+      : null;
 
   return (
     <SessionProvider>
+      {pageSchema ? <JsonLd schema={pageSchema} /> : null}
       <SetLocaleLang locale={localeTyped} />
       <SyncLocale />
       <CurrencyProvider locale={localeTyped}>

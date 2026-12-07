@@ -8,7 +8,7 @@ import { TripperUnavailableNotice } from "@/components/tripper/TripperUnavailabl
 
 const copy = {
   title: "Este perfil no está disponible",
-  description: "{name} pausó su perfil por ahora. Podés explorar otros trippers mientras tanto.",
+  description: "{name} pausó su perfil por ahora. Puedes explorar otros trippers mientras tanto.",
   ctaLabel: "Ver todos los trippers",
 };
 

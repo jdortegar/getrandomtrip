@@ -39,18 +39,25 @@ import {
 import { JsonLd } from "@/components/seo/JsonLd";
 import TravelerTypePage from "@/app/[locale]/experiences/by-type/[type]/page";
 
-async function serviceSchemaFor(type: string) {
+async function schemaFor(type: string, schemaType: string) {
   const page = (await TravelerTypePage({
     params: Promise.resolve({ locale: "es", type }),
     searchParams: Promise.resolve({ catalog: "randomtrip" }),
   })) as ReactElement<{ children: ReactNode }>;
   const jsonLd = Children.toArray(page.props.children).find(
-    (child) => isValidElement(child) && child.type === JsonLd,
+    (child) =>
+      isValidElement<{ schema?: Record<string, unknown> }>(child) &&
+      child.type === JsonLd &&
+      child.props.schema?.["@type"] === schemaType,
   ) as ReactElement<{ schema: Record<string, unknown> }> | undefined;
   return jsonLd?.props.schema;
 }
 
+const serviceSchemaFor = (type: string) => schemaFor(type, "Service");
+
 const FAKE_DICT = {
+  experiences: { meta: { title: "Experiencias | Randomtrip" } },
+  structuredData: { breadcrumbHome: "Inicio" },
   packagesByType: {
     blogEyebrow: "Blog",
     inspirationBanner: {
@@ -221,5 +228,22 @@ describe("TravelerTypePage — Service structured data", () => {
 
   it("emits no Service JSON-LD for a preview traveler type", async () => {
     expect(await serviceSchemaFor("paws")).toBeUndefined();
+  });
+
+  it("emits an ItemPage pointing at the Service, with an Experiences breadcrumb", async () => {
+    const page = await schemaFor("couple", "ItemPage");
+    expect(page).toMatchObject({
+      mainEntity: { "@id": "https://getrandomtrip.com/experiences/by-type/couple#service" },
+      url: "https://getrandomtrip.com/experiences/by-type/couple",
+    });
+    const crumbs = (page?.breadcrumb as { itemListElement: { name: string }[] })
+      .itemListElement;
+    expect(crumbs.map((crumb) => crumb.name)).toEqual(["Inicio", "Experiencias", "En Pareja"]);
+  });
+
+  it("falls back to a plain WebPage (no Service link) for a preview traveler type", async () => {
+    const page = await schemaFor("paws", "WebPage");
+    expect(page).toBeDefined();
+    expect(page).not.toHaveProperty("mainEntity");
   });
 });

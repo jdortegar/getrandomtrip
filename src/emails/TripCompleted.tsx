@@ -19,7 +19,7 @@ const copy = {
     body: (client: string) =>
       `Hola ${client}, ¡tu aventura llegó a su fin! Esperamos que cada momento haya sido memorable y que hayas disfrutado al máximo tu experiencia Randomtrip.`,
     subtext:
-      "Tu opinión nos importa mucho. ¿Qué tal si compartís tu experiencia con otros viajeros dejando una reseña?",
+      "Tu opinión nos importa mucho. ¿Qué tal si compartes tu experiencia con otros viajeros dejando una reseña?",
     cta: "Dejar una reseña",
   },
   en: {

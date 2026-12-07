@@ -263,6 +263,44 @@ it("keeps default planner levels, tripper badges, selection and ordinary card na
   expect(onSelect).not.toHaveBeenCalled();
 });
 
+it("uses compact cards only when asked (journey), keeping /experiences cards full", () => {
+  const content = getPlannerContentForType("couple", "en");
+  const onSelect = vi.fn();
+  const render = (compactCards: boolean, selectedLevel?: string) =>
+    act(() =>
+      root.render(
+        <TypePlanner
+          compact
+          compactCards={compactCards}
+          content={content}
+          onSelect={onSelect}
+          selectedLevel={selectedLevel}
+          type="couple"
+        />,
+      ),
+    );
+
+  // /experiences embed: full cards, details visible, no toggle.
+  render(false);
+  expect(cards()[0].querySelector("[aria-expanded]")).toBeNull();
+  expect(cards()[0].querySelector("dl")?.closest("[hidden]")).toBeNull();
+
+  // Journey embed: details collapsed behind a toggle that doesn't select.
+  render(true);
+  const toggle = cards()[0].querySelector<HTMLButtonElement>("[aria-expanded]")!;
+  expect(toggle.textContent).toContain(en.experienceCard.showDetails);
+  expect(cards()[0].querySelector("dl")?.closest("[hidden]")).not.toBeNull();
+  act(() => toggle.click());
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  expect(toggle.textContent).toContain(en.experienceCard.hideDetails);
+  expect(onSelect).not.toHaveBeenCalled();
+
+  // The picked card's CTA reads "Selected".
+  render(true, "essenza");
+  const buttons = cards()[0].querySelectorAll("button");
+  expect(buttons[buttons.length - 1].textContent).toBe(en.experienceCard.selected);
+});
+
 it("does not add XSED to the real journey BudgetStep", () => {
   act(() =>
     root.render(

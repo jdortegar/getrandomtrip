@@ -2,7 +2,6 @@
 
 import { isTripStartDateEligible } from "@/lib/helpers/tripCalendarDate";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
 import { trackCustomEvent } from "@/lib/helpers/tracking/gtm";
 import { trackProductSelection, useProductView } from "@/lib/hooks/useCommerceTracking";
 import { useParams, useRouter } from "next/navigation";
@@ -45,9 +44,13 @@ import {
   hasPaxSubstep,
 } from "@/lib/helpers/pax-details";
 import { useJourneyAccordion } from "@/hooks/useJourneyAccordion";
-import { useJourneyDraftDetails } from "@/hooks/useJourneyDraftDetails";
+import {
+  useJourneyDraftDetails,
+  type DraftDetailsUrlValues,
+} from "@/hooks/useJourneyDraftDetails";
 import {
   useJourneyDetailsProgressCallback,
+  useJourneyLiveDetailsCallback,
   type JourneyDetailsProgress,
 } from "@/hooks/useJourneyDetailsProgress";
 import { useJourneyDraftPreferences } from "@/hooks/useJourneyDraftPreferences";
@@ -93,12 +96,13 @@ interface JourneyMainContentLabels {
   travelTypeLabel: string;
   travelTypePlaceholder: string;
   viewCheckout: string;
+  /** Last-step button label for guests: it opens sign-in, not payment. */
+  viewCheckoutGuest?: string;
   viewSummary?: string;
 }
 
 interface JourneyMainContentProps {
   activeTab: string;
-  mobileActionBarSlot?: HTMLElement | null;
   /** Localized addon copy keyed by addon id (journey.addons). */
   addonLabels?: Record<
     string,
@@ -155,6 +159,8 @@ interface JourneyMainContentProps {
    * relays this into the sidebar's completion-override props instead.
    */
   onDetailsProgressChange?: (progress: JourneyDetailsProgress) => void;
+  /** Fires when the live Origin/Dates/Transport values change; relayed to JourneySummary. */
+  onLiveDetailsChange?: (liveDetails: DraftDetailsUrlValues) => void;
   onOpenSection?: (sectionId: string) => void;
   onTabChange?: (tabId: string) => void;
   openSectionId?: string;
@@ -180,8 +186,8 @@ export default function JourneyMainContent({
   localizedRefineOptions,
   localizedTravelerTypes,
   mainContentLabels,
-  mobileActionBarSlot,
   onDetailsProgressChange,
+  onLiveDetailsChange,
   onOpenSection,
   onTabChange,
   openSectionId,
@@ -190,7 +196,7 @@ export default function JourneyMainContent({
   tripperSlug,
 }: JourneyMainContentProps) {
   const labels = mainContentLabels;
-  const invalidDatesCopy = useDictionary((dict) => dict.journey.checkout.errors.invalidDates);
+  const checkoutErrors = useDictionary((dict) => dict.journey.checkout.errors);
   const params = useParams();
   const router = useRouter();
   // Optimistic: a card click shows as selected at once while router.replace
@@ -199,9 +205,6 @@ export default function JourneyMainContent({
   const locale = (params?.locale as string) ?? "es";
   const { data: session, status: sessionStatus } = useSession();
   const [isSavingAndRedirecting, setIsSavingAndRedirecting] = useState(false);
-  // Mobile puts the action bar after JourneySummary (a DOM sibling this
-  // component can't reach by nesting), so it's portaled into a target slot
-  // JourneyPageClient renders there; the in-flow copy below stays desktop-only.
   const { filters, setPartial } = useStore();
 
   const url = useJourneySearchParams(searchParams);
@@ -299,6 +302,7 @@ export default function JourneyMainContent({
     },
     onDetailsProgressChange,
   );
+  useJourneyLiveDetailsCallback(draftDetails.liveDetails, onLiveDetailsChange);
 
   const scrollToJourneyBar = () => {
     requestAnimationFrame(() => {
@@ -320,17 +324,17 @@ export default function JourneyMainContent({
     const { originCountry, originCity } = tripPayload;
     const timeZoneInputs = getBookingTimeZoneInputs({ countryName: originCountry });
     if (!originCountry || !originCity) {
-      toast.error("Completá ciudad y país de origen para continuar.");
+      toast.error(checkoutErrors.originRequired);
       return;
     }
     if (sessionStatus === "loading") {
-      toast.info("Cargando sesión…");
+      toast.info(checkoutErrors.sessionLoading);
       return;
     }
     if (!session?.user?.email) {
       const { openAuth } = useUserStore.getState();
       openAuth("signin");
-      toast.info("Iniciá sesión para continuar al checkout.");
+      toast.info(checkoutErrors.signInToCheckout);
       return;
     }
     setIsSavingAndRedirecting(true);
@@ -345,12 +349,12 @@ export default function JourneyMainContent({
         if (res.status === 401) {
           const { openAuth } = useUserStore.getState();
           openAuth("signin");
-          toast.info("Iniciá sesión para continuar al checkout.");
+          toast.info(checkoutErrors.signInToCheckout);
         } else {
           toast.error(
             data.errorCode === "INVALID_TRIP_DATES"
-              ? invalidDatesCopy
-              : data.error ?? "No se pudo guardar el viaje. Intentá de nuevo.",
+              ? checkoutErrors.invalidDates
+              : data.error ?? checkoutErrors.saveTripFailed,
           );
         }
         setIsSavingAndRedirecting(false);
@@ -362,11 +366,11 @@ export default function JourneyMainContent({
       router.push(`/${locale}/checkout?tripId=${data.tripRequest.id}`);
     } catch (err) {
       console.error("Error saving trip:", err);
-      toast.error("Error de conexión. Intentá de nuevo.");
+      toast.error(checkoutErrors.connectionTryAgain);
       setIsSavingAndRedirecting(false);
     }
   }, [
-    invalidDatesCopy,
+    checkoutErrors,
     locale,
     router,
     searchParams,
@@ -690,7 +694,9 @@ export default function JourneyMainContent({
         );
       }
       case "excuse":
-        if (!hasExcuseStep) return null;
+        // Before a level is picked the step is listed and ExcuseStep asks to
+        // finish step 1; once a level without excuses is picked it's gone.
+        if (!hasExcuseStep && url.experience) return null;
         return (
           <ExcuseStep
             accordionValue={accordionValue}
@@ -830,7 +836,11 @@ export default function JourneyMainContent({
       clearAll: labels.clearAll,
       next: labels.next,
       processingCheckout: labels.processingCheckout,
-      viewCheckout: labels.viewCheckout,
+      // Guests get the sign-in dialog from this button, not payment.
+      viewCheckout:
+        !session?.user?.email && labels.viewCheckoutGuest
+          ? labels.viewCheckoutGuest
+          : labels.viewCheckout,
     },
     onBack: previousTab ? handleBack : undefined,
     onClearAll: handleClearAll,
@@ -844,9 +854,7 @@ export default function JourneyMainContent({
       <div className="flex-1" id="journey-actions">
         {renderContent()}
       </div>
-      <JourneyActionBar {...actionBarProps} className="hidden lg:flex" />
-      {mobileActionBarSlot &&
-        createPortal(<JourneyActionBar {...actionBarProps} />, mobileActionBarSlot)}
+      <JourneyActionBar {...actionBarProps} />
     </div>
   );
 }

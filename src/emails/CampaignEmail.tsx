@@ -28,7 +28,7 @@ const copy = {
   es: {
     promoLabel: "Tu código",
     validUntil: (date: string) => `Válido hasta el ${date}`,
-    footer: "Recibís este email porque te sumaste a la lista de Randomtrip.",
+    footer: "Recibes este email porque te sumaste a la lista de Randomtrip.",
     unsubscribe: "Darme de baja",
   },
   en: {

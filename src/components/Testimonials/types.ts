@@ -13,3 +13,6 @@ export interface TestimonialsContent {
   title?: string;
   viewFullReviewLabel?: string;
 }
+
+/** `xsed` swaps the Ochre accents for the XSED sub-brand's Canyon Clay. */
+export type TestimonialsVariant = "default" | "xsed";

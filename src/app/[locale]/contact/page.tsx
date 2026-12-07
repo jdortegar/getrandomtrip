@@ -4,6 +4,8 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { hasLocale } from "@/lib/i18n/config";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo/og";
 import HeaderHero from "@/components/journey/HeaderHero";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildWebPageSchema, schemaPageName } from "@/lib/seo/schemas";
 
 type LocaleParams = { params: Promise<{ locale?: string | string[] }> };
 
@@ -34,6 +36,17 @@ export default async function ContactPage(props: LocaleParams) {
 
   return (
     <>
+      <JsonLd
+        schema={buildWebPageSchema({
+          breadcrumbs: [{ name: dict.nav.labelContact, path: "/contact" }],
+          description: c.meta.description,
+          homeLabel: dict.structuredData.breadcrumbHome,
+          locale: hasLocale(locale) ? locale : "es",
+          name: schemaPageName(c.meta.title),
+          path: "/contact",
+          type: "ContactPage",
+        })}
+      />
       <HeaderHero
         className="h-[28vh]!"
         description={c.hero.description}

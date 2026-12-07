@@ -107,7 +107,7 @@ export default function NewsletterGoLive({
         />
       </Head>
       <Preview>
-        Tu próxima aventura te espera — diseñada especialmente para vos.
+        Tu próxima aventura te espera — diseñada especialmente para ti.
       </Preview>
       <Body id="body" style={body}>
         <Container style={container}>

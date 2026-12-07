@@ -12,13 +12,13 @@ interface PasswordResetProps {
 
 const copy = {
   es: {
-    preview: "Restablecé tu contraseña de Randomtrip.",
+    preview: "Restablece tu contraseña de Randomtrip.",
     eyebrow: "Tu cuenta",
-    heading: "Restablecé tu contraseña",
+    heading: "Restablece tu contraseña",
     body: (name: string) =>
       `Hola ${name}, recibimos una solicitud para restablecer tu contraseña.`,
     subtext:
-      "Este enlace vence en 1 hora y solo puede usarse una vez. Si vos no lo solicitaste, podés ignorar este email.",
+      "Este enlace vence en 1 hora y solo puede usarse una vez. Si no lo solicitaste, puedes ignorar este email.",
     cta: "Restablecer contraseña",
   },
   en: {
@@ -34,7 +34,7 @@ const copy = {
 };
 
 export const subjects = {
-  es: "Restablecé tu contraseña de Randomtrip",
+  es: "Restablece tu contraseña de Randomtrip",
   en: "Reset your Randomtrip password",
 };
 

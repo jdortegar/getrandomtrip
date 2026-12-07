@@ -223,13 +223,48 @@ describe("JourneyProgressSidebar — accessible completion", () => {
     (action) => {
       mockSearch = "";
       const onStepClick = vi.fn();
-      const { container } = renderSidebar({ onStepClick });
+      // Every step before Preferences is complete, so it's reachable.
+      const { container } = renderSidebar({
+        onStepClick,
+        tabCompletionOverrides: { details: true, excuse: true },
+      });
       activate(row(container, "Preferences"), action);
       activate(row(container, "Dates"), action);
       expect(onStepClick.mock.calls).toEqual([
         ["preferences"],
         ["details", "dates"],
       ]);
+    },
+  );
+
+  it.each(["click", "Enter", " "])(
+    "locks a later step past an unfinished one via %j (same rule as the top step bar)",
+    (action) => {
+      mockSearch = "";
+      const onStepClick = vi.fn();
+      const { container } = renderSidebar({
+        lockUnreachableSteps: true,
+        onStepClick,
+      });
+      const preferences = row(container, "Preferences");
+      expect(preferences.getAttribute("aria-disabled")).toBe("true");
+      expect(preferences.tabIndex).toBe(-1);
+      activate(preferences, action);
+      expect(onStepClick).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["click", "Enter", " "])(
+    "lets editors open any step via %j when locking is off",
+    (action) => {
+      mockSearch = "";
+      const onStepClick = vi.fn();
+      const { container } = renderSidebar({ onStepClick });
+      const preferences = row(container, "Preferences");
+      expect(preferences.getAttribute("aria-disabled")).toBeNull();
+      expect(preferences.tabIndex).toBe(0);
+      activate(preferences, action);
+      expect(onStepClick).toHaveBeenCalledWith("preferences");
     },
   );
 

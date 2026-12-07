@@ -1,3 +1,5 @@
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildWebPageSchema, schemaPageName } from "@/lib/seo/schemas";
 import type { Metadata } from "next";
 import { LegalDocumentPage } from "@/components/layout/LegalDocumentPage";
 import { hasLocale, type Locale } from "@/lib/i18n/config";
@@ -32,5 +34,20 @@ export default async function RefundPage(props: LocaleParams) {
   const params = await props.params;
   const locale = resolveLocale(params?.locale);
   const dict = await getDictionary(locale);
-  return <LegalDocumentPage document={dict.legalRefund} locale={locale} />;
+  const name = schemaPageName(dict.legalRefund.meta.title);
+  return (
+    <>
+      <JsonLd
+        schema={buildWebPageSchema({
+          breadcrumbs: [{ name, path: "/refund" }],
+          description: dict.legalRefund.meta.description,
+          homeLabel: dict.structuredData.breadcrumbHome,
+          locale,
+          name,
+          path: "/refund",
+        })}
+      />
+      <LegalDocumentPage document={dict.legalRefund} locale={locale} />
+    </>
+  );
 }

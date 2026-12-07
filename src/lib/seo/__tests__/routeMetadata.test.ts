@@ -39,6 +39,7 @@ describe("route metadata policy", () => {
   });
   it("keeps private pages out of search", () => {
     expect(routeMetadata("/en/invite/token", "en", en)).toEqual({
+      description: en.home.meta.description,
       robots: { index: false, follow: false },
     });
   });

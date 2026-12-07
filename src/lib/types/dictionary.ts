@@ -527,6 +527,11 @@ export interface DesignSystemDict {
     blogTitle: string;
     dropLabel: string;
     dropTitle: string;
+    testimonial: string;
+    testimonialQuote: string;
+    testimonialAuthor: string;
+    testimonialCountry: string;
+    testimonialLink: string;
     featureDuration: string;
     featureDurationValue: string;
   };
@@ -1131,6 +1136,7 @@ export interface TripperDashboardDict {
     notifications: { title: string; description: string };
     newDrop: { title: string; description: string };
     profile: { title: string; description: string };
+    settings: { title: string; description: string };
   };
   stats: {
     totalBookings: string;
@@ -1987,10 +1993,14 @@ export type XsedNotifyFormCopy = Pick<
 >;
 
 export interface ExperienceCardDict {
+  /** Compact card: collapses the details list. */
+  hideDetails: string;
   /** Price footnote fallback when the level has none. */
   perPerson: string;
-  /** Accessible label of the selected-state check. */
+  /** Accessible label of the selected-state check; also the compact card's CTA once selected. */
   selected: string;
+  /** Compact card: opens the collapsed details list. */
+  showDetails: string;
 }
 
 export interface XsedLevelCardDict {
@@ -2122,9 +2132,11 @@ export interface AdminDashboardDict {
     experiencesDetail: { description: string; title: string };
     home: { description: string; title: string };
     notifications: { description: string; title: string };
+    packages: { description: string; title: string };
     payments: { description: string; title: string };
     reviews: { description: string; title: string };
     settings: { description: string; title: string };
+    socialApprovals: { description: string; title: string };
     tripRequests: { description: string; title: string };
     xsedNew: { description: string; title: string };
   };
@@ -4155,7 +4167,24 @@ export interface TripperPublicProfileDict {
   };
 }
 
+/** Title + description for a page's `<title>`, meta description and share previews. */
+export interface PageMetaCopy {
+  description: string;
+  title: string;
+}
+
+/** Pages whose metadata comes from `dict.pageMeta` via `staticPageMetadata`. */
+export type PageMetaKey =
+  "login" | "resetPassword" | "verifyEmail" | "accessInvite" | "travelerInvite" | "review" | "unsubscribe" | "xsedBook" | "checkout" | "shareCheckout" | "tripDestination" | "blogPreview" | "account" | "brandBook" | "uiComponents" | "sentryExample";
+
+/** Copy used only inside JSON-LD structured data. */
+export interface StructuredDataDict {
+  breadcrumbHome: string;
+}
+
 export interface MarketingDictionary {
+  pageMeta: Record<PageMetaKey, PageMetaCopy>;
+  structuredData: StructuredDataDict;
   socialImport: import("./SocialImportCopy").SocialImportCopy;
   tripTransport: {
     ownCar: string;
@@ -4666,6 +4695,16 @@ export interface MarketingDictionary {
       searchCardDescription: string;
       searchCardTitle: string;
     };
+    searchModal: {
+      title: string;
+      description: string;
+      closeLabel: string;
+      searchLabel: string;
+      searchPlaceholder: string;
+      noMatches: string;
+      typeToSearch: string;
+      viewProfile: string;
+    };
     blogTeaser: {
       eyebrow: string;
       heading: string;
@@ -4688,6 +4727,13 @@ export interface MarketingDictionary {
       /** Contains a literal "{name}" placeholder interpolated at render time. */
       description: string;
       title: string;
+    };
+    blogSection: {
+      /** Contains `{name}`. */
+      title: string;
+      subtitle: string;
+      viewAllTitle: string;
+      viewAllSubtitle: string;
     };
     /**
      * `TripperTravelerTypesSection` copy (review finding #2) — the section
@@ -4826,6 +4872,8 @@ export interface MarketingDictionary {
       travelTypeLabel: string;
       travelTypePlaceholder: string;
       viewCheckout: string;
+      /** Last-step button label for guests: it opens sign-in, not payment. */
+      viewCheckoutGuest: string;
       viewSummary?: string;
     };
     detailsStep?: {
@@ -4833,6 +4881,8 @@ export interface MarketingDictionary {
       cityPlaceholder: string;
       countryLabel: string;
       countryPlaceholder: string;
+      /** Hint under an origin field holding text that wasn't picked from the suggestions. */
+      originPickFromList: string;
       datesLabel: string;
       datesPlaceholder: string;
       datesPicker?: {
@@ -5074,6 +5124,10 @@ export interface MarketingDictionary {
       errors: {
         invalidDates: string;
         connectionTryAgain: string;
+        originRequired: string;
+        sessionLoading: string;
+        signInToCheckout: string;
+        saveTripFailed: string;
         idDocumentRequired: string;
         loadTripFailed: string;
         loadTripsFailed: string;
@@ -5133,7 +5187,6 @@ export interface MarketingDictionary {
       volverButton: string;
     };
     userBadge: {
-      guest: string;
       levelLabel: string;
       levels: {
         adventurer: string;
@@ -5155,6 +5208,8 @@ export interface MarketingDictionary {
     meta: {
       description: string;
       title: string;
+      /** Share title when `?travelType=` is known; `{type}` is the localized type label. */
+      typeTitle: string;
     };
   };
   confirmation: {

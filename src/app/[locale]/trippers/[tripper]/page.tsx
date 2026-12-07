@@ -26,7 +26,12 @@ import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { pathForLocale } from "@/lib/i18n/pathForLocale";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { toMetaDescription } from "@/lib/seo/metaDescription";
-import { buildPersonSchema } from "@/lib/seo/schemas";
+import {
+  asNestedSchema,
+  buildPersonSchema,
+  buildWebPageSchema,
+  schemaPageName,
+} from "@/lib/seo/schemas";
 
 // 👇 Modal de video (client component)
 import TripperIntroVideoGate from "@/components/tripper/TripperIntroVideoGate";
@@ -127,16 +132,30 @@ export default async function Page(props: {
   return (
     <main className="bg-white text-slate-900">
       <JsonLd
-        schema={buildPersonSchema(
-          {
-            avatarUrl: tripperData.avatarUrl,
-            bio: tripperData.bio,
-            heroImage: tripperData.heroImage,
-            name: tripperData.name,
-            slug: tripperData.tripperSlug,
-          },
+        schema={buildWebPageSchema({
+          breadcrumbs: [
+            { name: schemaPageName(dict.trippers.meta.title), path: "/trippers" },
+            { name: tripperData.name, path: `/trippers/${tripperData.tripperSlug}` },
+          ],
+          description: tripperData.bio ?? undefined,
+          homeLabel: dict.structuredData.breadcrumbHome,
           locale,
-        )}
+          mainEntity: asNestedSchema(
+            buildPersonSchema(
+              {
+                avatarUrl: tripperData.avatarUrl,
+                bio: tripperData.bio,
+                heroImage: tripperData.heroImage,
+                name: tripperData.name,
+                slug: tripperData.tripperSlug,
+              },
+              locale,
+            ),
+          ),
+          name: tripperData.name,
+          path: `/trippers/${tripperData.tripperSlug}`,
+          type: "ProfilePage",
+        })}
       />
       <TripperHero tripper={tripperData} />
 
@@ -180,24 +199,21 @@ export default async function Page(props: {
         <Blog
           id="tripper-blog"
           posts={publishedBlogs}
-          subtitle="Notas, guías y momentos que inspiran de este tripper."
-          title={`Inspiración de ${tripperData.name}`}
+          subtitle={dict.trippers.blogSection.subtitle}
+          title={dict.trippers.blogSection.title.replace("{name}", tripperData.name)}
           viewAll={{
             href: pathForLocale(
               locale,
               `/blog?tripperId=${tripperData.id}&tripper=${encodeURIComponent(tripperData.name)}`,
             ),
-            subtitle: "Explora más contenido",
-            title: "Ver Todo",
+            subtitle: dict.trippers.blogSection.viewAllSubtitle,
+            title: dict.trippers.blogSection.viewAllTitle,
           }}
         />
       )}
       <Testimonials
         testimonials={await getAllTestimonialsForTripper(tripperData, locale)}
-        title={`Lo que dicen sobre ${tripperData.name}`}
-        subtitle={`Lo que dicen sobre ${tripperData.name}`}
-        eyebrow={`Lo que dicen sobre ${tripperData.name}`}
-        viewFullReviewLabel={`Lo que dicen sobre ${tripperData.name}`}
+        title={dict.blogPage.detail.testimonials.replace("{name}", tripperData.name)}
       />
     </main>
   );

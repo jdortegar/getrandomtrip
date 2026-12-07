@@ -1,4 +1,11 @@
 import { Suspense } from "react";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  buildItemListSchema,
+  buildWebPageSchema,
+  schemaPageName,
+} from "@/lib/seo/schemas";
+import { canonicalUrl } from "@/lib/seo/urls";
 import { BlogIndex } from "@/components/blog/BlogIndex";
 import LoadingSpinner from "@/components/layout/LoadingSpinner";
 import en from "@/dictionaries/en.json";
@@ -37,9 +44,31 @@ export default async function BlogPage(props: {
     }
   }
 
+  const name = schemaPageName(dict.blogPage.meta.title);
   return (
-    <Suspense fallback={<LoadingSpinner />}>
-      <BlogIndex copy={dict.blogPage} initial={initial} locale={locale} />
-    </Suspense>
+    <>
+      <JsonLd
+        schema={buildWebPageSchema({
+          breadcrumbs: [{ name, path: "/blog" }],
+          description: dict.blogPage.heroDescription,
+          homeLabel: dict.structuredData.breadcrumbHome,
+          locale,
+          mainEntity: initial
+            ? buildItemListSchema(
+                initial.blogs.map((post) => ({
+                  name: post.title,
+                  url: canonicalUrl(locale, `/blog/${post.slug}`),
+                })),
+              )
+            : undefined,
+          name,
+          path: "/blog",
+          type: "CollectionPage",
+        })}
+      />
+      <Suspense fallback={<LoadingSpinner />}>
+        <BlogIndex copy={dict.blogPage} initial={initial} locale={locale} />
+      </Suspense>
+    </>
   );
 }

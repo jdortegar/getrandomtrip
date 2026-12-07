@@ -123,7 +123,7 @@
       "cards": {
         "nav": "Cards",
         "title": "Surfaces with a job",
-        "description": "Experience, tripper, traveler type, blog, and drop cards. Use the real component; do not restyle a copy."
+        "description": "Experience, tripper, traveler type, blog, drop, and testimonial cards. Use the real component; do not restyle a copy."
       },
       "journey": {
         "nav": "Journey",
@@ -844,6 +844,11 @@
       "blogTitle": "Lunch that lasted until dusk",
       "dropLabel": "Nº1",
       "dropTitle": "A table by the water",
+      "testimonial": "Testimonial card",
+      "testimonialQuote": "I would never have picked that town in a thousand years. Now it is the first thing I tell everyone about.",
+      "testimonialAuthor": "Lucía M.",
+      "testimonialCountry": "Argentina",
+      "testimonialLink": "View full review",
       "featureDuration": "Duration",
       "featureDurationValue": "4 nights"
     },
@@ -862,7 +867,7 @@
       "excuse": "Excuse card",
       "excuseTitle": "A long lunch by the water",
       "excuseDescription": "You needed a reason. This one will do.",
-      "excuseCta": "Choose and continue",
+      "excuseCta": "Choose",
       "section": "Section card",
       "sectionTitle": "Preferences",
       "sectionDescription": "Filters and add-ons live in this panel.",
@@ -1485,6 +1490,14 @@
       "emailCampaigns": "Email campaigns"
     },
     "pageHeadings": {
+      "packages": {
+        "title": "Packages",
+        "description": "The platform's travel packages."
+      },
+      "socialApprovals": {
+        "title": "Social posts",
+        "description": "Review the Instagram queue before anything goes live."
+      },
       "blog": {
         "title": "Blog",
         "description": "Moderate posts submitted by trippers."
@@ -2713,8 +2726,10 @@
     "loadMore": "Load more"
   },
   "experienceCard": {
+    "hideDetails": "Hide details",
     "perPerson": "per person",
-    "selected": "Selected"
+    "selected": "Selected",
+    "showDetails": "See what's included"
   },
   "xsedLevelCard": {
     "badge": "Sunday Glitch",
@@ -3284,6 +3299,16 @@
       "searchCardDescription": "Find the perfect expert for your adventure.",
       "searchCardCta": "Explore Trippers"
     },
+    "searchModal": {
+      "title": "Find your Tripper",
+      "description": "Find the perfect expert for your adventure",
+      "closeLabel": "Close",
+      "searchLabel": "Search trippers by name",
+      "searchPlaceholder": "Type a name...",
+      "noMatches": "No tripper matches your search.",
+      "typeToSearch": "Type to search.",
+      "viewProfile": "View profile →"
+    },
     "blogTeaser": {
       "eyebrow": "Three steps, zero stress",
       "heading": "Tripper's Inspiration",
@@ -3303,6 +3328,12 @@
       "title": "This profile isn't available",
       "description": "{name} has paused their profile for now. You can explore other trippers in the meantime.",
       "ctaLabel": "See all trippers"
+    },
+    "blogSection": {
+      "title": "Inspiration from {name}",
+      "subtitle": "Notes, guides, and moments from this tripper's road.",
+      "viewAllTitle": "View all",
+      "viewAllSubtitle": "Explore more stories"
     },
     "travelerTypesSection": {
       "eyebrow": "Traveler types",
@@ -3481,7 +3512,7 @@
       "customTripNoExcuseMessage": "Your trip is custom-designed with your advisor. Continue to the next steps to enter origin, dates and preferences.",
       "excuseLabel": "Excuses",
       "excusePlaceholder": "Choose your excuse",
-      "excuseCardCta": "Choose and continue",
+      "excuseCardCta": "Choose",
       "excuseStepDescription": "Every getaway has its \"just because\"… which ones are yours?",
       "experienceLabel": "Experience",
       "experiencePlaceholder": "What I want from my trip",
@@ -3502,13 +3533,15 @@
       "photoCreditUnsplash": "Photos: Unsplash",
       "travelTypeLabel": "Travel type",
       "travelTypePlaceholder": "Choose your experience",
-      "viewCheckout": "Checkout"
+      "viewCheckout": "Checkout",
+      "viewCheckoutGuest": "Continue"
     },
     "detailsStep": {
       "cityLabel": "Departure city",
       "cityPlaceholder": "Type departure city",
       "countryLabel": "Departure country",
       "countryPlaceholder": "Type departure country",
+      "originPickFromList": "Pick one from the list.",
       "datesLabel": "Dates",
       "datesPlaceholder": "Choose number of days and start date",
       "datesPicker": {
@@ -3873,7 +3906,7 @@
         "climateLabel": "Preferred climate",
         "departPrefLabel": "Preferred departure times (optional)",
         "importantNote1": "Transport is required and does not add cost.",
-        "importantNote2": "Freemium: the first optional filter is free.",
+        "importantNote2": "Your first optional filter is free.",
         "importantNote3": "2-3 filters: USD 18 each.",
         "importantNote4": "4+ filters: USD 25 each.",
         "importantTitle": "IMPORTANT",
@@ -4772,7 +4805,7 @@
       "filtersSection": "Filters",
       "filtersSectionCount": "Filters ({count})",
       "importantNote1": "Transport is required and does not add cost.",
-      "importantNote2": "Freemium: the first optional filter is free.",
+      "importantNote2": "Your first optional filter is free.",
       "importantNote3": "2-3 filters: USD 18 each.",
       "importantNote4": "4+ filters: USD 25 each.",
       "importantTitle": "IMPORTANT",
@@ -4853,6 +4886,10 @@
       "errors": {
         "invalidDates": "Your trip dates are missing, invalid, or no longer available. Go to your trips to review the dates before paying.",
         "connectionTryAgain": "Connection error. Please try again.",
+        "originRequired": "Add your departure city and country to continue.",
+        "sessionLoading": "Loading your session…",
+        "signInToCheckout": "Sign in to continue to checkout.",
+        "saveTripFailed": "We couldn't save your trip. Please try again.",
         "idDocumentRequired": "Please enter your ID or passport number.",
         "loadTripFailed": "Error loading trip",
         "loadTripsFailed": "Couldn't load your trips",
@@ -4866,6 +4903,7 @@
         "promo": {
           "expired": "This promo code has expired.",
           "max_redemptions_reached": "This promo code has reached its usage limit.",
+          "country_not_allowed": "This promo code isn't valid for your trip's departure country.",
           "already_used": "You've already used this promo code.",
           "first_time_only": "This promo code is only valid on your first purchase.",
           "minimum_amount": "Your trip doesn't reach this promo code's minimum amount."
@@ -4919,7 +4957,6 @@
       "contactCountryPlaceholder": "Select a country"
     },
     "userBadge": {
-      "guest": "Guest profile",
       "levelLabel": "Randomtripper Level",
       "levels": {
         "adventurer": "Adventurer",
@@ -4938,6 +4975,7 @@
     "userNamePlaceholder": "User name",
     "meta": {
       "title": "Plan your trip | Randomtrip",
+      "typeTitle": "{type} · Plan your trip | Randomtrip",
       "description": "Set up your surprise travel experience and let our trippers do the rest."
     }
   },
@@ -6206,6 +6244,10 @@
     },
     "roleToast": "You're viewing this as a Tripper.",
     "pageHeadings": {
+      "settings": {
+        "title": "Settings",
+        "description": "Your account, preferences and Tripper numbers."
+      },
       "dashboard": {
         "title": "Tripper OS",
         "description": "Manage your travel packages and clients"
@@ -8354,6 +8396,75 @@
     "mobileCta": {
       "cta": "Start your trip",
       "text": "A route seen through {{name}}'s eyes."
+    }
+  },
+  "structuredData": {
+    "breadcrumbHome": "Home"
+  },
+  "pageMeta": {
+    "login": {
+      "title": "Sign in | Randomtrip",
+      "description": "Sign in and pick up where your next trip left off."
+    },
+    "resetPassword": {
+      "title": "Reset your password | Randomtrip",
+      "description": "Create a new password and get back to your account."
+    },
+    "verifyEmail": {
+      "title": "Verify your email | Randomtrip",
+      "description": "Confirm your email to activate your account."
+    },
+    "accessInvite": {
+      "title": "Your Randomtrip invite | Randomtrip",
+      "description": "You've been invited to join Randomtrip. Activate your access."
+    },
+    "travelerInvite": {
+      "title": "You're invited on a trip | Randomtrip",
+      "description": "Someone saved you a seat. Add your details and join the trip."
+    },
+    "review": {
+      "title": "Tell us about your trip | Randomtrip",
+      "description": "How did it go? Your story helps make the next trip even better."
+    },
+    "unsubscribe": {
+      "title": "Unsubscribe | Randomtrip",
+      "description": "Stop receiving our emails in one click."
+    },
+    "xsedBook": {
+      "title": "Book your XSED | Randomtrip",
+      "description": "One night, one dinner, one local experience close to home. Save your spot."
+    },
+    "checkout": {
+      "title": "Confirm your trip | Randomtrip",
+      "description": "Review the details and confirm your next trip."
+    },
+    "shareCheckout": {
+      "title": "Pay your share of the trip | Randomtrip",
+      "description": "Your seat on the trip is waiting. Pay your share and you're set."
+    },
+    "tripDestination": {
+      "title": "Your destination | Randomtrip",
+      "description": "Your destination, guide and itinerary, all in one place."
+    },
+    "blogPreview": {
+      "title": "Article preview | Randomtrip",
+      "description": "This is how your article will look once it's published."
+    },
+    "account": {
+      "title": "My account | Randomtrip",
+      "description": "Your trips, payments and preferences in one place."
+    },
+    "brandBook": {
+      "title": "Brand Book | Randomtrip",
+      "description": "Randomtrip's colors, type, voice and photography."
+    },
+    "uiComponents": {
+      "title": "UI components | Randomtrip",
+      "description": "Randomtrip's interface component kit."
+    },
+    "sentryExample": {
+      "title": "Sentry test | Randomtrip",
+      "description": "Internal page for testing error reporting."
     }
   }
 }

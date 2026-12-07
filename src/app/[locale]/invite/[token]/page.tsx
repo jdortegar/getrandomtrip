@@ -11,6 +11,9 @@ import Navbar from "@/components/Navbar";
 import TravelerInviteClient, {
   type TravelerInviteResolution,
 } from "@/components/travelers/TravelerInviteClient";
+import { staticPageMetadata } from "@/lib/seo/pageMetadata";
+
+export const generateMetadata = staticPageMetadata("travelerInvite");
 
 type Props = {
   params: Promise<{ locale?: string | string[]; token?: string | string[] }>;

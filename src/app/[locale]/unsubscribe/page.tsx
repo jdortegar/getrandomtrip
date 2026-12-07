@@ -1,11 +1,10 @@
-import type { Metadata } from "next";
-
 import { UnsubscribeClient } from "@/components/app/email-campaigns/UnsubscribeClient";
 import { hasLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { staticPageMetadata } from "@/lib/seo/pageMetadata";
 
-/** Token-bearing URLs must never be indexed. */
-export const metadata: Metadata = { robots: { index: false, follow: false } };
+/** Token-bearing URLs must never be indexed (staticPageMetadata is noindex). */
+export const generateMetadata = staticPageMetadata("unsubscribe");
 
 type Props = {
   params: Promise<{ locale?: string }>;

@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 import { SentryExamplePageClient } from "@/components/app/sentry/SentryExamplePageClient";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { staticPageMetadata } from "@/lib/seo/pageMetadata";
 
 export const dynamic = "force-dynamic";
-export const metadata = { robots: { index: false, follow: false } };
+export const generateMetadata = staticPageMetadata("sentryExample");
 
 export default async function SentryExamplePage({
   params,

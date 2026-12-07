@@ -60,6 +60,7 @@ export interface TripDetailRowsTrip {
   arrivePref?: string | null;
   maxTravelTime?: string | null;
   climate?: string | null;
+  accommodationType?: string | null;
   avoidDestinations?: string[];
   addons?: Array<{ id: string; qty: number }> | null;
 }

@@ -8,7 +8,11 @@ import TypePlanner from "@/components/by-type/TypePlanner";
 import { XsedLevelCard } from "@/components/app/xsed/XsedLevelCard";
 import InspirationBanner from "@/components/InspirationBanner";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { buildTravelerTypeServiceSchema } from "@/lib/seo/schemas";
+import {
+  buildTravelerTypeServiceSchema,
+  buildWebPageSchema,
+  schemaPageName,
+} from "@/lib/seo/schemas";
 import {
   getTravelerType,
   getAllTravelerTypePaths,
@@ -124,6 +128,21 @@ export default async function TravelerTypePage(props: {
 
   return (
     <main className="relative">
+      <JsonLd
+        schema={buildWebPageSchema({
+          breadcrumbs: [
+            { name: schemaPageName(dict.experiences.meta.title), path: "/experiences" },
+            { name: typeData.meta.label, path: `/experiences/by-type/${typeData.meta.slug}` },
+          ],
+          description: typeData.content.hero.subtitle,
+          homeLabel: dict.structuredData.breadcrumbHome,
+          locale,
+          mainEntity: serviceSchema ? { "@id": serviceSchema["@id"] } : undefined,
+          name: schemaPageName(typeData.meta.pageTitle),
+          path: `/experiences/by-type/${typeData.meta.slug}`,
+          type: serviceSchema ? "ItemPage" : "WebPage",
+        })}
+      />
       {serviceSchema ? <JsonLd schema={serviceSchema} /> : null}
       <Hero
         content={typeData.content.hero}

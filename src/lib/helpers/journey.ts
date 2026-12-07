@@ -547,6 +547,21 @@ export function filterContentTabsForUI<T extends ContentTab>(
 }
 
 /**
+ * Whether a journey step can be opened from the progress indicators (top
+ * step bar and sidebar, which must behave the same): the current step, any
+ * earlier one, or a later one whose previous steps are all complete. So a
+ * traveler who goes back can jump forward again to what they already filled
+ * in, but can't skip past an unfinished step.
+ */
+export function isJourneyStepReachable(
+  index: number,
+  activeIndex: number,
+  completed: readonly boolean[],
+): boolean {
+  return index <= activeIndex || completed.slice(0, index).every(Boolean);
+}
+
+/**
  * Resolves which accordion section should be open for a given tab/substep
  * click. When substepId is a real substep of this tab, it wins outright.
  * Otherwise (e.g. clicking the tab itself, or advancing via Next/Back)

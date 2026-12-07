@@ -19,7 +19,7 @@ const copy = {
     body: (adminName: string, tripperName: string, title: string) =>
       `Hola ${adminName}, ${tripperName} rechazó los cambios que propusiste para la experiencia "${title}". La experiencia volvió al estado borrador y el tripper podrá editarla y volver a enviarla para revisión.`,
     subtext:
-      "Podés ponerte en contacto con el tripper para coordinar los cambios necesarios.",
+      "Puedes ponerte en contacto con el tripper para coordinar los cambios necesarios.",
   },
   en: {
     preview: (title: string) =>

@@ -3,10 +3,17 @@
 import EmblaCarousel from "@/components/EmblaCarousel/EmblaCarousel";
 import Section from "@/components/layout/Section";
 import { TestimonialCard } from "./TestimonialCard";
-import type { TestimonialData } from "./types";
+import type { TestimonialData, TestimonialsVariant } from "./types";
 import { useDictionary } from "@/hooks/useDictionary";
 
-export type { TestimonialData, TestimonialsContent } from "./types";
+export type {
+  TestimonialData,
+  TestimonialsContent,
+  TestimonialsVariant,
+} from "./types";
+
+/** CSS value for the Section eyebrow and carousel controls, which take a color string. */
+const XSED_ACCENT = "var(--color-xsed)";
 
 interface TestimonialsProps {
   eyebrow?: string;
@@ -14,7 +21,7 @@ interface TestimonialsProps {
   title?: string;
   viewFullReviewLabel?: string;
   testimonials: TestimonialData[];
-  featureColor?: string;
+  variant?: TestimonialsVariant;
 }
 
 export default function Testimonials({
@@ -23,39 +30,38 @@ export default function Testimonials({
   title,
   viewFullReviewLabel,
   testimonials,
-  featureColor,
+  variant = "default",
 }: TestimonialsProps) {
-  const dict = useDictionary((d) => d.xsedPage.testimonials);
+  const dict = useDictionary((d) => d.home.testimonials);
 
   // No real, DB-backed reviews to show — hide the whole section instead of
   // rendering an empty heading or falling back to placeholder content.
   if (!testimonials || testimonials.length === 0) return null;
 
-  const resolvedTitle = title ?? dict.title;
-  const resolvedSubtitle = subtitle ?? dict.subtitle;
-  const resolvedEyebrow = eyebrow ?? dict.eyebrow;
+  const accentColor = variant === "xsed" ? XSED_ACCENT : undefined;
   const resolvedViewFullReviewLabel =
     viewFullReviewLabel ?? dict.viewFullReviewLabel;
+
   return (
     <Section
       className="min-h-[60vh]"
-      eyebrow={resolvedEyebrow}
-      eyebrowColor={featureColor}
-      subtitle={resolvedSubtitle}
-      title={resolvedTitle}
-      fullWidth data-component="Testimonials"
+      data-component="Testimonials"
+      eyebrow={eyebrow ?? dict.eyebrow}
+      eyebrowColor={accentColor}
+      fullWidth
+      subtitle={subtitle ?? dict.subtitle}
+      title={title ?? dict.title}
     >
       <EmblaCarousel
-        accentColor={featureColor}
-        slidesPerView={3}
+        accentColor={accentColor}
         overflow="both"
+        slidesPerView={3}
       >
         {testimonials.slice(0, 9).map((testimonial, index) => (
           <TestimonialCard
-            accentColor={featureColor}
-            index={index}
             key={`${testimonial.author}-${index}`}
             testimonial={testimonial}
+            variant={variant}
             viewFullReviewLabel={resolvedViewFullReviewLabel}
           />
         ))}

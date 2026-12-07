@@ -17,6 +17,8 @@ import { hasLocale } from "@/lib/i18n/config";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo/og";
 import { getDiscoverableTrippers } from "@/lib/tripper/discovery.server";
 import { HomePageClient } from "./HomePageClient";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildWebPageSchema, schemaPageName } from "@/lib/seo/schemas";
 
 export async function generateMetadata(props: {
   params: Promise<{ locale?: string }>;
@@ -66,6 +68,14 @@ export default async function HomePage(props: {
 
   return (
     <>
+      <JsonLd
+        schema={buildWebPageSchema({
+          description: dict.home.meta.description,
+          locale: resolvedLocale,
+          name: schemaPageName(dict.home.meta.title),
+          path: "/",
+        })}
+      />
       {welcomeCountry ? (
         <GeoWelcomeToast
           countryCode={welcomeCountry}

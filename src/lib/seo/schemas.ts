@@ -9,6 +9,7 @@ import { BRAND, BRAND_OPERATOR_LINE } from "@/lib/seo/brand";
 import { canonicalUrl, SITE_URL as BASE_URL } from "@/lib/seo/urls";
 
 const ORGANIZATION_ID = `${BASE_URL}/#organization`;
+const WEBSITE_ID = `${BASE_URL}/#website`;
 
 export function buildOrganizationSchema(): Record<string, unknown> {
   return {
@@ -35,7 +36,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
 export function buildWebSiteSchema(): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
-    "@id": `${BASE_URL}/#website`,
+    "@id": WEBSITE_ID,
     "@type": "WebSite",
     alternateName: [...BRAND.alternateNames],
     name: BRAND.name,
@@ -197,4 +198,108 @@ export function buildXsedServiceSchema(
     serviceType: SERVICE_TYPE[locale],
     url,
   };
+}
+
+
+/** schema.org page types this site uses; pick the most specific one. */
+export type WebPageSchemaType =
+  | "AboutPage"
+  | "CheckoutPage"
+  | "CollectionPage"
+  | "ContactPage"
+  | "FAQPage"
+  | "ItemPage"
+  | "ProfilePage"
+  | "WebPage";
+
+/** One breadcrumb step; `path` is locale-less (e.g. "/blog"). */
+export interface BreadcrumbStep {
+  name: string;
+  path: string;
+}
+
+/** Strips the " | Randomtrip…" / " - Randomtrip" brand suffix from a page title. */
+export function schemaPageName(title: string): string {
+  return title.replace(/\s+[|–—-]\s+Randomtrip\b.*$/, "").trim() || title;
+}
+
+export function buildBreadcrumbSchema(
+  locale: Locale,
+  steps: readonly BreadcrumbStep[],
+): Record<string, unknown> {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: steps.map((step, index) => ({
+      "@type": "ListItem",
+      item: canonicalUrl(locale, step.path),
+      name: step.name,
+      position: index + 1,
+    })),
+  };
+}
+
+export function buildItemListSchema(
+  items: readonly { name: string; url: string }[],
+): Record<string, unknown> {
+  return {
+    "@type": "ItemList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      name: item.name,
+      position: index + 1,
+      url: item.url,
+    })),
+    numberOfItems: items.length,
+  };
+}
+
+interface WebPageSchemaInput {
+  /** Breadcrumb trail ending at this page; the home step is prepended. */
+  breadcrumbs?: readonly BreadcrumbStep[];
+  description?: string;
+  /** Localized label of the home breadcrumb step. */
+  homeLabel?: string;
+  locale: Locale;
+  mainEntity?: Record<string, unknown>;
+  name: string;
+  /**
+   * Locale-less public path. Omit for private/token pages: their URLs are
+   * not canonical and must not be published as page identifiers.
+   */
+  path?: string;
+  type?: WebPageSchemaType;
+}
+
+/**
+ * The page node every route emits, tied into the site graph through the
+ * root layout's WebSite/Organization `@id`s.
+ */
+export function buildWebPageSchema(
+  input: WebPageSchemaInput,
+): Record<string, unknown> {
+  const url = input.path ? canonicalUrl(input.locale, input.path) : undefined;
+  const trail =
+    input.path && input.breadcrumbs?.length
+      ? [{ name: input.homeLabel ?? BRAND.name, path: "/" }, ...input.breadcrumbs]
+      : undefined;
+  return {
+    "@context": "https://schema.org",
+    "@type": input.type ?? "WebPage",
+    ...(url ? { "@id": `${url}#webpage`, url } : {}),
+    ...(trail ? { breadcrumb: buildBreadcrumbSchema(input.locale, trail) } : {}),
+    ...(input.description ? { description: input.description } : {}),
+    inLanguage: input.locale,
+    isPartOf: { "@id": WEBSITE_ID },
+    ...(input.mainEntity ? { mainEntity: input.mainEntity } : {}),
+    name: input.name,
+    publisher: { "@id": ORGANIZATION_ID },
+  };
+}
+
+/** Drops `@context` so a full schema can be nested as another node's value. */
+export function asNestedSchema(
+  schema: Record<string, unknown>,
+): Record<string, unknown> {
+  const { "@context": _context, ...rest } = schema;
+  return rest;
 }

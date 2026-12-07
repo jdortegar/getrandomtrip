@@ -21,9 +21,20 @@ const headings: AdminDashboardDict["pageHeadings"] = {
   emailCampaignSegments: { title: "Segments", description: "Segments desc" },
   emailCampaignsNew: { title: "New campaign", description: "New campaign desc" },
   emailCampaignDetail: { title: "Campaign", description: "Campaign desc" },
+  packages: { title: "Packages", description: "Packages desc" },
+  socialApprovals: { title: "Social posts", description: "Social desc" },
 };
 
 describe("resolveAdminPageHeading", () => {
+  it("resolves packages and social approvals to their own headings, not home", () => {
+    expect(resolveAdminPageHeading("/dashboard/admin/packages", headings)).toEqual(
+      headings.packages,
+    );
+    expect(
+      resolveAdminPageHeading("/dashboard/admin/social-approvals", headings),
+    ).toEqual(headings.socialApprovals);
+  });
+
   it("resolves the home heading at the root path", () => {
     expect(resolveAdminPageHeading("/dashboard/admin", headings)).toEqual(
       headings.home,
@@ -86,7 +97,7 @@ describe("resolveAdminPageHeading", () => {
 
   it("falls back to home for unknown paths", () => {
     expect(
-      resolveAdminPageHeading("/dashboard/admin/packages", headings),
+      resolveAdminPageHeading("/dashboard/admin/does-not-exist", headings),
     ).toEqual(headings.home);
   });
 

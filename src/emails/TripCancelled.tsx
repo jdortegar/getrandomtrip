@@ -19,7 +19,7 @@ const copy = {
     body: (client: string) =>
       `Hola ${client}, lamentamos informarte que tu viaje fue cancelado. Entendemos que esto puede ser decepcionante.`,
     subtext:
-      "Si tenés preguntas o necesitás asistencia, nuestro equipo de soporte está disponible para ayudarte.",
+      "Si tienes preguntas o necesitas asistencia, nuestro equipo de soporte está disponible para ayudarte.",
     cta: "Contactar soporte",
   },
   en: {

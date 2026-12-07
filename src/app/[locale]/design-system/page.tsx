@@ -17,7 +17,8 @@ export async function generateMetadata({
 }: DesignSystemPageProps): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(locale)) return { robots: { index: false, follow: false } };
-  return designSystemGalleryMetadata(locale);
+  const { pageMeta } = await getDictionary(locale);
+  return designSystemGalleryMetadata(locale, pageMeta.brandBook);
 }
 
 export default async function DesignSystemPage({

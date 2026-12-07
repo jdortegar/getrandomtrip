@@ -1,79 +1,97 @@
 "use client";
 
-import React from "react";
+import { ArrowUpRight, Quote } from "lucide-react";
 import CountryFlag from "@/components/common/CountryFlag";
 import Img from "@/components/common/Img";
 import { getInitial } from "@/lib/helpers/stringHelpers";
-import type { TestimonialData } from "./types";
+import { cn } from "@/lib/utils";
+import type { TestimonialData, TestimonialsVariant } from "./types";
 
 interface TestimonialCardProps {
-  accentColor?: string;
-  index: number;
   testimonial: TestimonialData;
+  variant?: TestimonialsVariant;
   viewFullReviewLabel: string;
 }
 
 export function TestimonialCard({
-  accentColor,
-  index,
   testimonial,
+  variant = "default",
   viewFullReviewLabel,
 }: TestimonialCardProps) {
   const { author, avatarUrl, country, countryCode, quote, reviewUrl } =
     testimonial;
-  const initial = getInitial(author);
+  const isXsed = variant === "xsed";
 
   return (
-    <div className="relative flex h-full min-h-[250px] flex-col justify-around overflow-visible rounded-md border border-neutral-200 bg-white p-6 text-center shadow-sm" data-component="TestimonialCard">
-      <p className="mb-6 font-barlow text-lg leading-relaxed text-ink">
-        &quot;{quote}&quot;
-      </p>
+    <figure
+      className="flex h-full min-h-[280px] flex-col rounded-xl border border-gray-200 bg-white p-6 text-left"
+      data-component="TestimonialCard"
+      data-variant={variant}
+    >
+      <Quote
+        aria-hidden
+        className={cn("h-7 w-7 shrink-0", isXsed ? "text-xsed" : "text-feature")}
+        fill="currentColor"
+        strokeWidth={0}
+      />
 
-      <div className="flex flex-col items-center">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary font-barlow text-base font-semibold text-white">
-            {avatarUrl ? (
-              <Img
-                alt={author}
-                className="h-full w-full object-cover"
-                height={40}
-                sizes="40px"
-                src={avatarUrl}
-                width={40}
+      <blockquote className="mt-4 flex-1">
+        <p className="line-clamp-6 text-base leading-relaxed text-neutral-700">
+          {quote}
+        </p>
+      </blockquote>
+
+      {reviewUrl && (
+        <a
+          aria-label={`${viewFullReviewLabel} — ${author}`}
+          className="mt-4 inline-flex items-center self-start gap-1 text-sm text-primary underline transition-colors hover:text-primary/80"
+          href={reviewUrl}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          {viewFullReviewLabel}
+          <ArrowUpRight aria-hidden className="h-4 w-4" />
+        </a>
+      )}
+
+      <figcaption className="mt-6 flex items-center gap-3 border-t border-gray-200 pt-5">
+        <span
+          className={cn(
+            "flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full text-base font-semibold",
+            isXsed ? "bg-xsed/15 text-ink" : "bg-secondary/35 text-primary",
+          )}
+        >
+          {avatarUrl ? (
+            <Img
+              alt={author}
+              className="h-full w-full object-cover"
+              height={44}
+              sizes="44px"
+              src={avatarUrl}
+              width={44}
+            />
+          ) : (
+            <span aria-hidden>{getInitial(author)}</span>
+          )}
+        </span>
+
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate font-barlow-condensed text-xl font-bold uppercase leading-none text-ink">
+            {author}
+          </span>
+          {(country || countryCode) && (
+            <span className="mt-1 inline-flex items-center gap-1.5 text-xs text-neutral-500">
+              <CountryFlag
+                className="shrink-0"
+                country={country}
+                countryCode={countryCode}
+                title={country}
               />
-            ) : (
-              <span aria-hidden>{initial}</span>
-            )}
-          </div>
-          <div className="flex flex-col items-start text-left font-barlow">
-            <h4 className="font-semibold text-xl text-ink">{author}</h4>
-            <p className="text-xs font-medium text-ink">
-              <span className="inline-flex items-center gap-1.5">
-                {(countryCode || country) && (
-                  <CountryFlag
-                    className="shrink-0 scale-[1.5]"
-                    country={country}
-                    countryCode={countryCode}
-                    title={country}
-                  />
-                )}
-                {country}
-              </span>
-            </p>
-          </div>
-        </div>
-        {reviewUrl && (
-          <a
-            className="mt-6 block cursor-pointer font-barlow text-base font-medium text-[#1A73E8] hover:underline"
-            style={accentColor ? { color: accentColor } : undefined}
-            href={reviewUrl}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            {viewFullReviewLabel}
-          </a>
-        )}
-      </div>
-    </div>
+              {country}
+            </span>
+          )}
+        </span>
+      </figcaption>
+    </figure>
   );
 }

@@ -19,7 +19,7 @@ interface DestinationRevealedProps {
 
 const copy = {
   es: {
-    preview: "Ya podés descubrir tu destino sorpresa.",
+    preview: "Ya puedes descubrir tu destino sorpresa.",
     eyebrow: "Llegó el momento",
     heading: "Tu destino ya está listo",
     body: (client: string) =>

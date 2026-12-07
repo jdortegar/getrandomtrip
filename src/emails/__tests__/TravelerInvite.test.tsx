@@ -38,7 +38,7 @@ describe("TravelerInvite body", () => {
     expect(html).toContain("Ana te sumó a su randomtrip");
     expect(html).toContain("3–4 de octubre de 2026");
     expect(html).toContain("XSED");
-    expect(html).toContain("Creá tu cuenta");
+    expect(html).toContain("Crea tu cuenta");
     expect(html).toContain("Ver mi viaje");
     expect(html).toContain("Este enlace vence en 7 días.");
     expect(html).toContain('href="https://getrandomtrip.com/es/invite/tok123"');

@@ -15,6 +15,9 @@ import { hasLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { pathForLocale } from "@/lib/i18n/pathForLocale";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildWebPageSchema, schemaPageName } from "@/lib/seo/schemas";
+import { canonicalUrl } from "@/lib/seo/urls";
 
 // Helper function to get duration and activity ranges based on level
 function getLevelInfo(level: string | null) {
@@ -127,8 +130,40 @@ export default async function Page(props: {
     }),
   );
 
+  const dict = await getDictionary(locale);
+  const packagesVars = { name: dbTripper.name };
+  const tripperPath = `/trippers/${dbTripper.tripperSlug}`;
+  const pagePath = `/experiences/by-tripper/${dbTripper.tripperSlug}`;
+  const pageName = interpolateTemplate(
+    dict.trippers.profileMeta.packagesTitle,
+    packagesVars,
+  );
+
   return (
     <main className="min-h-screen bg-ground">
+      <JsonLd
+        schema={buildWebPageSchema({
+          breadcrumbs: [
+            { name: schemaPageName(dict.trippers.meta.title), path: "/trippers" },
+            { name: dbTripper.name, path: tripperPath },
+            { name: pageName, path: pagePath },
+          ],
+          description: interpolateTemplate(
+            dict.trippers.profileMeta.packagesDescription,
+            packagesVars,
+          ),
+          homeLabel: dict.structuredData.breadcrumbHome,
+          locale,
+          mainEntity: {
+            "@type": "Person",
+            name: dbTripper.name,
+            url: canonicalUrl(locale, tripperPath),
+          },
+          name: pageName,
+          path: pagePath,
+          type: "CollectionPage",
+        })}
+      />
       {/* Header */}
       <div className="bg-white border-b">
         <div className="rt-container px-4 sm:px-6 lg:px-8 py-6">

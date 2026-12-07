@@ -15,7 +15,13 @@ import { DropGrid } from "@/components/app/xsed/DropGrid";
 import { getCurrentXsedDrop, getXsedBlogDropsForGrid } from "@/lib/data/xsed";
 import { getAllXsedTestimonials } from "@/lib/xsed/get-xsed-drop-testimonials";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { buildFAQPageSchema, buildXsedServiceSchema } from "@/lib/seo/schemas";
+import {
+  buildFAQPageSchema,
+  buildWebPageSchema,
+  buildXsedServiceSchema,
+  schemaPageName,
+} from "@/lib/seo/schemas";
+import { canonicalUrl } from "@/lib/seo/urls";
 
 type LocaleParams = { params: Promise<{ locale?: string | string[] }> };
 
@@ -55,6 +61,17 @@ export default async function XsedPage(props: LocaleParams) {
 
   return (
     <>
+      <JsonLd
+        schema={buildWebPageSchema({
+          breadcrumbs: [{ name: dict.nav.labelXsed, path: "/xsed" }],
+          description: dict.xsedPage.meta.description,
+          homeLabel: dict.structuredData.breadcrumbHome,
+          locale: normalizedLocale,
+          mainEntity: { "@id": `${canonicalUrl(normalizedLocale, "/xsed")}#service` },
+          name: schemaPageName(dict.xsedPage.meta.title),
+          path: "/xsed",
+        })}
+      />
       <JsonLd schema={buildFAQPageSchema(dict.xsedPage.faq.items)} />
       <JsonLd
         schema={buildXsedServiceSchema(normalizedLocale, {
@@ -93,7 +110,7 @@ export default async function XsedPage(props: LocaleParams) {
         subtitle={dict.xsedPage.testimonials.subtitle}
         eyebrow={dict.xsedPage.testimonials.eyebrow}
         viewFullReviewLabel={dict.xsedPage.testimonials.viewFullReviewLabel}
-        featureColor="#D97E4A"
+        variant="xsed"
         testimonials={xsedTestimonials}
       />
     </>

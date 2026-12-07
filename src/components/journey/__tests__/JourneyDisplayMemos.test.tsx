@@ -202,6 +202,17 @@ describe("Journey display memo approvals", () => {
     expect(es.journey.summary.favoriteAmongTravelers).not.toBe("");
   });
 
+  it("leaves the filter pricing note to the filters form", () => {
+    nav.query = "travelType=couple&experience=essenza";
+    render(
+      <JourneySummary
+        summary={en.journey.summary}
+        totalsLabels={en.journey.checkout}
+      />,
+    );
+    expect(container.textContent).not.toContain(en.journey.summary.importantNote2);
+  });
+
   it("keeps empty/default preferences independent of transport", () => {
     const expected = copy.filtersLabel + copy.filtersSummaryDefault;
     expect(preferences()).toBe(expected);
