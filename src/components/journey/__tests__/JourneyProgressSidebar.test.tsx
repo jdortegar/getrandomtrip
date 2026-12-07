@@ -242,12 +242,29 @@ describe("JourneyProgressSidebar — accessible completion", () => {
     (action) => {
       mockSearch = "";
       const onStepClick = vi.fn();
-      const { container } = renderSidebar({ onStepClick });
+      const { container } = renderSidebar({
+        lockUnreachableSteps: true,
+        onStepClick,
+      });
       const preferences = row(container, "Preferences");
       expect(preferences.getAttribute("aria-disabled")).toBe("true");
       expect(preferences.tabIndex).toBe(-1);
       activate(preferences, action);
       expect(onStepClick).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["click", "Enter", " "])(
+    "lets editors open any step via %j when locking is off",
+    (action) => {
+      mockSearch = "";
+      const onStepClick = vi.fn();
+      const { container } = renderSidebar({ onStepClick });
+      const preferences = row(container, "Preferences");
+      expect(preferences.getAttribute("aria-disabled")).toBeNull();
+      expect(preferences.tabIndex).toBe(0);
+      activate(preferences, action);
+      expect(onStepClick).toHaveBeenCalledWith("preferences");
     },
   );
 

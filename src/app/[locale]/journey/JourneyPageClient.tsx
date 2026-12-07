@@ -266,6 +266,7 @@ function JourneyPageContent({
               activeTab={activeTab}
               addonsComingSoonLabel={journey.mainContent.addonsComingSoon}
               completionLabels={journey.completionLabels}
+              lockUnreachableSteps
               onStepClick={handleStepClick}
               substepCompletionOverrides={detailsSubstepCompletionOverrides}
               tabCompletionOverrides={detailsTabCompletionOverrides}

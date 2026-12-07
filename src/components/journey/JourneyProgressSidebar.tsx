@@ -51,6 +51,11 @@ interface JourneyProgressSidebarProps {
   substepCompletionOverrides?: Record<string, boolean>;
   /** Shown as a badge when add-ons substep exists but is disabled (journey flag). */
   addonsComingSoonLabel: string;
+  /**
+   * Journey booking only: a step past an unfinished one can't be opened
+   * (same rule as the top step bar). Editors leave it off so any step opens.
+   */
+  lockUnreachableSteps?: boolean;
   className?: string;
   /** When provided, renders a "Label  XX%" header at the top of the sidebar. */
   progressLabel?: string;
@@ -70,6 +75,7 @@ export default function JourneyProgressSidebar({
   substepCompletionOverrides,
   addonsComingSoonLabel,
   className,
+  lockUnreachableSteps = false,
   progressLabel,
   onStepClick,
   tabs,
@@ -229,11 +235,9 @@ export default function JourneyProgressSidebar({
           {tabs.map((tab, tabIndex) => {
             const isActive = tab.id === activeTab;
             const isCompleted = completions[tabIndex];
-            const isReachable = isJourneyStepReachable(
-              tabIndex,
-              activeIndex,
-              completions,
-            );
+            const isReachable =
+              !lockUnreachableSteps ||
+              isJourneyStepReachable(tabIndex, activeIndex, completions);
             const isUpcoming = tabIndex > activeIndex;
             const stepNumber = tabIndex + 1;
             const hasSubsteps = tab.substeps.length > 0;
