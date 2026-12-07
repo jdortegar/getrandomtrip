@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, ChevronDown, MapPin, Sparkle, X } from "lucide-react";
+import { Calendar, ChevronDown, MapPin, X } from "lucide-react";
 import { useCallback, useId, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuerySync } from "@/hooks/useQuerySync";
@@ -1053,24 +1053,6 @@ export default function JourneySummary({
           </div>
         )}
 
-        {/* IMPORTANTE */}
-        <div className="rounded-lg bg-[#E8F4FC] p-4 text-sm">
-          <div className="mb-2 flex items-center gap-2">
-            <Sparkle
-              aria-hidden
-              className="h-4 w-4 shrink-0 text-[#5B7A8C] fill-[#5B7A8C]"
-            />
-            <span className="text-base font-bold text-ink">
-              {summary.importantTitle}
-            </span>
-          </div>
-          <ul className="list-outside list-disc pl-4 space-y-1 text-sm font-normal text-ink">
-            <li>{summary.importantNote1}</li>
-            <li>{summary.importantNote2}</li>
-            <li>{summary.importantNote3}</li>
-            <li>{summary.importantNote4}</li>
-          </ul>
-        </div>
       </div>
     </aside>
   );

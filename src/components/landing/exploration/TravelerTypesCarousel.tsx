@@ -3,6 +3,7 @@
 import React from "react";
 import TravelerTypeCard from "@/components/TravelerTypeCard";
 import { slugify } from "@/lib/slugify";
+import { TRAVELER_TYPE_RATINGS } from "@/lib/constants/traveler-type-ratings";
 import {
   cardDataToCardItem,
   filterCarouselCards,
@@ -88,6 +89,7 @@ export function TravelerTypesCarousel({
                 tripperSlug,
               })}
               item={cardDataToCardItem(type)}
+              rating={TRAVELER_TYPE_RATINGS[slug]}
               onClick={
                 onSelect && !isComingSoon ? () => onSelect(slug) : undefined
               }

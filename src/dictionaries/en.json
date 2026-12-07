@@ -4957,7 +4957,6 @@
       "contactCountryPlaceholder": "Select a country"
     },
     "userBadge": {
-      "guest": "Guest profile",
       "levelLabel": "Randomtripper Level",
       "levels": {
         "adventurer": "Adventurer",

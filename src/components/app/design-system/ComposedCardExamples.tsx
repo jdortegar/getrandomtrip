@@ -54,6 +54,7 @@ export function ComposedCardExamples({ copy }: ComposedCardExamplesProps) {
               fill
               href="#cards"
               imageUrl={BRAND_BOOK_PHOTOS.beachHat}
+              rating="4.8"
               title={labels.travelerTypeTitle}
             />
           </div>
@@ -121,7 +122,7 @@ export function ComposedCardExamples({ copy }: ComposedCardExamplesProps) {
       <UsageExample
         code={`<ExperienceCard href={href} level={level} travelerType="solo" />
 <TripperCard href={slug} imageUrl={photo} name={copy.name} />
-<TravelerTypeCard className="aspect-3/4" fill href={href} imageUrl={photo} title={copy.title} />
+<TravelerTypeCard className="aspect-3/4" fill href={href} imageUrl={photo} rating={rating} title={copy.title} />
 <TestimonialCard testimonial={review} variant="xsed" viewFullReviewLabel={copy.viewFullReviewLabel} />`}
         label={copy.usage}
       />

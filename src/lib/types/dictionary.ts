@@ -5187,7 +5187,6 @@ export interface MarketingDictionary {
       volverButton: string;
     };
     userBadge: {
-      guest: string;
       levelLabel: string;
       levels: {
         adventurer: string;
