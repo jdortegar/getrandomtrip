@@ -87,7 +87,7 @@ export const SOLO_TIERS: Tier[] = [
       "Transporte: Multimodal / a medida.",
       "Fechas: Sin bloqueos.",
       "Alojamiento: Luxury / de autor / cadenas A1.",
-      "Extras: Co-creación con Luxury Travel Advisor + equipo 24/7. Incluye 2+ experiencias premium diseñadas para vos. Perks (traslados privados, salas VIP, reservas prioritarias, atenciones exclusivas).",
+      "Extras: Co-creación con Luxury Travel Advisor + equipo 24/7. Incluye 2+ experiencias premium diseñadas para ti. Perks (traslados privados, salas VIP, reservas prioritarias, atenciones exclusivas).",
       "📝 El lujo de viajar sin testigos, con experiencias que se vuelven confidenciales.",
     ],
     cta: "Crea lo irrepetible →",

@@ -409,7 +409,7 @@ export function XsedBookClient({
                             ? `${originCountry} · ${originCity}`
                             : originCountry ||
                               (detailsStepLabels?.originPlaceholder ??
-                                "Elegí país y ciudad de salida")
+                                "Elige país y ciudad de salida")
                         }
                         label={detailsStepLabels?.originLabel ?? "Origen"}
                         value="origin"

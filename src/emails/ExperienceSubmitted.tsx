@@ -20,7 +20,7 @@ const copy = {
   body: (tripperName: string, title: string) =>
     `El tripper ${tripperName} acaba de enviar la experiencia "${title}" para su revisión y publicación en Randomtrip.`,
   subtext:
-    "Ingresá al panel de administración para revisar los detalles y aprobar o rechazar la experiencia.",
+    "Ingresa al panel de administración para revisar los detalles y aprobar o rechazar la experiencia.",
   cta: "Revisar experiencia",
 };
 

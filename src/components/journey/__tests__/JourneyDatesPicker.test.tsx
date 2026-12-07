@@ -82,9 +82,9 @@ describe("JourneyDatesPicker responsive layout", () => {
     renderPicker();
     const calendar = container.querySelector<HTMLElement>(".rdp-root")!;
     expect(calendar.parentElement?.classList.contains("@container")).toBe(true);
-    expect(calendar.style.getPropertyValue("--rdp-day-width")).toBe(
-      "min(44px, calc(100cqi / 7))",
-    );
+    // One month fills the card; from 648px two 44px months sit side by side.
+    expect(calendar.classList).toContain("[--rdp-day-width:calc(100cqi/7)]!");
+    expect(calendar.classList).toContain("@min-[648px]:[--rdp-day-width:44px]!");
     expect(calendar.style.getPropertyValue("--rdp-day_button-width")).toBe(
       "var(--rdp-day-width)",
     );
@@ -96,6 +96,16 @@ describe("JourneyDatesPicker responsive layout", () => {
     for (const month of calendar.querySelectorAll('[role="grid"]')) {
       expect(month.querySelectorAll("thead th")).toHaveLength(7);
     }
+  });
+
+  it("shows one month when two can't sit side by side", () => {
+    renderPicker();
+    const calendar = container.querySelector<HTMLElement>(".rdp-root")!;
+    // Both months render; the second is hidden under 648px of card width.
+    expect(calendar.querySelectorAll(".rdp-month")).toHaveLength(2);
+    expect(calendar.classList).toContain(
+      "@max-[647px]:[&_.rdp-month~.rdp-month]:hidden",
+    );
   });
 
   it("keeps Sunday selectable, highlights the fixed range, and navigates months", () => {
@@ -128,6 +138,16 @@ describe("JourneyDatesPicker responsive layout", () => {
       container.querySelectorAll(".rdp-caption_label")[0].textContent,
     ).toBe("Septiembre 2026");
   });
+});
+
+it("shows pickable dates in dark text and blocked dates in light grey", () => {
+  renderPicker();
+  const blocked = container.querySelector('[data-day="2026-10-03"]:not([data-outside])')!;
+  const pickable = container.querySelector('[data-day="2026-10-11"]:not([data-outside])')!;
+  expect(blocked.querySelector("button")?.disabled).toBe(true);
+  expect(blocked.classList).toContain("text-neutral-300!");
+  expect(pickable.classList).toContain("text-ink");
+  expect(pickable.classList).not.toContain("text-neutral-300!");
 });
 
 it("disables dates before the seven-day boundary and does not highlight a stale URL date", () => {

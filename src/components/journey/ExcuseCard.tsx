@@ -20,7 +20,7 @@ interface ExcuseCardProps {
 
 export default function ExcuseCard({
   className,
-  ctaLabel = "Elegir y continuar",
+  ctaLabel = "Elegir",
   description,
   imageUrl,
   onClick,
@@ -88,7 +88,7 @@ export default function ExcuseCard({
           </div>
 
           {/* Visual only: the card button is the single interactive element. */}
-          <Button asChild variant="outline" size="sm" className="py-1">
+          <Button asChild variant="outline" size="sm" className="whitespace-nowrap py-1">
             <span>{ctaLabel}</span>
           </Button>
         </div>

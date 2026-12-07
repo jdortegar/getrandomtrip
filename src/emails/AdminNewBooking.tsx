@@ -46,7 +46,7 @@ export default function AdminNewBooking({
     >
       <EmailHeading eyebrow="Panel admin">Nueva reserva</EmailHeading>
       <EmailText>
-        Se acaba de confirmar una nueva reserva. Revisá los detalles a
+        Se acaba de confirmar una nueva reserva. Revisa los detalles a
         continuación.
       </EmailText>
       <EmailDetailList

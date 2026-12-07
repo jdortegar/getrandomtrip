@@ -75,10 +75,10 @@ export function AddonsSelector({
     addonsClearButton: labelsProp?.addonsClearButton ?? "Borrar",
     addonsEmptyMessage:
       labelsProp?.addonsEmptyMessage ??
-      "Completá tipo de viaje y experiencia para ver add-ons disponibles.",
+      "Completa tipo de viaje y experiencia para ver add-ons disponibles.",
     addonsHint:
       labelsProp?.addonsHint ??
-      "Opcional. Sumá seguros, asientos o equipaje según tu nivel.",
+      "Opcional. Suma seguros, asientos o equipaje según tu nivel.",
     addonsSaveButton: labelsProp?.addonsSaveButton ?? "Guardar Add-ons",
   };
 

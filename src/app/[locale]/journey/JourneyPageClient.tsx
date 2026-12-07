@@ -16,13 +16,14 @@ import { getDictionary } from "@/lib/i18n/dictionaries";
 import { hasLocale } from "@/lib/i18n/config";
 import { pathForLocale } from "@/lib/i18n/pathForLocale";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
-import { getHasExcuseStep } from "@/lib/helpers/excuse-helper";
+import { getHasExcuseStep, showsExcuseStepInJourney } from "@/lib/helpers/excuse-helper";
 import { filterContentTabsForUI, getAccordionForStep } from "@/lib/helpers/journey";
 import { isTripStartDateEligible } from "@/lib/helpers/tripCalendarDate";
 import { isCompleteTransportOrderParam } from "@/lib/helpers/transport";
 import type { TripperContextState } from "@/types/tripper";
 import { JOURNEY_ADDONS_ENABLED } from "config/journey-features";
 import type { JourneyDetailsProgress } from "@/hooks/useJourneyDetailsProgress";
+import type { DraftDetailsUrlValues } from "@/hooks/useJourneyDraftDetails";
 import {
   clearPendingJourneyDraftIdSession,
   consumePendingJourneyDraftId,
@@ -87,7 +88,6 @@ function JourneyPageContent({
   tripperSlug?: string;
   tripperState: TripperContextState;
 }) {
-  const [mobileActionBarSlot, setMobileActionBarSlot] = useState<HTMLDivElement | null>(null);
   const router = useRouter();
   const pricingReady = useJourneyPricingReady(pricing.binding);
   const searchParams = useSearchParams();
@@ -131,6 +131,11 @@ function JourneyPageContent({
     }),
     [detailsProgress.origin, detailsProgress.dates, detailsProgress.transport],
   );
+
+  // Live Origin/Dates/Transport values relayed from JourneyMainContent (draft
+  // + optimistic URL) so JourneySummary, a sibling, shows them as they're set.
+  // Null until JourneyMainContent reports; the summary reads the URL then.
+  const [liveDetails, setLiveDetails] = useState<DraftDetailsUrlValues | null>(null);
 
   const resolvedLocale = hasLocale(locale) ? locale : "es";
 
@@ -217,9 +222,10 @@ function JourneyPageContent({
   const travelType = searchParams.get("travelType");
   const experience = searchParams.get("experience");
   const hasExcuseStep = getHasExcuseStep(travelType ?? "", experience ?? "");
+  // Listed before a level is picked too, so the step count doesn't change.
   const contentTabsForUI = filterContentTabsForUI(journey.contentTabs, {
     travelType,
-    hasExcuseStep,
+    hasExcuseStep: showsExcuseStepInJourney(travelType, experience),
   });
 
   return (
@@ -246,6 +252,7 @@ function JourneyPageContent({
         <JourneyContentNavigation
           activeTab={activeTab}
           onTabChange={handleTabChange}
+          tabCompletionOverrides={detailsTabCompletionOverrides}
           tabs={contentTabsForUI.map((tab) => ({ id: tab.id, label: tab.label }))}
           userBadgeLabels={journey.userBadge}
         />
@@ -259,6 +266,7 @@ function JourneyPageContent({
               activeTab={activeTab}
               addonsComingSoonLabel={journey.mainContent.addonsComingSoon}
               completionLabels={journey.completionLabels}
+              lockUnreachableSteps
               onStepClick={handleStepClick}
               substepCompletionOverrides={detailsSubstepCompletionOverrides}
               tabCompletionOverrides={detailsTabCompletionOverrides}
@@ -268,7 +276,6 @@ function JourneyPageContent({
 
           <div className="lg:sticky lg:top-24 lg:self-start min-w-0 flex-1">
             <JourneyMainContent
-              mobileActionBarSlot={mobileActionBarSlot}
               bookingPriceOverrides={pricing.bookingBound ? pricing.overrides : undefined}
               activeTab={activeTab}
               addonLabels={journey.addons}
@@ -281,6 +288,7 @@ function JourneyPageContent({
               localizedTravelerTypes={dict.home.exploration.travelerTypes}
               mainContentLabels={journey.mainContent}
               onDetailsProgressChange={handleDetailsProgressChange}
+              onLiveDetailsChange={setLiveDetails}
               onOpenSection={setOpenSectionId}
               onTabChange={handleTabChange}
               openSectionId={openSectionId}
@@ -300,6 +308,7 @@ function JourneyPageContent({
           <JourneySummary
             addonLabels={journey.addons}
             filterOptions={journey.preferencesStep.filterOptions}
+            liveDetails={liveDetails}
             tripperPriceOverrides={pricing.overrides}
             localizedExcuses={hasExcuseStep ? journey.excuses : undefined}
             onEdit={handleSummaryEdit}
@@ -320,12 +329,6 @@ function JourneyPageContent({
               totalLabel: journey.checkout.totalLabel,
             }}
           />
-
-          {/* Portal target for JourneyMainContent's action bar on mobile —
-              keeps Clear all/Back/Checkout below the trip summary there,
-              while desktop keeps its own copy right under the step content
-              (see JourneyMainContent's mobileActionBarSlot effect). */}
-          <div className="w-full lg:hidden" id="mobile-action-bar-slot" ref={setMobileActionBarSlot} />
         </div>
       </div>
     </div>

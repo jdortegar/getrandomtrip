@@ -7,7 +7,6 @@ import { useUserStore } from "@/store/slices/userStore";
 import { getTrips } from "@/lib/utils/trips";
 
 export interface JourneyUserBadgeLabels {
-  guest: string;
   levelLabel: string;
   levels: {
     adventurer: string;
@@ -51,13 +50,16 @@ export function JourneyUserBadge({ labels }: JourneyUserBadgeProps) {
 
   const level = getTripLevel(completedTrips, labels.levels);
 
+  // Guests have no profile or trip level to show.
+  if (!session?.user && !user) return null;
+
   return (
     <div className="flex items-center gap-3" data-component="JourneyUserBadge">
       <UserAvatar height={40} width={40} />
 
       <div className="flex flex-col">
         <span className="text-xs font-medium uppercase tracking-[0.12em] text-neutral-400 leading-tight">
-          {name ?? labels.guest}
+          {name}
         </span>
 
         <span className="text-sm font-semibold text-ink leading-tight">

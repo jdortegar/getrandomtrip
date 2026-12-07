@@ -53,8 +53,8 @@ const TRAVELER_STORIES: TravelerStory[] = [
       title: "Consejos de Seguridad para Viajeros Solitarios",
       subtitle: "Un viaje solo se disfruta más cuando las precauciones ya están resueltas.",
       paragraphs: [
-        "Compartí el recorrido con alguien de confianza, guardá copias de los documentos y evitá mostrar en el momento dónde estás durmiendo. La precaución no le quita magia al viaje: te deja prestar atención al lugar.",
-        "De día, caminá como si conocieras la cuadra. De noche, volvé por calles con gente y usá transporte que puedas rastrear. Si algo no cierra, cambiá de plan. Eso también es viajar bien.",
+        "Comparte el recorrido con alguien de confianza, guarda copias de los documentos y evita mostrar en el momento dónde estás durmiendo. La precaución no le quita magia al viaje: te deja prestar atención al lugar.",
+        "De día, camina como si conocieras la cuadra. De noche, vuelve por calles con gente y usa transporte que puedas rastrear. Si algo no cierra, cambia de plan. Eso también es viajar bien.",
       ],
     },
     en: {
@@ -77,7 +77,7 @@ const TRAVELER_STORIES: TravelerStory[] = [
       subtitle: "El primer viaje solo pide un lugar fácil de recorrer y difícil de olvidar.",
       paragraphs: [
         "Para empezar, conviene un destino con transporte claro, caminable y con gente acostumbrada a recibir viajeros. Una ciudad mediana o un pueblo con plaza, mercado y una salida de un día suele funcionar mejor que un circuito enorme.",
-        "Elegí un lugar donde puedas volver al alojamiento sin pensarlo demasiado. La aventura está en lo que pasa en el medio: el café, la conversación, la calle que no estaba en la lista.",
+        "Elige un lugar donde puedas volver al alojamiento sin pensarlo demasiado. La aventura está en lo que pasa en el medio: el café, la conversación, la calle que no estaba en la lista.",
       ],
     },
     en: {
@@ -100,7 +100,7 @@ const TRAVELER_STORIES: TravelerStory[] = [
       subtitle: "Viajar solo puede ser más simple, y también más barato, si el plan es claro.",
       paragraphs: [
         "El gasto extra suele estar en comer fuera todos los días y en moverte sin mirar el precio. Un mercado, un menú del día y caminar los tramos cortos cambian la cuenta sin convertir el viaje en una restricción.",
-        "Reservá lo que importa, como el alojamiento y el traslado largo, y dejá el resto abierto. Así el presupuesto alcanza para lo inesperado, que es justo lo que hace que el viaje valga la pena.",
+        "Reserva lo que importa, como el alojamiento y el traslado largo, y deja el resto abierto. Así el presupuesto alcanza para lo inesperado, que es justo lo que hace que el viaje valga la pena.",
       ],
     },
     en: {
@@ -123,7 +123,7 @@ const TRAVELER_STORIES: TravelerStory[] = [
       subtitle: "Viajar solo abre conversaciones que en grupo casi no ocurren.",
       paragraphs: [
         "Una mesa compartida, una pregunta en la fila o una caminata al mismo mirador alcanzan para conocer a alguien. No hace falta forzar un plan social. Al ir solo, la gente te habla porque hay un lugar vacío al lado.",
-        "Quedate con las charlas que suman y seguí cuando no. El viaje no se mide por cuántas personas conociste, sino por las que te cambiaron la tarde.",
+        "Quédate con las charlas que suman y sigue cuando no. El viaje no se mide por cuántas personas conociste, sino por las que te cambiaron la tarde.",
       ],
     },
     en: {
@@ -146,7 +146,7 @@ const TRAVELER_STORIES: TravelerStory[] = [
       subtitle: "Viajar solo es una forma de prestar atención, no de desaparecer.",
       paragraphs: [
         "Hay un arte en no llenar cada hora. Sentarte a mirar una plaza, perder un colectivo y encontrar otro camino forma parte del viaje tanto como el lugar al que ibas.",
-        "Volvés con menos fotos compartidas y con más detalles propios. Esa es la gracia: el relato no necesita testigos para ser verdadero.",
+        "Vuelves con menos fotos compartidas y con más detalles propios. Esa es la gracia: el relato no necesita testigos para ser verdadero.",
       ],
     },
     en: {

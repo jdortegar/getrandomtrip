@@ -4,7 +4,8 @@ import {
   getExcuseByKey as getCentralizedExcuseByKey,
   type ExcuseData,
 } from "@/lib/data/shared/excuses";
-import { hasExcuseStep } from "@/lib/constants/product-config";
+import { EXCUSE_RULE_BY_TYPE, hasExcuseStep } from "@/lib/constants/product-config";
+import type { TravelerTypeSlug } from "@/lib/data/traveler-types";
 
 // Re-export the centralized types and data
 export type { ExcuseData } from "@/lib/data/shared/excuses";
@@ -29,6 +30,21 @@ export function getHasExcuseStep(
   levelId: string | null | undefined,
 ): boolean {
   return hasExcuseStep(travelerType, levelId);
+}
+
+/**
+ * Whether the journey lists the excuse step in its progress (top bar and
+ * sidebar). Before a level is picked it is listed for every traveler type
+ * that can have one (all but honeymoon), so picking a level doesn't insert a
+ * step and renumber the rest; only a level without excuses (Atelier) drops it.
+ */
+export function showsExcuseStepInJourney(
+  travelerType: string | null | undefined,
+  levelId: string | null | undefined,
+): boolean {
+  if (levelId) return hasExcuseStep(travelerType ?? "", levelId);
+  const rule = EXCUSE_RULE_BY_TYPE[travelerType as TravelerTypeSlug];
+  return rule !== "none";
 }
 
 // All available excuse keys from centralized data

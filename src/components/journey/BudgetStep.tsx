@@ -5,9 +5,6 @@ import { Accordion } from "@/components/ui/accordion";
 import { JourneyDropdown } from "@/components/journey/JourneyDropdown";
 import { TravelerTypesCarousel } from "@/components/landing/exploration/TravelerTypesCarousel";
 import TypePlanner from "@/components/by-type/TypePlanner";
-import { XsedLevelCard } from "@/components/app/xsed/XsedLevelCard";
-import enCopy from "@/dictionaries/en.json";
-import esCopy from "@/dictionaries/es.json";
 import { Button } from "@/components/ui/Button";
 import type { TravelerTypeSlug } from "@/lib/data/traveler-types";
 import {
@@ -136,9 +133,6 @@ export default function BudgetStep({
       )
     : null;
 
-  const xsedLevelCardCopy = (locale.startsWith("en") ? enCopy : esCopy)
-    .xsedLevelCard;
-
   // Force travel-type open until the user has made a selection
   const effectiveAccordionValue = !selectedTravelType
     ? "travel-type"
@@ -200,24 +194,14 @@ export default function BudgetStep({
               </p>
               <TypePlanner
                 compact
+                compactCards
                 allowedLevelIds={allowedLevelIds}
                 content={plannerContent}
                 itemsPerView={2}
-                // Same leading XSED card as /experiences and by-type pages:
-                // the 1-night level of the family, booked through its own
-                // /xsed flow, so it links out instead of joining selection.
-                leadingCard={
-                  <XsedLevelCard
-                    copy={xsedLevelCardCopy}
-                    locale={locale}
-                    travelType={travelerType as TravelerTypeSlug}
-                  />
-                }
                 onSelect={handleExperienceSelect}
                 selectedLevel={selectedExperienceLevel}
                 tripperBadge={tripperBadge}
                 type={travelerType as TravelerTypeSlug}
-                cardClassName="min-h-[450px]!"
               />
             </div>
           ) : hasTravelType &&

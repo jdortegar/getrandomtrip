@@ -33,6 +33,8 @@ interface TravelerTypeCardProps {
   tripperBadge?: { name: string; avatarUrl: string | null };
   /** When set (and `tripperBadge` is not), renders the Randomtrip isologo + this label ("BY RANDOMTRIP") instead — this type/level isn't offered by the attributed tripper, but is still bookable through Randomtrip's own catalog. */
   randomtripBadgeLabel?: string;
+  /** Star rating (out of 5) for the top-right badge; no badge when omitted. */
+  rating?: string;
   width?: number;
   /** When true, the card content is wrapped to the top of the card. */
   wrapped?: boolean;
@@ -55,6 +57,7 @@ const TravelerTypeCard: React.FC<TravelerTypeCardProps> = ({
   title: titleProp,
   tripperBadge,
   randomtripBadgeLabel,
+  rating,
   width = 100,
   wrapped = false,
 }) => {
@@ -118,10 +121,12 @@ const TravelerTypeCard: React.FC<TravelerTypeCardProps> = ({
         />
         <div className="absolute inset-0 z-10 rounded-2xl bg-linear-to-t from-black/75 to-transparent" />
 
-        <ReviewBadge
-          className={selected ? "right-14" : undefined}
-          rating="4.6"
-        />
+        {rating && (
+          <ReviewBadge
+            className={selected ? "right-14" : undefined}
+            rating={rating}
+          />
+        )}
 
         <div className="absolute inset-x-0 bottom-0 z-20 w-full p-5 text-left text-white">
           {tripperBadge ? (

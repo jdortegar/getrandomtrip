@@ -34,7 +34,7 @@ const copy = {
     datesLabel: "Fechas",
     typeLabel: "Tipo de viaje",
     account:
-      "Creá tu cuenta para ver el viaje en tu panel y confirmar tus datos.",
+      "Crea tu cuenta para ver el viaje en tu panel y confirmar tus datos.",
     subtext: "Este enlace vence en 7 días.",
     cta: "Ver mi viaje",
     shareLabel: "Tu parte",

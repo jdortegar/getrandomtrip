@@ -18,7 +18,7 @@ const copy = {
     body: (name: string) =>
       `Hola ${name}, estamos muy contentos de que te hayas unido a Randomtrip. Somos la plataforma donde el destino es siempre una sorpresa.`,
     subtext:
-      "Configurá tu viaje, contanos qué tipo de experiencia buscás, y nosotros nos encargamos del resto. ¡La aventura está a un paso!",
+      "Configura tu viaje, cuéntanos qué tipo de experiencia buscas, y nosotros nos encargamos del resto. ¡La aventura está a un paso!",
     cta: "Empezar a planificar",
   },
   en: {

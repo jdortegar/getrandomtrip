@@ -12,14 +12,21 @@ import { isTripStartDateEligible, parseTripCalendarDate } from "@/lib/helpers/tr
 import { cn } from "@/lib/utils";
 
 const defaultClassNames = getDefaultClassNames();
-// Match seven columns to the card's content width, not the viewport. Keep
-// full-height targets when nested mobile padding leaves less than 308px.
+// Keep 44px-tall targets; the width comes from calendarLayoutClasses.
 const responsiveCalendarStyles = {
   "--rdp-day-height": "44px",
-  "--rdp-day-width": "min(44px, calc(100cqi / 7))",
   "--rdp-day_button-height": "44px",
   "--rdp-day_button-width": "var(--rdp-day-width)",
 } as CSSProperties;
+// Sized from the card (container queries), not the viewport. Two 44px
+// months side by side need 648px (2 × 7 × 44 + the 2rem months gap); below
+// that the second month is hidden, the arrows step one month at a time,
+// and the one month's seven columns fill the card. Important: DayPicker's
+// stylesheet sets --rdp-day-width on .rdp-root outside Tailwind's layers.
+const calendarLayoutClasses = cn(
+  "[--rdp-day-width:calc(100cqi/7)]! @min-[648px]:[--rdp-day-width:44px]!",
+  "@max-[647px]:[&_.rdp-month~.rdp-month]:hidden",
+);
 
 const formatCapitalizedMonthCaption: typeof formatCaption = (
   month,
@@ -166,9 +173,13 @@ export function JourneyDatesPicker({
 
       <div className="@container mt-4 rounded-lg border border-gray-300 bg-white p-4 text-center">
         <DayPicker
+          className={calendarLayoutClasses}
           classNames={{
             chevron: "fill-primary",
-            day: cn(defaultClassNames.day, "text-gray-500"),
+            // Pickable dates read as active; blocked ones stay light grey
+            // (solid, instead of DayPicker's half opacity of the text).
+            day: cn(defaultClassNames.day, "text-ink"),
+            disabled: "text-neutral-300! [--rdp-disabled-opacity:1]",
             selected:
               "bg-primary border-primary text-white rounded-full rounded-r-none",
             today: "border-primary",

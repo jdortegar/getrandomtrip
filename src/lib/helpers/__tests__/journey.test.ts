@@ -6,6 +6,7 @@ import {
   getPreviousTab,
   getTabSubstepOrder,
   getTravelTypeSelectionEffects,
+  isJourneyStepReachable,
   isStepComplete,
   isSubstepValueComplete,
   PARAMS_TO_RESET_AFTER_TRAVEL_TYPE,
@@ -524,5 +525,19 @@ describe("buildTripRequestPayloadFromSearchParams — excuse fields", () => {
     const payload = buildTripRequestPayloadFromSearchParams(params({}));
     expect(payload.excuseKey).toBeNull();
     expect(payload.refineDetails).toEqual([]);
+  });
+});
+
+describe("isJourneyStepReachable", () => {
+  it("opens the current and earlier steps", () => {
+    expect(isJourneyStepReachable(0, 2, [false, false, false, false])).toBe(true);
+    expect(isJourneyStepReachable(2, 2, [false, false, false, false])).toBe(true);
+  });
+
+  it("opens a later step only when every step before it is complete", () => {
+    const completed = [true, true, true, false];
+    expect(isJourneyStepReachable(3, 1, completed)).toBe(true);
+    expect(isJourneyStepReachable(3, 1, [true, false, true, true])).toBe(false);
+    expect(isJourneyStepReachable(1, 0, [false, false, false, false])).toBe(false);
   });
 });

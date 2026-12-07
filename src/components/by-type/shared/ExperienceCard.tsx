@@ -1,9 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LocalPriceApprox } from "@/components/common/LocalPriceApprox";
-import { Check } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { localizeHref } from "@/lib/i18n/localizeHref";
 import type {
   ExperienceCardCtaStyle,
@@ -25,6 +25,12 @@ interface ExperienceCardProps {
   ctaClassName?: string;
   /** When true, the CTA selects the level instead of linking to the journey. */
   ctaSelects?: boolean;
+  /**
+   * Journey embed: details and footnotes collapse behind a toggle, the card
+   * takes only the height it needs, and a selected card's CTA reads
+   * "Selected". The full card stays the default (/experiences pages).
+   */
+  compact?: boolean;
   featured?: boolean;
   /** Explicit destination for a standalone product; regular levels keep their default route. */
   href?: string;
@@ -57,6 +63,7 @@ export function ExperienceCard({
   badgeLabel,
   ctaClassName,
   ctaSelects = false,
+  compact = false,
   featured = false,
   href,
   level,
@@ -94,10 +101,16 @@ export function ExperienceCard({
       value: feature.description,
     }));
   const footnotes = card?.footnotes ?? [];
+  // Only compact cards collapse their details; full cards always show them.
+  const [detailsToggled, setDetailsToggled] = useState(false);
+  const detailsOpen = !compact || detailsToggled;
+  const detailsId = useId();
   const ctaClasses = cn(
     // CTAs stay on one line; labels are capped in the card data tests.
     "h-[46px] w-full whitespace-nowrap rounded-[3px] px-2.5 py-[3px] text-[15px] font-semibold leading-6 tracking-[1.5px]",
     CTA_TEXT[ctaStyle],
+    // Narrow compact slides: smaller label so it stays on one line.
+    compact && "h-11 text-[13px] tracking-[1px]",
     ctaClassName,
   );
 
@@ -112,8 +125,11 @@ export function ExperienceCard({
   return (
     <div
       className={cn(
-        "@container relative flex h-full min-h-155 w-full max-w-84 flex-col overflow-hidden rounded-[7px] bg-white text-left transition-shadow duration-300",
+        "@container relative flex h-full w-full max-w-84 flex-col overflow-hidden rounded-[7px] bg-white text-left transition-shadow duration-300",
         "shadow-[0_4px_23.9px_0_rgba(0,0,0,0.13)]",
+        // Compact: own height, so opening one card's details doesn't
+        // stretch its neighbours.
+        compact ? "h-auto" : "min-h-155",
         (onSelect || navigateOnCardClick) &&
           "cursor-pointer hover:shadow-[0_6px_28px_0_rgba(0,0,0,0.2)]",
         className,
@@ -184,7 +200,13 @@ export function ExperienceCard({
         {/* Kicker + name on the left; the prices sit on the name's last line
             (bottom-aligned) with a divider exactly as tall as the prices, so
             two-line names don't stretch the divider. */}
-        <div className="flex items-end gap-2.5">
+        {/* Compact (narrow journey slides): the prices go under the name. */}
+        <div
+          className={cn(
+            "flex gap-2.5",
+            compact ? "flex-col items-start" : "items-end",
+          )}
+        >
           <div className="flex min-w-0 flex-col">
             <p className="mb-0.5 font-barlow text-xs leading-none text-neutral-600">
               {kicker}
@@ -192,7 +214,7 @@ export function ExperienceCard({
             <ExperienceCardName name={name} />
           </div>
           <div className="flex shrink-0 items-stretch gap-2.5">
-            <div className="w-px shrink-0 bg-primary" />
+            {compact ? null : <div className="w-px shrink-0 bg-primary" />}
             <div className="flex shrink-0 flex-col justify-center">
               {level.priceLabel ? (
                 <span className="text-[10px] leading-none text-neutral-600">
@@ -217,48 +239,73 @@ export function ExperienceCard({
           {description}
         </p>
 
-        <div className="mt-3.75 h-px bg-secondary-100" />
+        {compact ? (
+          <button
+            aria-controls={detailsId}
+            aria-expanded={detailsOpen}
+            className="mt-3 flex items-center gap-1 self-start text-xs font-semibold text-primary underline underline-offset-2 hover:text-primary/80"
+            onClick={(event) => {
+              event.stopPropagation();
+              setDetailsToggled((open) => !open);
+            }}
+            type="button"
+          >
+            {detailsOpen ? copy.hideDetails : copy.showDetails}
+            <ChevronDown
+              aria-hidden
+              className={cn(
+                "h-3.5 w-3.5 transition-transform",
+                detailsOpen && "rotate-180",
+              )}
+            />
+          </button>
+        ) : null}
 
-        <dl className="mt-3.75 grid grid-cols-[auto_1fr] items-start gap-x-0 gap-y-1.25 text-xs leading-3.5">
-          {details.map((detail) => (
-            <React.Fragment key={detail.label}>
-              <dt className="font-normal leading-snug pr-2 text-primary whitespace-nowrap">
-                {detail.label}
-              </dt>
-              <dd className="min-w-0 font-semibold leading-snug text-neutral-600">
-                {detail.kind === "transport" && card?.transport ? (
-                  <span className="flex flex-wrap items-center gap-x-1.75 gap-y-1">
-                    <ExperienceCardTransport
-                      label={detail.value}
-                      modes={card.transport.modes}
-                      optionalModes={card.transport.optionalModes}
-                    />
-                    {card.transportNote ? (
-                      <span className="text-[10px] font-normal text-neutral-600">
-                        {card.transportNote}
-                      </span>
-                    ) : null}
-                  </span>
-                ) : (
-                  detail.value
-                )}
-              </dd>
-            </React.Fragment>
-          ))}
-        </dl>
+        <div hidden={!detailsOpen} id={detailsId}>
+          <div className="mt-3.75 h-px bg-secondary-100" />
 
-        {footnotes.length > 0 && (
-          <div className="mt-3 space-y-1">
-            {footnotes.map((note) => (
-              <p
-                className="text-[10px] leading-snug text-neutral-500"
-                key={note}
-              >
-                {note}
-              </p>
+          <dl className="mt-3.75 grid grid-cols-[auto_1fr] items-start gap-x-0 gap-y-1.25 text-xs leading-3.5">
+            {details.map((detail) => (
+              <React.Fragment key={detail.label}>
+                <dt className="font-normal leading-snug pr-2 text-primary whitespace-nowrap">
+                  {detail.label}
+                </dt>
+                <dd className="min-w-0 font-semibold leading-snug text-neutral-600">
+                  {detail.kind === "transport" && card?.transport ? (
+                    <span className="flex flex-wrap items-center gap-x-1.75 gap-y-1">
+                      <ExperienceCardTransport
+                        label={detail.value}
+                        modes={card.transport.modes}
+                        optionalModes={card.transport.optionalModes}
+                      />
+                      {card.transportNote ? (
+                        <span className="text-[10px] font-normal text-neutral-600">
+                          {card.transportNote}
+                        </span>
+                      ) : null}
+                    </span>
+                  ) : (
+                    detail.value
+                  )}
+                </dd>
+              </React.Fragment>
             ))}
-          </div>
-        )}
+          </dl>
+
+          {footnotes.length > 0 && (
+            <div className="mt-3 space-y-1">
+              {footnotes.map((note) => (
+                <p
+                  className="text-[10px] leading-snug text-neutral-500"
+                  key={note}
+                >
+                  {note}
+                </p>
+              ))}
+            </div>
+          )}
+
+        </div>
 
         <div className="mt-auto pt-4">
           {card?.availabilityNote ? (
@@ -276,7 +323,7 @@ export function ExperienceCard({
               type="button"
               variant={CTA_VARIANT[ctaStyle]}
             >
-              {ctaLabel}
+              {compact && selected ? copy.selected : ctaLabel}
             </Button>
           ) : (
             <Button

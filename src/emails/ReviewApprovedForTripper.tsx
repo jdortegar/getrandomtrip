@@ -17,11 +17,11 @@ interface ReviewApprovedForTripperProps {
 
 const copy = {
   es: {
-    preview: "Un cliente dejó una reseña sobre tu viaje. ¡Revisala ahora!",
+    preview: "Un cliente dejó una reseña sobre tu viaje. ¡Revísala ahora!",
     eyebrow: "Tus viajeros",
     heading: "Nueva reseña",
     body: (tripperName: string) =>
-      `Hola ${tripperName}, el equipo de Randomtrip revisó y aprobó una nueva reseña de uno de tus viajeros. Ya podés verla en tu panel y decidir si la publicás en tu perfil.`,
+      `Hola ${tripperName}, el equipo de Randomtrip revisó y aprobó una nueva reseña de uno de tus viajeros. Ya puedes verla en tu panel y decidir si la publicas en tu perfil.`,
     excerpt: "Lo que escribió tu viajero",
     stars: (n: number) => `${"★".repeat(n)}${"☆".repeat(5 - n)} (${n}/5)`,
     cta: "Ver mi reseña",

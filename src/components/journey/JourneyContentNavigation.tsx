@@ -4,6 +4,7 @@ import { ArrowLeft, Check } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { isCompleteTransportOrderParam } from "@/lib/helpers/transport";
+import { isJourneyStepReachable } from "@/lib/helpers/journey";
 import {
   JourneyUserBadge,
   type JourneyUserBadgeLabels,
@@ -18,6 +19,12 @@ interface JourneyContentNavigationProps {
   activeTab: string;
   className?: string;
   completedTabIds?: string[];
+  /**
+   * Live per-tab completion that wins over the URL-based check (the details
+   * draft lags the URL until the step is left). Same as JourneyProgressSidebar's,
+   * so the top bar and the sidebar never disagree.
+   */
+  tabCompletionOverrides?: Record<string, boolean>;
   hideProfile?: boolean;
   onBack?: () => void;
   onTabChange: (tabId: string) => void;
@@ -29,6 +36,7 @@ export default function JourneyContentNavigation({
   activeTab,
   className,
   completedTabIds,
+  tabCompletionOverrides,
   hideProfile = false,
   onBack,
   onTabChange,
@@ -61,6 +69,14 @@ export default function JourneyContentNavigation({
         return false;
     }
   };
+
+  const isCompletedTab = (tabId: string): boolean =>
+    tabCompletionOverrides && tabId in tabCompletionOverrides
+      ? tabCompletionOverrides[tabId]
+      : completedTabIds
+        ? completedTabIds.includes(tabId)
+        : isTabComplete(tabId);
+  const completions = tabs.map((tab) => isCompletedTab(tab.id));
 
   return (
     <nav
@@ -110,16 +126,22 @@ export default function JourneyContentNavigation({
               {/* Right Section: Navigation Tabs */}
               {tabs.map((tab, index) => {
                 const isActive = tab.id === activeTab;
-                const isClickable = index <= activeTabIndex;
+                const isClickable = isJourneyStepReachable(
+                  index,
+                  activeTabIndex,
+                  completions,
+                );
                 const stepNumber = index + 1;
-                const isCompleted = completedTabIds
-                  ? completedTabIds.includes(tab.id)
-                  : isTabComplete(tab.id);
+                const isCompleted = completions[index];
 
                 return (
                   <div key={tab.id} className="flex items-center gap-1">
-                    {/* Numbered Circle or Check Icon */}
+                    {/* Numbered Circle or Check Icon — named for screen
+                        readers, since below md the label shows only for the
+                        current step. */}
                     <button
+                      aria-current={isActive ? "step" : undefined}
+                      aria-label={tab.label}
                       className={cn(
                         "flex h-6 w-6 items-center justify-center rounded-full border transition-colors",
                         {
@@ -147,7 +169,7 @@ export default function JourneyContentNavigation({
                     <span
                       className={cn("text-sm", {
                         "text-gray-700": isActive,
-                        "text-gray-300": !isActive,
+                        "hidden text-gray-300 md:inline": !isActive,
                       })}
                     >
                       •
@@ -159,7 +181,10 @@ export default function JourneyContentNavigation({
                         "text-sm font-medium transition-colors whitespace-nowrap",
                         {
                           "text-ink": isActive,
-                          "text-gray-500 hover:text-gray-700": !isActive,
+                          // Below md only the current step is labelled, so
+                          // every step fits without scrolling sideways.
+                          "hidden text-gray-500 hover:text-gray-700 md:inline":
+                            !isActive,
                           "cursor-not-allowed opacity-60": !isClickable,
                           "cursor-pointer": isClickable,
                         },

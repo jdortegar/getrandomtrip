@@ -4,8 +4,15 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Loader2, Search } from "lucide-react";
+import { useComboboxKeyboard } from "@/hooks/useComboboxKeyboard";
 import { cn } from "@/lib/utils";
 import type { CountryResult } from "@/lib/geo/types";
+
+/** Locale-aware fallbacks: this primitive resolves its own locale from the route. */
+const EMPTY_COPY: Record<"en" | "es", { noResults: string; typeMore: string }> = {
+  en: { noResults: "No countries found.", typeMore: "Type at least 2 characters..." },
+  es: { noResults: "No se encontraron países.", typeMore: "Escribe al menos 2 caracteres..." },
+};
 
 interface CountrySelectorProps {
   value: string;
@@ -13,6 +20,8 @@ interface CountrySelectorProps {
   placeholder?: string;
   className?: string;
   disabled?: boolean;
+  /** Input id, so a `<label htmlFor>` names the field. */
+  id?: string;
   onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   size?: "sm" | "md" | "lg";
 }
@@ -23,6 +32,7 @@ export default function CountrySelector({
   placeholder = "País de salida",
   className = "",
   disabled = false,
+  id,
   onKeyDown,
   size = "md",
 }: CountrySelectorProps) {
@@ -88,11 +98,20 @@ export default function CountrySelector({
     setOpen(false);
   };
 
+  const combobox = useComboboxKeyboard({
+    items: countries,
+    listOpen: open && !loading && countries.length > 0,
+    onKeyDown,
+    onPick: handleCountrySelect,
+    setOpen,
+  });
+
   return (
     <div className="relative" ref={ref} data-component="CountrySelector">
       <div className="relative">
         <Search className="absolute left-4 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-gray-600" />
         <Input
+          {...combobox.inputProps}
           autoComplete="off"
           className={cn(
             "border-transparent bg-gray-100 pl-11 ring-0 focus-visible:ring-0",
@@ -105,8 +124,8 @@ export default function CountrySelector({
             open && "rounded-b-none",
           )}
           disabled={disabled}
+          id={id}
           onFocus={() => setOpen(true)}
-          onKeyDown={onKeyDown}
           onChange={(e) => {
             onChange(e.target.value, "");
             setOpen(true);
@@ -126,20 +145,25 @@ export default function CountrySelector({
           ) : countries.length === 0 ? (
             <div className="px-4 py-2 text-sm text-gray-500">
               {value.length < 2
-                ? "Escribe al menos 2 caracteres..."
-                : "No se encontraron países."}
+                ? EMPTY_COPY[lang].typeMore
+                : EMPTY_COPY[lang].noResults}
             </div>
           ) : (
-            countries.map((country) => (
-              <button
-                key={country.code}
-                type="button"
-                className="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 focus:bg-gray-100 focus:outline-none"
-                onClick={() => handleCountrySelect(country)}
-              >
-                {country.name}
-              </button>
-            ))
+            <ul {...combobox.listProps}>
+              {countries.map((country, index) => (
+                <li
+                  key={country.code}
+                  {...combobox.optionProps(index)}
+                  className={cn(
+                    "cursor-pointer px-4 py-2 text-left text-sm",
+                    combobox.isActive(index) && "bg-gray-100",
+                  )}
+                  onClick={() => combobox.pick(country)}
+                >
+                  {country.name}
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       )}

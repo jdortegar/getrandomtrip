@@ -22,7 +22,7 @@ const copy = {
     body: (tripper: string, title: string) =>
       `Hola ${tripper}, tu artículo "${title}" requiere algunos ajustes antes de poder ser publicado en Randomtrip.`,
     subtext:
-      "Revisá la nota del revisor a continuación, realizá los cambios necesarios y volvé a enviarlo para su aprobación.",
+      "Revisa la nota del revisor a continuación, realiza los cambios necesarios y vuelve a enviarlo para su aprobación.",
     reviewNoteLabel: "Nota del revisor",
     cta: "Ver mis artículos",
   },

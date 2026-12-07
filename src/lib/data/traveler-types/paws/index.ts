@@ -238,7 +238,7 @@ const pawsEs: TravelerTypeData = {
           },
         ],
         closingLine:
-          "Un viaje premium, curado al detalle para vos y tu compañero de cuatro patas.",
+          "Un viaje premium, curado al detalle para ti y tu compañero de cuatro patas.",
         ctaLabel: "Viaje con huellas",
         excuses: [
           {

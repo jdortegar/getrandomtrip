@@ -60,7 +60,7 @@ function TransportSelector({
       "{label}, preferencia {position}. Arrastrar para reordenar.",
     hintOrder:
       labelsProp?.hintOrder ??
-      "No es una sola opción: ordená del 1 al 4 según tu preferencia. Según el destino podríamos usar otra opción de la lista.",
+      "No es una sola opción: ordena del 1 al 4 según tu preferencia. Según el destino podríamos usar otra opción de la lista.",
     hintTransfers:
       labelsProp?.hintTransfers ??
       "Tren y Barco podrían requerir traslados extra.",
@@ -217,7 +217,10 @@ function TransportSelector({
           );
         })}
       </div>
-      <p className="text-center text-sm text-gray-500">{labels.hintOrder}</p>
+      <p className="text-center text-sm text-gray-500">
+        {/* Matches the asterisk on the closed Transport summary. */}
+        * {labels.hintOrder}
+      </p>
       <p className="text-center text-sm text-gray-500">
         {labels.hintTransfers}
       </p>

@@ -867,7 +867,7 @@
       "excuse": "Excuse card",
       "excuseTitle": "A long lunch by the water",
       "excuseDescription": "You needed a reason. This one will do.",
-      "excuseCta": "Choose and continue",
+      "excuseCta": "Choose",
       "section": "Section card",
       "sectionTitle": "Preferences",
       "sectionDescription": "Filters and add-ons live in this panel.",
@@ -2726,8 +2726,10 @@
     "loadMore": "Load more"
   },
   "experienceCard": {
+    "hideDetails": "Hide details",
     "perPerson": "per person",
-    "selected": "Selected"
+    "selected": "Selected",
+    "showDetails": "See what's included"
   },
   "xsedLevelCard": {
     "badge": "Sunday Glitch",
@@ -3297,6 +3299,16 @@
       "searchCardDescription": "Find the perfect expert for your adventure.",
       "searchCardCta": "Explore Trippers"
     },
+    "searchModal": {
+      "title": "Find your Tripper",
+      "description": "Find the perfect expert for your adventure",
+      "closeLabel": "Close",
+      "searchLabel": "Search trippers by name",
+      "searchPlaceholder": "Type a name...",
+      "noMatches": "No tripper matches your search.",
+      "typeToSearch": "Type to search.",
+      "viewProfile": "View profile →"
+    },
     "blogTeaser": {
       "eyebrow": "Three steps, zero stress",
       "heading": "Tripper's Inspiration",
@@ -3500,7 +3512,7 @@
       "customTripNoExcuseMessage": "Your trip is custom-designed with your advisor. Continue to the next steps to enter origin, dates and preferences.",
       "excuseLabel": "Excuses",
       "excusePlaceholder": "Choose your excuse",
-      "excuseCardCta": "Choose and continue",
+      "excuseCardCta": "Choose",
       "excuseStepDescription": "Every getaway has its \"just because\"… which ones are yours?",
       "experienceLabel": "Experience",
       "experiencePlaceholder": "What I want from my trip",
@@ -3521,13 +3533,15 @@
       "photoCreditUnsplash": "Photos: Unsplash",
       "travelTypeLabel": "Travel type",
       "travelTypePlaceholder": "Choose your experience",
-      "viewCheckout": "Checkout"
+      "viewCheckout": "Checkout",
+      "viewCheckoutGuest": "Continue"
     },
     "detailsStep": {
       "cityLabel": "Departure city",
       "cityPlaceholder": "Type departure city",
       "countryLabel": "Departure country",
       "countryPlaceholder": "Type departure country",
+      "originPickFromList": "Pick one from the list.",
       "datesLabel": "Dates",
       "datesPlaceholder": "Choose number of days and start date",
       "datesPicker": {
@@ -3892,7 +3906,7 @@
         "climateLabel": "Preferred climate",
         "departPrefLabel": "Preferred departure times (optional)",
         "importantNote1": "Transport is required and does not add cost.",
-        "importantNote2": "Freemium: the first optional filter is free.",
+        "importantNote2": "Your first optional filter is free.",
         "importantNote3": "2-3 filters: USD 18 each.",
         "importantNote4": "4+ filters: USD 25 each.",
         "importantTitle": "IMPORTANT",
@@ -4791,7 +4805,7 @@
       "filtersSection": "Filters",
       "filtersSectionCount": "Filters ({count})",
       "importantNote1": "Transport is required and does not add cost.",
-      "importantNote2": "Freemium: the first optional filter is free.",
+      "importantNote2": "Your first optional filter is free.",
       "importantNote3": "2-3 filters: USD 18 each.",
       "importantNote4": "4+ filters: USD 25 each.",
       "importantTitle": "IMPORTANT",
@@ -4872,6 +4886,10 @@
       "errors": {
         "invalidDates": "Your trip dates are missing, invalid, or no longer available. Go to your trips to review the dates before paying.",
         "connectionTryAgain": "Connection error. Please try again.",
+        "originRequired": "Add your departure city and country to continue.",
+        "sessionLoading": "Loading your session…",
+        "signInToCheckout": "Sign in to continue to checkout.",
+        "saveTripFailed": "We couldn't save your trip. Please try again.",
         "idDocumentRequired": "Please enter your ID or passport number.",
         "loadTripFailed": "Error loading trip",
         "loadTripsFailed": "Couldn't load your trips",
@@ -4939,7 +4957,6 @@
       "contactCountryPlaceholder": "Select a country"
     },
     "userBadge": {
-      "guest": "Guest profile",
       "levelLabel": "Randomtripper Level",
       "levels": {
         "adventurer": "Adventurer",

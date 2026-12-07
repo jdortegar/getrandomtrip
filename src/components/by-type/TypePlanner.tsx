@@ -17,6 +17,13 @@ import {
 const EXPERIENCE_CARD_WIDTH = 336;
 const EXPERIENCE_CARD_SLIDE =
   "self-stretch flex-[0_0_336px] sm:flex-[0_0_336px] @md:flex-[0_0_336px] @lg:flex-[0_0_336px]";
+/**
+ * Compact cards (journey step): half the step column, capped at the card's
+ * 336px, so the 12px gutter matches the other journey carousels and a wide
+ * column shows part of the next card instead of a wider gap.
+ */
+const COMPACT_CARD_SLIDE =
+  "sm:flex-[0_0_min(336px,calc((100%_-_0.75rem)/2))]";
 
 interface TypePlannerProps {
   /**
@@ -28,6 +35,12 @@ interface TypePlannerProps {
    */
   allowedLevelIds?: string[];
   compact?: boolean;
+  /**
+   * Journey step embed: compact cards (details behind a toggle, price under
+   * the name) in slides sized to the step column. /experiences keeps the
+   * full cards.
+   */
+  compactCards?: boolean;
   content: TypePlannerContent;
   /** Standalone marketing card; never participates in level selection or attribution. */
   leadingCard?: ReactNode;
@@ -44,6 +57,7 @@ interface TypePlannerProps {
 export default function TypePlanner({
   allowedLevelIds,
   compact = false,
+  compactCards = false,
   content,
   leadingCard,
   navigateOnCardClick = false,
@@ -82,9 +96,12 @@ export default function TypePlanner({
   const contentElement = (
     <div className="relative flex w-full flex-col">
       <EmblaCarousel
-        overflow="both"
-        slideClassName={EXPERIENCE_CARD_SLIDE}
-        slideWidth={EXPERIENCE_CARD_WIDTH}
+        // Compact cards (journey step): slides stay inside the step and size
+        // to it (1 per view on phones, 2 from sm) instead of 336px cards
+        // that run past the column.
+        overflow={compactCards ? undefined : "both"}
+        slideClassName={compactCards ? COMPACT_CARD_SLIDE : EXPERIENCE_CARD_SLIDE}
+        slideWidth={compactCards ? undefined : EXPERIENCE_CARD_WIDTH}
         slidesPerView={itemsPerView}
       >
         {leadingCard && (
@@ -107,6 +124,7 @@ export default function TypePlanner({
           return (
             <div className="h-full w-full min-w-0 pb-3 pt-4" key={level.id}>
               <ExperienceCard
+                compact={compactCards}
                 ctaSelects={Boolean(onSelect) && !navigateOnCardClick}
                 featured={isFeatured}
                 level={level}

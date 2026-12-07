@@ -111,7 +111,7 @@ export const soloExcuses: ExcuseData[] = [
     img: "https://images.unsplash.com/photo-1469474968028-56623f02e42e",
     details: {
       title: "Aventura & Desafío",
-      core: "Desafíos físicos que te recuerdan de qué sos capaz, solo o acompañado por el paisaje.",
+      core: "Desafíos físicos que te recuerdan de qué eres capaz, solo o acompañado por el paisaje.",
       ctaLabel: "Sube el desafío →",
       tint: "bg-emerald-900/30",
       heroImg: "https://images.unsplash.com/photo-1469474968028-56623f02e42e",
@@ -310,7 +310,7 @@ export const soloExcuses: ExcuseData[] = [
     img: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac",
     details: {
       title: "Tribe Encounters",
-      core: "Viajás solo pero no aislado: encuentros que suman sin robar tu autonomía.",
+      core: "Viajas solo pero no aislado: encuentros que suman sin robar tu autonomía.",
       ctaLabel: "Encuentra tu tribu →",
       tint: "bg-cyan-900/30",
       heroImg: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac",

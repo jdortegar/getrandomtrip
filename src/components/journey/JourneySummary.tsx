@@ -1,9 +1,10 @@
 "use client";
 
-import { Calendar, MapPin, Sparkle, X } from "lucide-react";
-import { useCallback, useMemo } from "react";
+import { Calendar, ChevronDown, MapPin, X } from "lucide-react";
+import { useCallback, useId, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useQuerySync } from "@/hooks/useQuerySync";
+import type { DraftDetailsUrlValues } from "@/hooks/useJourneyDraftDetails";
 import Img from "@/components/common/Img";
 import { TRAVELER_TYPE_LABELS } from "@/lib/data/journey-labels";
 import { formatUSD } from "@/lib/format";
@@ -129,6 +130,8 @@ interface JourneySummaryProps {
       options: Array<{ key: string; label: string }>;
     };
   };
+  /** Live Origin/Dates/Transport values from the journey (draft-aware); override the URL when set. */
+  liveDetails?: DraftDetailsUrlValues | null;
   onDetailRemove?: (detail: string) => void;
   onEdit?: (section: string) => void;
   /** Localized excuse titles/descriptions (journey.excuses). Used for excuse section label. */
@@ -149,6 +152,7 @@ export default function JourneySummary({
   addonLabels,
   className,
   filterOptions,
+  liveDetails = null,
   localizedExcuses,
   onDetailRemove,
   onEdit,
@@ -159,6 +163,10 @@ export default function JourneySummary({
 }: JourneySummaryProps) {
   const searchParams = useSearchParams();
   const updateQuery = useQuerySync();
+  // Below lg the summary is a dropdown (closed by default) so it doesn't
+  // push the page down; on desktop it's a sidebar and always open.
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const bodyId = useId();
 
   const handleRemoveDetail = useCallback(
     (keyToRemove: string) => {
@@ -188,16 +196,28 @@ export default function JourneySummary({
     () => (refineDetailsRaw ? refineDetailsRaw.split(",").filter(Boolean) : []),
     [refineDetailsRaw],
   );
-  const originCountry = searchParams.get("originCountry") || "";
-  const originCity = searchParams.get("originCity") || "";
-  const startDate = searchParams.get("startDate") || undefined;
-  const nightsParam = searchParams.get("nights");
+  const originCountry = liveDetails
+    ? liveDetails.originCountry
+    : searchParams.get("originCountry") || "";
+  const originCity = liveDetails
+    ? liveDetails.originCity
+    : searchParams.get("originCity") || "";
+  const startDate = liveDetails
+    ? liveDetails.startDate
+    : searchParams.get("startDate") || undefined;
+  const nightsParam = liveDetails
+    ? String(liveDetails.nights)
+    : searchParams.get("nights");
   const nights = useMemo(() => {
     const n = nightsParam ? Number(nightsParam) : NaN;
     return Number.isFinite(n) && n > 0 ? n : 1;
   }, [nightsParam]);
   const transport = getOptionalPrimaryTransportFromOrderParam(
-    searchParams.get("transportOrder"),
+    liveDetails
+      ? liveDetails.transportOrder.length === 4
+        ? liveDetails.transportOrder.join(",")
+        : null
+      : searchParams.get("transportOrder"),
   );
   const accommodationType = searchParams.get("accommodationType") || undefined;
   const departPref = searchParams.get("departPref") || undefined;
@@ -527,203 +547,78 @@ export default function JourneySummary({
         className,
       )} data-component="JourneySummary"
     >
-      <h2 className="text-xl font-bold text-ink">{summary.title}</h2>
+      <h2 className="hidden text-xl font-bold text-ink lg:block">
+        {summary.title}
+      </h2>
+      <h2 className="lg:hidden">
+        <button
+          aria-controls={bodyId}
+          aria-expanded={mobileOpen}
+          className="flex w-full items-center justify-between gap-3 text-left"
+          onClick={() => setMobileOpen((open) => !open)}
+          type="button"
+        >
+          <span className="text-xl font-bold text-ink">{summary.title}</span>
+          <span className="flex shrink-0 items-center gap-2">
+            {hasAnySummary ? (
+              <span className="font-barlow-condensed text-xl font-bold leading-none text-ink">
+                {checkoutUsd(paymentTotals.totalTrip)}
+              </span>
+            ) : null}
+            <ChevronDown
+              aria-hidden
+              className={cn(
+                "h-5 w-5 text-primary transition-transform",
+                mobileOpen && "rotate-180",
+              )}
+            />
+          </span>
+        </button>
+      </h2>
 
-      {/* Tipo de viaje */}
-      <div className="flex items-stretch justify-between gap-3 border-b border-gray-200 pb-4">
-        {selectedTravelTypeInfo ? (
-          <div className="flex min-w-0 flex-1 items-stretch gap-3">
-            {selectedTravelTypeInfo.image && (
-              <div className="w-20 shrink-0 overflow-hidden rounded-lg">
-                <Img
-                  alt={selectedTravelTypeInfo.label}
-                  className="h-full w-full object-cover"
-                  height={48}
-                  src={selectedTravelTypeInfo.image}
-                  width={80}
-                />
-              </div>
-            )}
-            <div className="min-w-0 flex-1">
-              <p className={cn("mb-1", sectionTitleClass)}>
-                {summary.travelTypeSection} | {selectedTravelTypeInfo.label}
-              </p>
-              <div className="flex items-center justify-between">
-                <button
-                  className={actionButtonClass}
-                  onClick={() => onEdit?.("travel-type")}
-                  type="button"
-                >
-                  {summary.change}
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
-            <p className={cn("min-w-0 flex-1", sectionTitleClass)}>
-              {summary.travelTypeSection}
-            </p>
-            <button
-              className={cn(actionButtonClass, "shrink-0")}
-              onClick={() => onEdit?.("travel-type")}
-              type="button"
-            >
-              {summary.add}
-            </button>
-          </div>
-        )}
-      </div>
+      <div
+        className={cn("flex-col gap-4", mobileOpen ? "flex" : "hidden lg:flex")}
+        id={bodyId}
+      >
 
-      {/* Experiencia */}
-      <div className="border-b border-gray-200 pb-4">
-        <p className={cn("w-full", sectionTitleClass)}>
-          {summary.experienceSection}
-        </p>
-        <div className="mt-2 flex items-center justify-between">
-          {selectedExperienceInfo ? (
-            <>
-              <div>
-                <p className={detailClass}>{selectedExperienceInfo.label}</p>
-                {selectedExperienceInfo.price && (
-                  <p className="text-sm font-normal text-gray-500">
-                    {selectedExperienceInfo.price}
-                  </p>
-                )}
-              </div>
-              <button
-                className={actionButtonClass}
-                onClick={() => onEdit?.("experience")}
-                type="button"
-              >
-                {summary.change}
-              </button>
-            </>
-          ) : (
-            <div className="flex w-full justify-end">
-              <button
-                className={actionButtonClass}
-                onClick={() => onEdit?.("experience")}
-                type="button"
-              >
-                {summary.add}
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Excuse section – labels from summary.excuseSection */}
-      {hasExcuseStep && (
-        <>
-          <div className="border-b border-gray-200 pb-4">
-            <p className={cn("w-full", sectionTitleClass)}>
-              {summary.excuseSection}
-            </p>
-            <div className="mt-2 flex items-center justify-between">
-              {excuseTitle ? (
-                <>
-                  <p className={detailClass}>{excuseTitle}</p>
+        {/* Tipo de viaje */}
+        <div className="flex items-stretch justify-between gap-3 border-b border-gray-200 pb-4">
+          {selectedTravelTypeInfo ? (
+            <div className="flex min-w-0 flex-1 items-stretch gap-3">
+              {selectedTravelTypeInfo.image && (
+                <div className="w-20 shrink-0 overflow-hidden rounded-lg">
+                  <Img
+                    alt={selectedTravelTypeInfo.label}
+                    className="h-full w-full object-cover"
+                    height={48}
+                    src={selectedTravelTypeInfo.image}
+                    width={80}
+                  />
+                </div>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className={cn("mb-1", sectionTitleClass)}>
+                  {summary.travelTypeSection} | {selectedTravelTypeInfo.label}
+                </p>
+                <div className="flex items-center justify-between">
                   <button
                     className={actionButtonClass}
-                    onClick={() => onEdit?.("excuse")}
+                    onClick={() => onEdit?.("travel-type")}
                     type="button"
                   >
                     {summary.change}
                   </button>
-                </>
-              ) : (
-                <div className="flex w-full justify-end">
-                  <button
-                    className={actionButtonClass}
-                    onClick={() => onEdit?.("excuse")}
-                    type="button"
-                  >
-                    {summary.add}
-                  </button>
                 </div>
-              )}
-            </div>
-          </div>
-
-          {/* Refine details section – labels from summary.detailsSection */}
-          <div className="border-b border-gray-200 pb-4">
-            <p className={cn("w-full", sectionTitleClass)}>
-              {summary.detailsSection}
-            </p>
-            <div className="mt-2 flex items-start justify-between gap-3">
-              {refineDetailEntries.length > 0 ? (
-                <>
-                  <div className="flex min-w-0 flex-1 flex-col gap-2">
-                    {refineDetailEntries.map(({ key, label }) => (
-                      <div
-                        className="inline-flex w-fit items-center gap-1.5 rounded-md bg-gray-100 px-2 py-1 text-xs font-normal text-ink"
-                        key={key}
-                      >
-                        <span>{label}</span>
-                        <button
-                          aria-label={summary.detailRemoveAria}
-                          className="shrink-0 rounded p-0.5 hover:bg-gray-200 hover:text-gray-700"
-                          onClick={() => handleRemoveDetail(key)}
-                          type="button"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                  <button
-                    className={actionButtonClass}
-                    onClick={() => onEdit?.("refine-details")}
-                    type="button"
-                  >
-                    {summary.edit}
-                  </button>
-                </>
-              ) : (
-                <div className="flex w-full items-center justify-between gap-3">
-                  <p className={detailClass}>{summary.noDetails}</p>
-                  <button
-                    className={actionButtonClass}
-                    onClick={() => onEdit?.("refine-details")}
-                    type="button"
-                  >
-                    {summary.add}
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* Origin section – labels from summary.originSection */}
-      <div className="border-b border-gray-200 pb-4">
-        <p className={cn("w-full", sectionTitleClass)}>
-          {summary.originSection}
-        </p>
-        <div className="mt-2 flex items-center justify-between gap-3">
-          {originCity && originCountry ? (
-            <>
-              <div className="flex min-w-0 flex-1 items-center gap-2">
-                <MapPin className="h-4 w-4 shrink-0 text-ink" />
-                <p className={detailClass}>
-                  {originCity}, {originCountry}.
-                </p>
               </div>
-              <button
-                className={actionButtonClass}
-                onClick={() => onEdit?.("origin")}
-                type="button"
-              >
-                {summary.change}
-              </button>
-            </>
+            </div>
           ) : (
-            <div className="flex w-full justify-end">
+            <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+              <p className={cn("min-w-0 flex-1", sectionTitleClass)}>
+                {summary.travelTypeSection}
+              </p>
               <button
-                className={actionButtonClass}
-                onClick={() => onEdit?.("origin")}
+                className={cn(actionButtonClass, "shrink-0")}
+                onClick={() => onEdit?.("travel-type")}
                 type="button"
               >
                 {summary.add}
@@ -731,171 +626,269 @@ export default function JourneySummary({
             </div>
           )}
         </div>
-      </div>
 
-      {/* Fechas */}
-      <div className="border-b border-gray-200 pb-4">
-        <p className={cn("w-full", sectionTitleClass)}>
-          {summary.datesSection}
-        </p>
-        <div className="mt-2 flex items-center justify-between gap-3">
-          {startDate && nights > 0 ? (
-            <>
-              <div className="flex min-w-0 flex-1 items-center gap-2">
-                <Calendar className="h-4 w-4 shrink-0 text-ink" />
-                <p className={detailClass}>
-                  {formatDatesSummary(
-                    startDate,
-                    nights,
-                    summary.dateRangeTemplate,
-                    summary.monthsShort,
-                  )}
-                </p>
-              </div>
-              <button
-                className={actionButtonClass}
-                onClick={() => onEdit?.("dates")}
-                type="button"
-              >
-                {summary.change}
-              </button>
-            </>
-          ) : (
-            <div className="flex w-full justify-end">
-              <button
-                className={actionButtonClass}
-                onClick={() => onEdit?.("dates")}
-                type="button"
-              >
-                {summary.add}
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Transporte * */}
-      <div className="border-b border-gray-200 pb-4">
-        <p className={cn("w-full", sectionTitleClass)}>
-          {summary.transportSection}
-        </p>
-        <div className="mt-2 flex items-center justify-between gap-3">
-          {transportLabel && TransportIcon ? (
-            <>
-              <div className="flex min-w-0 flex-1 items-center gap-2">
-                <TransportIcon className="h-4 w-4 shrink-0 text-ink" />
-                <p className={detailClass}>
-                  {transportLabel}
-                  <span className="font-normal text-gray-500">
-                    {summary.transportOptionalNote}
-                  </span>
-                </p>
-              </div>
-              <button
-                className={actionButtonClass}
-                onClick={() => onEdit?.("transport")}
-                type="button"
-              >
-                {summary.change}
-              </button>
-            </>
-          ) : (
-            <div className="flex w-full justify-end">
-              <button
-                className={actionButtonClass}
-                onClick={() => onEdit?.("transport")}
-                type="button"
-              >
-                {summary.add}
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Filtros (opcionales) */}
-      <div className="border-b border-gray-200 pb-4">
-        <p className={cn("w-full", sectionTitleClass)}>
-          {activeFilters.length > 0
-            ? summary.filtersSectionCount.replace(
-                "{count}",
-                String(activeFilters.length),
-              )
-            : summary.filtersSection}
-        </p>
-        <div className="mt-2 flex items-start justify-between gap-3">
-          {activeFilters.length > 0 ? (
-            <>
-              <div className="flex min-w-0 flex-1 flex-col gap-2">
-                {activeFilters.map(({ id, kind, label, value }) => (
-                  <div
-                    className="inline-flex w-fit items-center gap-1.5 rounded-md bg-gray-100 px-2 py-1 text-xs font-normal text-ink"
-                    key={id}
-                  >
-                    <span>{label}</span>
-                    <button
-                      aria-label={summary.filterRemoveAria}
-                      className="shrink-0 rounded p-0.5 hover:bg-gray-200 hover:text-gray-700"
-                      onClick={() => handleRemoveFilter(kind, value)}
-                      type="button"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-              <button
-                className={actionButtonClass}
-                onClick={() => onEdit?.("filters")}
-                type="button"
-              >
-                {summary.change}
-              </button>
-            </>
-          ) : (
-            <div className="flex w-full items-center justify-between gap-3">
-              <p className={detailClass}>{summary.noFilters}</p>
-              <button
-                className={actionButtonClass}
-                onClick={() => onEdit?.("filters")}
-                type="button"
-              >
-                {summary.add}
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {JOURNEY_ADDONS_ENABLED ? (
+        {/* Experiencia */}
         <div className="border-b border-gray-200 pb-4">
           <p className={cn("w-full", sectionTitleClass)}>
-            {selectedAddons.length > 0
-              ? summary.addonsSectionCount.replace(
+            {summary.experienceSection}
+          </p>
+          <div className="mt-2 flex items-center justify-between">
+            {selectedExperienceInfo ? (
+              <>
+                <div>
+                  <p className={detailClass}>{selectedExperienceInfo.label}</p>
+                  {selectedExperienceInfo.price && (
+                    <p className="text-sm font-normal text-gray-500">
+                      {selectedExperienceInfo.price}
+                    </p>
+                  )}
+                </div>
+                <button
+                  className={actionButtonClass}
+                  onClick={() => onEdit?.("experience")}
+                  type="button"
+                >
+                  {summary.change}
+                </button>
+              </>
+            ) : (
+              <div className="flex w-full justify-end">
+                <button
+                  className={actionButtonClass}
+                  onClick={() => onEdit?.("experience")}
+                  type="button"
+                >
+                  {summary.add}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Excuse section – labels from summary.excuseSection */}
+        {hasExcuseStep && (
+          <>
+            <div className="border-b border-gray-200 pb-4">
+              <p className={cn("w-full", sectionTitleClass)}>
+                {summary.excuseSection}
+              </p>
+              <div className="mt-2 flex items-center justify-between">
+                {excuseTitle ? (
+                  <>
+                    <p className={detailClass}>{excuseTitle}</p>
+                    <button
+                      className={actionButtonClass}
+                      onClick={() => onEdit?.("excuse")}
+                      type="button"
+                    >
+                      {summary.change}
+                    </button>
+                  </>
+                ) : (
+                  <div className="flex w-full justify-end">
+                    <button
+                      className={actionButtonClass}
+                      onClick={() => onEdit?.("excuse")}
+                      type="button"
+                    >
+                      {summary.add}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Refine details section – labels from summary.detailsSection */}
+            <div className="border-b border-gray-200 pb-4">
+              <p className={cn("w-full", sectionTitleClass)}>
+                {summary.detailsSection}
+              </p>
+              <div className="mt-2 flex items-start justify-between gap-3">
+                {refineDetailEntries.length > 0 ? (
+                  <>
+                    <div className="flex min-w-0 flex-1 flex-col gap-2">
+                      {refineDetailEntries.map(({ key, label }) => (
+                        <div
+                          className="inline-flex w-fit items-center gap-1.5 rounded-md bg-gray-100 px-2 py-1 text-xs font-normal text-ink"
+                          key={key}
+                        >
+                          <span>{label}</span>
+                          <button
+                            aria-label={summary.detailRemoveAria}
+                            className="shrink-0 rounded p-0.5 hover:bg-gray-200 hover:text-gray-700"
+                            onClick={() => handleRemoveDetail(key)}
+                            type="button"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    <button
+                      className={actionButtonClass}
+                      onClick={() => onEdit?.("refine-details")}
+                      type="button"
+                    >
+                      {summary.edit}
+                    </button>
+                  </>
+                ) : (
+                  <div className="flex w-full items-center justify-between gap-3">
+                    <p className={detailClass}>{summary.noDetails}</p>
+                    <button
+                      className={actionButtonClass}
+                      onClick={() => onEdit?.("refine-details")}
+                      type="button"
+                    >
+                      {summary.add}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* Origin section – labels from summary.originSection */}
+        <div className="border-b border-gray-200 pb-4">
+          <p className={cn("w-full", sectionTitleClass)}>
+            {summary.originSection}
+          </p>
+          <div className="mt-2 flex items-center justify-between gap-3">
+            {originCity && originCountry ? (
+              <>
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  <MapPin className="h-4 w-4 shrink-0 text-ink" />
+                  <p className={detailClass}>
+                    {originCity}, {originCountry}.
+                  </p>
+                </div>
+                <button
+                  className={actionButtonClass}
+                  onClick={() => onEdit?.("origin")}
+                  type="button"
+                >
+                  {summary.change}
+                </button>
+              </>
+            ) : (
+              <div className="flex w-full justify-end">
+                <button
+                  className={actionButtonClass}
+                  onClick={() => onEdit?.("origin")}
+                  type="button"
+                >
+                  {summary.add}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Fechas */}
+        <div className="border-b border-gray-200 pb-4">
+          <p className={cn("w-full", sectionTitleClass)}>
+            {summary.datesSection}
+          </p>
+          <div className="mt-2 flex items-center justify-between gap-3">
+            {startDate && nights > 0 ? (
+              <>
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  <Calendar className="h-4 w-4 shrink-0 text-ink" />
+                  <p className={detailClass}>
+                    {formatDatesSummary(
+                      startDate,
+                      nights,
+                      summary.dateRangeTemplate,
+                      summary.monthsShort,
+                    )}
+                  </p>
+                </div>
+                <button
+                  className={actionButtonClass}
+                  onClick={() => onEdit?.("dates")}
+                  type="button"
+                >
+                  {summary.change}
+                </button>
+              </>
+            ) : (
+              <div className="flex w-full justify-end">
+                <button
+                  className={actionButtonClass}
+                  onClick={() => onEdit?.("dates")}
+                  type="button"
+                >
+                  {summary.add}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Transporte * */}
+        <div className="border-b border-gray-200 pb-4">
+          <p className={cn("w-full", sectionTitleClass)}>
+            {summary.transportSection}
+          </p>
+          <div className="mt-2 flex items-center justify-between gap-3">
+            {transportLabel && TransportIcon ? (
+              <>
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  <TransportIcon className="h-4 w-4 shrink-0 text-ink" />
+                  <p className={detailClass}>
+                    {transportLabel}
+                    <span className="font-normal text-gray-500">
+                      {summary.transportOptionalNote}
+                    </span>
+                  </p>
+                </div>
+                <button
+                  className={actionButtonClass}
+                  onClick={() => onEdit?.("transport")}
+                  type="button"
+                >
+                  {summary.change}
+                </button>
+              </>
+            ) : (
+              <div className="flex w-full justify-end">
+                <button
+                  className={actionButtonClass}
+                  onClick={() => onEdit?.("transport")}
+                  type="button"
+                >
+                  {summary.add}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Filtros (opcionales) */}
+        <div className="border-b border-gray-200 pb-4">
+          <p className={cn("w-full", sectionTitleClass)}>
+            {activeFilters.length > 0
+              ? summary.filtersSectionCount.replace(
                   "{count}",
-                  String(selectedAddons.length),
+                  String(activeFilters.length),
                 )
-              : summary.addonsSection}
+              : summary.filtersSection}
           </p>
           <div className="mt-2 flex items-start justify-between gap-3">
-            {selectedAddons.length > 0 ? (
+            {activeFilters.length > 0 ? (
               <>
                 <div className="flex min-w-0 flex-1 flex-col gap-2">
-                  {selectedAddons.map((addon) => (
+                  {activeFilters.map(({ id, kind, label, value }) => (
                     <div
                       className="inline-flex w-fit items-center gap-1.5 rounded-md bg-gray-100 px-2 py-1 text-xs font-normal text-ink"
-                      key={addon.id}
+                      key={id}
                     >
-                      <span>
-                        {addonLabels?.[addon.id]?.title ?? addon.title}
-                        {addon.priceType === "currency"
-                          ? ` — USD ${addon.price}`
-                          : ` — ${addon.price}%`}
-                      </span>
+                      <span>{label}</span>
                       <button
-                        aria-label={summary.addonRemoveAria}
+                        aria-label={summary.filterRemoveAria}
                         className="shrink-0 rounded p-0.5 hover:bg-gray-200 hover:text-gray-700"
-                        onClick={() => handleRemoveAddon(addon.id)}
+                        onClick={() => handleRemoveFilter(kind, value)}
                         type="button"
                       >
                         <X className="h-3 w-3" />
@@ -905,7 +898,7 @@ export default function JourneySummary({
                 </div>
                 <button
                   className={actionButtonClass}
-                  onClick={() => onEdit?.("addons")}
+                  onClick={() => onEdit?.("filters")}
                   type="button"
                 >
                   {summary.change}
@@ -913,10 +906,10 @@ export default function JourneySummary({
               </>
             ) : (
               <div className="flex w-full items-center justify-between gap-3">
-                <p className={detailClass}>{summary.noAddons}</p>
+                <p className={detailClass}>{summary.noFilters}</p>
                 <button
                   className={actionButtonClass}
-                  onClick={() => onEdit?.("addons")}
+                  onClick={() => onEdit?.("filters")}
                   type="button"
                 >
                   {summary.add}
@@ -925,99 +918,141 @@ export default function JourneySummary({
             )}
           </div>
         </div>
-      ) : null}
 
-      {/* Totals — per-person breakdown, then trip total × travelers */}
-      {hasAnySummary && (
-        <div className="">
-          <div className="flex gap-4 items-start justify-between">
-            <p className="font-barlow font-semibold text-sm text-ink">
-              {totalsLabels.summaryHeroPriceCaption}
+        {JOURNEY_ADDONS_ENABLED ? (
+          <div className="border-b border-gray-200 pb-4">
+            <p className={cn("w-full", sectionTitleClass)}>
+              {selectedAddons.length > 0
+                ? summary.addonsSectionCount.replace(
+                    "{count}",
+                    String(selectedAddons.length),
+                  )
+                : summary.addonsSection}
             </p>
-            <p className="shrink-0 text-right font-barlow-condensed font-bold text-lg text-ink">
-              {checkoutUsd(paymentTotals.basePerPax)}
-            </p>
-          </div>
-
-          <div className="mt-4 flex gap-4 items-start justify-between">
-            <div className="min-w-0 flex-1">
-              <p className="font-barlow font-semibold text-sm text-ink">
-                {totalsLabels.filterFeeLabel}
-              </p>
-              <p className="mt-1 font-barlow font-normal text-gray-600 text-sm">
-                {filterFeeDescription}
-              </p>
+            <div className="mt-2 flex items-start justify-between gap-3">
+              {selectedAddons.length > 0 ? (
+                <>
+                  <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    {selectedAddons.map((addon) => (
+                      <div
+                        className="inline-flex w-fit items-center gap-1.5 rounded-md bg-gray-100 px-2 py-1 text-xs font-normal text-ink"
+                        key={addon.id}
+                      >
+                        <span>
+                          {addonLabels?.[addon.id]?.title ?? addon.title}
+                          {addon.priceType === "currency"
+                            ? ` — USD ${addon.price}`
+                            : ` — ${addon.price}%`}
+                        </span>
+                        <button
+                          aria-label={summary.addonRemoveAria}
+                          className="shrink-0 rounded p-0.5 hover:bg-gray-200 hover:text-gray-700"
+                          onClick={() => handleRemoveAddon(addon.id)}
+                          type="button"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  <button
+                    className={actionButtonClass}
+                    onClick={() => onEdit?.("addons")}
+                    type="button"
+                  >
+                    {summary.change}
+                  </button>
+                </>
+              ) : (
+                <div className="flex w-full items-center justify-between gap-3">
+                  <p className={detailClass}>{summary.noAddons}</p>
+                  <button
+                    className={actionButtonClass}
+                    onClick={() => onEdit?.("addons")}
+                    type="button"
+                  >
+                    {summary.add}
+                  </button>
+                </div>
+              )}
             </div>
-            <p className="shrink-0 text-right font-barlow-condensed font-bold text-lg text-ink">
-              {checkoutUsd(paymentTotals.filtersPerPax)}
-            </p>
           </div>
+        ) : null}
 
-          {addonsPerPaxCombined > 0 ? (
-            <div className="mt-4 flex gap-4 items-start justify-between">
+        {/* Totals — per-person breakdown, then trip total × travelers */}
+        {hasAnySummary && (
+          <div className="">
+            <div className="flex gap-4 items-start justify-between">
               <p className="font-barlow font-semibold text-sm text-ink">
-                {totalsLabels.addonsPerPersonLabel}
+                {totalsLabels.summaryHeroPriceCaption}
               </p>
               <p className="shrink-0 text-right font-barlow-condensed font-bold text-lg text-ink">
-                {checkoutUsd(addonsPerPaxCombined)}
+                {checkoutUsd(paymentTotals.basePerPax)}
               </p>
             </div>
-          ) : null}
 
-          <div className="border-gray-200 border-t mt-4 flex gap-4 items-center justify-between pt-3">
-            <p className="font-barlow font-bold text-base text-ink">
-              {totalsLabels.subtotalPerPersonLabel}
-            </p>
-            <div className="shrink-0 text-right">
-              <p className="font-barlow-condensed font-bold text-xl text-ink">
-                {checkoutUsd(paymentTotals.totalPerPax)}
+            <div className="mt-4 flex gap-4 items-start justify-between">
+              <div className="min-w-0 flex-1">
+                <p className="font-barlow font-semibold text-sm text-ink">
+                  {totalsLabels.filterFeeLabel}
+                </p>
+                <p className="mt-1 font-barlow font-normal text-gray-600 text-sm">
+                  {filterFeeDescription}
+                </p>
+              </div>
+              <p className="shrink-0 text-right font-barlow-condensed font-bold text-lg text-ink">
+                {checkoutUsd(paymentTotals.filtersPerPax)}
               </p>
-              <LocalPriceApprox
-                className="mt-0.5 text-xs text-neutral-500"
-                usd={paymentTotals.totalPerPax}
-              />
+            </div>
+
+            {addonsPerPaxCombined > 0 ? (
+              <div className="mt-4 flex gap-4 items-start justify-between">
+                <p className="font-barlow font-semibold text-sm text-ink">
+                  {totalsLabels.addonsPerPersonLabel}
+                </p>
+                <p className="shrink-0 text-right font-barlow-condensed font-bold text-lg text-ink">
+                  {checkoutUsd(addonsPerPaxCombined)}
+                </p>
+              </div>
+            ) : null}
+
+            <div className="border-gray-200 border-t mt-4 flex gap-4 items-center justify-between pt-3">
+              <p className="font-barlow font-bold text-base text-ink">
+                {totalsLabels.subtotalPerPersonLabel}
+              </p>
+              <div className="shrink-0 text-right">
+                <p className="font-barlow-condensed font-bold text-xl text-ink">
+                  {checkoutUsd(paymentTotals.totalPerPax)}
+                </p>
+                <LocalPriceApprox
+                  className="mt-0.5 text-xs text-neutral-500"
+                  usd={paymentTotals.totalPerPax}
+                />
+              </div>
+            </div>
+
+            <div className="border-gray-200 border-t flex gap-4 items-start justify-between mt-5 pt-4">
+              <div className="min-w-0 flex-1">
+                <p className="font-barlow-condensed font-bold text-3xl text-ink">
+                  {totalsLabels.totalLabel}
+                </p>
+                <p className="mt-1 font-barlow font-normal text-gray-600 text-sm">
+                  {filterFeePaxLine}
+                </p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="font-barlow-condensed font-bold text-3xl text-ink">
+                  {checkoutUsd(paymentTotals.totalTrip)}
+                </p>
+                <LocalPriceApprox
+                  className="mt-1 text-sm text-neutral-500"
+                  usd={paymentTotals.totalTrip}
+                />
+              </div>
             </div>
           </div>
+        )}
 
-          <div className="border-gray-200 border-t flex gap-4 items-start justify-between mt-5 pt-4">
-            <div className="min-w-0 flex-1">
-              <p className="font-barlow-condensed font-bold text-3xl text-ink">
-                {totalsLabels.totalLabel}
-              </p>
-              <p className="mt-1 font-barlow font-normal text-gray-600 text-sm">
-                {filterFeePaxLine}
-              </p>
-            </div>
-            <div className="shrink-0 text-right">
-              <p className="font-barlow-condensed font-bold text-3xl text-ink">
-                {checkoutUsd(paymentTotals.totalTrip)}
-              </p>
-              <LocalPriceApprox
-                className="mt-1 text-sm text-neutral-500"
-                usd={paymentTotals.totalTrip}
-              />
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* IMPORTANTE */}
-      <div className="rounded-lg bg-[#E8F4FC] p-4 text-sm">
-        <div className="mb-2 flex items-center gap-2">
-          <Sparkle
-            aria-hidden
-            className="h-4 w-4 shrink-0 text-[#5B7A8C] fill-[#5B7A8C]"
-          />
-          <span className="text-base font-bold text-ink">
-            {summary.importantTitle}
-          </span>
-        </div>
-        <ul className="list-outside list-disc pl-4 space-y-1 text-sm font-normal text-ink">
-          <li>{summary.importantNote1}</li>
-          <li>{summary.importantNote2}</li>
-          <li>{summary.importantNote3}</li>
-          <li>{summary.importantNote4}</li>
-        </ul>
       </div>
     </aside>
   );

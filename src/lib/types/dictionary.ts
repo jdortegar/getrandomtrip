@@ -1993,10 +1993,14 @@ export type XsedNotifyFormCopy = Pick<
 >;
 
 export interface ExperienceCardDict {
+  /** Compact card: collapses the details list. */
+  hideDetails: string;
   /** Price footnote fallback when the level has none. */
   perPerson: string;
-  /** Accessible label of the selected-state check. */
+  /** Accessible label of the selected-state check; also the compact card's CTA once selected. */
   selected: string;
+  /** Compact card: opens the collapsed details list. */
+  showDetails: string;
 }
 
 export interface XsedLevelCardDict {
@@ -4691,6 +4695,16 @@ export interface MarketingDictionary {
       searchCardDescription: string;
       searchCardTitle: string;
     };
+    searchModal: {
+      title: string;
+      description: string;
+      closeLabel: string;
+      searchLabel: string;
+      searchPlaceholder: string;
+      noMatches: string;
+      typeToSearch: string;
+      viewProfile: string;
+    };
     blogTeaser: {
       eyebrow: string;
       heading: string;
@@ -4858,6 +4872,8 @@ export interface MarketingDictionary {
       travelTypeLabel: string;
       travelTypePlaceholder: string;
       viewCheckout: string;
+      /** Last-step button label for guests: it opens sign-in, not payment. */
+      viewCheckoutGuest: string;
       viewSummary?: string;
     };
     detailsStep?: {
@@ -4865,6 +4881,8 @@ export interface MarketingDictionary {
       cityPlaceholder: string;
       countryLabel: string;
       countryPlaceholder: string;
+      /** Hint under an origin field holding text that wasn't picked from the suggestions. */
+      originPickFromList: string;
       datesLabel: string;
       datesPlaceholder: string;
       datesPicker?: {
@@ -5106,6 +5124,10 @@ export interface MarketingDictionary {
       errors: {
         invalidDates: string;
         connectionTryAgain: string;
+        originRequired: string;
+        sessionLoading: string;
+        signInToCheckout: string;
+        saveTripFailed: string;
         idDocumentRequired: string;
         loadTripFailed: string;
         loadTripsFailed: string;
@@ -5165,7 +5187,6 @@ export interface MarketingDictionary {
       volverButton: string;
     };
     userBadge: {
-      guest: string;
       levelLabel: string;
       levels: {
         adventurer: string;
