@@ -4,13 +4,27 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Loader2, Search } from "lucide-react";
+import { useComboboxKeyboard } from "@/hooks/useComboboxKeyboard";
 import { cn } from "@/lib/utils";
 import type { CityResult } from "@/lib/geo/types";
 
 /** Locale-aware fallbacks: this primitive resolves its own locale from the route. */
-const PLACEHOLDER_COPY: Record<"en" | "es", { city: string; countryFirst: string }> = {
-  en: { city: "Departure city", countryFirst: "Select a country first" },
-  es: { city: "Ciudad de salida", countryFirst: "Selecciona un país primero" },
+const PLACEHOLDER_COPY: Record<
+  "en" | "es",
+  { city: string; countryFirst: string; noResults: string; typeMore: string }
+> = {
+  en: {
+    city: "Departure city",
+    countryFirst: "Select a country first",
+    noResults: "No cities found.",
+    typeMore: "Type at least 2 characters...",
+  },
+  es: {
+    city: "Ciudad de salida",
+    countryFirst: "Selecciona un país primero",
+    noResults: "No se encontraron ciudades.",
+    typeMore: "Escribe al menos 2 caracteres...",
+  },
 };
 
 interface CitySelectorProps {
@@ -25,6 +39,8 @@ interface CitySelectorProps {
    */
   countryCode?: string;
   disabled?: boolean;
+  /** Input id, so a `<label htmlFor>` names the field. */
+  id?: string;
   onChange: (value: string) => void;
   onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   onOptionSelect?: () => void;
@@ -39,6 +55,7 @@ export default function CitySelector({
   containerClassName = "",
   countryCode,
   disabled = false,
+  id,
   onChange,
   onKeyDown,
   onOptionSelect,
@@ -121,11 +138,20 @@ export default function CitySelector({
     onSelect?.(city);
   };
 
+  const combobox = useComboboxKeyboard({
+    items: cities,
+    listOpen: open && hasCountry && !loading && cities.length > 0,
+    onKeyDown,
+    onPick: handleCitySelect,
+    setOpen,
+  });
+
   return (
     <div className={cn("relative", containerClassName)} ref={ref} data-component="CitySelector">
       <div className="relative">
         <Search className="absolute left-4 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-gray-600" />
         <Input
+          {...combobox.inputProps}
           autoComplete="off"
           className={cn(
             "border-transparent bg-gray-100 pl-11 ring-0 focus-visible:ring-0",
@@ -138,12 +164,12 @@ export default function CitySelector({
             open && "rounded-b-none",
           )}
           disabled={disabled || !hasCountry}
+          id={id}
           onFocus={() => setOpen(true)}
           onChange={(e) => {
             onChange(e.target.value);
             setOpen(true);
           }}
-          onKeyDown={onKeyDown}
           placeholder={
             hasCountry
               ? (placeholder ?? PLACEHOLDER_COPY[lang].city)
@@ -163,23 +189,29 @@ export default function CitySelector({
           ) : cities.length === 0 ? (
             <div className="px-4 py-2 text-sm text-gray-500">
               {value.length < 2
-                ? "Escribe al menos 2 caracteres..."
-                : "No se encontraron ciudades."}
+                ? PLACEHOLDER_COPY[lang].typeMore
+                : PLACEHOLDER_COPY[lang].noResults}
             </div>
           ) : (
-            cities.map((city) => (
-              <button
-                key={`${city.name}-${city.countryCode}`}
-                type="button"
-                className="w-full px-4 py-2 text-left text-sm hover:bg-gray-100 focus:bg-gray-100 focus:outline-none"
-                onClick={() => handleCitySelect(city)}
-              >
-                <div className="font-medium">{city.name}</div>
-                {city.placeName !== city.name && (
-                  <div className="text-xs text-gray-400">{city.placeName}</div>
-                )}
-              </button>
-            ))
+            <ul {...combobox.listProps}>
+              {cities.map((city, index) => (
+                <li
+                  // Same-name towns share a country (several "Lisbon", US).
+                  key={`${city.placeName}-${city.countryCode}-${index}`}
+                  {...combobox.optionProps(index)}
+                  className={cn(
+                    "cursor-pointer px-4 py-2 text-left text-sm",
+                    combobox.isActive(index) && "bg-gray-100",
+                  )}
+                  onClick={() => combobox.pick(city)}
+                >
+                  <div className="font-medium">{city.name}</div>
+                  {city.placeName !== city.name && (
+                    <div className="text-xs text-gray-400">{city.placeName}</div>
+                  )}
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       )}

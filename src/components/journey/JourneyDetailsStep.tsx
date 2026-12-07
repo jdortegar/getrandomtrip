@@ -306,10 +306,14 @@ export function JourneyDetailsStep({
         >
             <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
               <div className="flex min-w-0 flex-col gap-2">
-                <label className="text-base font-bold text-gray-700">
+                <label
+                  className="text-base font-bold text-gray-700"
+                  htmlFor="journey-origin-country"
+                >
                   {labels.countryLabel}
                 </label>
                 <CountrySelector
+                  id="journey-origin-country"
                   onChange={(name, code) => {
                     // `code` is set only when a suggestion is picked.
                     setCountryText(name);
@@ -331,10 +335,14 @@ export function JourneyDetailsStep({
               </div>
 
               <div className="flex min-w-0 flex-col gap-2">
-                <label className="text-base font-bold text-gray-700">
+                <label
+                  className="text-base font-bold text-gray-700"
+                  htmlFor="journey-origin-city"
+                >
                   {labels.cityLabel}
                 </label>
                 <CitySelector
+                  id="journey-origin-city"
                   countryCode={originCountryCode}
                   onChange={(text) => {
                     setCityText(text);

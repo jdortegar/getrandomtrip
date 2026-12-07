@@ -165,7 +165,7 @@ describe("JourneyDetailsStep — Origin", () => {
       });
     const inputs = () => container.querySelectorAll<HTMLInputElement>("input[type=text]");
     const option = (name: string) =>
-      Array.from(container.querySelectorAll("button")).find((b) => b.textContent?.startsWith(name))!;
+      Array.from(container.querySelectorAll<HTMLElement>('[role="option"]')).find((b) => b.textContent?.startsWith(name))!;
     const hint = () => container.textContent?.includes("Elige una opción de la lista.");
 
     render("", "");
