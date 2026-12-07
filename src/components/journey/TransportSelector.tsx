@@ -217,7 +217,10 @@ function TransportSelector({
           );
         })}
       </div>
-      <p className="text-center text-sm text-gray-500">{labels.hintOrder}</p>
+      <p className="text-center text-sm text-gray-500">
+        {/* Matches the asterisk on the closed Transport summary. */}
+        * {labels.hintOrder}
+      </p>
       <p className="text-center text-sm text-gray-500">
         {labels.hintTransfers}
       </p>
