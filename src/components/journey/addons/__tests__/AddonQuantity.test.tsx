@@ -139,7 +139,7 @@ describe("Detail explicit-save quantity ownership", () => {
     detail(perPax.id);
     expect(quantity().textContent).toBe("7");
     detail(null);
-    expect(container.textContent).toContain("Elegí un add-on");
+    expect(container.textContent).toContain("Elige un add-on");
     detail(perPax.id);
     expect(quantity().textContent).toBe("7");
   });

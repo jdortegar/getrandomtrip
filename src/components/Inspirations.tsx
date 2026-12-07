@@ -7,8 +7,8 @@ export default function Inspirations({ type }: { type: string }) {
             Sorpresa con red
           </h2>
           <p className="mt-3 text-base opacity-90">
-            Delegás la logística, te quedás con la historia. Nuestra comunidad
-            Tripper diseña la Ruta con Alma; vos disfrutás el asombro
+            Delegas la logística, te quedas con la historia. Nuestra comunidad
+            Tripper diseña la Ruta con Alma; tú disfrutas el asombro
             controlado.
           </p>
         </div>

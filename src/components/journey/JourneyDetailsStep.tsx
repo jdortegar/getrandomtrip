@@ -181,7 +181,7 @@ export function JourneyDetailsStep({
       datesLabel: labelsProp?.datesLabel ?? "Fechas",
       datesPlaceholder:
         labelsProp?.datesPlaceholder ??
-        "Elegí cantidad de días y fecha de inicio",
+        "Elige cantidad de días y fecha de inicio",
       monthNames:
         labelsProp?.monthNames?.length === 12
           ? labelsProp.monthNames
@@ -190,7 +190,7 @@ export function JourneyDetailsStep({
       originPickFromList:
         labelsProp?.originPickFromList ?? "Elige una opción de la lista.",
       originPlaceholder:
-        labelsProp?.originPlaceholder ?? "Elegí país y ciudad de salida",
+        labelsProp?.originPlaceholder ?? "Elige país y ciudad de salida",
       paxLabel: labelsProp?.paxLabel ?? "Viajeros",
       pax: {
         adultsLabel: labelsProp?.pax?.adultsLabel ?? "Adultos",
@@ -220,7 +220,7 @@ export function JourneyDetailsStep({
         labelsProp?.transportLabel ?? "Transporte: Orden de preferencia",
       transportPlaceholder:
         labelsProp?.transportPlaceholder ??
-        "Definí el orden de preferencia arrastrando",
+        "Define el orden de preferencia arrastrando",
     }),
     [labelsProp],
   );

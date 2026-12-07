@@ -16,14 +16,14 @@ interface BlogPendingTripperReviewProps {
 const copy = {
   es: {
     preview: (title: string) =>
-      `El admin propuso cambios para tu artículo "${title}". Revisalos ahora.`,
+      `El admin propuso cambios para tu artículo "${title}". Revísalos ahora.`,
     eyebrow: "Cambios propuestos",
     heading: "Revisión de artículo",
     body: (tripperName: string, title: string) =>
       `Hola ${tripperName}, el equipo de Randomtrip revisó tu artículo "${title}" y tiene cambios propuestos para que los revises.`,
     changedFieldsLabel: "Campos modificados",
     subtext:
-      "Podés aprobar o rechazar los cambios desde tu panel de tripper. Si rechazás, el artículo vuelve a estado borrador para que lo edites.",
+      "Puedes aprobar o rechazar los cambios desde tu panel de tripper. Si los rechazas, el artículo vuelve a estado borrador para que lo edites.",
     cta: "Revisar cambios",
   },
   en: {

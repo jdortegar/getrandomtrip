@@ -55,7 +55,7 @@ const copy = {
     titleLine1: "Tu Randomtrip",
     titleLine2: "arranca hoy",
     greeting: (firstName: string) => `Hola ${firstName},`,
-    body: "Ya está todo confirmado y pago. Tus documentos van adjuntos en este mail, así los tenés a mano incluso sin señal — sin imprimir, sin revisar, sin organizar nada. Solo presentate.",
+    body: "Ya está todo confirmado y pago. Tus documentos van adjuntos en este mail, así los tienes a mano incluso sin señal — sin imprimir, sin revisar, sin organizar nada. Solo preséntate.",
     snapshotDates: "Fechas",
     snapshotNights: "Noches",
     snapshotTravelers: "Viajeros",
@@ -66,12 +66,12 @@ const copy = {
     files: "archivos",
     skippedNotice: (count: number) =>
       count === 1
-        ? "Un documento no pudo adjuntarse por su tamaño — podés descargarlo desde tu panel."
-        : `${count} documentos no pudieron adjuntarse por su tamaño — podés descargarlos desde tu panel.`,
+        ? "Un documento no pudo adjuntarse por su tamaño — puedes descargarlo desde tu panel."
+        : `${count} documentos no pudieron adjuntarse por su tamaño — puedes descargarlos desde tu panel.`,
     cta: "Abrir mi viaje",
     ctaSubtext: "También los vas a encontrar siempre en tu panel.",
     support:
-      "¿Algo cambia en el camino? Escribinos por WhatsApp — te responde una persona.",
+      "¿Algo cambia en el camino? Escríbenos por WhatsApp — te responde una persona.",
     preferences: "Preferencias",
     unsubscribe: "Desuscribirse",
   },

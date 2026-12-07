@@ -12,11 +12,11 @@ interface VerifyEmailProps {
 
 const copy = {
   es: {
-    preview: "Verificá tu email para activar tu cuenta de Randomtrip.",
+    preview: "Verifica tu email para activar tu cuenta de Randomtrip.",
     eyebrow: "Tu cuenta",
-    heading: "Verificá tu email",
+    heading: "Verifica tu email",
     body: (name: string) =>
-      `Hola ${name}, gracias por sumarte a Randomtrip. Confirmá tu email para poder iniciar sesión.`,
+      `Hola ${name}, gracias por sumarte a Randomtrip. Confirma tu email para poder iniciar sesión.`,
     subtext: "Este enlace vence en 24 horas.",
     cta: "Verificar email",
   },
@@ -32,7 +32,7 @@ const copy = {
 };
 
 export const subjects = {
-  es: "Verificá tu email en Randomtrip",
+  es: "Verifica tu email en Randomtrip",
   en: "Verify your email on Randomtrip",
 };
 

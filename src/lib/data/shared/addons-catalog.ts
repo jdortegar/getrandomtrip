@@ -19,7 +19,7 @@ export const ADDONS: Addon[] = [
     id: "cancel-ins",
     category: "Seguridad",
     title: "Seguro de Cancelación",
-    shortDescription: "Protegé tu inversión",
+    shortDescription: "Protege tu inversión",
     longDescription:
       "Cubre cancelaciones por causas contempladas. Se calcula como el 15% del subtotal.",
     price: 15,
@@ -58,7 +58,7 @@ export const ADDONS: Addon[] = [
     id: "seat-select",
     category: "Vuelo y Equipaje",
     title: "Selección de asiento",
-    shortDescription: "Elegí tu lugar",
+    shortDescription: "Elige tu lugar",
     longDescription: "Ventana, pasillo o preferente.",
     price: 18,
     applyToLevel: [
@@ -189,7 +189,7 @@ export const ADDONS: Addon[] = [
     category: "Movilidad",
     title: "Alquiler de Auto (por día)",
     shortDescription: "Con seguro básico",
-    longDescription: "Precio por día. Ajustá cantidad de días.",
+    longDescription: "Precio por día. Ajusta cantidad de días.",
     price: 35,
     applyToLevel: [
       "modo-explora",
@@ -242,7 +242,7 @@ export const ADDONS: Addon[] = [
     id: "hotel-upgrade",
     category: "Alojamiento",
     title: "Upgrade de Alojamiento",
-    shortDescription: "Subí de categoría",
+    shortDescription: "Sube de categoría",
     longDescription: "Mejor vista o categoría superior.",
     price: 60,
     applyToLevel: ["explora-plus", "bivouac", "atelier-getaway"],
@@ -255,7 +255,7 @@ export const ADDONS: Addon[] = [
     category: "Alojamiento",
     title: "Early Check-in / Late Check-out",
     shortDescription: "Flexibilidad",
-    longDescription: "Garantizá horarios cómodos.",
+    longDescription: "Garantiza horarios cómodos.",
     price: 50,
     applyToLevel: [
       "essenza",

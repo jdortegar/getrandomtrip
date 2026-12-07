@@ -26,7 +26,7 @@ export const premiumPackages: PremiumPackage[] = [
     keyExtras: ["Experiencias gastronómicas", "Tours privados"],
     archetype: "Parejas",
     channels: ["Online", "Agencia"],
-    ctaText: "Reservá fácil",
+    ctaText: "Reserva fácil",
   },
   {
     id: "modo-explora",
@@ -40,7 +40,7 @@ export const premiumPackages: PremiumPackage[] = [
     keyExtras: ["Actividades al aire libre", "Guía local"],
     archetype: "Aventureros",
     channels: ["Online"],
-    ctaText: "Activá tu modo",
+    ctaText: "Activa tu modo",
   },
   {
     id: "explora-plus",
@@ -54,7 +54,7 @@ export const premiumPackages: PremiumPackage[] = [
     keyExtras: ["Chef personal", "Acceso VIP"],
     archetype: "Lujo",
     channels: ["Agencia"],
-    ctaText: "Subí de nivel",
+    ctaText: "Sube de nivel",
   },
   {
     id: "bivouac",
@@ -68,12 +68,12 @@ export const premiumPackages: PremiumPackage[] = [
     keyExtras: ["Senderismo", "Observación de fauna"],
     archetype: "Naturaleza",
     channels: ["Online"],
-    ctaText: "Viajá distinto",
+    ctaText: "Viaja distinto",
   },
   {
     id: "atelier-getaway",
     title: "Atelier Getaway",
-    tagline: "Curado para vos, una experiencia única.",
+    tagline: "Curado para ti, una experiencia única.",
     budget: 2500,
     budgetType: "Desde",
     maxNights: 8,
@@ -82,7 +82,7 @@ export const premiumPackages: PremiumPackage[] = [
     keyExtras: ["Talleres creativos", "Experiencias culturales"],
     archetype: "Creativos",
     channels: ["Online", "Agencia"],
-    ctaText: "Curado para vos",
+    ctaText: "Curado para ti",
   },
   {
     id: "custom-roadtrip",

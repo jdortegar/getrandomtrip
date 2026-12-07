@@ -145,7 +145,7 @@ export default function TripperSearchModal({
             aria-label="Buscar tripper por nombre"
             className="w-full rounded-sm border border-gray-200 px-3 py-2 text-sm text-ink placeholder:text-gray-500 focus:border-secondary focus:outline-none focus:ring-1 focus:ring-secondary"
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Escribí un nombre..."
+            placeholder="Escribe un nombre..."
             type="search"
             value={query}
           />
@@ -155,7 +155,7 @@ export default function TripperSearchModal({
               <p className="p-4 text-center text-sm text-gray-500">
                 {debouncedQuery.trim()
                   ? "Ningún tripper coincide con la búsqueda."
-                  : "Escribí para buscar."}
+                  : "Escribe para buscar."}
               </p>
             ) : (
               <ul className="divide-y divide-gray-100">

@@ -42,22 +42,22 @@ export const SOLO_STORIES: TravelerStory[] = [
         {
           heading: "Cómo probarlo sin un gran viaje",
           paragraphs: [
-            "No hace falta un destino lejano ni quince días libres. Una noche fuera, una caminata sin itinerario y una mesa para uno alcanzan para entender el ritmo. Elegí un lugar al que puedas volver si el experimento no cierra. La prueba es el día, no la hazaña.",
-            "Dejá el teléfono para lo útil: el mapa, la reserva, avisar a alguien de confianza a qué hora llegás. El resto del tiempo mirá la calle. El viaje solo se arruina cuando se llena de contenido para demostrar que estás viajando.",
+            "No hace falta un destino lejano ni quince días libres. Una noche fuera, una caminata sin itinerario y una mesa para uno alcanzan para entender el ritmo. Elige un lugar al que puedas volver si el experimento no cierra. La prueba es el día, no la hazaña.",
+            "Deja el teléfono para lo útil: el mapa, la reserva, avisar a alguien de confianza a qué hora llegas. El resto del tiempo mira la calle. El viaje solo se arruina cuando se llena de contenido para demostrar que estás viajando.",
           ],
         },
         {
-          heading: "Qué cambia cuando decidís vos",
+          heading: "Qué cambia cuando decides tú",
           paragraphs: [
-            "Podés almorzar a las tres, perder un colectivo y quedarte una hora más en una plaza que no estaba en la lista. Nadie se aburre de tu paso. Tampoco tenés que apurarte por el de otro. Esa elasticidad es lo que la gente recuerda cuando dice que viajar solo le cambió la forma de salir.",
-            "También aparecen decisiones chicas que antes delegabas: qué barrio, qué museo, si el día pide montaña o sombra. Tomarlas seguido enseña qué te gusta de verdad, no qué le queda bien al grupo. Volvés con un criterio propio.",
+            "Puedes almorzar a las tres, perder un colectivo y quedarte una hora más en una plaza que no estaba en la lista. Nadie se aburre de tu paso. Tampoco tienes que apurarte por el de otro. Esa elasticidad es lo que la gente recuerda cuando dice que viajar solo le cambió la forma de salir.",
+            "También aparecen decisiones chicas que antes delegabas: qué barrio, qué museo, si el día pide montaña o sombra. Tomarlas seguido enseña qué te gusta de verdad, no qué le queda bien al grupo. Vuelves con un criterio propio.",
           ],
         },
         {
-          heading: "Con qué te quedás",
+          heading: "Con qué te quedas",
           paragraphs: [
-            "Menos fotos compartidas y más detalles que solo vos viste: el olor de una panadería, el nombre de una calle, la luz de las siete. El relato no necesita testigos para ser verdadero. Necesita que hayas estado ahí el tiempo suficiente para notarlo.",
-            "Si el primer viaje solo sale bien, el segundo se arma solo. Ya sabés que podés resolver un traslado, pedir la cuenta y cambiar de plan. Esa confianza viaja con vos la próxima vez, aunque vayas acompañado.",
+            "Menos fotos compartidas y más detalles que solo tú viste: el olor de una panadería, el nombre de una calle, la luz de las siete. El relato no necesita testigos para ser verdadero. Necesita que hayas estado ahí el tiempo suficiente para notarlo.",
+            "Si el primer viaje solo sale bien, el segundo se arma solo. Ya sabes que puedes resolver un traslado, pedir la cuenta y cambiar de plan. Esa confianza viaja contigo la próxima vez, aunque vayas acompañado.",
           ],
         },
       ],
@@ -110,12 +110,12 @@ export const SOLO_STORIES: TravelerStory[] = [
       },
       {
         photoId: "photo-1551632811-561732d1e306",
-        captionEs: "Caminá como si conocieras la cuadra.",
+        captionEs: "Camina como si conocieras la cuadra.",
         captionEn: "Walk as if you know the block.",
       },
       {
         photoId: "photo-1514565131-fce0801e5785",
-        captionEs: "De noche, volvé por calles con gente.",
+        captionEs: "De noche, vuelve por calles con gente.",
         captionEn: "At night, come back along busy streets.",
       },
       {
@@ -132,28 +132,28 @@ export const SOLO_STORIES: TravelerStory[] = [
         {
           heading: "Antes de salir",
           paragraphs: [
-            "Compartí el recorrido con alguien de confianza: dónde dormís, qué traslado tomás y a qué hora pensás llegar. No hace falta el minuto a minuto. Alcanza con un mensaje al salir y otro al acomodarte. Guardá copias de los documentos fuera del teléfono, en un mail propio o en papel.",
-            "Revisá cómo se pide un taxi o un traslado que puedas rastrear, y anotá la dirección del alojamiento en el idioma del lugar. Si el teléfono se queda sin batería, esa nota te saca de un problema. La precaución no le quita magia al viaje: te deja prestar atención al lugar.",
+            "Comparte el recorrido con alguien de confianza: dónde duermes, qué traslado tomas y a qué hora piensas llegar. No hace falta el minuto a minuto. Alcanza con un mensaje al salir y otro al acomodarte. Guarda copias de los documentos fuera del teléfono, en un mail propio o en papel.",
+            "Revisa cómo se pide un taxi o un traslado que puedas rastrear, y anota la dirección del alojamiento en el idioma del lugar. Si el teléfono se queda sin batería, esa nota te saca de un problema. La precaución no le quita magia al viaje: te deja prestar atención al lugar.",
           ],
         },
         {
           heading: "En la calle",
           paragraphs: [
-            "De día, caminá como si conocieras la cuadra. Mirá el mapa antes de la esquina, no en el medio de la vereda con la valija abierta. Si te perdés, entrá a un café o a un local con gente y preguntá ahí. Es más claro que frenar en una esquina vacía.",
-            "De noche, volvé por calles con movimiento y evitá atajos que no recorriste de día. Si algo no cierra —un auto que insiste, una calle que se apaga, una oferta demasiado fácil— cambiá de plan. Eso también es viajar bien. No tenés que demostrar valentía.",
+            "De día, camina como si conocieras la cuadra. Mira el mapa antes de la esquina, no en el medio de la vereda con la valija abierta. Si te pierdes, entra a un café o a un local con gente y pregunta ahí. Es más claro que frenar en una esquina vacía.",
+            "De noche, vuelve por calles con movimiento y evita atajos que no recorriste de día. Si algo no cierra —un auto que insiste, una calle que se apaga, una oferta demasiado fácil— cambia de plan. Eso también es viajar bien. No tienes que demostrar valentía.",
           ],
         },
         {
           heading: "Qué no publicar",
           paragraphs: [
-            "Evitá mostrar en el momento dónde estás durmiendo, qué habitación es y hasta cuándo te quedás. La foto del mirador puede esperar unas horas. Contar el viaje después no le resta nada y te deja el margen de no estar exactamente donde dice la publicación.",
-            "Lo mismo con los documentos, las llaves y la pantalla del banco. Nadie necesita verlos para saber que la estás pasando bien. Guardá el teléfono cuando pagás y cuando entrás al alojamiento.",
+            "Evita mostrar en el momento dónde estás durmiendo, qué habitación es y hasta cuándo te quedas. La foto del mirador puede esperar unas horas. Contar el viaje después no le resta nada y te deja el margen de no estar exactamente donde dice la publicación.",
+            "Lo mismo con los documentos, las llaves y la pantalla del banco. Nadie necesita verlos para saber que la estás pasando bien. Guarda el teléfono cuando pagas y cuando entras al alojamiento.",
           ],
         },
         {
           heading: "Si algo sale mal",
           paragraphs: [
-            "Tené a mano el número local de emergencias, la dirección de tu embajada o consulado y el contacto del alojamiento. Si perdés la tarjeta, la segunda —aunque sea de poco saldo— evita que el día se corte. Avisá a quien tiene tu ruta apenas puedas.",
+            "Ten a mano el número local de emergencias, la dirección de tu embajada o consulado y el contacto del alojamiento. Si pierdes la tarjeta, la segunda —aunque sea de poco saldo— evita que el día se corte. Avisa a quien tiene tu ruta apenas puedas.",
             "La mayoría de los viajes solos no tienen incidentes. Se disfrutan más cuando esas piezas ya están resueltas y no ocupan cabeza en el momento lindo: la mesa, la caminata, la plaza. La seguridad bien hecha se nota porque no se nota.",
           ],
         },
@@ -229,29 +229,29 @@ export const SOLO_STORIES: TravelerStory[] = [
         {
           heading: "Qué tiene que tener el lugar",
           paragraphs: [
-            "Para empezar, conviene un destino con transporte claro, caminable y con gente acostumbrada a recibir viajeros. Una ciudad mediana o un pueblo con plaza, mercado y una salida de un día suele funcionar mejor que un circuito enorme. Si te perdés, tiene que ser fácil volver a un punto conocido.",
-            "Elegí un lugar donde puedas volver al alojamiento sin pensarlo demasiado. La aventura está en lo que pasa en el medio: el café, la conversación, la calle que no estaba en la lista. No en resolver tres combinaciones de tren con la valija.",
+            "Para empezar, conviene un destino con transporte claro, caminable y con gente acostumbrada a recibir viajeros. Una ciudad mediana o un pueblo con plaza, mercado y una salida de un día suele funcionar mejor que un circuito enorme. Si te pierdes, tiene que ser fácil volver a un punto conocido.",
+            "Elige un lugar donde puedas volver al alojamiento sin pensarlo demasiado. La aventura está en lo que pasa en el medio: el café, la conversación, la calle que no estaba en la lista. No en resolver tres combinaciones de tren con la valija.",
           ],
         },
         {
           heading: "Señales de que es un buen primer destino",
           paragraphs: [
             "Hay alojamiento a distancia caminable del centro, comida a distintas horas y un idioma o una seña con la que te puedas arreglar. También ayuda que el lugar tenga vida de día y calles con gente de noche, para no depender de un traslado cada vez que oscurece.",
-            "Desconfiá del destino que solo funciona con un auto, un guía y una reserva de cada comida. Para un primer viaje solo, la autonomía importa más que el paisaje de postal. El paisaje llega igual si el día es simple.",
+            "Desconfía del destino que solo funciona con un auto, un guía y una reserva de cada comida. Para un primer viaje solo, la autonomía importa más que el paisaje de postal. El paisaje llega igual si el día es simple.",
           ],
         },
         {
           heading: "Cómo armar los días",
           paragraphs: [
-            "Dejá un plan ancla por día: un mercado a la mañana, un mirador, un museo. El resto queda abierto. Si el ancla sale mal, el día no se cae. Si sale bien, igual te sobra tiempo para sentarte.",
-            "Una salida de un día —un pueblo cercano, una playa, un sendero corto— le da forma al viaje sin llenarlo. Volvé de día. El primer viaje solo se recuerda mejor cuando cada noche empieza en un lugar que ya conocés.",
+            "Deja un plan ancla por día: un mercado a la mañana, un mirador, un museo. El resto queda abierto. Si el ancla sale mal, el día no se cae. Si sale bien, igual te sobra tiempo para sentarte.",
+            "Una salida de un día —un pueblo cercano, una playa, un sendero corto— le da forma al viaje sin llenarlo. Vuelve de día. El primer viaje solo se recuerda mejor cuando cada noche empieza en un lugar que ya conoces.",
           ],
         },
         {
           heading: "Después de ese primer lugar",
           paragraphs: [
-            "Cuando ese viaje cierra, ya tenés referencia. El siguiente puede ser un poco más lejos, con un traslado más largo o un idioma menos familiar. No hace falta saltar de una ciudad fácil a una expedición.",
-            "Anotá qué te gustó de verdad: caminar, comer en el mercado, no tener agenda. El próximo destino se elige con eso, no con la lista de lugares que todo el mundo nombra. El mejor primer destino es el que te dan ganas de repetir la decisión.",
+            "Cuando ese viaje cierra, ya tienes referencia. El siguiente puede ser un poco más lejos, con un traslado más largo o un idioma menos familiar. No hace falta saltar de una ciudad fácil a una expedición.",
+            "Anota qué te gustó de verdad: caminar, comer en el mercado, no tener agenda. El próximo destino se elige con eso, no con la lista de lugares que todo el mundo nombra. El mejor primer destino es el que te dan ganas de repetir la decisión.",
           ],
         },
       ],
@@ -309,7 +309,7 @@ export const SOLO_STORIES: TravelerStory[] = [
       },
       {
         photoId: "photo-1504280390367-361c6d9f38f4",
-        captionEs: "Reservá lo que importa y dejá el resto abierto.",
+        captionEs: "Reserva lo que importa y deja el resto abierto.",
         captionEn: "Book what matters and leave the rest open.",
       },
       {
@@ -327,27 +327,27 @@ export const SOLO_STORIES: TravelerStory[] = [
           heading: "Dónde se va el dinero",
           paragraphs: [
             "El gasto extra suele estar en comer fuera todos los días y en moverte sin mirar el precio. Un café se convierte en tres, un traslado corto en taxi se repite, y la cena “de una vez” sale más que el alojamiento. Viajar solo no es caro por definición. Se encarece cuando cada decisión se toma con hambre o con apuro.",
-            "Anotá, el primer día, qué cosas querés pagar sí o sí. El resto entra en un tope diario. Cuando el tope está claro, decir que no a un plan no se siente como restricción. Se siente como parte del viaje.",
+            "Anota, el primer día, qué cosas quieres pagar sí o sí. El resto entra en un tope diario. Cuando el tope está claro, decir que no a un plan no se siente como restricción. Se siente como parte del viaje.",
           ],
         },
         {
           heading: "Comer y moverse",
           paragraphs: [
-            "Un mercado, un menú del día y caminar los tramos cortos cambian la cuenta sin convertir el viaje en una penitencia. Desayuná donde desayuna la gente del lugar y dejá el restaurante con vista para una sola comida, no para todas. Pedir de a platos chicos también sirve cuando estás solo: probás más y no pagás una porción de más.",
-            "Para moverte, mirá el precio antes de subir. El transporte público, si es claro, suele alcanzar. El taxi se reserva para la llegada con valija, la vuelta de noche o el tramo que no conocés. Esas tres excepciones valen. La cuarta, seguida, no.",
+            "Un mercado, un menú del día y caminar los tramos cortos cambian la cuenta sin convertir el viaje en una penitencia. Desayuna donde desayuna la gente del lugar y deja el restaurante con vista para una sola comida, no para todas. Pedir de a platos chicos también sirve cuando estás solo: pruebas más y no pagas una porción de más.",
+            "Para moverte, mira el precio antes de subir. El transporte público, si es claro, suele alcanzar. El taxi se reserva para la llegada con valija, la vuelta de noche o el tramo que no conoces. Esas tres excepciones valen. La cuarta, seguida, no.",
           ],
         },
         {
           heading: "Qué reservar y qué no",
           paragraphs: [
-            "Reservá lo que importa: el alojamiento y el traslado largo. Si eso está cerrado, el día puede improvisarse sin que el presupuesto se descontrole. Dejá el resto abierto: el museo si llueve, la excursión si el grupo te cierra, la cena si el barrio tiene vida.",
-            "Un alojamiento con cocina, aunque uses la cocina una sola vez, te da una salida barata el día que no querés decidir. No hace falta cocinar todo el viaje. Alcanza con tener la opción.",
+            "Reserva lo que importa: el alojamiento y el traslado largo. Si eso está cerrado, el día puede improvisarse sin que el presupuesto se descontrole. Deja el resto abierto: el museo si llueve, la excursión si el grupo te cierra, la cena si el barrio tiene vida.",
+            "Un alojamiento con cocina, aunque uses la cocina una sola vez, te da una salida barata el día que no quieres decidir. No hace falta cocinar todo el viaje. Alcanza con tener la opción.",
           ],
         },
         {
           heading: "Dejar lugar para lo inesperado",
           paragraphs: [
-            "El presupuesto que se gasta hasta el último peso antes del último día convierte cualquier hallazgo en un problema. Dejá un margen para la entrada que no estaba prevista, el puesto de comida que sí vale y el traslado que te ahorra una hora fea.",
+            "El presupuesto que se gasta hasta el último peso antes del último día convierte cualquier hallazgo en un problema. Deja un margen para la entrada que no estaba prevista, el puesto de comida que sí vale y el traslado que te ahorra una hora fea.",
             "Eso es justo lo que hace que el viaje valga la pena. Viajar solo y barato no es no gastar. Es gastar en lo que solo pasa ahí, y no en lo que podrías haber resuelto antes de salir.",
           ],
         },
@@ -411,7 +411,7 @@ export const SOLO_STORIES: TravelerStory[] = [
       },
       {
         photoId: "photo-1530789253388-582c481c54b0",
-        captionEs: "Quedate con las charlas que cambian la tarde.",
+        captionEs: "Quédate con las charlas que cambian la tarde.",
         captionEn: "Keep the talks that change the afternoon.",
       },
     ],
@@ -430,22 +430,22 @@ export const SOLO_STORIES: TravelerStory[] = [
         {
           heading: "Dónde aparecen las conversaciones",
           paragraphs: [
-            "En el desayuno largo, en la clase de cocina, en el sendero cuando el grupo se desarma, en la barra cuando pedís lo mismo que la persona de al lado. Los lugares con una tarea compartida funcionan mejor que los que solo tienen música alta. Si hay algo que hacer juntos, la charla no depende de un tema ingenioso.",
-            "También funciona preguntar algo específico: dónde comen ellos, qué día cierra el mercado, si el camino de la tarde vale. Una pregunta útil abre más que “de dónde sos”. Y te deja una salida natural cuando la charla no suma.",
+            "En el desayuno largo, en la clase de cocina, en el sendero cuando el grupo se desarma, en la barra cuando pides lo mismo que la persona de al lado. Los lugares con una tarea compartida funcionan mejor que los que solo tienen música alta. Si hay algo que hacer juntos, la charla no depende de un tema ingenioso.",
+            "También funciona preguntar algo específico: dónde comen ellos, qué día cierra el mercado, si el camino de la tarde vale. Una pregunta útil abre más que “de dónde eres”. Y te deja una salida natural cuando la charla no suma.",
           ],
         },
         {
           heading: "Quedarte o seguir",
           paragraphs: [
-            "Quedate con las charlas que suman y seguí cuando no. No debés una cena a alguien solo porque compartieron una hora. El viaje no se mide por cuántas personas conociste, sino por las que te cambiaron la tarde: una recomendación, una risa, una forma distinta de mirar el lugar.",
-            "Si querés volver a verte, proponé algo concreto y cercano: un café a la mañana, no un plan de tres días. Si la otra persona también viaja, los dos tienen un mapa. Un plan chico respeta eso.",
+            "Quédate con las charlas que suman y sigue cuando no. No debes una cena a alguien solo porque compartieron una hora. El viaje no se mide por cuántas personas conociste, sino por las que te cambiaron la tarde: una recomendación, una risa, una forma distinta de mirar el lugar.",
+            "Si quieres volver a verte, propón algo concreto y cercano: un café a la mañana, no un plan de tres días. Si la otra persona también viaja, los dos tienen un mapa. Un plan chico respeta eso.",
           ],
         },
         {
           heading: "Volver con nombres, no con una lista",
           paragraphs: [
-            "Anotá el nombre y el lugar, si te importa recordarlo. El resto se diluye, y está bien. Lo que suele quedar es una escena: la mesa, el mirador, la frase. Esa escena es la prueba de que no viajaste encerrado.",
-            "Y si un día no hablás con nadie, el viaje no falló. Caminar solo también es una forma de estar. Las personas aparecen cuando hay espacio, no cuando las buscás como si fueran una actividad más del itinerario.",
+            "Anota el nombre y el lugar, si te importa recordarlo. El resto se diluye, y está bien. Lo que suele quedar es una escena: la mesa, el mirador, la frase. Esa escena es la prueba de que no viajaste encerrado.",
+            "Y si un día no hablas con nadie, el viaje no falló. Caminar solo también es una forma de estar. Las personas aparecen cuando hay espacio, no cuando las buscas como si fueran una actividad más del itinerario.",
           ],
         },
       ],
@@ -508,7 +508,7 @@ export const SOLO_STORIES: TravelerStory[] = [
       },
       {
         photoId: "photo-1501785888041-af3ef285b470",
-        captionEs: "Volvés con detalles que solo vos viste.",
+        captionEs: "Vuelves con detalles que solo tú viste.",
         captionEn: "You come back with details only you saw.",
       },
     ],
@@ -520,29 +520,29 @@ export const SOLO_STORIES: TravelerStory[] = [
         {
           heading: "No llenar cada hora",
           paragraphs: [
-            "Hay un arte en no llenar cada hora. Sentarte a mirar una plaza, perder un colectivo y encontrar otro camino forma parte del viaje tanto como el lugar al que ibas. Si el día está ocupado de punta a punta, viajás al lado del lugar, no adentro.",
-            "Dejá un bloque sin plan, aunque sea una hora después del almuerzo. Ese hueco es donde suele aparecer lo que después contás. No porque sea espectacular, sino porque tuviste tiempo de verlo.",
+            "Hay un arte en no llenar cada hora. Sentarte a mirar una plaza, perder un colectivo y encontrar otro camino forma parte del viaje tanto como el lugar al que ibas. Si el día está ocupado de punta a punta, viajas al lado del lugar, no adentro.",
+            "Deja un bloque sin plan, aunque sea una hora después del almuerzo. Ese hueco es donde suele aparecer lo que después cuentas. No porque sea espectacular, sino porque tuviste tiempo de verlo.",
           ],
         },
         {
           heading: "Prestar atención",
           paragraphs: [
-            "Viajar solo afina el ojo. Notás el ritmo de una calle, el cambio de luz, la forma en que un barrio se apaga. En compañía eso también pasa, pero se conversa y se diluye. Solo, se queda.",
+            "Viajar solo afina el ojo. Notas el ritmo de una calle, el cambio de luz, la forma en que un barrio se apaga. En compañía eso también pasa, pero se conversa y se diluye. Solo, se queda.",
             "No hace falta convertirlo en un diario perfecto. Alcanza con una nota al final del día: una cosa que viste y no esperabas. A la vuelta, esas notas valen más que el álbum completo.",
           ],
         },
         {
           heading: "El relato sin testigos",
           paragraphs: [
-            "Volvés con menos fotos compartidas y con más detalles propios. Esa es la gracia: el relato no necesita testigos para ser verdadero. Podés contarlo después, o no. El viaje ya ocurrió aunque nadie lo haya visto en el momento.",
-            "Eso también baja la presión de demostrar. No tenés que elegir el ángulo que le cierre a un grupo. Elegís quedarte o irte según lo que el lugar te está haciendo, no según lo que va a quedar bien contado.",
+            "Vuelves con menos fotos compartidas y con más detalles propios. Esa es la gracia: el relato no necesita testigos para ser verdadero. Puedes contarlo después, o no. El viaje ya ocurrió aunque nadie lo haya visto en el momento.",
+            "Eso también baja la presión de demostrar. No tienes que elegir el ángulo que le cierre a un grupo. Eliges quedarte o irte según lo que el lugar te está haciendo, no según lo que va a quedar bien contado.",
           ],
         },
         {
           heading: "Llevarlo a los otros viajes",
           paragraphs: [
-            "El arte de viajar solo no se queda en los viajes solos. Después, cuando salís con alguien, reconocés el momento en que hace falta un rato de silencio o un desvío. Lo pedís mejor porque ya lo practicaste.",
-            "Y si un viaje solo te queda corto, incómodo o simplemente raro, también cuenta. Aprendiste el tamaño de día que te sirve. La próxima vez ajustás eso, en vez de concluir que viajar acompañado es la única forma.",
+            "El arte de viajar solo no se queda en los viajes solos. Después, cuando sales con alguien, reconoces el momento en que hace falta un rato de silencio o un desvío. Lo pides mejor porque ya lo practicaste.",
+            "Y si un viaje solo te queda corto, incómodo o simplemente raro, también cuenta. Aprendiste el tamaño de día que te sirve. La próxima vez ajustas eso, en vez de concluir que viajar acompañado es la única forma.",
           ],
         },
       ],

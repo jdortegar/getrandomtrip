@@ -22,7 +22,7 @@ const copy = {
       `Hola ${client}, lamentablemente hubo un inconveniente al procesar tu pago. Tu reserva no pudo confirmarse.`,
     failureLabel: "Detalle del error",
     subtext:
-      "Podés reintentar el pago desde tu panel. Si el problema persiste, contactate con nuestro soporte.",
+      "Puedes reintentar el pago desde tu panel. Si el problema persiste, contacta con nuestro soporte.",
     cta: "Reintentar pago",
   },
   en: {

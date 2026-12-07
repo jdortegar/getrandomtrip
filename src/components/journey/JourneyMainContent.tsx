@@ -324,7 +324,7 @@ export default function JourneyMainContent({
     const { originCountry, originCity } = tripPayload;
     const timeZoneInputs = getBookingTimeZoneInputs({ countryName: originCountry });
     if (!originCountry || !originCity) {
-      toast.error("Completá ciudad y país de origen para continuar.");
+      toast.error("Completa ciudad y país de origen para continuar.");
       return;
     }
     if (sessionStatus === "loading") {
@@ -334,7 +334,7 @@ export default function JourneyMainContent({
     if (!session?.user?.email) {
       const { openAuth } = useUserStore.getState();
       openAuth("signin");
-      toast.info("Iniciá sesión para continuar al checkout.");
+      toast.info("Inicia sesión para continuar al checkout.");
       return;
     }
     setIsSavingAndRedirecting(true);
@@ -349,12 +349,12 @@ export default function JourneyMainContent({
         if (res.status === 401) {
           const { openAuth } = useUserStore.getState();
           openAuth("signin");
-          toast.info("Iniciá sesión para continuar al checkout.");
+          toast.info("Inicia sesión para continuar al checkout.");
         } else {
           toast.error(
             data.errorCode === "INVALID_TRIP_DATES"
               ? invalidDatesCopy
-              : data.error ?? "No se pudo guardar el viaje. Intentá de nuevo.",
+              : data.error ?? "No se pudo guardar el viaje. Intenta de nuevo.",
           );
         }
         setIsSavingAndRedirecting(false);
@@ -366,7 +366,7 @@ export default function JourneyMainContent({
       router.push(`/${locale}/checkout?tripId=${data.tripRequest.id}`);
     } catch (err) {
       console.error("Error saving trip:", err);
-      toast.error("Error de conexión. Intentá de nuevo.");
+      toast.error("Error de conexión. Intenta de nuevo.");
       setIsSavingAndRedirecting(false);
     }
   }, [

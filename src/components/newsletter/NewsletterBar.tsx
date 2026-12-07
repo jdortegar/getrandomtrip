@@ -26,7 +26,7 @@ export default function NewsletterBar() {
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email)) {
-      setMsg("Por favor, ingresá un email válido.");
+      setMsg("Por favor, ingresa un email válido.");
       return;
     }
     setMsg(null);
@@ -40,11 +40,11 @@ export default function NewsletterBar() {
         body: JSON.stringify({ email }),
       });
       if (res.ok) {
-        setMsg("¡Listo! Revisá tu correo para confirmar.");
+        setMsg("¡Listo! Revisa tu correo para confirmar.");
         trackCustomEvent({ event: "newsletter_subscribe" });
         setTimeout(dismiss, 1200);
       } else {
-        setMsg("Hubo un problema. Intentá de nuevo.");
+        setMsg("Hubo un problema. Intenta de nuevo.");
       }
     } catch {
       // Si no existe endpoint, no romper: log suave y cerrar igual

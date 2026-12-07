@@ -51,7 +51,7 @@ export default function AddonsGallery() {
     <div className="space-y-4" data-testid="addons-gallery" data-component="AddonsGallery">
       <div className="rt-container py-6">
         <p className="text-center text-gray-600 italic text-lg">
-          Elegí tus add-ons
+          Elige tus add-ons
         </p>
       </div>
 

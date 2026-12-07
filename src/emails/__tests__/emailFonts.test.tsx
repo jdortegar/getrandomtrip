@@ -58,7 +58,7 @@ const cases = [
     name: "xsed",
     locale: "es",
     element: <XsedCampaign />,
-    text: "Unite a la lista de espera",
+    text: "Únete a la lista de espera",
     href: `${base}/es/xsed`,
     order: orders.xsed,
     last: "700",

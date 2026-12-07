@@ -125,7 +125,7 @@ export default function XsedCampaign() {
                 <Img
                   src={img("/images/newsletter/xsed-hero-composed.png")}
                   width="600"
-                  alt="Unite y recibí escapadas sorpresa cada fin de semana — XSED"
+                  alt="Únete y recibe escapadas sorpresa cada fin de semana — XSED"
                   style={{ display: "block", width: "100%" }}
                 />
               </Column>
@@ -135,13 +135,13 @@ export default function XsedCampaign() {
           {/* ── 2. CTA / Waitlist ── */}
           <Section style={ctaSection}>
             <EmailButton align="center" href={XSED_URL} variant="xsed">
-              Unite a la lista de espera
+              Únete a la lista de espera
             </EmailButton>
             <Text style={ctaBody}>
               Te avisaremos 10 minutos antes de que se abra la pasarela cada
               domingo.
               <br />
-              Si parpadeás, te quedás fuera.
+              Si parpadeas, te quedas fuera.
             </Text>
           </Section>
 

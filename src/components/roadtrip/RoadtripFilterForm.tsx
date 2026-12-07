@@ -109,7 +109,7 @@ export default function RoadtripFilterForm() {
           <div className="space-y-6">
             <h2 className="text-2xl font-semibold">Punto de Partida y Ritmo</h2>
             <p className="text-gray-600">
-              Contanos desde dónde arrancás y cómo te gusta viajar.
+              Cuéntanos desde dónde arrancas y cómo te gusta viajar.
             </p>
 
             <div className="grid gap-5 md:grid-cols-3">
@@ -168,7 +168,7 @@ export default function RoadtripFilterForm() {
           <div className="space-y-6">
             <h2 className="text-2xl font-semibold">Narradores Visuales</h2>
             <p className="text-gray-600">
-              Elegí el tipo de roadtrip que mejor les va.
+              Elige el tipo de roadtrip que mejor les va.
             </p>
 
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">

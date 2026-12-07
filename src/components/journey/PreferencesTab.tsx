@@ -135,7 +135,7 @@ export default function PreferencesTab({
               Destinos a evitar (opcional)
             </h3>
             <p className="text-sm text-ink text-left mb-6">
-              Seleccioná hasta 15
+              Selecciona hasta 15
             </p>
             <AvoidGrid
               experienceLevel={experience}

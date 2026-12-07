@@ -17,7 +17,7 @@ const copy = {
     preview: "Tu XSED abre en 10 minutos.",
     eyebrow: "XSED · Drop semanal",
     heading: "La ventana abre en 10 minutos.",
-    body: "Los lugares se agotan rápido. Este domingo de 18:00 a 22:00 hs podés reservar tu XSED — 1 noche, destino sorpresa, experiencia local.",
+    body: "Los lugares se agotan rápido. Este domingo de 18:00 a 22:00 hs puedes reservar tu XSED — 1 noche, destino sorpresa, experiencia local.",
     cta: "Ir al drop",
     href: `${SITE_URL}/es/xsed`,
     unsubscribeIntro:

@@ -23,7 +23,7 @@ const copy = {
       `Hola ${tripperName}, el equipo de Randomtrip revisó tu experiencia "${title}" y tiene cambios propuestos para que los revises.`,
     changedFieldsLabel: "Campos modificados",
     subtext:
-      "Podés aprobar o rechazar los cambios desde tu panel de tripper. Si rechazás, la experiencia vuelve a estado borrador para que la edites.",
+      "Puedes aprobar o rechazar los cambios desde tu panel de tripper. Si los rechazas, la experiencia vuelve a estado borrador para que la edites.",
     cta: "Revisar cambios",
   },
   en: {

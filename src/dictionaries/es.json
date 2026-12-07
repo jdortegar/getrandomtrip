@@ -1166,7 +1166,7 @@
     "memoryNotice": "Esta vista previa permanece en la memoria del navegador hasta que actualices la página. Adjúntala en el plazo de una hora; solo Adjuntar guarda el PDF.",
     "storage_authorization": "Falló la autorización del almacenamiento de PDF. Un administrador debe revisar la configuración de Netlify del servidor. Tu borrador está guardado; vuelve a intentarlo cuando se corrija la configuración.",
     "preview": "Vista previa del PDF",
-    "saveFirst": "Guardá los cambios antes de previsualizar o adjuntar.",
+    "saveFirst": "Guarda los cambios antes de previsualizar o adjuntar.",
     "attach": "Adjuntar PDF",
     "replace": "Reemplazar PDF adjunto",
     "confirmReplace": "¿Reemplazar el documento adjunto por esta vista previa exacta?",
@@ -1176,18 +1176,18 @@
     "unpublished": "Cambios guardados sin publicar",
     "reset": "Iniciar una nueva solicitud",
     "resetConfirm": "La solicitud anterior venció. ¿Iniciar una nueva?",
-    "attach_in_progress": "La solicitud sigue pendiente. Reintentá la misma solicitud más tarde.",
-    "attach_request_expired": "La solicitud venció. Podés iniciar una nueva explícitamente.",
-    "attach_request_mismatch": "La solicitud ya no coincide. Reabrí el borrador.",
-    "replacement_required": "Confirmá el reemplazo del adjunto existente.",
-    "replacement_mismatch": "El adjunto cambió. Reabrí el borrador.",
-    "preview_conflict": "La vista previa cambió. Guardá y generala nuevamente.",
-    "attachment_missing": "El adjunto fue eliminado. Reabrí el borrador.",
-    "unavailable": "No se pudo completar la solicitud. Reintentá sin cambiar su identidad."
+    "attach_in_progress": "La solicitud sigue pendiente. Reintenta la misma solicitud más tarde.",
+    "attach_request_expired": "La solicitud venció. Puedes iniciar una nueva explícitamente.",
+    "attach_request_mismatch": "La solicitud ya no coincide. Reabre el borrador.",
+    "replacement_required": "Confirma el reemplazo del adjunto existente.",
+    "replacement_mismatch": "El adjunto cambió. Reabre el borrador.",
+    "preview_conflict": "La vista previa cambió. Guarda y genérala nuevamente.",
+    "attachment_missing": "El adjunto fue eliminado. Reabre el borrador.",
+    "unavailable": "No se pudo completar la solicitud. Reintenta sin cambiar su identidad."
   },
   "documentDraftPanel": {
     "generate": "Generar documento",
-    "sourceNote": "Elegí una plantilla y un proveedor de origen opcional, o abrí un borrador guardado. Los borradores son privados hasta que adjuntes el PDF revisado.",
+    "sourceNote": "Elige una plantilla y un proveedor de origen opcional, o abre un borrador guardado. Los borradores son privados hasta que adjuntes el PDF revisado.",
     "delete": "Eliminar borrador",
     "deleteConfirm": "¿Eliminar este borrador privado y descartar los cambios sin guardar? El PDF adjunto se conservará.",
     "title": "Borradores privados de documentos",
@@ -1197,16 +1197,16 @@
     "none": "Sin datos de proveedor",
     "create": "Crear borrador",
     "pending": "Procesando…",
-    "conflict": "Otro guardado cambió este borrador. Tus cambios se conservan. Recargá solo para descartarlos y usar la última versión guardada.",
+    "conflict": "Otro guardado cambió este borrador. Tus cambios se conservan. Recarga solo para descartarlos y usar la última versión guardada.",
     "reload": "Recargar versión guardada",
-    "error": "No se pudo completar la solicitud. Intentá nuevamente.",
+    "error": "No se pudo completar la solicitud. Intenta de nuevo.",
     "saved": "Versión guardada cargada."
   },
   "documentDraftEditor": {
     "save": "Guardar borrador",
     "close": "Cerrar borrador",
     "discard": "¿Descartar los cambios sin guardar del borrador?",
-    "note": "Los borradores son privados y no se adjuntan ni se envían por correo. Podés guardar campos incompletos; la vista previa PDF requiere contenido completo."
+    "note": "Los borradores son privados y no se adjuntan ni se envían por correo. Puedes guardar campos incompletos; la vista previa PDF requiere contenido completo."
   },
   "xsedRoadmapPreview": {
     "open": "Crear vista previa de hoja de ruta XSED",
@@ -1352,24 +1352,24 @@
   },
   "sentryExample": {
     "title": "Prueba de Sentry",
-    "description": "Solo en desarrollo. Cada botón genera un error de prueba deliberado. Verificá ambos eventos en Sentry Issues; esta página no puede confirmar la entrega.",
+    "description": "Solo en desarrollo. Cada botón genera un error de prueba deliberado. Verifica ambos eventos en Sentry Issues; esta página no puede confirmar la entrega.",
     "browserButton": "Probar error del navegador",
     "serverButton": "Probar error del servidor",
     "issuesLink": "Abrir Sentry Issues",
     "status": {
       "idle": "Todavía no se ejecutó ninguna prueba.",
       "running": "Ejecutando la prueba…",
-      "browserDisabled": "El monitoreo del navegador está inactivo. Configurá NEXT_PUBLIC_SENTRY_DSN en .env.local y reiniciá el servidor de desarrollo.",
-      "browserAttempted": "Se intentó capturar el error del navegador y se completó el vaciado de la cola. Buscá ‘Sentry browser smoke test’ en Sentry; esto no confirma la entrega.",
-      "browserFailed": "La captura o el vaciado de la cola no se completaron. Revisá el DSN, la red y los bloqueadores de contenido; después verificá Sentry Issues.",
-      "serverDisabled": "El monitoreo del servidor está inactivo. Configurá NEXT_PUBLIC_SENTRY_DSN o SENTRY_DSN localmente y reiniciá el servidor de desarrollo.",
-      "serverAttempted": "La API devolvió HTTP 500. Buscá ‘Sentry backend smoke test’ en Sentry; un error HTTP no confirma la captura ni la entrega.",
-      "serverFailed": "La solicitud a la API falló o devolvió un estado inesperado. Revisá el servidor de desarrollo e intentá de nuevo."
+      "browserDisabled": "El monitoreo del navegador está inactivo. Configura NEXT_PUBLIC_SENTRY_DSN en .env.local y reinicia el servidor de desarrollo.",
+      "browserAttempted": "Se intentó capturar el error del navegador y se completó el vaciado de la cola. Busca ‘Sentry browser smoke test’ en Sentry; esto no confirma la entrega.",
+      "browserFailed": "La captura o el vaciado de la cola no se completaron. Revisa el DSN, la red y los bloqueadores de contenido; después verifica Sentry Issues.",
+      "serverDisabled": "El monitoreo del servidor está inactivo. Configura NEXT_PUBLIC_SENTRY_DSN o SENTRY_DSN localmente y reinicia el servidor de desarrollo.",
+      "serverAttempted": "La API devolvió HTTP 500. Busca ‘Sentry backend smoke test’ en Sentry; un error HTTP no confirma la captura ni la entrega.",
+      "serverFailed": "La solicitud a la API falló o devolvió un estado inesperado. Revisa el servidor de desarrollo e intenta de nuevo."
     }
   },
   "errorFallback": {
     "title": "Algo salió mal",
-    "description": "Intentá de nuevo. Si el problema continúa, volvé más tarde.",
+    "description": "Intenta de nuevo. Si el problema continúa, vuelve más tarde.",
     "retry": "Intentar de nuevo"
   },
   "nav": {
@@ -1524,7 +1524,7 @@
       },
       "experiences": {
         "title": "Experiencias",
-        "description": "Revisa y gestioná las experiencias de los trippers."
+        "description": "Revisa y gestiona las experiencias de los trippers."
       },
       "experiencesNew": {
         "title": "Nueva experiencia",
@@ -1564,7 +1564,7 @@
       },
       "xsedNew": {
         "title": "Nuevo XSED drop",
-        "description": "Crea o editá un XSED drop."
+        "description": "Crea o edita un XSED drop."
       },
       "notifications": {
         "title": "Notificaciones",
@@ -1735,7 +1735,7 @@
           "titleLabel": "Título del día",
           "titlePlaceholder": "Ej: Llegada y bienvenida",
           "descLabel": "Descripción",
-          "descPlaceholder": "Contanos qué pasa este día...",
+          "descPlaceholder": "Cuéntanos qué pasa este día...",
           "addDay": "Agregar día",
           "removeDay": "Eliminar día"
         },
@@ -1771,7 +1771,7 @@
           "title": "Título",
           "titlePlaceholder": "Ej: El hotel",
           "content": "Contenido",
-          "contentPlaceholder": "Contanos los detalles...",
+          "contentPlaceholder": "Cuéntanos los detalles...",
           "images": "Imágenes",
           "addImage": "Agregar imagen",
           "uploading": "Subiendo…",
@@ -1790,7 +1790,7 @@
       }
     },
     "benefits": {
-      "saveFirst": "Guarda el drop primero y luego volvé a gestionar los beneficios.",
+      "saveFirst": "Guarda el drop primero y luego vuelve a gestionar los beneficios.",
       "add": "Agregar beneficio",
       "empty": "Sin beneficios aún.",
       "save": "Guardar",
@@ -1969,7 +1969,7 @@
         "deleteTitle": "¿Eliminar experiencia?",
         "deleteConfirmMessage": "Estás por eliminar {{title}}. Esta acción no se puede deshacer.",
         "deleteBlocked": "No se puede eliminar mientras tenga reservas o esté en revisión.",
-        "deleteFailed": "No se pudo eliminar la experiencia. Intentá de nuevo.",
+        "deleteFailed": "No se pudo eliminar la experiencia. Intenta de nuevo.",
         "feature": "Destacar",
         "review": "Revisar",
         "edit": "Editar"
@@ -2546,7 +2546,7 @@
       },
       "xsedWindowEnforcement": {
         "toggleLabel": "Validación de ventana XSED",
-        "toggleDescription": "Cuando está activado, la compra de experiencias XSED solo se permite los domingos de 18:00 a 22:00 hs (hora local). Desactivalo para permitir la compra en cualquier momento.",
+        "toggleDescription": "Cuando está activado, la compra de experiencias XSED solo se permite los domingos de 18:00 a 22:00 hs (hora local). Desactívalo para permitir la compra en cualquier momento.",
         "stateOn": "Activado",
         "stateOff": "Desactivado",
         "savedNote": "Guardado.",
@@ -2611,7 +2611,7 @@
   "xsedUnavailable": {
     "heading": "Este DROP está agotado",
     "subheading": "Los drops de XSED se abren los domingos de 18:00 a 22:00 hs.",
-    "notifyLabel": "Avisame del próximo",
+    "notifyLabel": "Avísame del próximo",
     "backLabel": "Ver escapadas anteriores"
   },
   "xsedBook": {
@@ -2619,7 +2619,7 @@
       "brand": "XSED",
       "description": "Completa tu información de salida para confirmar tu XSED.",
       "fallbackImage": "/images/fallbacks/hero-xsed.png",
-      "label": "RESERVÁ TU ESCAPE",
+      "label": "RESERVA TU ESCAPE",
       "progressLabel": "Progreso",
       "subtitle": "X SUERTE,<br/>ES DOMINGO",
       "videoSrc": "/videos/hero-xsed.mp4"
@@ -2648,14 +2648,14 @@
           {
             "id": "pax",
             "title": "Viajeros",
-            "description": "Con quién viajás y cuántos son."
+            "description": "Con quién viajas y cuántos son."
           }
         ]
       }
     ],
     "travelType": {
-      "label": "¿Con quién viajás?",
-      "placeholder": "Seleccioná una opción",
+      "label": "¿Con quién viajas?",
+      "placeholder": "Selecciona una opción",
       "couple": "En Pareja",
       "solo": "Solo",
       "family": "En Familia",
@@ -2667,13 +2667,13 @@
       "countOther": "{count} personas"
     },
     "toasts": {
-      "originRequired": "Completá país y ciudad de salida para continuar.",
-      "travelTypeRequired": "Elegí con quién viajás para continuar.",
+      "originRequired": "Completa país y ciudad de salida para continuar.",
+      "travelTypeRequired": "Elige con quién viajas para continuar.",
       "excuseRequired": "Elige un motivo para continuar.",
       "sessionLoading": "Cargando sesión…",
-      "signInRequired": "Iniciá sesión para continuar.",
-      "saveFailed": "No se pudo guardar. Intentá de nuevo.",
-      "connectionError": "Error de conexión. Intentá de nuevo."
+      "signInRequired": "Inicia sesión para continuar.",
+      "saveFailed": "No se pudo guardar. Intenta de nuevo.",
+      "connectionError": "Error de conexión. Intenta de nuevo."
     },
     "summary": {
       "title": "Resumen",
@@ -2807,7 +2807,7 @@
       ]
     },
     "countdown": {
-      "title": "Comprá tu",
+      "title": "Compra tu",
       "titleHighlight": "XSED Nº{number}",
       "subtitle": "Únete a la lista de espera — no te quedes sin el tuyo.",
       "openSubtitle": "La pasarela está abierta. Quedan pocos lugares.",
@@ -2865,7 +2865,7 @@
         },
         {
           "question": "¿Qué pasa si tengo que cambiar la fecha?",
-          "answer": "Puedes reagendar hasta 7 días antes del XSED. Contactanos por soporte y te ayudamos a mover tu cupo al siguiente disponible."
+          "answer": "Puedes reagendar hasta 7 días antes del XSED. Contáctanos por soporte y te ayudamos a mover tu cupo al siguiente disponible."
         },
         {
           "question": "¿Qué incluye?",
@@ -2968,9 +2968,9 @@
     "forgotPasswordLink": "¿Olvidaste tu contraseña?",
     "keepLoggedIn": "Mantenerme conectado",
     "referredByLabel": "¿Te recomendó un tripper?",
-    "referredByPlaceholder": "Seleccioná una opción",
+    "referredByPlaceholder": "Selecciona una opción",
     "referredByNoneOption": "Ninguno",
-    "referredByRequired": "Elegí si te recomendó un tripper o \"Ninguno\" para continuar."
+    "referredByRequired": "Elige si te recomendó un tripper o \"Ninguno\" para continuar."
   },
   "verifyEmailPage": {
     "verifyingTitle": "Verificando tu email…",
@@ -2987,14 +2987,14 @@
   "emailUnsubscribe": {
     "eyebrow": "Preferencias de email",
     "title": "Darte de baja de nuestros emails",
-    "body": "Confirmá abajo y dejaremos de enviarte newsletters y campañas de GetRandomTrip. Los emails sobre tus viajes y tu cuenta no se ven afectados.",
+    "body": "Confirma abajo y dejaremos de enviarte newsletters y campañas de GetRandomTrip. Los emails sobre tus viajes y tu cuenta no se ven afectados.",
     "confirmCta": "Darme de baja",
     "pending": "Procesando baja…",
     "successTitle": "Te diste de baja",
     "successBody": "No vas a recibir más emails de campañas de nuestra parte.",
     "invalidTitle": "Este enlace no es válido",
-    "invalidBody": "Usá el enlace de baja de tu último email de GetRandomTrip.",
-    "error": "No pudimos procesar tu solicitud. Intentá de nuevo.",
+    "invalidBody": "Usa el enlace de baja de tu último email de GetRandomTrip.",
+    "error": "No pudimos procesar tu solicitud. Intenta de nuevo.",
     "homeCta": "Volver al inicio"
   },
   "resetPasswordPage": {
@@ -3023,11 +3023,11 @@
     "loadingBody": "Espera un momento mientras confirmamos tu cuenta como Tripper.",
     "errorTitle": "No pudimos validar tu invitación",
     "reasonInvalid": "Este enlace de invitación no es válido.",
-    "reasonExpired": "Esta invitación venció. Pedile a un admin que te reenvíe una nueva.",
+    "reasonExpired": "Esta invitación venció. Pídele a un admin que te reenvíe una nueva.",
     "reasonUsed": "Esta invitación ya fue utilizada.",
     "reasonMissing": "No se encontró un token de invitación.",
     "loginCta": "Ir a iniciar sesión",
-    "grantedTitle": "¡Listo, ya sos Tripper!",
+    "grantedTitle": "¡Listo, ya eres Tripper!",
     "grantedBody": "Activamos tu rol de Tripper. Inicia sesión para empezar a crear tus paquetes.",
     "registerEyebrow": "Te invitaron",
     "registerTitle": "Completa tu cuenta de Tripper",
@@ -3036,15 +3036,15 @@
     "submitLabel": "Crear cuenta",
     "submitting": "Creando cuenta…",
     "registerSuccessTitle": "¡Cuenta creada!",
-    "registerSuccessBody": "Te enviamos un email para verificar tu cuenta. Confirmalo y después iniciá sesión.",
+    "registerSuccessBody": "Te enviamos un email para verificar tu cuenta. Confírmalo y después inicia sesión.",
     "registerErrorGeneric": "No pudimos crear tu cuenta. Intenta de nuevo.",
     "siteAccess": {
-      "grantedTitle": "¡Listo, ya tenés acceso!",
+      "grantedTitle": "¡Listo, ya tienes acceso!",
       "grantedBody": "Activamos tu acceso al sitio. Inicia sesión para empezar a explorar Randomtrip.",
       "registerEyebrow": "Te invitaron",
       "registerTitle": "Completa tu cuenta",
       "registerSubtitle": "Te invitaron a sumarte a Randomtrip. Crea tu cuenta para acceder.",
-      "registerSuccessBody": "Te enviamos un email para verificar tu cuenta. Confirmalo y después iniciá sesión para acceder al sitio."
+      "registerSuccessBody": "Te enviamos un email para verificar tu cuenta. Confírmalo y después inicia sesión para acceder al sitio."
     }
   },
   "home": {
@@ -3114,19 +3114,19 @@
       "eyebrow": "Tres pasos, cero stress",
       "howItWorksSteps": [
         {
-          "title": "Planificá",
+          "title": "Planifica",
           "description": "Elige fechas, ciudad de origen, duración y presupuesto. Suma filtros y mood si quieres.",
           "imageAlt": "Camino entre bosque verde",
           "imageSrc": "/images/how-it-works-1.png"
         },
         {
-          "title": "Recibí la sorpresa",
+          "title": "Recibe la sorpresa",
           "description": "Confirma tu viaje. Te revelamos el destino desde 48 h antes y te enviamos la guía para ese mood.",
           "imageAlt": "Interior de avión de noche",
           "imageSrc": "/images/how-it-works-2.png"
         },
         {
-          "title": "Viajá sin stress",
+          "title": "Viaja sin stress",
           "description": "Haz la valija. Pasajes y alojamiento listos; soporte humano cuando lo necesites.",
           "imageAlt": "Vista desde ventanilla del avión",
           "imageSrc": "/images/how-it-works-3.png"
@@ -3275,7 +3275,7 @@
   },
   "trippers": {
     "planner": {
-      "title": "Planificá tu Randomtrip con {{name}}",
+      "title": "Planifica tu Randomtrip con {{name}}",
       "description": "{{name}} se especializa en crear experiencias inolvidables. Sigue estos pasos para empezar a construir tu próximo gran viaje.",
       "fallbackName": "este tripper",
       "visitedCountries": "Países visitados",
@@ -3290,7 +3290,7 @@
     },
     "hero": {
       "description": "Explora perfiles de viajeros expertos que curan experiencias auténticas y memorables.",
-      "subtitle": "Conocé al equipo",
+      "subtitle": "Conoce al equipo",
       "title": "Nuestros Trippers",
       "videoSrc": "/videos/trippers-hero.mp4"
     },
@@ -3306,7 +3306,7 @@
     },
     "meta": {
       "title": "Nuestros Trippers | Randomtrip",
-      "description": "Explorá perfiles de viajeros expertos que curan experiencias auténticas y memorables. Encontrá tu Tripper ideal."
+      "description": "Explora perfiles de viajeros expertos que curan experiencias auténticas y memorables. Encuentra tu Tripper ideal."
     },
     "profileMeta": {
       "description": "Conoce a {{name}}, tripper de Randomtrip, y descubre los viajes sorpresa que diseña para ti.",
@@ -3316,7 +3316,7 @@
     },
     "unavailable": {
       "title": "Este perfil no está disponible",
-      "description": "{name} pausó su perfil por ahora. Podés explorar otros trippers mientras tanto.",
+      "description": "{name} pausó su perfil por ahora. Puedes explorar otros trippers mientras tanto.",
       "ctaLabel": "Ver todos los trippers"
     },
     "blogSection": {
@@ -3357,9 +3357,9 @@
         }
       },
       "viewAll": "Ver todo",
-      "exploreMore": "Explorá más contenido",
+      "exploreMore": "Explora más contenido",
       "testimonials": "Lo que dicen sobre {name}",
-      "notFound": "El post que buscás no existe o ya no está disponible.",
+      "notFound": "El post que buscas no existe o ya no está disponible.",
       "back": "Volver al blog"
     },
     "backToProfile": "← Volver al perfil de {name}",
@@ -3503,9 +3503,9 @@
       "addonsComingSoon": "Próximamente",
       "back": "Volver",
       "clearAll": "Borrar todo",
-      "completeBudgetAndExcuse": "Primero completá Presupuesto y Excusa.",
+      "completeBudgetAndExcuse": "Primero completa Presupuesto y Excusa.",
       "completeBudgetFirst": "Primero completa el tipo de viaje y la experiencia en la sección Presupuesto.",
-      "completeOriginFirst": "Primero completá Origen y Fechas en Detalles y planificación.",
+      "completeOriginFirst": "Primero completa Origen y Fechas en Detalles y planificación.",
       "customTripNoExcuseMessage": "Tu viaje se diseña a medida con tu asesor. Avanza a los siguientes pasos para indicar origen, fechas y preferencias.",
       "excuseLabel": "Excusas",
       "excusePlaceholder": "Elige tu excusa",
@@ -3587,7 +3587,7 @@
       "transportPlaceholder": "Define el orden de preferencia arrastrando",
       "transportSelector": {
         "ariaPreferenceTemplate": "{label}, preferencia {position}. Arrastrar para reordenar.",
-        "hintOrder": "No es una sola opción: ordená del 1 al 4 según tu preferencia. Según el destino podríamos usar otra opción de la lista.",
+        "hintOrder": "No es una sola opción: ordena del 1 al 4 según tu preferencia. Según el destino podríamos usar otra opción de la lista.",
         "hintTransfers": "Tren y Barco podrían requerir traslados extra.",
         "optionLabels": {
           "bus": "Bus",
@@ -4908,7 +4908,7 @@
       "filterFeeLineFirstFree": "{{optional}} opción(es). El primer filtro opcional es gratis — sin recargo.",
       "filterFeeLineNone": "Sin preferencias opcionales — sin recargo por filtros.",
       "filterFeePaxLine": "×{{pax}} personas",
-      "formDescription": "Ajusta la cantidad de viajeros y continuá al pago seguro.",
+      "formDescription": "Ajusta la cantidad de viajeros y continúa al pago seguro.",
       "formTitle": "Confirma tu compra",
       "itemsDescription": "Detalle de lo que incluye tu viaje y las opciones que elegiste.",
       "itemsTitle": "Items",
@@ -4963,7 +4963,7 @@
     "meta": {
       "title": "Planifica tu viaje | Randomtrip",
       "typeTitle": "{type} · Planifica tu viaje | Randomtrip",
-      "description": "Configura tu experiencia de viaje sorpresa y dejá que nuestros trippers hagan el resto."
+      "description": "Configura tu experiencia de viaje sorpresa y deja que nuestros trippers hagan el resto."
     }
   },
   "confirmation": {
@@ -4986,7 +4986,7 @@
       "body": "Tu aventura sorpresa Randomtrip está confirmada.",
       "messageApproved": "Pago aprobado. Tu viaje sorpresa está confirmado.",
       "messagePending": "Estado del pago: {status}. Revisa tu correo para la confirmación.",
-      "messageGeneric": "Gracias por tu compra. Si acabás de pagar, tu viaje está en proceso de confirmación.",
+      "messageGeneric": "Gracias por tu compra. Si acabas de pagar, tu viaje está en proceso de confirmación.",
       "errorTitle": "Error al cargar el pedido",
       "metaDescription": "Tu compra en Randomtrip está confirmada.",
       "retry": "Reintentar",
@@ -5048,7 +5048,7 @@
     "privacyPolicy": "Política de Privacidad",
     "cookiePolicy": "Política de Cookies",
     "refundPolicy": "Política de Reembolso",
-    "contactTitle": "Cuentactanos",
+    "contactTitle": "Contáctanos",
     "contact": "Contacto",
     "support": "Soporte",
     "ariaFacebook": "Facebook",
@@ -5122,7 +5122,7 @@
     ],
     "contactBlock": {
       "title": "Consultas",
-      "before": "Para temas de privacidad, consultá nuestra Política de Privacidad o escribinos vía",
+      "before": "Para temas de privacidad, consulta nuestra Política de Privacidad o escríbenos vía",
       "linkLabel": "Contacto",
       "after": "."
     }
@@ -5200,7 +5200,7 @@
       },
       {
         "title": "Tus derechos",
-        "listIntro": "Según la ley aplicable, podrías tener derechos de acceso, rectificación, supresión, limitación u oposición, y portabilidad. También puedes retirar el consentimiento cuando el tratamiento se base en él. Para ejercerlos, contactanos por los medios indicados.",
+        "listIntro": "Según la ley aplicable, podrías tener derechos de acceso, rectificación, supresión, limitación u oposición, y portabilidad. También puedes retirar el consentimiento cuando el tratamiento se base en él. Para ejercerlos, contáctanos por los medios indicados.",
         "listItems": [
           "Puedes actualizar parte de tu perfil en la app donde haya autoservicio.",
           "Puedes presentar una reclamación ante tu autoridad de protección de datos."
@@ -5209,7 +5209,7 @@
       {
         "title": "Menores",
         "paragraphs": [
-          "Randomtrip no está dirigido a menores de 16 años (o la edad que exija tu jurisdicción). No recopilamos datos de menores a sabiendas. Si crees que un menor nos envió datos, escribinos para eliminarlos."
+          "Randomtrip no está dirigido a menores de 16 años (o la edad que exija tu jurisdicción). No recopilamos datos de menores a sabiendas. Si crees que un menor nos envió datos, escríbenos para eliminarlos."
         ]
       },
       {
@@ -5221,7 +5221,7 @@
     ],
     "contactBlock": {
       "title": "Contacto",
-      "before": "¿Preguntas sobre privacidad? Escribinos a través de",
+      "before": "¿Preguntas sobre privacidad? Escríbenos a través de",
       "linkLabel": "Contacto",
       "after": "y responderemos en un plazo razonable."
     }
@@ -5275,7 +5275,7 @@
       {
         "title": "Contracargos",
         "paragraphs": [
-          "Contactanos antes de iniciar un contracargo para resolver facturación. Contracargos infundados pueden implicar restricciones de cuenta y no reemplazan un diálogo de buena fe."
+          "Contáctanos antes de iniciar un contracargo para resolver facturación. Contracargos infundados pueden implicar restricciones de cuenta y no reemplazan un diálogo de buena fe."
         ]
       },
       {
@@ -5287,7 +5287,7 @@
       {
         "title": "Derechos legales",
         "paragraphs": [
-          "Nada en esta política limita derechos de consumidor obligatorios en tu país (incluido desistimiento en contratos a distancia donde aplique). Si crees que aplica un derecho legal, decinos y revisaremos tu caso."
+          "Nada en esta política limita derechos de consumidor obligatorios en tu país (incluido desistimiento en contratos a distancia donde aplique). Si crees que aplica un derecho legal, dinos y revisaremos tu caso."
         ]
       }
     ],
@@ -5652,15 +5652,15 @@
     "comingSoonDescription": "Esta sección estará disponible próximamente.",
     "dangerZone": {
       "title": "Eliminar cuenta",
-      "hint": "Desactiva tu cuenta y cerrás sesión. Iniciá sesión de nuevo dentro de los próximos 30 días para recuperarla con todos tus datos intactos — pasado ese plazo, tu cuenta se elimina de forma permanente.",
+      "hint": "Desactiva tu cuenta y cierra tu sesión. Inicia sesión de nuevo dentro de los próximos 30 días para recuperarla con todos tus datos intactos — pasado ese plazo, tu cuenta se elimina de forma permanente.",
       "deleteButton": "Eliminar cuenta",
-      "confirmTitle": "¿Seguro que querés eliminar tu cuenta?",
+      "confirmTitle": "¿Seguro que quieres eliminar tu cuenta?",
       "cancel": "Cancelar",
       "confirming": "Eliminando...",
-      "error": "No pudimos eliminar tu cuenta. Intentá de nuevo.",
-      "blockedTitle": "Todavía no podés eliminar tu cuenta.",
-      "blockedActiveTrips": "Tenés viajes activos — esperá a que finalicen o cancelalos primero.",
-      "blockedOwnedExperiences": "Tenés experiencias publicadas — eliminalas o transferilas primero.",
+      "error": "No pudimos eliminar tu cuenta. Intenta de nuevo.",
+      "blockedTitle": "Todavía no puedes eliminar tu cuenta.",
+      "blockedActiveTrips": "Tienes viajes activos — espera a que finalicen o cancélalos primero.",
+      "blockedOwnedExperiences": "Tienes experiencias publicadas — elimínalas o transfiérelas primero.",
       "blockedAdmin": "Las cuentas de administrador no se pueden eliminar desde acá."
     },
     "tripperSections": {
@@ -5905,11 +5905,11 @@
     "saved": "Guardado",
     "contactModal": {
       "title": "Contactar viajero",
-      "description": "Enviale un email a {{userName}}. Va a llegar directamente a su bandeja de entrada.",
+      "description": "Envíale un email a {{userName}}. Va a llegar directamente a su bandeja de entrada.",
       "subjectLabel": "Asunto",
       "subjectPlaceholder": "Asunto del mensaje",
       "bodyLabel": "Mensaje",
-      "bodyPlaceholder": "Escribí tu mensaje…",
+      "bodyPlaceholder": "Escribe tu mensaje…",
       "prefillSubject": "Novedades sobre tu viaje",
       "prefillBody": "Hola {{userName}},\n\n\n\nSaludos,\nEl equipo de GetRandomtrip",
       "send": "Enviar mensaje",
@@ -5920,14 +5920,14 @@
       "successBody": "Le enviamos el mensaje a {{email}}."
     },
     "errors": {
-      "invalid_request": "Revisá los datos del documento e intentá de nuevo.",
+      "invalid_request": "Revisa los datos del documento e intenta de nuevo.",
       "trip_not_found": "No se encontró el viaje.",
       "file_too_large": "El archivo supera los 10 MB permitidos.",
-      "unsupported_file_type": "Tipo de archivo no soportado. Usá PDF, JPG o PNG.",
-      "invalid_country": "Seleccioná un país válido.",
-      "storage_unavailable": "El almacenamiento no está disponible. Intentá de nuevo en unos minutos.",
-      "send_failed": "No se pudo enviar el mensaje. Intentá de nuevo.",
-      "generic": "Algo salió mal. Intentá de nuevo."
+      "unsupported_file_type": "Tipo de archivo no soportado. Usa PDF, JPG o PNG.",
+      "invalid_country": "Selecciona un país válido.",
+      "storage_unavailable": "El almacenamiento no está disponible. Intenta de nuevo en unos minutos.",
+      "send_failed": "No se pudo enviar el mensaje. Intenta de nuevo.",
+      "generic": "Algo salió mal. Intenta de nuevo."
     }
   },
   "emailSignatures": {
@@ -6360,7 +6360,7 @@
         "eyebrow": "Tu marca",
         "heading": "Presencia Pública",
         "bioLabel": "Biografía",
-        "bioPlaceholder": "Contales a los viajeros quién sos...",
+        "bioPlaceholder": "Cuéntales a los viajeros quién eres...",
         "bioEmpty": "Todavía no cargaste una biografía.",
         "destinationsLabel": "Destinos",
         "destinationsAddPlaceholder": "Agregar destino",
@@ -6696,7 +6696,7 @@
       "deleteTitle": "¿Eliminar experiencia?",
       "deleteConfirmMessage": "Estás por eliminar {{title}}. Esta acción no se puede deshacer.",
       "deleteBlocked": "No se puede eliminar mientras tenga reservas o esté en revisión.",
-      "deleteFailed": "No se pudo eliminar la experiencia. Intentá de nuevo.",
+      "deleteFailed": "No se pudo eliminar la experiencia. Intenta de nuevo.",
       "selectAll": "Seleccionar todas las experiencias",
       "selectRow": "Seleccionar experiencia"
     },
@@ -7035,7 +7035,7 @@
       "averageRating": "Rating promedio",
       "totalEarnings": "Ganancias totales",
       "activeExperiences": "Experiencias activas",
-      "hintBefore": "Para ver estadísticas detalladas, análisis y gestión de experiencias, abrí el",
+      "hintBefore": "Para ver estadísticas detalladas, análisis y gestión de experiencias, abre el",
       "hintLink": "panel de tripper",
       "hintAfter": "."
     },
@@ -7049,7 +7049,7 @@
       "title": "Editar perfil de tripper",
       "closeAria": "Cerrar",
       "bio": "Biografía",
-      "bioPlaceholder": "Contanos sobre ti como tripper...",
+      "bioPlaceholder": "Cuéntanos sobre ti como tripper...",
       "heroImage": "Imagen hero",
       "heroImagePlaceholder": "https://ejemplo.com/imagen.jpg",
       "location": "Ubicación",
@@ -7109,14 +7109,14 @@
       "rolesPanel": {
         "number": "01",
         "title": "Rol y Acceso",
-        "desc": "Definí los permisos de este usuario y su porcentaje de ganancia como tripper.",
+        "desc": "Define los permisos de este usuario y su porcentaje de ganancia como tripper.",
         "travelerBase": "Traveler",
         "travelerBaseHint": "Base — todas las cuentas son traveler",
         "tripper": "Tripper",
         "admin": "Admin",
         "commissionLabel": "Porcentaje de Ganancia",
         "commissionPlaceholder": "15",
-        "commissionError": "Ingresá un número entero entre 0 y 100"
+        "commissionError": "Ingresa un número entero entre 0 y 100"
       },
       "pricingPanel": {
         "number": "02",
@@ -7129,12 +7129,12 @@
         "inheritedHint": "Heredado del catálogo global",
         "resetCell": "Restablecer",
         "resetAll": "Restablecer todo",
-        "invalidValue": "Ingresá un número mayor o igual a 0",
+        "invalidValue": "Ingresa un número mayor o igual a 0",
         "notOfferedError": "Este par nivel/tipo no está disponible",
-        "requiresTripperError": "Activá el rol Tripper para definir precios"
+        "requiresTripperError": "Activa el rol Tripper para definir precios"
       },
       "notTripperNotice": {
-        "title": "Activá el rol Tripper para definir precios de experiencias",
+        "title": "Activa el rol Tripper para definir precios de experiencias",
         "caption": "Una vez que este usuario sea Tripper, vas a poder definir su porcentaje de ganancia y los precios de experiencias por nivel."
       },
       "levels": {
@@ -7163,7 +7163,7 @@
       "admin": "ADMIN",
       "cancel": "Cancelar",
       "travelerBase": "TRAVELER (base)",
-      "commissionError": "Ingresá un número entero entre 0 y 100",
+      "commissionError": "Ingresa un número entero entre 0 y 100",
       "commissionLabel": "Comisión (%)",
       "commissionPlaceholder": "15",
       "confirmDelete": "¿Confirmar eliminación?",
@@ -7209,9 +7209,9 @@
   "contactPage": {
     "meta": {
       "title": "Contacto | Randomtrip",
-      "description": "Contactanos para consultas sobre viajes sorpresa, colaboraciones y partnerships.",
+      "description": "Contáctanos para consultas sobre viajes sorpresa, colaboraciones y partnerships.",
       "openGraphTitle": "Contacto | Randomtrip",
-      "openGraphDescription": "Contactanos para consultas sobre viajes sorpresa, colaboraciones y partnerships."
+      "openGraphDescription": "Contáctanos para consultas sobre viajes sorpresa, colaboraciones y partnerships."
     },
     "hero": {
       "title": "Contacto",
@@ -7220,9 +7220,9 @@
     "intro": {
       "title": "Hablemos",
       "p1": "¿Tienes alguna pregunta sobre tu próximo Randomtrip o sobre cómo funcionan nuestros viajes sorpresa?",
-      "p2": "Completa el formulario o escribinos directamente a hola@getrandomtrip.com",
+      "p2": "Completa el formulario o escríbenos directamente a hola@getrandomtrip.com",
       "p3": "¿Te interesa colaborar con Randomtrip o explorar oportunidades de publicidad o partnerships?",
-      "p4": "¡Nos encanta! Escribinos a partnerships@getrandomtrip.com."
+      "p4": "¡Nos encanta! Escríbenos a partnerships@getrandomtrip.com."
     },
     "contact": {
       "heading": "Email",
@@ -7322,7 +7322,7 @@
     "buttonLabel": "Dejar reseña",
     "title": "¿Cómo fue tu viaje?",
     "ratingLabel": "Tu calificación",
-    "feedbackPlaceholder": "Contanos sobre tu experiencia...",
+    "feedbackPlaceholder": "Cuéntanos sobre tu experiencia...",
     "submit": "Enviar reseña",
     "cancel": "Cancelar",
     "success": "¡Gracias por tu reseña!",
@@ -7383,23 +7383,23 @@
       "lede": "El mismo recorrido que siguen todos los viajeros de este drop. No hay nada que planificar, solo aparecer."
     },
     "documents": {
-      "eyebrow": "Todo lo que necesitás",
+      "eyebrow": "Todo lo que necesitas",
       "heading": "Tus documentos",
-      "lede": "Vouchers y confirmaciones emitidos específicamente para tu reserva — guardalos en tu teléfono o imprimilos antes de viajar."
+      "lede": "Vouchers y confirmaciones emitidos específicamente para tu reserva — guárdalos en tu teléfono o imprímelos antes de viajar."
     },
     "support": {
       "heading": "¿Algo no cierra?",
       "body": "Nuestro equipo armó este itinerario y puede ajustar una reserva, responder una pregunta o simplemente contarte qué sigue.",
       "cta": "Contactar a soporte",
       "messageLabel": "Tu mensaje",
-      "messagePlaceholder": "Contanos qué necesitás...",
+      "messagePlaceholder": "Cuéntanos qué necesitas...",
       "send": "Enviar",
       "sending": "Enviando...",
       "cancel": "Cancelar",
       "close": "Cerrar",
       "successTitle": "¡Mensaje enviado!",
       "successBody": "Recibimos tu mensaje y te vamos a responder a la brevedad.",
-      "errorGeneric": "No pudimos enviar tu mensaje. Intentá de nuevo."
+      "errorGeneric": "No pudimos enviar tu mensaje. Intenta de nuevo."
     },
     "footer": {
       "line": "Viaje #{{tripId}} · Destino revelado el {{date}}"
@@ -7560,13 +7560,13 @@
     "titleLabel": "Título (opcional)",
     "titlePlaceholder": "Un resumen de tu experiencia",
     "contentLabel": "Tu reseña",
-    "contentPlaceholder": "Contanos qué fue lo que más te gustó (y lo que mejorarías)…",
+    "contentPlaceholder": "Cuéntanos qué fue lo que más te gustó (y lo que mejorarías)…",
     "submitButton": "Enviar reseña",
     "successTitle": "¡Gracias por tu reseña!",
     "successMessage": "Tu opinión fue enviada y está siendo revisada. Una vez aprobada, aparecerá en el perfil de tu tripper.",
     "errorInvalidToken": "Este enlace no es válido o ya venció. Si crees que es un error, contáctate con nosotros.",
     "errorAlreadySubmitted": "Ya enviaste una reseña para este viaje. ¡Gracias por tu tiempo!",
-    "errorGeneric": "Ocurrió un error al enviar tu reseña. Por favor intentá de nuevo."
+    "errorGeneric": "Ocurrió un error al enviar tu reseña. Por favor, intenta de nuevo."
   },
   "shareCheckout": {
     "disclaimer": "Si alguien del grupo no paga a tiempo, no viaja y el viaje se ajusta a quienes pagaron. Los extras compartidos se reparten de nuevo, así que podrías pagar hasta {max} más.",
@@ -7587,12 +7587,12 @@
   "inviteTravelers": {
     "eyebrow": "Antes de viajar",
     "heading": "Invita a tus compañeros de viaje",
-    "subtitle": "Reservaste para {count} viajeros. Carga los datos de cada acompañante ahora, o enviales una invitación para que los completen ellos mismos — de cualquier forma, los necesitamos antes de poder confirmar el itinerario.",
+    "subtitle": "Reservaste para {count} viajeros. Carga los datos de cada acompañante ahora, o envíales una invitación para que los completen ellos mismos — de cualquier forma, los necesitamos antes de poder confirmar el itinerario.",
     "notifTitle": "Un acompañante completó sus datos de viaje",
-    "deadlineLabel": "Completá antes del {date}, {hours} horas antes de la salida. Después, los datos guardados quedan protegidos; los campos vacíos siguen disponibles.",
+    "deadlineLabel": "Completa antes del {date}, {hours} horas antes de la salida. Después, los datos guardados quedan protegidos; los campos vacíos siguen disponibles.",
     "deadlineTitle": "Fecha límite",
     "progressLabel": "{submitted} de {cap} viajeros completados",
-    "lockedBanner": "Los datos guardados están protegidos. Podés completar campos vacíos e invitar acompañantes con datos pendientes. Faltan {days} días para la salida. ¿Necesitás cambiar datos guardados? {supportLink}",
+    "lockedBanner": "Los datos guardados están protegidos. Puedes completar campos vacíos e invitar acompañantes con datos pendientes. Faltan {days} días para la salida. ¿Necesitas cambiar datos guardados? {supportLink}",
     "supportLinkLabel": "Contacta a soporte",
     "footnote": "La cantidad de viajeros queda fija al pagar — ¿necesitas agregar o quitar a alguien? {supportLink}",
     "travelerLabel": "Viajero {number}",
@@ -7614,7 +7614,7 @@
     "statusComplete": "Completo",
     "invitedNote": "Invitado el {date} · esperando que complete sus datos",
     "inviteResentNote": "Invitación reenviada recién",
-    "minorFilledByBuyerNote": "Lo completas vos, ya que los menores viajan con un adulto responsable",
+    "minorFilledByBuyerNote": "Lo completas tú, ya que los menores viajan con un adulto responsable",
     "savedNote": "Guardado recién",
     "incompleteError": "Completa todos los campos para guardar",
     "saveErrorGeneric": "No pudimos guardar los datos. Intenta de nuevo.",
@@ -7624,17 +7624,17 @@
     "inviteBadgeJoined": "Se unió",
     "inviteBadgeNotSent": "Invitación sin enviar",
     "companionHeading": "Tu grupo de viaje",
-    "companionSubtitle": "Te sumaron a este viaje. Podés revisar y actualizar tus datos; el resto del grupo lo gestiona quien reservó.",
-    "companionYouTag": "Vos",
+    "companionSubtitle": "Te sumaron a este viaje. Puedes revisar y actualizar tus datos; el resto del grupo lo gestiona quien reservó.",
+    "companionYouTag": "Tú",
     "companionOtherNote": "Los datos los gestiona quien reservó",
     "landingEyebrow": "Te invitaron",
     "landingHeading": "Súmate al viaje",
     "landingGreeting": "{buyerFirstName} te invitó a sumarte a su randomtrip — el destino es sorpresa hasta el revelado.",
-    "landingSignupExplainer": "Crea una cuenta o iniciá sesión para completar tus datos de viaje — así también vas a poder seguir este viaje desde tu panel.",
+    "landingSignupExplainer": "Crea una cuenta o inicia sesión para completar tus datos de viaje — así también vas a poder seguir este viaje desde tu panel.",
     "landingSignupCta": "Crear cuenta para continuar",
-    "landingLoginExplainer": "Ya tenés una cuenta con este correo. Iniciá sesión para completar tus datos de viaje y seguir este viaje desde tu panel.",
+    "landingLoginExplainer": "Ya tienes una cuenta con este correo. Inicia sesión para completar tus datos de viaje y seguir este viaje desde tu panel.",
     "landingLoginCta": "Iniciar sesión para continuar",
-    "landingStep2Heading": "Ya casi — completá tus datos de viaje",
+    "landingStep2Heading": "Ya casi — completa tus datos de viaje",
     "landingConsentPrefix": "Doy mi consentimiento para que Randomtrip almacene los datos de mi documento de identidad para gestionar reservas de este viaje, según la ",
     "landingConsentLinkLabel": "política de privacidad",
     "landingConsentSuffix": ".",
@@ -7649,19 +7649,19 @@
     "landingReasonExpired": "Esta invitación venció. Pedile a quien te invitó que te reenvíe una nueva.",
     "landingReasonUsed": "Ya completaste tus datos con este enlace.",
     "landingReasonEnded": "Este viaje ya terminó, así que esta invitación ya no se puede usar.",
-    "landingEmailMismatch": "Esta invitación fue enviada a {maskedEmail}. Iniciá sesión con ese correo para continuar.",
+    "landingEmailMismatch": "Esta invitación fue enviada a {maskedEmail}. Inicia sesión con ese correo para continuar.",
     "landingSwitchAccount": "Usar otra cuenta",
-    "landingEmailHint": "Usá el correo al que se envió esta invitación: {maskedEmail}",
-    "landingVerifyInbox": "Revisá tu correo: te enviamos un enlace de verificación a {maskedEmail}. Al verificarlo, vas a volver acá para sumarte al viaje.",
+    "landingEmailHint": "Usa el correo al que se envió esta invitación: {maskedEmail}",
+    "landingVerifyInbox": "Revisa tu correo: te enviamos un enlace de verificación a {maskedEmail}. Al verificarlo, vas a volver acá para sumarte al viaje.",
     "landingResendCta": "Reenviar correo de verificación",
     "landingResendPending": "Enviando…",
-    "landingResendSent": "¡Listo! Te enviamos un nuevo enlace de verificación. Revisá tu bandeja de entrada (y el spam).",
-    "landingResendCooldown": "Acabamos de enviarte un enlace. Esperá un minuto antes de pedir otro.",
-    "landingResendAlreadyVerified": "Tu correo ya está verificado. Recargá esta página para continuar.",
-    "landingResendError": "No pudimos enviar el correo. Intentá de nuevo.",
+    "landingResendSent": "¡Listo! Te enviamos un nuevo enlace de verificación. Revisa tu bandeja de entrada (y el spam).",
+    "landingResendCooldown": "Acabamos de enviarte un enlace. Espera un minuto antes de pedir otro.",
+    "landingResendAlreadyVerified": "Tu correo ya está verificado. Recarga esta página para continuar.",
+    "landingResendError": "No pudimos enviar el correo. Intenta de nuevo.",
     "emailLockedJoinedHint": "Ya se unió: el email no se puede cambiar",
     "landingConsentRequiredError": "Tienes que aceptar el consentimiento para poder enviar tus datos.",
-    "landingGenericError": "Ocurrió un error al enviar tus datos. Por favor intentá de nuevo.",
+    "landingGenericError": "Ocurrió un error al enviar tus datos. Por favor, intenta de nuevo.",
     "savingAction": "Guardando…"
   },
   "tripperAttribution": {
@@ -7728,15 +7728,15 @@
   },
   "tripRevealNotification": {
     "title": "Tu destino ya está listo",
-    "body": "Ya podés descubrir tu destino sorpresa. Abrí tu viaje para revelarlo."
+    "body": "Ya puedes descubrir tu destino sorpresa. Abre tu viaje para revelarlo."
   },
   "travelerDetailsReminder": {
-    "subject": "Tu viaje XSED: completá los datos de tus acompañantes",
+    "subject": "Tu viaje XSED: completa los datos de tus acompañantes",
     "preview": "Tu viaje XSED sale en 72 horas o menos. Faltan datos de tus acompañantes.",
     "eyebrow": "Tu viaje XSED",
-    "heading": "Completá los datos de tus acompañantes",
-    "body": "Tu viaje XSED sale en 72 horas o menos y todavía faltan datos de tus acompañantes. Abrí tu viaje para completarlos o enviar una invitación.",
-    "fillEmpty": "Los campos vacíos siguen disponibles. Los datos guardados están protegidos; contactanos si necesitás corregirlos.",
+    "heading": "Completa los datos de tus acompañantes",
+    "body": "Tu viaje XSED sale en 72 horas o menos y todavía faltan datos de tus acompañantes. Abre tu viaje para completarlos o enviar una invitación.",
+    "fillEmpty": "Los campos vacíos siguen disponibles. Los datos guardados están protegidos; contáctanos si necesitas corregirlos.",
     "cta": "Abrir mi viaje"
   },
   "pdfLayout": {
@@ -7751,11 +7751,11 @@
     "localActivities": "ENTORNO Y ACTIVIDADES LOCALES",
     "itinerary": "EL ITINERARIO PASO A PASO",
     "mapTitle": "MAPA DEL RECORRIDO EN TIEMPO REAL",
-    "mapDescription": "Accedé a la ruta interactiva y a las paradas en el mapa digital.",
+    "mapDescription": "Accede a la ruta interactiva y a las paradas en el mapa digital.",
     "mapButton": "VER MAPA INTERACTIVO",
     "farewell": "Buen viaje",
     "qr": "Código QR",
-    "qrHint": "Escaneá para abrir el enlace.",
+    "qrHint": "Escanea para abrir el enlace.",
     "voucher": "COMPROBANTE DE RESERVA",
     "roadmap": "HOJA DE RUTA",
     "xsedTagline": "X SUERTE\nES DOMINGO",
@@ -7790,7 +7790,7 @@
     "hotelQrHint": "Mostrar en check-in",
     "dinnerQrHint": "Mostrar en la recepción del restaurante",
     "activityQrHint": "Mostrar en la recepción",
-    "linkHint": "Abrí el enlace para ver los detalles.",
+    "linkHint": "Abre el enlace para ver los detalles.",
     "mapUnavailable": "El enlace al mapa aún no está disponible.",
     "refShort": "Ref:",
     "holderShort": "Titular",

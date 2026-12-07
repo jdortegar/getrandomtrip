@@ -32,7 +32,7 @@ export default function AddonDetail({
   if (!addon) {
     return (
       <div className="rounded-2xl border border-neutral-200 bg-white p-5 text-neutral-600" data-component="AddonDetail">
-        Elegí un add-on a la izquierda para ver detalles.
+        Elige un add-on a la izquierda para ver detalles.
       </div>
     );
   }
