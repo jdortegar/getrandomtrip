@@ -21,8 +21,8 @@ const VARIANT_STYLES = {
   },
   marketing: {
     container: cn(
-      "flex gap-6 justify-start mb-20 min-w-0 overflow-x-auto overscroll-x-contain pb-4 text-lg text-primary w-full",
-      "md:gap-8 md:justify-center md:overflow-visible md:text-xl",
+      "flex gap-6 justify-center-safe mb-20 min-w-0 overflow-x-auto overscroll-x-contain px-4 pb-4 text-lg text-primary w-full",
+      "md:gap-8 md:overflow-visible md:px-0 md:text-xl",
     ),
     indicator:
       "absolute -bottom-3 left-0 right-0 m-auto h-[2px] w-1/2 rounded-full bg-primary",

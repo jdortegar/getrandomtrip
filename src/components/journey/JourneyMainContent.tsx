@@ -555,6 +555,8 @@ export default function JourneyMainContent({
   };
 
   const handleClearAll = () => {
+    // Otherwise leaving the details tab flushes the old draft back into the URL.
+    draftDetails.discardDraft();
     updateQuery({
       accommodationType: undefined,
       addons: undefined,

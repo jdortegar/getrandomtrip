@@ -145,3 +145,30 @@ describe("getBookingTimeZoneInputs", () => {
     expect(getBookingTimeZoneInputs({ countryName: "Atlantis" })).not.toHaveProperty("originCountryCode");
   });
 });
+
+describe("resolveDepartureTimeZone for origins outside Latin America", () => {
+  it("uses the origin country's zone instead of a foreign browser zone", () => {
+    expect(
+      resolveDepartureTimeZone({ originCountryCode: "US", browserTimeZone: "Europe/Paris" }),
+    ).toBe("America/New_York");
+    expect(resolveDepartureTimeZone({ originCountryCode: "JP" })).toBe("Asia/Tokyo");
+  });
+
+  it("keeps a browser zone inside a multi-zone origin country", () => {
+    expect(
+      resolveDepartureTimeZone({ originCountryCode: "US", browserTimeZone: "America/Los_Angeles" }),
+    ).toBe("America/Los_Angeles");
+    expect(
+      resolveDepartureTimeZone({ originCountryCode: "US", browserTimeZone: "US/Pacific" }),
+    ).toBe("US/Pacific");
+    expect(
+      resolveDepartureTimeZone({ originCountryCode: "EC", browserTimeZone: "Pacific/Galapagos" }),
+    ).toBe("Pacific/Galapagos");
+  });
+
+  it("keeps the single-offset country's zone whatever the browser says", () => {
+    expect(
+      resolveDepartureTimeZone({ originCountryCode: "FR", browserTimeZone: "Europe/Madrid" }),
+    ).toBe("Europe/Paris");
+  });
+});

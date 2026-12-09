@@ -39,6 +39,11 @@ export interface JourneyDraftDetailsResult {
    * server round trip, so the real URL alone would flash empty in between.
    */
   liveDetails: DraftDetailsUrlValues;
+  /**
+   * Drops unsaved details ("Borrar todo"): resets the draft and skips the
+   * flush that leaving the details tab would otherwise write back to the URL.
+   */
+  discardDraft: () => void;
 }
 
 /**
@@ -73,6 +78,8 @@ export function useJourneyDraftDetails(
   });
 
   const prevActiveTabRef = useRef(activeTab);
+  // Set by discardDraft while on details; consumed by the next tab leave.
+  const skipNextFlushRef = useRef(false);
 
   // URL snapshot taken in the render that left the details tab. Kept until
   // the URL changes (the flush landing, or any later edit), so the draft
@@ -101,7 +108,11 @@ export function useJourneyDraftDetails(
   }
   // Flush draft -> URL when leaving details step
   useEffect(() => {
-    if (prevActiveTabRef.current === "details" && activeTab !== "details") {
+    const leftDetails =
+      prevActiveTabRef.current === "details" && activeTab !== "details";
+    if (leftDetails && skipNextFlushRef.current) {
+      skipNextFlushRef.current = false;
+    } else if (leftDetails) {
       updateQueryRef.current({
         nights: String(draftNights),
         originCity: draftOriginCity || undefined,
@@ -145,7 +156,18 @@ export function useJourneyDraftDetails(
         }
       : urlValues;
 
+  const discardDraft = () => {
+    setDraftOriginCountry("");
+    setDraftOriginCity("");
+    setDraftStartDate(undefined);
+    setDraftNights(1);
+    setDraftTransportOrder(DEFAULT_TRANSPORT_ORDER);
+    // Off the details tab there is no pending flush to skip.
+    skipNextFlushRef.current = activeTab === "details";
+  };
+
   return {
+    discardDraft,
     liveDetails,
     draftOriginCountry,
     draftOriginCity,

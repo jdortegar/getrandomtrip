@@ -36,10 +36,17 @@ describe("classifyOrigin", () => {
     expect(classifyOrigin("Mexico")).toEqual({ kind: "ambiguous", timeZone: "America/Mexico_City" });
   });
 
-  it("falls back to Argentina for unknown names and for known countries without a mapped zone", () => {
+  it("falls back to Argentina for unknown names", () => {
     expect(classifyOrigin("Narnia")).toEqual({ kind: "unmapped", timeZone: "America/Argentina/Buenos_Aires" });
-    expect(classifyOrigin("España")).toEqual({ kind: "unmapped", timeZone: "America/Argentina/Buenos_Aires" });
     expect(classifyOrigin("")).toEqual({ kind: "unmapped", timeZone: "America/Argentina/Buenos_Aires" });
+  });
+});
+
+describe("classifyOrigin outside Latin America", () => {
+  it("maps every country to its own zone, flagging multi-offset ones for review", () => {
+    expect(classifyOrigin("Francia")).toEqual({ kind: "mapped", timeZone: "Europe/Paris" });
+    // Spain also has the Canary Islands (one hour behind Madrid).
+    expect(classifyOrigin("España")).toEqual({ kind: "ambiguous", timeZone: "Europe/Madrid" });
   });
 });
 

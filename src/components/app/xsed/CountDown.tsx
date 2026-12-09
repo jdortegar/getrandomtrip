@@ -72,6 +72,9 @@ export function CountDown({
   const [weekNumber, setWeekNumber] = useState(initialWeekNumber);
   const [tz, setTz] = useState<string | null>(null);
   const [phase, setPhase] = useState<"open" | "waiting">("waiting");
+  // The clock and the visitor's timezone only exist in the browser: until the
+  // first sync, render placeholders so the server HTML hydrates unchanged.
+  const [synced, setSynced] = useState(false);
   const [target, setTarget] = useState<Date>(() => getCountdownTarget(null));
   const [time, setTime] = useState(() =>
     computeTimeLeft(getCountdownTarget(null)),
@@ -80,6 +83,7 @@ export function CountDown({
     dropSlug,
     timezoneToCountry(tz),
     phase === "open" ? target.toISOString() : null,
+    tz,
   );
   // The SSR count is global, so never render it as a country's inventory.
   const soldCount = countryCount?.displayedSold ?? 0;
@@ -98,6 +102,7 @@ export function CountDown({
       setPhase(newPhase);
       setTarget(newTarget);
       setTime(computeTimeLeft(newTarget));
+      setSynced(true);
     }, 0);
     return () => clearTimeout(initialSync);
   }, [campaignStartDate]);
@@ -131,11 +136,15 @@ export function CountDown({
   const soldText = copy.soldLabel
     .replace("{sold}", String(soldCount))
     .replace("{total}", String(totalSlots));
-  const dropLabel = formatTargetDate(target, locale);
-  const pad = (n: number) => String(n).padStart(2, "0");
+  const dropLabel = synced ? formatTargetDate(target, locale) : "";
+  const pad = (n: number) => (synced ? String(n).padStart(2, "0") : "--");
 
   const allUnits = [
-    { label: copy.daysLabel, value: String(time.days), hideWhenOpen: true },
+    {
+      label: copy.daysLabel,
+      value: synced ? String(time.days) : "--",
+      hideWhenOpen: true,
+    },
     { label: copy.hoursLabel, value: pad(time.hours), hideWhenOpen: false },
     { label: copy.minLabel, value: pad(time.min), hideWhenOpen: false },
     { label: copy.secLabel, value: pad(time.sec), hideWhenOpen: false },
@@ -175,7 +184,7 @@ export function CountDown({
             </span>
             <span className="font-bold text-xsed">{copy.windowOpenLabel}</span>
             <span className="text-neutral-400">
-              {copy.windowClosingLabel} {formatTargetTime(target)}
+              {copy.windowClosingLabel} {synced ? formatTargetTime(target) : ""}
             </span>
           </>
         ) : (

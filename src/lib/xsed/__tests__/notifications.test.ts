@@ -38,3 +38,22 @@ describe("parseXsedNotificationBody", () => {
     });
   });
 });
+
+describe("parseXsedNotificationBody timezone", () => {
+  const withTz = (timezone: unknown) =>
+    parseXsedNotificationBody({ email: "a@example.com", timezone })?.timezone;
+
+  it.each(["Europe/Madrid", "Asia/Kolkata", "Etc/GMT+12", "UTC"])(
+    "keeps the valid zone %s",
+    (tz) => {
+      expect(withTz(tz)).toBe(tz);
+    },
+  );
+
+  it.each(["Not/A_Zone", "x".repeat(65), 42])(
+    "drops the unusable zone %s (falls back to Buenos Aires at send time)",
+    (tz) => {
+      expect(withTz(tz)).toBeNull();
+    },
+  );
+});

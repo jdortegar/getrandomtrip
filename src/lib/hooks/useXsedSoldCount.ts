@@ -15,6 +15,8 @@ export function useXsedSoldCount(
   dropSlug: string | undefined,
   country: string | null,
   windowKey: string | null,
+  /** The visitor's zone: the automatic increments follow their own clock. */
+  timeZone: string | null = null,
 ) {
   const key =
     dropSlug && country && windowKey
@@ -33,7 +35,8 @@ export function useXsedSoldCount(
       inFlight = true;
       try {
         const res = await fetch(
-          `/api/xsed/drops/${encodeURIComponent(dropSlug!)}/sold-count?country=${country}`,
+          `/api/xsed/drops/${encodeURIComponent(dropSlug!)}/sold-count?country=${country}` +
+            (timeZone ? `&tz=${encodeURIComponent(timeZone)}` : ""),
           {
             cache: "no-store",
             signal: controller.signal,
@@ -79,7 +82,7 @@ export function useXsedSoldCount(
       controller.abort();
       clearInterval(id);
     };
-  }, [country, dropSlug, key]);
+  }, [country, dropSlug, key, timeZone]);
 
   return key && snapshot?.key === key ? snapshot : null;
 }
