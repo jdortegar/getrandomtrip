@@ -2,9 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   formatNextDropDay,
   getCountdownTarget,
-  getNotifyTargetUtcOffset,
+  isInNotifySendWindow,
   isLocalWindowOpen,
-  isWithinServerOuterBoundary,
 } from "../window";
 
 const BUENOS_AIRES = "America/Argentina/Buenos_Aires"; // UTC-3
@@ -42,46 +41,50 @@ describe("XSED drop window (Sunday 18:00–22:00 local)", () => {
   });
 });
 
-describe("isWithinServerOuterBoundary covers every supported timezone", () => {
-  it("opens by 18:00 in the easternmost zone (Noronha, UTC-2)", () => {
-    expect(
-      isLocalWindowOpen("America/Noronha", new Date("2026-09-27T20:00:00Z")),
-    ).toBe(true);
-    expect(isWithinServerOuterBoundary(new Date("2026-09-27T20:00:00Z"))).toBe(
-      true,
-    );
-    expect(isWithinServerOuterBoundary(new Date("2026-09-27T19:59:00Z"))).toBe(
-      false,
-    );
+describe("getCountdownTarget in zones with half- and quarter-hour offsets", () => {
+  it.each([
+    ["Asia/Kolkata", "2026-12-13T12:30:00.000Z"], // 18:00 IST (UTC+5:30)
+    ["Asia/Kathmandu", "2026-12-13T12:15:00.000Z"], // 18:00 (UTC+5:45)
+    ["America/St_Johns", "2026-12-13T21:30:00.000Z"], // 18:00 NST (UTC-3:30)
+    ["Australia/Adelaide", "2026-12-13T07:30:00.000Z"], // 18:00 ACDT (UTC+10:30)
+    ["America/Argentina/Buenos_Aires", "2026-12-13T21:00:00.000Z"],
+  ])("targets 18:00 local Sunday in %s", (tz, iso) => {
+    expect(getCountdownTarget(tz, new Date("2026-12-08T12:00:00Z")).toISOString()).toBe(iso);
   });
 
-  it("stays open until 22:00 in the westernmost zone (Tijuana, UTC-8 in winter)", () => {
-    const lastMinute = new Date("2026-12-07T05:59:00Z"); // Sun 21:59 in Tijuana
-    expect(isLocalWindowOpen("America/Tijuana", lastMinute)).toBe(true);
-    expect(isWithinServerOuterBoundary(lastMinute)).toBe(true);
-    expect(isWithinServerOuterBoundary(new Date("2026-12-07T06:00:00Z"))).toBe(
-      false,
+  it("targets 22:00 local while the Kolkata window is open", () => {
+    // 19:00 IST on Sunday.
+    expect(getCountdownTarget("Asia/Kolkata", new Date("2026-12-13T13:30:00Z")).toISOString()).toBe(
+      "2026-12-13T16:30:00.000Z",
     );
   });
 });
 
-describe("getNotifyTargetUtcOffset (email at 17:50 local, 10 minutes before 18:00)", () => {
+describe("isInNotifySendWindow (drop email in the 10 minutes before 18:00 local Sunday)", () => {
   it.each([
-    ["2026-09-27T19:50:00Z", -2], // 17:50 in Noronha
-    ["2026-09-27T20:50:00Z", -3], // 17:50 in Buenos Aires
-    ["2026-09-27T23:50:00Z", -6], // 17:50 in Mexico City
-    ["2026-09-28T00:50:00Z", -7], // Sunday 17:50 in Hermosillo (Monday UTC)
-    ["2026-09-28T01:50:00Z", -8], // Sunday 17:50 in Tijuana winter (Monday UTC)
-  ])("at %s targets UTC%i", (iso, offset) => {
-    expect(getNotifyTargetUtcOffset(new Date(iso))).toBe(offset);
+    ["America/Argentina/Buenos_Aires", "2026-09-27T20:50:00Z"], // 17:50 Sunday
+    ["America/Argentina/Buenos_Aires", "2026-09-27T20:59:00Z"], // 17:59, still before opening
+    ["America/Tijuana", "2026-09-28T00:50:00Z"], // Sunday 17:50 PDT (Monday UTC)
+    ["America/Los_Angeles", "2026-12-14T01:50:00Z"], // Sunday 17:50 PST
+    ["America/New_York", "2026-12-13T22:50:00Z"], // Sunday 17:50 EST
+    ["Europe/Madrid", "2026-12-13T16:50:00Z"], // Sunday 17:50 CET
+    ["Asia/Kolkata", "2026-12-13T12:20:00Z"], // Sunday 17:50 IST (UTC+5:30)
+    ["Asia/Kathmandu", "2026-12-13T12:05:00Z"], // Sunday 17:50 (UTC+5:45)
+    ["America/St_Johns", "2026-12-13T21:20:00Z"], // Sunday 17:50 (UTC-3:30)
+    ["Pacific/Kiritimati", "2026-12-13T03:50:00Z"], // Sunday 17:50 (UTC+14)
+    ["Pacific/Pago_Pago", "2026-12-14T04:50:00Z"], // Sunday 17:50 (UTC-11)
+  ])("emails %s at %s", (tz, iso) => {
+    expect(isInNotifySendWindow(tz, new Date(iso))).toBe(true);
   });
 
   it.each([
-    "2026-09-27T17:50:00Z", // too early for any supported zone
-    "2026-09-28T19:50:00Z", // Monday evening UTC
-    "2026-09-29T20:50:00Z", // Tuesday
-  ])("targets nobody at %s", (iso) => {
-    expect(getNotifyTargetUtcOffset(new Date(iso))).toBeNull();
+    ["America/Argentina/Buenos_Aires", "2026-09-27T20:45:00Z"], // 17:45, too early
+    ["America/Argentina/Buenos_Aires", "2026-09-27T21:00:00Z"], // 18:00, already open
+    ["Europe/Madrid", "2026-12-14T16:50:00Z"], // Monday 17:50
+    ["Europe/Madrid", "2026-12-12T16:50:00Z"], // Saturday 17:50
+    ["Not/A_Zone", "2026-12-13T16:50:00Z"], // unknown zone
+  ])("does not email %s at %s", (tz, iso) => {
+    expect(isInNotifySendWindow(tz, new Date(iso))).toBe(false);
   });
 });
 

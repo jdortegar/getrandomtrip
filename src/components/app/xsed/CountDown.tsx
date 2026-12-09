@@ -83,6 +83,7 @@ export function CountDown({
     dropSlug,
     timezoneToCountry(tz),
     phase === "open" ? target.toISOString() : null,
+    tz,
   );
   // The SSR count is global, so never render it as a country's inventory.
   const soldCount = countryCount?.displayedSold ?? 0;

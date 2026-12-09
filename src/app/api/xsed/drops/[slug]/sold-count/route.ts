@@ -55,6 +55,8 @@ export async function GET(
     totalSlots,
     country,
     now,
+    // The visitor's own zone; ignored unless it belongs to `country`.
+    new URL(req.url).searchParams.get("tz"),
   );
 
   return NextResponse.json(

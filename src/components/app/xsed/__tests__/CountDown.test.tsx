@@ -175,7 +175,7 @@ describe("campaign countdown", () => {
     vi.setSystemTime(new Date("2026-09-28T00:00:00Z")); // Mexico Sunday 18:00
     await act(async () => vi.advanceTimersByTime(1000));
     expect(fetch).toHaveBeenCalledWith(
-      "/api/xsed/drops/23/sold-count?country=MX",
+      "/api/xsed/drops/23/sold-count?country=MX&tz=America%2FMexico_City",
       expect.objectContaining({ cache: "no-store" }),
     );
     expect(
@@ -212,7 +212,7 @@ describe("country counter polling", () => {
       act(() => root.render(<CountDown {...props} />));
       await act(async () => vi.advanceTimersByTime(0));
       expect(fetch).toHaveBeenCalledWith(
-        "/api/xsed/drops/23/sold-count?country=MX",
+        `/api/xsed/drops/23/sold-count?country=MX&tz=${encodeURIComponent(tz)}`,
         expect.anything(),
       );
       expect(progress()).toBe("4");

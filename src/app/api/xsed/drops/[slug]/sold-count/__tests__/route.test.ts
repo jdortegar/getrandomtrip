@@ -30,7 +30,7 @@ describe("country-scoped sold-count API", () => {
     "",
     "country=",
     "country=ZZ",
-    "country=US",
+    "country=USA",
     "country=constructor",
     "country=__proto__",
     "country=Argentina",
@@ -65,6 +65,31 @@ describe("country-scoped sold-count API", () => {
         },
       },
     });
+  });
+
+  it("counts a country outside Latin America (XSED sells everywhere)", async () => {
+    vi.mocked(prisma.experience.findUnique).mockResolvedValue({
+      maxSpots: 10,
+      tripRequests: [{ originCountry: "US" }, { originCountry: "MX" }],
+    } as never);
+    const response = await GET(request("country=US"), context);
+    expect(response.status).toBe(200);
+    // 00:00 UTC is 20:00 Sunday in New York: 1 real sale + 6 automatic
+    // increments (one per 20 minutes since 18:00) on the US clock.
+    expect(await response.json()).toMatchObject({ country: "US", displayedSold: 7 });
+  });
+
+  it("runs the automatic increments on the visitor's own zone (?tz=)", async () => {
+    vi.mocked(prisma.experience.findUnique).mockResolvedValue({
+      maxSpots: 10,
+      tripRequests: [{ originCountry: "US" }],
+    } as never);
+    // 00:00 UTC is 16:00 Sunday in Los Angeles: their window hasn't opened.
+    const la = await GET(request("country=US&tz=America%2FLos_Angeles"), context);
+    expect(await la.json()).toMatchObject({ country: "US", displayedSold: 1 });
+    // A zone outside the country is ignored (New York clock: 1 + 6).
+    const paris = await GET(request("country=US&tz=Europe%2FParis"), context);
+    expect(await paris.json()).toMatchObject({ country: "US", displayedSold: 7 });
   });
 
   it("accepts lowercase ISO and keeps default capacity", async () => {
