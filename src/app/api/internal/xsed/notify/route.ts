@@ -7,10 +7,11 @@ import { sendMail } from "@/lib/helpers/sendMail";
 import XsedDropNotification, {
   subjects as xsedDropNotificationSubjects,
 } from "@/emails/XsedDropNotification";
+import { COUNTRY_TIMEZONE_IDS } from "@/lib/xsed/country-tz";
 import {
+  DEFAULT_DROP_TIMEZONE,
   DROP_DAY_OF_WEEK,
-  getNotifyTargetUtcOffset,
-  getUtcOffsetHours,
+  isInNotifySendWindow,
 } from "@/lib/xsed/window";
 
 // ─── Auth guard ───────────────────────────────────────────────────────────────
@@ -22,15 +23,20 @@ function isAuthorized(request: Request): boolean {
   return auth === `Bearer ${secret}`;
 }
 
-// ─── Timezone matching ────────────────────────────────────────────────────────
+/**
+ * Zones a run checks before reading subscribers: every country zone, plus UTC
+ * and the fixed-offset Etc/GMT±N zones (UTC-12 has no country of its own).
+ */
+const NOTIFY_PRECHECK_ZONES = [
+  ...COUNTRY_TIMEZONE_IDS,
+  "UTC",
+  ...Array.from({ length: 27 }, (_, i) => i - 14)
+    .filter((n) => n !== 0)
+    .map((n) => `Etc/GMT${n > 0 ? "+" : ""}${n}`),
+];
 
-function timezoneMatchesOffset(tz: string, target: number, now: Date): boolean {
-  try {
-    return Math.round(getUtcOffsetHours(tz, now)) === target;
-  } catch {
-    return false;
-  }
-}
+/** A subscriber gets one drop email per week; this covers retries and late runs. */
+const RENOTIFY_AFTER_MS = 72 * 60 * 60 * 1000;
 
 // ─── Email content ────────────────────────────────────────────────────────────
 
@@ -63,43 +69,42 @@ export async function POST(request: Request) {
 
     const now = new Date();
 
-    // Safety: only run during drop-day send hours, which run past UTC midnight
-    // for western zones (bypass with ?force=true for testing).
-    const target = getNotifyTargetUtcOffset(now);
-    if (!force && target === null) {
+    // Every zone's Sunday 17:50 falls on Sunday or Monday UTC (UTC+14 to
+    // UTC-11), so other days have nothing to send (bypass with ?force=true).
+    const utcDay = now.getUTCDay();
+    const isSendDay =
+      utcDay === DROP_DAY_OF_WEEK || utcDay === (DROP_DAY_OF_WEEK + 1) % 7;
+    if (!force && !isSendDay) {
       return NextResponse.json({ skipped: "not drop day send hours" });
     }
-
-    // Use start-of-drop-day (Sunday) UTC — not a rolling 7-day window — so manual/test
-    // runs earlier in the week don't block the production Sunday send. Runs
-    // after UTC midnight still belong to Sunday's drop.
-    const todayUtcMidnight = new Date(now);
-    todayUtcMidnight.setUTCHours(0, 0, 0, 0);
-    if (target !== null && now.getUTCDay() !== DROP_DAY_OF_WEEK) {
-      todayUtcMidnight.setUTCDate(todayUtcMidnight.getUTCDate() - 1);
+    // Most runs have no zone at 17:50; skip them without waking the database.
+    if (
+      !force &&
+      !NOTIFY_PRECHECK_ZONES.some((tz) => isInNotifySendWindow(tz, now))
+    ) {
+      return NextResponse.json({ skipped: "no timezone due" });
     }
 
     const candidates = await prisma.xsedNotificationSignup.findMany({
       where: {
         OR: [
           { lastNotifiedAt: null },
-          { lastNotifiedAt: { lt: todayUtcMidnight } },
+          { lastNotifiedAt: { lt: new Date(now.getTime() - RENOTIFY_AFTER_MS) } },
         ],
       },
       select: { id: true, email: true, locale: true, timezone: true },
     });
 
-    // Match by timezone offset. Null timezone defaults to Argentina (UTC-3).
-    const targets =
-      force || target === null
-        ? candidates
-        : candidates.filter((u) => {
-            const tz = u.timezone ?? "America/Argentina/Buenos_Aires";
-            return timezoneMatchesOffset(tz, target, now);
-          });
+    // Each subscriber is emailed at 17:50 on Sunday in their own timezone.
+    // Signups without a timezone default to Buenos Aires.
+    const targets = force
+      ? candidates
+      : candidates.filter((u) =>
+          isInNotifySendWindow(u.timezone ?? DEFAULT_DROP_TIMEZONE, now),
+        );
 
     if (targets.length === 0) {
-      return NextResponse.json({ sent: 0, targetOffset: target });
+      return NextResponse.json({ sent: 0, total: 0 });
     }
 
     // Send emails (sequential to avoid rate limits)
@@ -126,13 +131,12 @@ export async function POST(request: Request) {
     }
 
     console.log(
-      `[xsed/notify] offset=${target} sent=${sent}/${targets.length}`,
+      `[xsed/notify] sent=${sent}/${targets.length}`,
     );
 
     return NextResponse.json({
       sent,
       total: targets.length,
-      targetOffset: target,
     });
   } catch (err) {
     console.error("[xsed/notify] Unhandled error:", err);

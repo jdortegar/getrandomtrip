@@ -1,6 +1,6 @@
 import { findCountryByName } from "@/lib/data/shared/countries";
 import { getCountryCode } from "@/lib/helpers/flags";
-import { countryToTimezone } from "@/lib/xsed/country-tz";
+import { countryToTimezone, timezoneToCountry } from "@/lib/xsed/country-tz";
 import {
   DROP_DAY_OF_WEEK,
   LOCAL_WINDOW_END_HOUR,
@@ -19,15 +19,26 @@ export function countCountryTrips(
   }).length;
 }
 
-/** Display-only progression, not a paid-sales count or a capacity reservation. */
+/**
+ * Display-only progression, not a paid-sales count or a capacity reservation.
+ * Real sales are one stock per country; the automatic increments run on the
+ * visitor's own clock (`visitorTimeZone`, when it belongs to `country`), so
+ * every visitor's bar starts from the real count at their local 18:00.
+ * Otherwise the country's primary zone is used.
+ */
 export function computeDisplayedSold(
   realCount: number,
   totalSlots: number,
   country: string,
   now: Date,
+  visitorTimeZone?: string | null,
 ): number {
-  const timeZone = countryToTimezone(country);
-  if (!timeZone) throw new Error("Unsupported XSED country");
+  const primaryZone = countryToTimezone(country);
+  if (!primaryZone) throw new Error("Unsupported XSED country");
+  const ownZone =
+    visitorTimeZone &&
+    timezoneToCountry(visitorTimeZone) === country.trim().toUpperCase();
+  const timeZone = ownZone ? visitorTimeZone : primaryZone;
   const parts = new Intl.DateTimeFormat("en-US", {
     hour: "numeric",
     hourCycle: "h23",
@@ -46,7 +57,7 @@ export function computeDisplayedSold(
         Number(value("minute")) -
         LOCAL_WINDOW_START_HOUR * 60
       : 0;
-  // Keep Sunday's result after the canonical close while western zones are open.
+  // Keep the full count after 22:00 until the end of the visitor's Sunday.
   // Never carry last week's automatic increments into an upcoming window.
   const windowMinutes = (LOCAL_WINDOW_END_HOUR - LOCAL_WINDOW_START_HOUR) * 60;
   const autoIncrements = Math.floor(

@@ -1,18 +1,16 @@
 import { isProductionDeployment } from "../../src/lib/deployment";
 import type { Config } from "@netlify/functions";
 
-// Emails each LATAM timezone group at 17:50 local, 10 minutes before the
-// 18:00 Sunday drop (the copy promises "10 minutes before"). That runs
-// Sunday 19:50 UTC through Monday 01:50 UTC:
-//   Sun 19:50 → UTC-2 (Noronha)    Sun 20:50 → UTC-3 (Argentina)
-//   Sun 21:50 → UTC-4 (Bolivia)    Sun 22:50 → UTC-5 (Colombia/Peru)
-//   Sun 23:50 → UTC-6 (Mexico)     Mon 00:50 → UTC-7 (Hermosillo)
-//   Mon 01:50 → UTC-8 (Tijuana winter)
-// One cron string can't express "Sunday 19-23 + Monday 0-1", so this also
-// fires at Sunday 00-01 and Monday 19-23 UTC; the API skips those runs
-// (getNotifyTargetUtcOffset returns null).
+// Emails every subscriber at 17:50 on Sunday in their own timezone, 10
+// minutes before the 18:00 drop (the copy promises "10 minutes before").
+// Across UTC+14 to UTC-11 that runs from Sunday 03:50 to Monday 04:50 UTC.
+// Every real UTC offset is a multiple of 15 minutes, so each zone's 17:50
+// falls on UTC minute :05, :20, :35 or :50 — exactly one of these runs lands
+// in each zone's 17:50–17:59. Runs where no zone is due return before
+// touching the database (Neon compute), and anyone emailed in the last 72
+// hours is skipped.
 export const config: Config = {
-  schedule: "50 0-1,19-23 * * 0,1",
+  schedule: "5,20,35,50 * * * 0,1",
 };
 
 export default async function handler(): Promise<Response> {

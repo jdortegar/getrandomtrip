@@ -66,3 +66,32 @@ describe("country-scoped XSED sold counts", () => {
     ).toBe(12);
   });
 });
+
+describe("sold counter on the visitor's own clock (one stock per country)", () => {
+  // Sunday 18:00 in Los Angeles = 21:00 in New York.
+  const laOpening = new Date("2026-12-14T02:00:00Z");
+
+  it("starts a Los Angeles visitor from the real count at their local 18:00", () => {
+    expect(computeDisplayedSold(1, 10, "US", laOpening, "America/Los_Angeles")).toBe(1);
+    expect(computeDisplayedSold(1, 10, "US", laOpening)).toBe(10); // New York clock: 1 + 9
+  });
+
+  it("advances one per 20 minutes on the visitor's clock", () => {
+    const la1900 = new Date("2026-12-14T03:00:00Z");
+    expect(computeDisplayedSold(0, 10, "US", la1900, "America/Los_Angeles")).toBe(3);
+    expect(computeDisplayedSold(0, 10, "US", la1900, "US/Pacific")).toBe(3);
+  });
+
+  it("uses the visitor zone in a half-hour country too", () => {
+    // 18:40 IST.
+    expect(computeDisplayedSold(0, 10, "IN", new Date("2026-12-13T13:10:00Z"), "Asia/Kolkata")).toBe(2);
+  });
+
+  it.each([
+    ["a zone from another country", "Europe/Paris"],
+    ["an invalid zone", "Not/A_Zone"],
+    ["no zone", null],
+  ])("falls back to the country's primary clock for %s", (_label, tz) => {
+    expect(computeDisplayedSold(1, 10, "US", laOpening, tz)).toBe(10);
+  });
+});

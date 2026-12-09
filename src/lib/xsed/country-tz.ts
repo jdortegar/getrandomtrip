@@ -1,37 +1,36 @@
+import {
+  COUNTRY_ZONES,
+  MULTI_OFFSET_COUNTRIES,
+  ZONE_ALIASES,
+} from "@/lib/geo/countryTimezones.generated";
+
 /**
- * Maps ISO 3166-1 alpha-2 country codes to a representative IANA timezone.
- * Multi-timezone countries use their most-populated zone.
- * This is also the shared automatic counter clock for everyone in that country,
- * independent of the visitor-local countdown.
- * Used by the server gate on /xsed/book to validate the booking window
- * from the Netlify x-country header.
+ * Primary zone where zone.tab's first zone (it lists zones geographically)
+ * isn't the most populated one.
  */
-export const COUNTRY_TZ: Record<string, string> = {
-  AR: "America/Argentina/Buenos_Aires",
-  BO: "America/La_Paz",
+const PRIMARY_ZONE_OVERRIDES: Record<string, string> = {
+  AU: "Australia/Sydney",
   BR: "America/Sao_Paulo",
-  CL: "America/Santiago",
-  CO: "America/Bogota",
-  CR: "America/Costa_Rica",
-  CU: "America/Havana",
-  DO: "America/Santo_Domingo",
-  EC: "America/Guayaquil",
-  SV: "America/El_Salvador",
-  GT: "America/Guatemala",
-  HT: "America/Port-au-Prince",
-  HN: "America/Tegucigalpa",
-  JM: "America/Jamaica",
-  MX: "America/Mexico_City",
-  NI: "America/Managua",
-  PA: "America/Panama",
-  PY: "America/Asuncion",
-  PE: "America/Lima",
-  PR: "America/Puerto_Rico",
-  UY: "America/Montevideo",
-  VE: "America/Caracas",
+  CA: "America/Toronto",
+  RU: "Europe/Moscow",
+  UA: "Europe/Kyiv",
 };
 
-/** Returns the IANA timezone for `country` (ISO alpha-2), or null if not in LATAM list. */
+/**
+ * ISO 3166-1 alpha-2 country code → its primary (most populated) IANA zone,
+ * for every country in the IANA table: XSED sells everywhere.
+ * This is also the shared automatic counter clock for everyone in that country,
+ * independent of the visitor-local countdown, and the server-side fallback
+ * when a visitor's own zone is unknown.
+ */
+export const COUNTRY_TZ: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(COUNTRY_ZONES).map(([country, zones]) => [
+    country,
+    PRIMARY_ZONE_OVERRIDES[country] ?? zones[0]!,
+  ]),
+);
+
+/** Returns the primary IANA zone for `country` (ISO alpha-2), or null if unknown. */
 export function countryToTimezone(country: string): string | null {
   const code = country.trim().toUpperCase();
   return /^[A-Z]{2}$/.test(code) && Object.hasOwn(COUNTRY_TZ, code)
@@ -39,72 +38,39 @@ export function countryToTimezone(country: string): string | null {
     : null;
 }
 
-const ADDITIONAL_COUNTRY_TIMEZONES: Record<string, string[]> = {
-  AR: [
-    "America/Argentina/Cordoba",
-    "America/Argentina/Salta",
-    "America/Argentina/Jujuy",
-    "America/Argentina/Tucuman",
-    "America/Argentina/Catamarca",
-    "America/Argentina/La_Rioja",
-    "America/Argentina/San_Juan",
-    "America/Argentina/Mendoza",
-    "America/Argentina/San_Luis",
-    "America/Argentina/Rio_Gallegos",
-    "America/Argentina/Ushuaia",
-  ],
-  BR: [
-    "America/Belem",
-    "America/Fortaleza",
-    "America/Recife",
-    "America/Araguaina",
-    "America/Maceio",
-    "America/Bahia",
-    "America/Cuiaba",
-    "America/Porto_Velho",
-    "America/Boa_Vista",
-    "America/Manaus",
-    "America/Eirunepe",
-    "America/Rio_Branco",
-    "America/Noronha",
-  ],
-  CL: ["America/Punta_Arenas"],
-  MX: [
-    "America/Cancun",
-    "America/Monterrey",
-    "America/Merida",
-    "America/Bahia_Banderas",
-    "America/Mazatlan",
-    "America/Hermosillo",
-    "America/Chihuahua",
-    "America/Ojinaga",
-    "America/Tijuana",
-  ],
-};
+const TIMEZONE_COUNTRY: Readonly<Record<string, string>> = (() => {
+  const map: Record<string, string> = {};
+  for (const [country, zones] of Object.entries(COUNTRY_ZONES)) {
+    for (const zone of zones) map[zone] = country;
+  }
+  // Legacy names (Asia/Calcutta, US/Pacific…) resolve through the zone they
+  // link to; a name zone.tab already assigns keeps its own country.
+  for (const [alias, target] of Object.entries(ZONE_ALIASES)) {
+    if (!Object.hasOwn(map, alias) && Object.hasOwn(map, target)) {
+      map[alias] = map[target]!;
+    }
+  }
+  return map;
+})();
 
-const TIMEZONE_COUNTRY: Record<string, string> = Object.fromEntries([
-  ...Object.entries(COUNTRY_TZ).map(([country, timezone]) => [
-    timezone,
-    country,
-  ]),
-  ...Object.entries(ADDITIONAL_COUNTRY_TIMEZONES).flatMap(
-    ([country, timezones]) => timezones.map((timezone) => [timezone, country]),
-  ),
-]);
+/** Every zone (including legacy aliases) that belongs to a country. */
+export const COUNTRY_TIMEZONE_IDS: readonly string[] =
+  Object.keys(TIMEZONE_COUNTRY);
 
-/** Unknown browser zones have no inventory market, never an Argentina fallback. */
+/** Country of an IANA zone, or null for zones with no country (UTC, Etc/*…). */
 export function timezoneToCountry(timezone: string | null): string | null {
   return timezone && Object.hasOwn(TIMEZONE_COUNTRY, timezone)
     ? TIMEZONE_COUNTRY[timezone]!
     : null;
 }
 
+const MULTI_OFFSET = new Set(MULTI_OFFSET_COUNTRIES);
+
 /**
- * True when the country spans timezones with different offsets, so its primary
+ * True when the country spans zones with different UTC offsets, so its primary
  * zone is only a best guess. Argentina's provincial zones all share UTC-3, so
  * Buenos Aires is exact for every Argentine departure.
  */
 export function isMultiTimezoneCountry(country: string): boolean {
-  const code = country.trim().toUpperCase();
-  return code !== "AR" && Object.hasOwn(ADDITIONAL_COUNTRY_TIMEZONES, code);
+  return MULTI_OFFSET.has(country.trim().toUpperCase());
 }

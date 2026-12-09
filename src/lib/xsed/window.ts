@@ -1,3 +1,5 @@
+import { COUNTRY_TIMEZONE_IDS, timezoneToCountry } from "@/lib/xsed/country-tz";
+
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 /**
@@ -6,108 +8,22 @@
  */
 export const DROP_DAY_OF_WEEK = 0; // Sunday
 
-/** Local time (in any LATAM timezone) when the booking window opens. */
+/** Local time (in the visitor's own timezone) when the booking window opens. */
 export const LOCAL_WINDOW_START_HOUR = 18;
 
-/** Local time (in any LATAM timezone) when the booking window closes. */
+/** Local time (in the visitor's own timezone) when the booking window closes. */
 export const LOCAL_WINDOW_END_HOUR = 22;
 
 /** Timezone used before (or without) detecting a supported one. */
 export const DEFAULT_DROP_TIMEZONE = "America/Argentina/Buenos_Aires";
 
 /**
- * UTC outer boundary used server-side as a fast guard before running
- * the heavier auto-decrement computation. Must cover every supported
- * timezone's local window, including DST:
- *   Sunday 20:00 UTC = 18:00 in America/Noronha (UTC-2) — earliest open
- *   Monday 06:00 UTC = 22:00 in America/Tijuana (UTC-8, winter) — latest close
+ * Every IANA zone that belongs to a country, legacy aliases included:
+ * XSED is on sale in every country.
  */
-export const SERVER_OUTER_OPEN_UTC_HOUR = 20;
-export const SERVER_OUTER_CLOSE_UTC_HOUR = 6;
+export const SUPPORTED_TIMEZONES: readonly string[] = COUNTRY_TIMEZONE_IDS;
 
-/** All supported LATAM IANA timezone identifiers. */
-export const SUPPORTED_TIMEZONES = [
-  // Argentina (UTC-3, no DST)
-  "America/Argentina/Buenos_Aires",
-  "America/Argentina/Cordoba",
-  "America/Argentina/Salta",
-  "America/Argentina/Jujuy",
-  "America/Argentina/Tucuman",
-  "America/Argentina/Catamarca",
-  "America/Argentina/La_Rioja",
-  "America/Argentina/San_Juan",
-  "America/Argentina/Mendoza",
-  "America/Argentina/San_Luis",
-  "America/Argentina/Rio_Gallegos",
-  "America/Argentina/Ushuaia",
-  // Bolivia (UTC-4)
-  "America/La_Paz",
-  // Brazil (UTC-2 to UTC-5; Intl handles DST)
-  "America/Sao_Paulo",
-  "America/Belem",
-  "America/Fortaleza",
-  "America/Recife",
-  "America/Araguaina",
-  "America/Maceio",
-  "America/Bahia",
-  "America/Cuiaba",
-  "America/Porto_Velho",
-  "America/Boa_Vista",
-  "America/Manaus",
-  "America/Eirunepe",
-  "America/Rio_Branco",
-  "America/Noronha",
-  // Chile (DST handled by Intl)
-  "America/Santiago",
-  "America/Punta_Arenas",
-  // Colombia (UTC-5)
-  "America/Bogota",
-  // Costa Rica (UTC-6)
-  "America/Costa_Rica",
-  // Cuba (DST handled by Intl)
-  "America/Havana",
-  // Dominican Republic (UTC-4)
-  "America/Santo_Domingo",
-  // Ecuador (UTC-5)
-  "America/Guayaquil",
-  // El Salvador (UTC-6)
-  "America/El_Salvador",
-  // Guatemala (UTC-6)
-  "America/Guatemala",
-  // Haiti (DST handled by Intl)
-  "America/Port-au-Prince",
-  // Honduras (UTC-6)
-  "America/Tegucigalpa",
-  // Jamaica (UTC-5)
-  "America/Jamaica",
-  // Mexico (UTC-5 to UTC-7; border DST handled by Intl)
-  "America/Mexico_City",
-  "America/Cancun",
-  "America/Monterrey",
-  "America/Merida",
-  "America/Bahia_Banderas",
-  "America/Mazatlan",
-  "America/Hermosillo",
-  "America/Chihuahua",
-  "America/Ojinaga",
-  "America/Tijuana",
-  // Nicaragua (UTC-6)
-  "America/Managua",
-  // Panama (UTC-5)
-  "America/Panama",
-  // Paraguay (DST handled by Intl)
-  "America/Asuncion",
-  // Peru (UTC-5)
-  "America/Lima",
-  // Puerto Rico (UTC-4)
-  "America/Puerto_Rico",
-  // Uruguay (UTC-3)
-  "America/Montevideo",
-  // Venezuela (UTC-4)
-  "America/Caracas",
-] as const;
-
-export type SupportedTimezone = (typeof SUPPORTED_TIMEZONES)[number];
+export type SupportedTimezone = string;
 
 // ─── Internal helpers ─────────────────────────────────────────────────────────
 
@@ -192,32 +108,25 @@ function getNextDropDayLocalHour(
 
   // Resolve the offset after selecting the week, since DST may change by then.
   const offsetHours = getUtcOffsetHours(tz, noonUTC);
-  // actualHour local  =  actualHour - offsetHours  UTC
-  let utcHour = actualHour - offsetHours;
-
-  const target = new Date(noonUTC);
-  if (utcHour >= 24) {
-    target.setUTCDate(target.getUTCDate() + 1);
-    utcHour -= 24;
-  } else if (utcHour < 0) {
-    target.setUTCDate(target.getUTCDate() - 1);
-    utcHour += 24;
-  }
-  target.setUTCHours(utcHour, 0, 0, 0);
-
-  return target;
+  // actualHour local = actualHour - offsetHours UTC. Offsets can be fractional
+  // (India +5:30, Nepal +5:45), so add milliseconds rather than whole hours.
+  const localMidnightAsUtc = new Date(noonUTC);
+  localMidnightAsUtc.setUTCHours(0, 0, 0, 0);
+  return new Date(
+    localMidnightAsUtc.getTime() + (actualHour - offsetHours) * 3_600_000,
+  );
 }
 
 // ─── Public API ───────────────────────────────────────────────────────────────
 
 /**
  * CLIENT-ONLY.
- * Returns the user's IANA timezone if it is in SUPPORTED_TIMEZONES, otherwise null.
+ * Returns the browser's IANA timezone if it belongs to a country, otherwise null.
  */
 export function detectSupportedTimezone(): string | null {
   try {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    return (SUPPORTED_TIMEZONES as readonly string[]).includes(tz) ? tz : null;
+    return timezoneToCountry(tz) ? tz : null;
   } catch {
     return null;
   }
@@ -283,34 +192,47 @@ export function formatNextDropDay(
   return `${part("weekday")} ${part("day")} ${part("month")}`;
 }
 
-/**
- * SERVER-ONLY.
- * Cheap outer boundary check before running the heavier auto-decrement computation.
- * Returns true if `now` falls anywhere within any supported LATAM timezone's booking window.
- */
-export function isWithinServerOuterBoundary(date = new Date()): boolean {
-  const day = date.getUTCDay();
-  const hour = date.getUTCHours();
-  const nextDay = (DROP_DAY_OF_WEEK + 1) % 7;
-  if (day === DROP_DAY_OF_WEEK && hour >= SERVER_OUTER_OPEN_UTC_HOUR)
-    return true;
-  if (day === nextDay && hour < SERVER_OUTER_CLOSE_UTC_HOUR) return true;
-  return false;
+/** One formatter per zone: the notify cron checks every zone on each run. */
+const notifyFormatters = new Map<string, Intl.DateTimeFormat | null>();
+function notifyFormatter(tz: string): Intl.DateTimeFormat | null {
+  if (!notifyFormatters.has(tz)) {
+    let formatter: Intl.DateTimeFormat | null = null;
+    try {
+      formatter = new Intl.DateTimeFormat("en-US", {
+        timeZone: tz,
+        weekday: "short",
+        hour: "numeric",
+        minute: "numeric",
+        hourCycle: "h23",
+      });
+    } catch {
+      // Unknown zone: never in the send window.
+    }
+    notifyFormatters.set(tz, formatter);
+  }
+  return notifyFormatters.get(tz)!;
 }
+
+/** The drop email goes out this many minutes before the local window opens. */
+export const NOTIFY_LEAD_MINUTES = 10;
 
 /**
  * SERVER-ONLY.
- * UTC offset (whole hours) whose users should get the drop email right now:
- * the zone whose local time is in the hour before LOCAL_WINDOW_START_HOUR on
- * drop day (the cron fires at :50, so 10 minutes before opening).
- * Western zones reach that hour after UTC midnight, so the day after the drop
- * day counts too. Returns null when no timezone west of UTC is in its send hour.
+ * True when it's drop day in `tz` and local time is within the
+ * NOTIFY_LEAD_MINUTES before the window opens (17:50–17:59 for an 18:00 drop).
+ * The notify cron runs at UTC minutes :05/:20/:35/:50, and every real UTC
+ * offset is a multiple of 15 minutes, so exactly one run lands at 17:50
+ * local in each zone. Unknown zones are never in the window.
  */
-export function getNotifyTargetUtcOffset(date = new Date()): number | null {
-  const day = date.getUTCDay();
-  const nextDay = (DROP_DAY_OF_WEEK + 1) % 7;
-  const dayOffset = day === DROP_DAY_OF_WEEK ? 0 : day === nextDay ? 24 : null;
-  if (dayOffset === null) return null;
-  const target = LOCAL_WINDOW_START_HOUR - 1 - (date.getUTCHours() + dayOffset);
-  return target < 0 && target >= -12 ? target : null;
+export function isInNotifySendWindow(tz: string, date = new Date()): boolean {
+  const formatter = notifyFormatter(tz);
+  if (!formatter) return false;
+  const parts = formatter.formatToParts(date);
+  const part = (type: "weekday" | "hour" | "minute") =>
+    parts.find((entry) => entry.type === type)?.value ?? "";
+  const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  if (weekdays.indexOf(part("weekday")) !== DROP_DAY_OF_WEEK) return false;
+  const minuteOfDay = Number(part("hour")) * 60 + Number(part("minute"));
+  const opensAt = LOCAL_WINDOW_START_HOUR * 60;
+  return minuteOfDay >= opensAt - NOTIFY_LEAD_MINUTES && minuteOfDay < opensAt;
 }
