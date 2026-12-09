@@ -125,3 +125,27 @@ it("exposes the details draft as liveDetails until the flushed URL lands", () =>
   act(() => root.render(<Drafts city="" tab="preferences" />));
   expect(details().liveDetails).toMatchObject({ originCity: "" });
 });
+
+it("'Borrar todo' on the details step discards the draft instead of flushing it back", () => {
+  act(() => root.render(<Drafts tab="details" />));
+  act(() => details().setDraftOriginCity("Mendoza"));
+  act(() => details().discardDraft());
+  // Clear all empties the URL and jumps to the first tab.
+  act(() => root.render(<Drafts city="" tab="budget" />));
+  expect(updateQuery).not.toHaveBeenCalled();
+  expect(details().liveDetails.originCity).toBe("");
+  // Coming back reseeds from the (now empty) URL.
+  act(() => root.render(<Drafts city="" tab="details" />));
+  expect(details().effectiveOriginCity).toBe("");
+});
+
+it("still flushes later edits after a discard made on another tab", () => {
+  act(() => root.render(<Drafts tab="budget" />));
+  act(() => details().discardDraft());
+  act(() => root.render(<Drafts tab="details" />));
+  act(() => details().setDraftOriginCity("Salta"));
+  act(() => root.render(<Drafts tab="preferences" />));
+  expect(updateQuery).toHaveBeenCalledWith(
+    expect.objectContaining({ originCity: "Salta" }),
+  );
+});
