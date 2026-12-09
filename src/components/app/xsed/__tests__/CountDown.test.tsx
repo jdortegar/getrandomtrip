@@ -77,6 +77,26 @@ describe("campaign countdown", () => {
     ).toContain(label(7));
   });
 
+  it("renders the same server HTML whatever the clock, so hydration matches", () => {
+    const serverHtml = () =>
+      renderToStaticMarkup(<CountDown {...props} initialWeekNumber={7} />);
+    const first = serverHtml();
+    vi.setSystemTime(new Date("2026-09-28T15:00:01Z"));
+    expect(serverHtml()).toBe(first);
+    // A different week moves the target date, which the server can't
+    // format in the visitor's timezone either.
+    vi.setSystemTime(new Date("2026-10-06T09:30:00Z"));
+    expect(serverHtml()).toBe(first);
+    expect(first).toContain("--");
+  });
+
+  it("shows the live countdown and drop date once the browser syncs", () => {
+    act(() => root.render(<CountDown {...props} />));
+    act(() => vi.advanceTimersByTime(0));
+    expect(container.textContent).not.toContain("--");
+    expect(container.textContent).toMatch(/:\d{2}/);
+  });
+
   it("shows edition 2 on the Monday after launch", () => {
     act(() => root.render(<CountDown {...props} />));
     expect(container.querySelector("h2")?.textContent).toContain(label(1));
