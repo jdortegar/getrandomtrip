@@ -1532,12 +1532,15 @@
     display: flex;
     flex-direction: column-reverse;
   }
+  /* column-reverse sends overflow out the top, where the gate clips it under
+     the navbar — so on short viewports the stage gives up height, not the
+     intro copy. */
   .stage {
-    flex-shrink: 0;
-    height: 195px;
+    flex: 0 1 195px;
+    min-height: 120px;
   }
   .stageCompass {
-    width: 122px;
+    width: clamp(72px, 15svh, 122px);
   }
   .stageGhost {
     width: 85%;
