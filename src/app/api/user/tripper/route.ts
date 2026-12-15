@@ -1,10 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import {
-  addMembershipRole,
-  buildUserRoleUpdate,
-} from "@/lib/auth/prismaUserRoles";
 import { prisma } from "@/lib/prisma";
 import {
   generateUniqueTripperSlug,
@@ -44,6 +40,24 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    // Authorize from the roles stored in the database, never the session
+    // claim (it can be stale or, for a fresh invitation, not yet refreshed).
+    // This endpoint only edits the profile of an existing Tripper: the role is
+    // granted by invitation acceptance, invited sign-up (register / Google) or
+    // the admin endpoint, never here.
+    const existing = await prisma.user.findUnique({
+      select: { name: true, roles: true },
+      where: { id: session.user.id },
+    });
+
+    if (!existing) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
+    if (!existing.roles.includes("TRIPPER")) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     const body = await request.json();
     const {
       bio,
@@ -70,15 +84,6 @@ export async function PATCH(request: NextRequest) {
         { error: "availableTypes must be a non-empty array" },
         { status: 400 },
       );
-    }
-
-    const existing = await prisma.user.findUnique({
-      select: { name: true, roles: true },
-      where: { id: session.user.id },
-    });
-
-    if (!existing) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
     let tripperSlug: string;
@@ -120,11 +125,6 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
-    const isNewTripper = !existing.roles.includes("TRIPPER");
-    const { roles } = buildUserRoleUpdate(
-      addMembershipRole(existing.roles, "TRIPPER"),
-    );
-
     // Update user with tripper data
     const updatedUser = await prisma.user.update({
       where: { id: session.user.id },
@@ -133,7 +133,6 @@ export async function PATCH(request: NextRequest) {
         heroImage,
         heroImageOriginal:
           typeof heroImageOriginal === "string" ? heroImageOriginal : undefined,
-        ...(isNewTripper ? { tripperSince: new Date() } : {}),
         location,
         nickname,
         socialLinks,
@@ -141,7 +140,6 @@ export async function PATCH(request: NextRequest) {
         destinations,
         tripperSlug,
         availableTypes,
-        roles: { set: roles },
       },
       select: {
         id: true,
