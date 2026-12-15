@@ -76,6 +76,7 @@ import TripStartVouchers, {
 } from "@/emails/TripStartVouchers";
 import { getLevelContent } from "@/lib/data/experience-levels";
 import { getXsedLevel } from "@/lib/data/xsed-catalog";
+import { COMPLIMENTARY_PROVIDER } from "@/lib/payments/complimentary";
 import { getAdminEmails } from "@/lib/email/getAdminRecipients";
 import type { MailAttachment } from "@/lib/helpers/sendMail";
 import { sendMail } from "@/lib/helpers/sendMail";
@@ -394,7 +395,12 @@ export function sendAdminNewBooking(
         }),
         prisma.payment.findUnique({
           where: { tripRequestId },
-          select: { amount: true, currency: true },
+          select: {
+            amount: true,
+            currency: true,
+            provider: true,
+            promoCode: true,
+          },
         }),
       ]);
 
@@ -428,6 +434,8 @@ export function sendAdminNewBooking(
             departureDate,
             amount: payment.amount,
             currency: payment.currency,
+            complimentary: payment.provider === COMPLIMENTARY_PROVIDER,
+            promoCode: payment.promoCode ?? undefined,
           }),
         },
       });

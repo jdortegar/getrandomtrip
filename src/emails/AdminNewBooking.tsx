@@ -20,6 +20,9 @@ interface AdminNewBookingProps {
   departureDate?: string;
   amount: number;
   currency: string;
+  /** Booking covered in full by a promo code; nothing was charged. */
+  complimentary?: boolean;
+  promoCode?: string;
 }
 
 export const subject = "Nueva reserva confirmada";
@@ -36,6 +39,8 @@ export default function AdminNewBooking({
   departureDate,
   amount,
   currency,
+  complimentary = false,
+  promoCode,
 }: AdminNewBookingProps) {
   const ctaHref = `${getApplicationOrigin()}/es/dashboard/admin/trip-requests/${encodeURIComponent(tripRequestId)}`;
 
@@ -67,7 +72,19 @@ export default function AdminNewBooking({
           ...(departureDate
             ? [{ label: "Fecha de salida", value: departureDate }]
             : []),
-          { label: "Total pagado", value: `${currency.toUpperCase()} ${amount}` },
+          ...(complimentary
+            ? [
+                { label: "Reserva", value: "Complimentary (sin cobro)" },
+                ...(promoCode
+                  ? [{ label: "Código promo", value: promoCode }]
+                  : []),
+              ]
+            : [
+                {
+                  label: "Total pagado",
+                  value: `${currency.toUpperCase()} ${amount}`,
+                },
+              ]),
           { label: "ID reserva", value: tripRequestId },
         ]}
       />
