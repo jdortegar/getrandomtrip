@@ -2967,10 +2967,10 @@
     "passwordPolicyHint": "Mín. 8 caracteres, con al menos una letra y un número.",
     "forgotPasswordLink": "¿Olvidaste tu contraseña?",
     "keepLoggedIn": "Mantenerme conectado",
-    "referredByLabel": "¿Te recomendó un tripper?",
+    "referredByLabel": "Referido por",
     "referredByPlaceholder": "Selecciona una opción",
     "referredByNoneOption": "Ninguno",
-    "referredByRequired": "Elige si te recomendó un tripper o \"Ninguno\" para continuar."
+    "referredByRequired": "Elige quién te refirió, o \"Ninguno\", para continuar."
   },
   "verifyEmailPage": {
     "verifyingTitle": "Verificando tu email…",

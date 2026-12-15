@@ -80,20 +80,20 @@ export default function AuthModal({
   // Three distinct states, not two:
   //  - "" (NOT_DECIDED_VALUE): still loading, or the user hasn't touched the
   //    dropdown yet -> submit omits the key entirely (`undefined`) so the
-  //    server falls back to the anonymous `grt_tripper` cookie.
+  //    server falls back to the first-Tripper cookie (`grt_tripper_first`).
   //  - "none" (NONE_OPTION_VALUE): the user explicitly picked "None" ->
   //    submit sends literal `null`, never consults the cookie.
-  //  - any other value: a real tripper slug, either pre-filled from the
-  //    cookie once `/api/trippers/active` resolves, or picked manually ->
+  //  - any other value: a real tripper slug, either pre-filled with the
+  //    first Tripper once `/api/trippers/active` resolves, or picked manually ->
   //    submit sends that slug string.
   // Collapsing "not yet decided" and "explicitly none" into one empty-string
   // sentinel previously meant an in-flight/failed pre-fill fetch always sent
-  // `null`, silently and permanently losing a real cookie-based referral
+  // `null`, silently and permanently losing a real first-Tripper referral
   // (write-once field) if the user submitted before it resolved.
   //
   // In production the picker is hidden (tripper discovery is off): the value
-  // stays NOT_DECIDED_VALUE, nothing is fetched or required, and the cookie
-  // fallback above applies exactly as before.
+  // stays NOT_DECIDED_VALUE, nothing is fetched or required, and the
+  // first-Tripper fallback above still applies on the server.
   const NOT_DECIDED_VALUE = "";
   const NONE_OPTION_VALUE = "none";
   const showReferrerPicker = showTripperDiscovery();
@@ -174,8 +174,8 @@ export default function AuthModal({
   }
 
   // Fetch the active-trippers list once, the first time register mode is
-  // reached — `current` (derived server-side from the httpOnly grt_tripper
-  // cookie) pre-fills the picker only if the user hasn't already chosen a
+  // reached — `current` (the first Tripper, derived server-side from the
+  // httpOnly grt_tripper_first cookie) pre-fills the picker only if the user hasn't already chosen a
   // value (spec "Pre-filled from anonymous cookie"). Best-effort: a fetch
   // failure just leaves the picker on its "None" default.
   useEffect(() => {
@@ -203,7 +203,7 @@ export default function AuthModal({
       )
       .catch(() => {
         // No-op — register still works with the "not yet decided" default,
-        // which falls back to the cookie server-side on submit.
+        // which falls back to the first Tripper server-side on submit.
       });
   }, [mode, hasFetchedActiveTrippers, showReferrerPicker]);
 
@@ -379,12 +379,13 @@ export default function AuthModal({
   const handleGoogleSignIn = useCallback(async () => {
     if (!hasGoogleProvider || isLoading || googlePending.current) return;
     // Register mode requires the referring-tripper choice up front, same as
-    // the credentials path (validateForm) — Google's OAuth redirect can't
-    // carry this component's state through the round-trip, so an explicit
-    // pick (real slug or "None") is synced into the `grt_tripper` cookie via
-    // the same reviewed/CSRF-guarded endpoint the mode-toggle banner uses
-    // (`/api/attribution/mode`) right before handing off to Google. The
-    // signIn callback (`auth.ts`) then reads that cookie for the new account.
+    // the credentials path (validateForm). Google's OAuth redirect can't
+    // carry this component's state through the round-trip, so the explicit
+    // pick (real slug, or null for "None") is carried in its own short-lived
+    // signed cookie via `/api/attribution/signup-choice` (origin-guarded).
+    // It never touches the landing cookie: the landing is independent of who
+    // refers the traveler. The Google new-account branch of `signIn`
+    // (`auth.ts`) reads and deletes it.
     if (referralChoiceMissing) {
       setErrorAnchor("google");
       setError(googleReferralRequired ?? "");
@@ -396,18 +397,26 @@ export default function AuthModal({
     setError("");
     try {
       if (showReferrerPicker && mode === "register") {
-        const syncResponse = await fetch("/api/attribution/mode", {
+        const syncResponse = await fetch("/api/attribution/signup-choice", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(
-            referredByTripperSlug === NONE_OPTION_VALUE
-              ? { mode: "randomtrip" }
-              : { mode: "tripper", slug: referredByTripperSlug },
-          ),
+          body: JSON.stringify({
+            choice:
+              referredByTripperSlug === NONE_OPTION_VALUE
+                ? null
+                : referredByTripperSlug,
+          }),
         });
         if (!syncResponse.ok) {
           throw new Error("Referral initialization failed");
         }
+      } else if (showReferrerPicker) {
+        // Signing in (not registering): drop any choice left behind by an
+        // abandoned register attempt so it can't leak into this sign-in.
+        // Best-effort; the cookie also expires on its own.
+        await fetch("/api/attribution/signup-choice", {
+          method: "DELETE",
+        }).catch(() => undefined);
       }
       // Use current page as callback - let the page handle what happens next.
       const result = await signIn("google", {

@@ -11,8 +11,7 @@ import {
 import { sendVerificationEmail } from "@/lib/email";
 import { safeInviteReturnPath } from "@/lib/auth/inviteReturnPath";
 import {
-  readAttributionSlug,
-  resolveReferrerId,
+  resolveSignupReferrerId,
   stampReferral,
 } from "@/lib/tripper/attribution-server";
 import type { UserRole } from "@prisma/client";
@@ -109,27 +108,19 @@ export async function POST(request: NextRequest) {
       await prisma.waitlistEntry.deleteMany({ where: { email } });
     }
 
-    // Referral capture at signup (spec "Referral Capture at Signup",
-    // auth-verification delta): `undefined` -> fall back to the anonymous
-    // `grt_tripper` cookie; explicit `null` -> "None", never consult the
-    // cookie; a string -> the register `<select>`'s submitted slug. Any
-    // slug that fails to resolve to an ACTIVE tripper (deactivated/unknown)
-    // is silently dropped — the account is still created, just unattributed.
-    // `referredByTripperSlug` comes straight off the untyped JSON body — a
-    // client sending anything other than `null` or a string (e.g. a number
-    // or object) must never reach the Prisma `where: { tripperSlug }` filter
-    // below (that would throw a Prisma validation error and 500 an otherwise
-    // valid signup). Treat any such malformed value the same as "absent":
-    // fall back to the cookie.
-    const isValidReferralInput =
+    // Referral capture at signup. Precedence: the picker's explicit choice
+    // (a slug, or `null` = "None", which never falls back), then the visitor's
+    // first-Tripper cookie. `referredByTripperSlug` comes straight off the
+    // untyped JSON body: anything other than `null` or a string (absent,
+    // number, object) is treated as "no choice made" and must never reach a
+    // Prisma filter. A slug that does not resolve to an ACTIVE tripper is
+    // silently dropped: the account is still created, just unattributed.
+    const choice: string | null | undefined =
       referredByTripperSlug === null ||
-      typeof referredByTripperSlug === "string";
-    const referralSlug: string | null = isValidReferralInput
-      ? referredByTripperSlug
-      : await readAttributionSlug();
-    const referrerId = referralSlug
-      ? await resolveReferrerId(referralSlug)
-      : null;
+      typeof referredByTripperSlug === "string"
+        ? referredByTripperSlug
+        : undefined;
+    const referrerId = await resolveSignupReferrerId(choice);
     await stampReferral(user.id, referrerId);
 
     const token = await issueVerificationToken(user.id, "EMAIL_VERIFY");

@@ -6,15 +6,19 @@ import { pathForLocale, pathWithoutLocale } from "@/lib/i18n/pathForLocale";
 import { DEFAULT_LOCALE, hasLocale } from "@/lib/i18n/config";
 import {
   COOKIE_MAX_AGE,
+  FIRST_COOKIE_MAX_AGE,
   GRT_TRIPPER_COOKIE,
+  GRT_TRIPPER_FIRST_COOKIE,
   GRT_TRIPPER_LAST_SEEN_COOKIE,
   LAST_SEEN_COOKIE_MAX_AGE,
   attributionCookieOptions,
+  firstCookieOptions,
   getAttributionSecret,
   isAttributionEnabled,
   isValidTripperSlug,
   lastSeenCookieOptions,
   resolveAttribution,
+  shouldWriteFirstTripper,
   signAttribution,
   verifyAttribution,
 } from "@/lib/tripper/attribution";
@@ -106,6 +110,27 @@ export async function applyAttribution(
   const paramSlug = extractParamSlug(req);
   const rawCookie = req.cookies.get(GRT_TRIPPER_COOKIE)?.value;
   const cookieSlug = await verifyAttribution(rawCookie, secret);
+
+  // The first Tripper is remembered once: written only by a link, only when
+  // no valid first cookie exists, and never refreshed by browsing.
+  if (paramSlug) {
+    const firstSlug = await verifyAttribution(
+      req.cookies.get(GRT_TRIPPER_FIRST_COOKIE)?.value,
+      secret,
+    );
+    if (shouldWriteFirstTripper({ paramSlug, firstSlug })) {
+      const firstSigned = await signAttribution(
+        paramSlug,
+        secret,
+        FIRST_COOKIE_MAX_AGE,
+      );
+      res.cookies.set(
+        GRT_TRIPPER_FIRST_COOKIE,
+        firstSigned,
+        firstCookieOptions(),
+      );
+    }
+  }
 
   const action = resolveAttribution({ paramSlug, cookieSlug });
 
