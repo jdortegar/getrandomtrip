@@ -50,7 +50,7 @@ describe("PATCH /api/user/tripper — commission lockdown", () => {
     );
     (prisma.user.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
       name: "Some Tripper",
-      roles: ["TRAVELER"],
+      roles: ["TRAVELER", "TRIPPER"],
     });
     (prisma.user.update as ReturnType<typeof vi.fn>).mockResolvedValue({
       id: "tripper-1",
@@ -115,7 +115,7 @@ describe("PATCH /api/user/tripper — tripperSlug format validation", () => {
     );
     (prisma.user.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
       name: "Some Tripper",
-      roles: ["TRAVELER"],
+      roles: ["TRAVELER", "TRIPPER"],
     });
     (prisma.user.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue(
       null,
@@ -185,7 +185,36 @@ describe("PATCH /api/user/tripper — tripperSince", () => {
     PATCH = mod.PATCH;
   });
 
-  it("sets tripperSince the first time a traveler saves as a tripper", async () => {
+  it("refuses a signed-in user without the TRIPPER role and leaves roles and profile untouched", async () => {
+    (prisma.user.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
+      name: "Some Traveler",
+      roles: ["TRAVELER"],
+    });
+
+    const res = await PATCH(
+      makeRequest({ availableTypes: ["classic"], bio: "hi" }),
+    );
+
+    expect(res.status).toBe(403);
+    expect(prisma.user.update).not.toHaveBeenCalled();
+  });
+
+  it("refuses an ADMIN who is not a TRIPPER (admins upgrade through the admin endpoint)", async () => {
+    (prisma.user.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
+      name: "Some Admin",
+      roles: ["TRAVELER", "ADMIN"],
+    });
+
+    const res = await PATCH(makeRequest({ availableTypes: ["classic"] }));
+
+    expect(res.status).toBe(403);
+    expect(prisma.user.update).not.toHaveBeenCalled();
+  });
+
+  it("authorizes from the stored roles, ignoring a stale or forged session claim", async () => {
+    (getServerSession as ReturnType<typeof vi.fn>).mockResolvedValue({
+      user: { id: "tripper-1", roles: ["TRAVELER", "TRIPPER"] },
+    });
     (prisma.user.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
       name: "Some Traveler",
       roles: ["TRAVELER"],
@@ -193,10 +222,22 @@ describe("PATCH /api/user/tripper — tripperSince", () => {
 
     const res = await PATCH(makeRequest({ availableTypes: ["classic"] }));
 
+    expect(res.status).toBe(403);
+    expect(prisma.user.update).not.toHaveBeenCalled();
+  });
+
+  it("lets a freshly invited tripper save even when the session claim predates the grant", async () => {
+    (getServerSession as ReturnType<typeof vi.fn>).mockResolvedValue({
+      user: { id: "tripper-1", roles: ["TRAVELER"] },
+    });
+    (prisma.user.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
+      name: "Some Tripper",
+      roles: ["TRAVELER", "TRIPPER"],
+    });
+
+    const res = await PATCH(makeRequest({ availableTypes: ["classic"] }));
+
     expect(res.status).toBe(200);
-    const updateArgs = (prisma.user.update as ReturnType<typeof vi.fn>).mock
-      .calls[0][0];
-    expect(updateArgs.data.tripperSince).toBeInstanceOf(Date);
   });
 
   it("does not overwrite tripperSince on a subsequent save by an existing tripper", async () => {
