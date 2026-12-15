@@ -15,6 +15,7 @@ import {
 import type { AdminBookingTravelerWithDocuments } from "@/types/traveler";
 import { sendTripCancelled, sendTripCompleted } from "@/lib/email";
 import { notifyRevealedTrip } from "@/lib/trips/revealNotifications";
+import { toAdminCommissionFreeze } from "@/lib/admin/commission-freeze";
 
 export const dynamic = "force-dynamic";
 
@@ -53,7 +54,7 @@ export async function GET(
       return NextResponse.json({ error: "trip_not_found" }, { status: 404 });
     }
 
-    const [exp, payment, tripUser, documents, travelers] = await Promise.all([
+    const [exp, payment, tripUser, documents, travelers, freeze] = await Promise.all([
       trip.experienceId
         ? prisma.experience.findUnique({
             select: {
@@ -109,6 +110,23 @@ export async function GET(
           visas: true,
           userId: true,
           user: { select: PROFILE_DOCUMENTS_SELECT },
+        },
+      }),
+      // Admin-only: travelers and Trippers never receive the frozen commission record.
+      prisma.bookingCommissionSnapshot.findUnique({
+        where: { tripRequestId: trip.id },
+        select: {
+          frozenAt: true,
+          landingTripperId: true,
+          landingTripperName: true,
+          landingTripperSlug: true,
+          landingRate: true,
+          linkedTripperId: true,
+          linkedTripperName: true,
+          linkedTripperSlug: true,
+          linkedRate: true,
+          stripeFeeUsd: true,
+          stripeFeeStatus: true,
         },
       }),
     ]);
@@ -195,6 +213,7 @@ export async function GET(
         experienceItinerary,
         documents: documents.map(toTripDocumentDTO),
         bookingTravelers,
+        commissionFreeze: freeze ? toAdminCommissionFreeze(freeze) : null,
       },
       { headers: { "Cache-Control": "private, no-store" } },
     );

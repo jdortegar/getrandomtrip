@@ -17,6 +17,8 @@ import {
   withTripDiscount,
 } from "@/lib/payments/split-shares";
 import { loadTripTotalsAt } from "@/lib/payments/trip-totals.server";
+import { fillStripeFee } from "@/lib/payments/stripe-fee.server";
+import { freezeBookingCommission } from "@/lib/tripper/booking-freeze.server";
 import { prisma } from "@/lib/prisma";
 import { getStripe } from "@/lib/stripe";
 
@@ -161,6 +163,8 @@ export async function confirmCollectedTrip(tripId: string, now: Date): Promise<b
       where: { paymentId: payment.id, kind: "SHARE", travelerId: { not: null }, status: "APPROVED" },
     });
     if (settledNow !== paidIds.length) throw changedDuringClose;
+    // Same transaction as the confirmation; write-once, so later top-ups never change it.
+    await freezeBookingCommission(tx, trip.id);
 
     if (unpaid.length > 0) {
       await tx.paymentShare.updateMany({
@@ -213,6 +217,10 @@ export async function confirmCollectedTrip(tripId: string, now: Date): Promise<b
       console.error("[split-deadline] immediate sale delivery unavailable; queued for retry");
     });
   }
+  // Best effort: the hourly fee pass completes whatever Stripe cannot report yet.
+  await fillStripeFee(trip.id).catch(() => {
+    console.error("[split-deadline] Stripe fee not saved yet; the hourly pass will retry:", trip.id);
+  });
   return true;
 }
 

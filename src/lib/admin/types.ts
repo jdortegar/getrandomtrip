@@ -238,3 +238,27 @@ export interface AdminXsedExperience {
   createdAt: string;
   updatedAt: string;
 }
+
+/** A Tripper frozen on a paid booking. Admin-only; never sent to travelers or Trippers. */
+export interface AdminFrozenTripper {
+  /** Null once the Tripper's account was deleted; name and slug stay readable. */
+  id: string | null;
+  name: string | null;
+  slug: string | null;
+  /** Fraction (0.15 = 15%) in force when the booking was paid. */
+  rate: number;
+}
+
+export type AdminStripeFeeStatus = "PENDING" | "SETTLED" | "UNSUPPORTED_CURRENCY";
+
+/** What the booking froze when it was paid. Absent on bookings paid before the commission system. */
+export interface AdminCommissionFreeze {
+  frozenAt: string;
+  landing: AdminFrozenTripper | null;
+  linked: AdminFrozenTripper | null;
+  stripeFee: {
+    status: AdminStripeFeeStatus;
+    /** USD. Null until known, or when Stripe settled in another currency. */
+    amountUsd: number | null;
+  };
+}

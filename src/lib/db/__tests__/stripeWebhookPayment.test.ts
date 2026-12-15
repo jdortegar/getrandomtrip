@@ -24,6 +24,10 @@ vi.mock("@/lib/email", () => ({
 }));
 vi.mock("@/lib/travelers/travelerInviteTokens", () => ({ issueTravelerInvite: vi.fn() }));
 vi.mock("@/lib/db/runSaleNotificationBatch", () => ({ runSaleNotificationBatch: vi.fn() }));
+vi.mock("@/lib/tripper/booking-freeze.server", () => ({ freezeBookingCommission: vi.fn() }));
+vi.mock("@/lib/payments/stripe-fee.server", () => ({ fillStripeFee: vi.fn() }));
+import { freezeBookingCommission } from "@/lib/tripper/booking-freeze.server";
+import { fillStripeFee } from "@/lib/payments/stripe-fee.server";
 import { runSaleNotificationBatch } from "@/lib/db/runSaleNotificationBatch";
 import {
   sendAdminNewBooking,
@@ -45,6 +49,8 @@ describe("Stripe webhook payment identity", () => {
     vi.resetAllMocks();
     sales = [];
     vi.mocked(runSaleNotificationBatch).mockResolvedValue({ claimed: 1, sent: 1, failed: 0 });
+    vi.mocked(freezeBookingCommission).mockResolvedValue(true);
+    vi.mocked(fillStripeFee).mockResolvedValue(undefined);
     trip = { status: "PENDING_PAYMENT" };
     row = {
       id: "payment",
@@ -516,5 +522,49 @@ describe("Stripe webhook payment identity", () => {
     expect(db.paymentShare.updateMany).not.toHaveBeenCalled();
     expect(sendBookingConfirmed).toHaveBeenCalledOnce();
     expect(issueTravelerInvite).not.toHaveBeenCalled();
+  });
+
+  describe("commission freeze", () => {
+    it("freezes inside the confirming transaction, after the trip is promoted", async () => {
+      await updatePaymentFromStripeWebhook("pi_old", { status: "APPROVED" });
+      expect(freezeBookingCommission).toHaveBeenCalledOnce();
+      expect(freezeBookingCommission).toHaveBeenCalledWith(db, "trip");
+      expect(db.tripRequest.updateMany.mock.invocationCallOrder[0])
+        .toBeLessThan(vi.mocked(freezeBookingCommission).mock.invocationCallOrder[0]);
+    });
+
+    it("rolls the settlement back when the freeze cannot be written", async () => {
+      vi.mocked(freezeBookingCommission).mockRejectedValueOnce(new Error("db down"));
+      await expect(updatePaymentFromStripeWebhook("pi_old", { status: "APPROVED" })).rejects.toThrow("db down");
+      expect(trip.status).toBe("PENDING_PAYMENT");
+      expect(row.status).toBe("PENDING");
+    });
+
+    it("does not freeze while an individually paid trip is only collecting", async () => {
+      trip = { status: "PENDING_PAYMENT", paymentMode: "INDIVIDUAL" } as typeof trip;
+      db.tripTraveler.findMany.mockResolvedValue([]);
+      await updatePaymentFromStripeWebhook("pi_old", { status: "APPROVED" });
+      expect(trip.status).toBe("COLLECTING");
+      expect(freezeBookingCommission).not.toHaveBeenCalled();
+    });
+
+    it("does not freeze a failed or cancelled payment", async () => {
+      await updatePaymentFromStripeWebhook("pi_old", { status: "FAILED" });
+      expect(freezeBookingCommission).not.toHaveBeenCalled();
+    });
+
+    it("replays reach the freeze only through the winning confirmation", async () => {
+      await updatePaymentFromStripeWebhook("pi_old", { status: "APPROVED" });
+      await updatePaymentFromStripeWebhook("pi_old", { status: "APPROVED" });
+      expect(freezeBookingCommission).toHaveBeenCalledOnce();
+    });
+
+    it("tries to save the Stripe fee after commit, and a failure never undoes the booking", async () => {
+      vi.mocked(fillStripeFee).mockRejectedValueOnce(new Error("stripe down"));
+      await expect(updatePaymentFromStripeWebhook("pi_old", { status: "APPROVED" })).resolves.toBeTruthy();
+      expect(fillStripeFee).toHaveBeenCalledWith("trip");
+      expect(trip.status).toBe("CONFIRMED");
+      expect(row.status).toBe("APPROVED");
+    });
   });
 });

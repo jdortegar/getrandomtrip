@@ -106,6 +106,8 @@ model User {
   attributedTripRequests  TripRequest[]        @relation("TripperTripRequests")
   referredBy              User?                @relation("ReferredBy", fields: [referredByTripperId], references: [id], onDelete: SetNull)
   referredTravelers       User[]               @relation("ReferredBy")
+  landingSnapshots        BookingCommissionSnapshot[] @relation("SnapshotLandingTripper")
+  linkedSnapshots         BookingCommissionSnapshot[] @relation("SnapshotLinkedTripper")
   ownedExperiences        Experience[]         @relation("OwnedExperiences")
   payments                Payment[]
   paymentShares           PaymentShare[]
@@ -219,6 +221,7 @@ model TripRequest {
   experience      Experience?          @relation(fields: [experienceId], references: [id], onDelete: SetNull)
   tripper         User?                @relation("TripperTripRequests", fields: [tripperId], references: [id], onDelete: SetNull)
   payment         Payment?
+  commissionSnapshot BookingCommissionSnapshot?
   review          Review?
   travelers       TripTraveler[]
   tripDocuments   TripDocument[]
@@ -1283,4 +1286,58 @@ model SocialSource {
   job       SocialRevisionJob?
 
   @@map("social_sources")
+}
+
+/// Written once, in the transaction that confirms a booking. Its presence marks a
+/// booking as paid under the Tripper commission system (even with no Trippers).
+/// Names and slugs are copied so history stays readable if an account is deleted.
+model BookingCommissionSnapshot {
+  id            String      @id @default(cuid())
+  tripRequestId String      @unique
+  tripRequest   TripRequest @relation(fields: [tripRequestId], references: [id], onDelete: Cascade)
+
+  landingTripperId   String?
+  landingTripper     User?   @relation("SnapshotLandingTripper", fields: [landingTripperId], references: [id], onDelete: SetNull)
+  landingTripperName String?
+  landingTripperSlug String?
+  /// Fraction (0.15 = 15%) in force when frozen. Null when there is no Landing Tripper.
+  landingRate        Float?
+
+  linkedTripperId   String?
+  linkedTripper     User?   @relation("SnapshotLinkedTripper", fields: [linkedTripperId], references: [id], onDelete: SetNull)
+  linkedTripperName String?
+  linkedTripperSlug String?
+  /// Fraction (0.02 = 2%) in force when frozen. Null when there is no Linked Tripper.
+  linkedRate        Float?
+
+  frozenAt DateTime @default(now())
+
+  /// Sum of the Stripe fees of every charge, in USD. Null until all are known.
+  stripeFeeUsd       Float?
+  /// PENDING | SETTLED | UNSUPPORTED_CURRENCY (Stripe settled in a currency other than USD)
+  stripeFeeStatus    String    @default("PENDING")
+  stripeFeeCheckedAt DateTime?
+
+  fees BookingStripeFee[]
+
+  @@index([stripeFeeStatus, stripeFeeCheckedAt])
+  @@index([landingTripperId])
+  @@index([linkedTripperId])
+  @@map("booking_commission_snapshots")
+}
+
+/// One row per Stripe charge of a booking, keyed by PaymentIntent so a replay never double counts.
+model BookingStripeFee {
+  id                    String                    @id @default(cuid())
+  snapshotId            String
+  snapshot              BookingCommissionSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+  stripePaymentIntentId String                    @unique
+  /// USD. Null when Stripe settled in another currency.
+  feeUsd                Float?
+  /// Settlement currency reported by Stripe's balance transaction (lowercase ISO).
+  currency              String
+  createdAt             DateTime                  @default(now())
+
+  @@index([snapshotId])
+  @@map("booking_stripe_fees")
 }

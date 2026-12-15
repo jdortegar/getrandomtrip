@@ -5831,6 +5831,21 @@
     }
   },
   "adminTripFulfillment": {
+    "commission": {
+      "eyebrow": "Comisiones",
+      "title": "Tripper y tarifas congelados",
+      "description": "Se registran al confirmar el pago y no cambian aunque después se modifique la tarifa o la cuenta de un Tripper. Solo visible para administradores.",
+      "frozenAt": "Congelado el",
+      "landingTripper": "Tripper de landing",
+      "linkedTripper": "Tripper vinculado",
+      "none": "Sin Tripper",
+      "rate": "Tarifa",
+      "deletedAccount": "Cuenta eliminada",
+      "stripeFee": "Comisión de Stripe",
+      "feePending": "Pendiente: Stripe aún no informa la comisión. Se completa automáticamente.",
+      "feeUnsupportedCurrency": "Stripe liquidó en otra moneda que USD, por lo que no se guardó un valor.",
+      "notFrozen": "Reserva pagada antes del sistema de comisiones: no tiene Tripper ni tarifas congelados."
+    },
     "travelers": {
       "eyebrow": "Datos para reservas",
       "title": "Viajeros",

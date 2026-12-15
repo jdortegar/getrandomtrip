@@ -14,6 +14,7 @@ vi.mock("@/lib/prisma", () => ({
     tripRequest: { findUnique: vi.fn(), update: vi.fn() },
     tripTraveler: { findMany: vi.fn(), createMany: vi.fn(), update: vi.fn() },
     payment: { findUnique: vi.fn() },
+    bookingCommissionSnapshot: { findUnique: vi.fn() },
     tripDocument: { findMany: vi.fn() },
   },
 }));

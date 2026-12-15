@@ -3303,6 +3303,21 @@ export interface AdminUserEditPageDict {
 }
 
 export interface AdminTripFulfillmentDict {
+  commission: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    frozenAt: string;
+    landingTripper: string;
+    linkedTripper: string;
+    none: string;
+    rate: string;
+    deletedAccount: string;
+    stripeFee: string;
+    feePending: string;
+    feeUnsupportedCurrency: string;
+    notFrozen: string;
+  };
   travelers: {
     eyebrow: string;
     title: string;

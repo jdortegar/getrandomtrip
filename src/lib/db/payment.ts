@@ -6,6 +6,8 @@ import { RETRYABLE_PAYMENT_STATUSES } from "@/lib/helpers/checkout-trip";
 import { runSaleNotificationBatch } from "@/lib/db/runSaleNotificationBatch";
 import { INDIVIDUAL_PAYMENT_WINDOW_MS } from "@/lib/payments/split-shares";
 import { issueTravelerInvite } from "@/lib/travelers/travelerInviteTokens";
+import { freezeBookingCommission } from "@/lib/tripper/booking-freeze.server";
+import { fillStripeFee } from "@/lib/payments/stripe-fee.server";
 
 export interface CreatePaymentData {
   userId: string;
@@ -376,6 +378,8 @@ export async function updatePaymentFromStripeWebhook(
       data: { ...finalData, updatedAt: new Date() },
     });
     if (count === 0) throw lostClaim;
+    // INDIVIDUAL trips are only collecting: the deadline pass confirms (and freezes) them.
+    if (promoted.count === 1 && !individual) await freezeBookingCommission(tx, payment.tripRequestId);
     if (individual && finalData.status) {
       await tx.paymentShare.updateMany({
         where: { paymentId: payment.id, stripePaymentIntentId },
@@ -420,6 +424,14 @@ export async function updatePaymentFromStripeWebhook(
     // undo a paid booking. An hourly worker retries interrupted delivery.
     await runSaleNotificationBatch(payment.id).catch(() => {
       console.error("[sales] immediate delivery unavailable; queued for retry");
+    });
+  }
+  if (outcome.confirmed && !individual) {
+    // The fee may not exist at Stripe yet and the call is over the network: it
+    // never runs in the transaction and its failure never touches the booking.
+    // The hourly fee pass fills whatever this attempt could not.
+    await fillStripeFee(payment.tripRequestId).catch(() => {
+      console.error("[fees] Stripe fee not saved yet; the hourly pass will retry:", payment.tripRequestId);
     });
   }
 

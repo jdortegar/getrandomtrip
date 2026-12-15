@@ -5831,6 +5831,21 @@
     }
   },
   "adminTripFulfillment": {
+    "commission": {
+      "eyebrow": "Commissions",
+      "title": "Frozen Trippers and rates",
+      "description": "Recorded when the payment is confirmed and unchanged even if a Tripper's rate or account changes later. Visible to admins only.",
+      "frozenAt": "Frozen on",
+      "landingTripper": "Landing Tripper",
+      "linkedTripper": "Linked Tripper",
+      "none": "No Tripper",
+      "rate": "Rate",
+      "deletedAccount": "Account deleted",
+      "stripeFee": "Stripe fee",
+      "feePending": "Pending: Stripe has not reported the fee yet. It fills in automatically.",
+      "feeUnsupportedCurrency": "Stripe settled in a currency other than USD, so no value was saved.",
+      "notFrozen": "Booking paid before the commission system: it has no frozen Trippers or rates."
+    },
     "travelers": {
       "eyebrow": "Reservation details",
       "title": "Travelers",

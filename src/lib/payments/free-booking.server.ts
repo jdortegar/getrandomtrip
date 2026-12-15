@@ -6,6 +6,7 @@ import { getCheckoutPaxDetails } from "@/lib/helpers/checkout-party";
 import { isTripStartDateEligible, validateTripDates } from "@/lib/helpers/tripCalendarDate";
 import { prisma } from "@/lib/prisma";
 import { COMPLIMENTARY_PROVIDER } from "@/lib/payments/complimentary";
+import { freezeBookingCommission } from "@/lib/tripper/booking-freeze.server";
 import { computeTripBill } from "@/lib/payments/trip-bill.server";
 import { loadPromo, priceLoadedPromo } from "@/lib/payments/trip-promo-pricing.server";
 import type { FreeBookingErrorCode } from "@/types/payments";
@@ -156,6 +157,8 @@ export async function confirmFreeBooking(params: {
           },
         });
         if (settled.count !== 1) throw new LostClaim();
+        // Same transaction as the confirmation; a free booking has a Stripe fee of 0.
+        await freezeBookingCommission(tx, tripId, { free: true });
         return { ok: true, tripId, winner: true };
       },
       // Only database work runs under the lock.
