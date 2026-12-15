@@ -4,6 +4,7 @@ vi.mock("@/lib/constants/tracking/service-keys", () => ({
   GTM_ID: "GTM-TEST123",
   GA_MEASUREMENT_ID: "G-TEST123",
   ANALYTICS_HOSTNAME: "getrandomtrip.com",
+  META_PIXEL_ID: "",
 }));
 let runtime: typeof import("../runtime");
 let events: typeof import("../gtm");

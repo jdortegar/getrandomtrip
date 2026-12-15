@@ -1,6 +1,7 @@
 "use client";
 
-export const CONSENT_KEY = "rt-analytics-consent-v1";
+/** v2: consent now also covers advertising (Meta Pixel), so earlier answers are asked again. */
+export const CONSENT_KEY = "rt-analytics-consent-v2";
 const CONSENT_GRANTED_AT_KEY = "rt-analytics-granted-at";
 export const CONSENT_EVENT = "rt-analytics-consent-change";
 export type AnalyticsConsent = "granted" | "denied" | null;
@@ -50,7 +51,7 @@ export function clearAnalyticsCookies() {
   ];
   for (const cookie of document.cookie.split(";")) {
     const name = cookie.split("=")[0].trim();
-    if (!/^(_ga(?:_|$)|_gid$|_gat(?:_|$))/.test(name)) continue;
+    if (!/^(_ga(?:_|$)|_gid$|_gat(?:_|$)|_fbp$|_fbc$)/.test(name)) continue;
     for (const domain of domains)
       document.cookie = `${name}=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT${domain}; SameSite=Lax`;
   }

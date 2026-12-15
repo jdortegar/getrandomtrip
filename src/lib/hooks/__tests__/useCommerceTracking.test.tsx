@@ -21,6 +21,7 @@ vi.mock("@/lib/constants/tracking/service-keys", () => ({
   GTM_ID: "GTM-TEST123",
   GA_MEASUREMENT_ID: "G-TEST123",
   ANALYTICS_HOSTNAME: "getrandomtrip.com",
+  META_PIXEL_ID: "",
 }));
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
