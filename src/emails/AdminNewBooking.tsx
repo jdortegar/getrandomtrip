@@ -61,7 +61,7 @@ export default function AdminNewBooking({
             label: "Email",
             value: (
               <Link href={`mailto:${clientEmail}`} style={emailLink}>
-                {clientEmail}
+                <EmailAddress address={clientEmail} />
               </Link>
             ),
           },
@@ -93,9 +93,29 @@ export default function AdminNewBooking({
   );
 }
 
+/**
+ * Keeps each half of an address whole (a hyphen is a line-break point) and
+ * lets a narrow screen break only before the "@". The copied text is unchanged.
+ */
+function EmailAddress({ address }: { address: string }) {
+  const at = address.lastIndexOf("@");
+  if (at <= 0) return <>{address}</>;
+  return (
+    <>
+      <span style={noWrap}>{address.slice(0, at)}</span>
+      <wbr />
+      <span style={noWrap}>{address.slice(at)}</span>
+    </>
+  );
+}
+
 // ── Styles ────────────────────────────────────────────────────────────────────
 
 const emailLink: React.CSSProperties = {
   color: emailColors.primary,
   textDecoration: "underline",
+};
+
+const noWrap: React.CSSProperties = {
+  whiteSpace: "nowrap",
 };
