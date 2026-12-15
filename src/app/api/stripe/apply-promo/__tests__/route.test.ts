@@ -160,6 +160,8 @@ describe("POST /api/stripe/apply-promo — free total", () => {
     expect(await response.json()).toMatchObject({ paymentMode: "TOTAL", total: 0 });
     const call = vi.mocked(upsertPaymentForTripCheckout).mock.calls[0][0];
     expect(call).not.toHaveProperty("split");
+    // The previous INDIVIDUAL mode lets persistence drop the unpaid shares and companion rows.
+    expect(call).toMatchObject({ previousPaymentMode: "INDIVIDUAL", amount: 0 });
   });
 
   it("keeps the USD 0.50 minimum for a code that leaves a balance", async () => {

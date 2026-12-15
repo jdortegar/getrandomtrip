@@ -109,7 +109,7 @@ export async function confirmFreeBooking(params: {
         }
         const promoted = await tx.tripRequest.updateMany({
           where: { id: tripId, userId, status: { in: ["SAVED", "PENDING_PAYMENT"] } },
-          data: { status: "CONFIRMED", paymentMode: "TOTAL" },
+          data: { status: "CONFIRMED", paymentMode: "TOTAL", paymentDeadline: null, topUpDeadline: null },
         });
         if (promoted.count !== 1) {
           // A concurrent confirmation of this same trip won: repeating is harmless.
@@ -121,6 +121,8 @@ export async function confirmFreeBooking(params: {
             ? { ok: true, tripId }
             : reject(409, "Trip is not in a payable state");
         }
+        // A trip that was quoted as INDIVIDUAL must not keep unpaid shares around.
+        await tx.paymentShare.deleteMany({ where: { paymentId: payment.id } });
         const settled = await tx.payment.updateMany({
           where: { id: payment.id, status: { in: [...RETRYABLE_PAYMENT_STATUSES] } },
           data: {

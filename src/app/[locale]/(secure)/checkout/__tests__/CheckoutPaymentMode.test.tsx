@@ -257,4 +257,22 @@ describe("checkout payment mode", () => {
     expect(quoteBodies().at(-1)).toEqual({ tripId: "trip", paymentMode: "TOTAL" });
     expect(view.contact!.clientSecret).toBe("secret-total");
   });
+
+  it("hides the individual option once a code brings the quote to USD 0", async () => {
+    await mount();
+    await click(copy.individualOption);
+    await typeEmails("ana@example.com", "bo@example.com");
+    const quote = fetchMock.getMockImplementation()!;
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (url !== "/api/stripe/payment-intent") return quote(url, init);
+      return Response.json({
+        clientSecret: null, paymentIntentId: null, code: "GIFT", discountAmount: 3070,
+        paxDetails: trip.paxDetails, level: "essenza", paymentMode: "TOTAL", total: 0, tripTotal: 0,
+        totals: { addonsPerPax: 0, basePerPax: 1000, cancelInsurancePerPax: 0, filtersPerPax: 0, totalPerPax: 1023.33, totalTrip: 3070 },
+      });
+    });
+    await click(copy.calculate);
+    expect(container.textContent).not.toContain(copy.title);
+    expect(container.textContent).not.toContain(copy.individualOption);
+  });
 });

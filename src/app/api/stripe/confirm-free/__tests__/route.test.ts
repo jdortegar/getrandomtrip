@@ -22,6 +22,7 @@ const tx = vi.hoisted(() => ({
   $executeRaw: vi.fn(),
   tripRequest: { updateMany: vi.fn(), findUnique: vi.fn() },
   payment: { updateMany: vi.fn() },
+  paymentShare: { deleteMany: vi.fn() },
   saleNotificationDelivery: { create: vi.fn() },
 }));
 vi.mock("@/lib/prisma", () => ({
@@ -114,6 +115,23 @@ describe("POST /api/stripe/confirm-free", () => {
     expect(sendBookingConfirmed).not.toHaveBeenCalled();
     expect(sendAdminNewBooking).not.toHaveBeenCalled();
   }
+
+  it("settles a former INDIVIDUAL trip as TOTAL with no deadlines, shares or companion mails", async () => {
+    vi.mocked(prisma.tripRequest.findUnique).mockResolvedValue(freeTrip({ paymentMode: "INDIVIDUAL" }) as never);
+    const response = await POST(makeRequest());
+    expect(response.status).toBe(200);
+    expect(tx.tripRequest.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          status: "CONFIRMED",
+          paymentMode: "TOTAL",
+          paymentDeadline: null,
+          topUpDeadline: null,
+        }),
+      }),
+    );
+    expect(tx.paymentShare.deleteMany).toHaveBeenCalledWith({ where: { paymentId: "pay-1" } });
+  });
 
   it("confirms the trip and records a complimentary approved payment", async () => {
     const response = await POST(makeRequest());
