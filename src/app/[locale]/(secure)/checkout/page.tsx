@@ -167,6 +167,7 @@ function CheckoutContent() {
   const clientSecret = payment.isReady() && !splitPending ? payment.quote?.clientSecret || null : null;
   const onPaymentInfoSubmitted = useCheckoutTracking(trip?.id, trip?.type, clientSecret ? payment.quote : null);
   const contactFormRef = useRef<HTMLFormElement>(null);
+  const documentsRef = useRef<HTMLDivElement>(null);
   const [formData, setFormData] = useState<CheckoutFormFields>({
     city: "",
     country: "",
@@ -556,6 +557,8 @@ function CheckoutContent() {
     }
     if (buyerDocuments.nationalities.length === 0) {
       setShowDocumentErrors(true);
+      // The pickers sit far above the confirm button: bring them into view.
+      documentsRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       toast.error(dict?.journey?.checkout?.errors?.nationalitiesRequired);
       return false;
     }
@@ -740,15 +743,17 @@ function CheckoutContent() {
           />
 
           <div className="flex flex-col gap-8">
-            <CheckoutTravelDocumentsCard
-              checkoutCopy={checkoutCopy}
-              locale={resolvedLocale}
-              onChange={handleBuyerDocumentsChange}
-              profileCopy={dict.profile}
-              readOnly={isConfirming}
-              showErrors={showDocumentErrors}
-              value={buyerDocuments}
-            />
+            <div ref={documentsRef}>
+              <CheckoutTravelDocumentsCard
+                checkoutCopy={checkoutCopy}
+                locale={resolvedLocale}
+                onChange={handleBuyerDocumentsChange}
+                profileCopy={dict.profile}
+                readOnly={isConfirming}
+                showErrors={showDocumentErrors}
+                value={buyerDocuments}
+              />
+            </div>
 
             {canSplitPayment(paxDetails) && !isFree ? (
               <CheckoutPaymentModeCard
