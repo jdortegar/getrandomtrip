@@ -128,6 +128,37 @@ describe("useCheckoutQuote", () => {
     });
   });
 
+  it("does not treat a rejected promo code as applied and retries with the previously applied code", async () => {
+    await mount();
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ ...quote("ten"), code: "TEN" })),
+    );
+    await act(async () => {
+      await current.refresh({ promoCode: "TEN" });
+    });
+    expect(current.promoCode).toBe("TEN");
+
+    fetchMock.mockResolvedValueOnce(
+      Response.json(
+        { error: "Invalid promo code", code: "BAD", errorCode: "PROMO_INVALID" },
+        { status: 400 },
+      ),
+    );
+    await act(async () => {
+      await current.refresh({ promoCode: "BAD" }).catch(() => {});
+    });
+    expect(current.promoCode).toBe("TEN");
+    expect(current.error).toBe("Invalid promo code");
+
+    await act(async () => {
+      await current.retry();
+    });
+    expect(JSON.parse(fetchMock.mock.calls.at(-1)![1].body)).toMatchObject({
+      tripId: "trip-a",
+      promoCode: "TEN",
+    });
+  });
+
   it("discards an old trip's response when navigation changes the trip", async () => {
     const first = deferred<Response>();
     fetchMock

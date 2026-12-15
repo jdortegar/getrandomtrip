@@ -122,6 +122,7 @@ const PROMO_REASONS: readonly PromoRejectionReason[] = [
   "already_used",
   "first_time_only",
   "minimum_amount",
+  "not_found",
 ];
 
 export function promoErrorCode(reason: PromoRejectionReason): PromoErrorCode {

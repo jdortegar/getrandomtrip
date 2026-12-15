@@ -4917,7 +4917,8 @@
           "country_not_allowed": "Este código promocional no es válido para el país de salida de tu viaje.",
           "already_used": "Ya usaste este código promocional.",
           "first_time_only": "Este código promocional solo es válido en tu primera compra.",
-          "minimum_amount": "Tu viaje no alcanza el monto mínimo de este código promocional."
+          "minimum_amount": "Tu viaje no alcanza el monto mínimo de este código promocional.",
+          "not_found": "Este código promocional no existe o ya no está activo."
         }
       },
       "addonsPerPersonLabel": "Extras y seguro (por persona)",
@@ -4940,6 +4941,13 @@
       "summaryHeroPriceCaption": "Precio base tope por persona",
       "subtotalLabel": "Subtotal",
       "subtotalPerPersonLabel": "Subtotal por persona",
+      "promoTriggerTitle": "¿Tienes un código promocional?",
+      "promoTriggerHint": "Regalo, descuento o gift card",
+      "promoTitle": "Código promocional",
+      "promoPlaceholder": "Ingresa tu código",
+      "promoApply": "Aplicar",
+      "promoClose": "Cerrar",
+      "promoRemove": "Quitar",
       "totalLabel": "Total",
       "travelDetailsTitle": "Detalles de tu viaje",
       "travelersModalAriaDecreaseAdults": "Disminuir adultos",

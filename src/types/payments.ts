@@ -7,7 +7,8 @@ export type PromoRejectionReason =
   | "country_not_allowed"
   | "already_used"
   | "first_time_only"
-  | "minimum_amount";
+  | "minimum_amount"
+  | "not_found";
 
 /** API `errorCode` for a promo rejection, e.g. `PROMO_ALREADY_USED`. */
 export type PromoErrorCode = `PROMO_${Uppercase<PromoRejectionReason>}`;

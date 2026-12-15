@@ -361,6 +361,16 @@ describe("POST /api/stripe/payment-intent — stale-intent amount guard", () => 
       expect(await response.json()).toMatchObject({ errorCode: "PROMO_EXPIRED" });
       expect(stripeMock.paymentIntents.cancel).toHaveBeenCalledWith("pi_existing");
     });
+
+    it("tags a code Stripe does not know with a localizable error code", async () => {
+      vi.mocked(prisma.tripRequest.findUnique).mockResolvedValue(tripWithExistingIntent() as never);
+      stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_existing", status: "requires_payment_method", metadata: { promoCode: "LAUNCH" } });
+      stripeMock.promotionCodes.list.mockResolvedValue({ data: [] });
+      stripeMock.paymentIntents.cancel.mockResolvedValue({ id: "pi_existing" });
+      const response = await POST(makeRequest("trip-1"));
+      expect(response.status).toBe(400);
+      expect(await response.json()).toMatchObject({ errorCode: "PROMO_NOT_FOUND" });
+    });
   });
 
   it.each(["processing", "succeeded", "requires_capture"])("never replaces an intent already %s", async (status) => {

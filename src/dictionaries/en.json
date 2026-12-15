@@ -4910,7 +4910,8 @@
           "country_not_allowed": "This promo code isn't valid for your trip's departure country.",
           "already_used": "You've already used this promo code.",
           "first_time_only": "This promo code is only valid on your first purchase.",
-          "minimum_amount": "Your trip doesn't reach this promo code's minimum amount."
+          "minimum_amount": "Your trip doesn't reach this promo code's minimum amount.",
+          "not_found": "This promo code doesn't exist or is no longer active."
         }
       },
       "addonsPerPersonLabel": "Add-ons & insurance (per person)",
@@ -4933,6 +4934,13 @@
       "summaryHeroPriceCaption": "Base price per person",
       "subtotalLabel": "Subtotal",
       "subtotalPerPersonLabel": "Subtotal per person",
+      "promoTriggerTitle": "Have a promo code?",
+      "promoTriggerHint": "Gift, discount or gift card",
+      "promoTitle": "Promo code",
+      "promoPlaceholder": "Enter your code",
+      "promoApply": "Apply",
+      "promoClose": "Close",
+      "promoRemove": "Remove",
       "totalLabel": "Total",
       "travelDetailsTitle": "Your trip details",
       "travelersModalAriaDecreaseAdults": "Decrease adults",
