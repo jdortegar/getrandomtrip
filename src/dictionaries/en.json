@@ -7699,7 +7699,8 @@
     "bannerTripperModeMessage": "You're viewing experiences curated by {name}.",
     "bannerRandomtripModeMessage": "You're viewing general Randomtrip experiences.",
     "bannerSwitchToRandomtrip": "View general Randomtrip experiences",
-    "bannerSwitchToTripper": "Switch back to {name}'s experiences"
+    "bannerSwitchToTripper": "Switch back to {name}'s experiences",
+    "bannerClose": "Close banner"
   },
   "documentPreview": {
     "loading": "Loading PDF…",

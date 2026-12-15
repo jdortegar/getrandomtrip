@@ -3805,6 +3805,8 @@ export interface TripperAttributionDict {
   bannerSwitchToRandomtrip: string;
   /** Toggle label: general experiences -> back to the tripper's curated experiences. Contains a literal "{name}" placeholder. */
   bannerSwitchToTripper: string;
+  /** Accessible label of the banner's close (dismiss) button. */
+  bannerClose: string;
 }
 
 /**

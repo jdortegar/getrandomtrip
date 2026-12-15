@@ -24,6 +24,7 @@ const COPY = {
   bannerRandomtripModeMessage: "Estás viendo las experiencias generales de Randomtrip",
   bannerSwitchToRandomtrip: "Ver experiencias generales",
   bannerSwitchToTripper: "Volver a {name}",
+  bannerClose: "Cerrar aviso",
 };
 
 let container: HTMLDivElement;
@@ -39,6 +40,7 @@ function render(ui: React.ReactElement) {
 }
 
 beforeEach(() => {
+  window.sessionStorage.clear();
   mockSearch = "";
   refreshMock.mockReset();
   fetchMock.mockReset();
@@ -158,5 +160,86 @@ describe("AttributionModeBannerToggle — ?catalog=randomtrip consistency (revie
 
     expect(container.textContent).toContain("curadas por Maria");
     expect(container.querySelector("button")).not.toBeNull();
+  });
+});
+
+function renderBanner(slug = "maria", initialMode: "tripper" | "randomtrip" = "tripper") {
+  render(
+    <AttributionModeBannerToggle
+      copy={COPY}
+      initialMode={initialMode}
+      tripperName={slug}
+      tripperSlug={slug}
+    />,
+  );
+}
+
+function clickClose() {
+  const close = container.querySelector<HTMLButtonElement>('button[aria-label="Cerrar aviso"]')!;
+  act(() => {
+    close.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  });
+}
+
+describe("AttributionModeBannerToggle — closing (display-only)", () => {
+  it("hides the banner when the close button is clicked, without any request or cookie change", () => {
+    const cookiesBefore = document.cookie;
+    renderBanner();
+    clickClose();
+
+    expect(container.querySelector('[data-component="AttributionModeBannerToggle"]')).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(refreshMock).not.toHaveBeenCalled();
+    expect(document.cookie).toBe(cookiesBefore);
+  });
+
+  it("stays closed for the same tripper after a remount (reload / navigation)", () => {
+    renderBanner("maria");
+    clickClose();
+    act(() => root.unmount());
+    container.remove();
+
+    renderBanner("maria");
+    expect(container.querySelector('[data-component="AttributionModeBannerToggle"]')).toBeNull();
+  });
+
+  it("shows the banner again for a different tripper", () => {
+    renderBanner("maria");
+    clickClose();
+    act(() => root.unmount());
+    container.remove();
+
+    renderBanner("juan");
+    expect(container.querySelector('[data-component="AttributionModeBannerToggle"]')).not.toBeNull();
+  });
+
+  it("offers no close button in general-catalog mode, so the way back to the tripper is never lost", () => {
+    renderBanner("maria", "randomtrip");
+    expect(container.querySelector('button[aria-label="Cerrar aviso"]')).toBeNull();
+    expect(container.textContent).toContain("Volver a maria");
+  });
+
+  it("ignores a stored closed flag in general-catalog mode", () => {
+    window.sessionStorage.setItem("grt:attribution-banner-closed:maria", "1");
+    renderBanner("maria", "randomtrip");
+    expect(container.querySelector('[data-component="AttributionModeBannerToggle"]')).not.toBeNull();
+  });
+
+  it("ships a pre-paint script that hides an already-closed banner (no flash on reload)", () => {
+    renderBanner("maria");
+    const script = container.querySelector("script");
+    expect(script?.innerHTML).toContain("grt:attribution-banner-closed:maria");
+  });
+
+  it("the toggle still switches modes after the close control was added", async () => {
+    renderBanner();
+    const toggle = container.querySelector<HTMLButtonElement>("button:not([aria-label])")!;
+    await act(async () => {
+      toggle.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(container.textContent).toContain("experiencias generales de Randomtrip");
   });
 });

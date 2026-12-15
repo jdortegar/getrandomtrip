@@ -7699,7 +7699,8 @@
     "bannerTripperModeMessage": "Estás viendo experiencias curadas por {name}.",
     "bannerRandomtripModeMessage": "Estás viendo experiencias generales de Randomtrip.",
     "bannerSwitchToRandomtrip": "Ver experiencias generales de Randomtrip",
-    "bannerSwitchToTripper": "Volver a experiencias de {name}"
+    "bannerSwitchToTripper": "Volver a experiencias de {name}",
+    "bannerClose": "Cerrar aviso"
   },
   "documentPreview": {
     "loading": "Cargando PDF…",
