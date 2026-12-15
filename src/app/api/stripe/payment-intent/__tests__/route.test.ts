@@ -320,6 +320,33 @@ describe("POST /api/stripe/payment-intent — stale-intent amount guard", () => 
       expect(stripeMock.paymentIntents.create).not.toHaveBeenCalled();
     });
 
+    it("rejects a code restricted to other departure countries", async () => {
+      vi.mocked(prisma.tripRequest.findUnique).mockResolvedValue(baseTrip() as never);
+      stripeMock.promotionCodes.list.mockResolvedValue({ data: [promo({ metadata: { allowed_countries: "CL,UY" } })] });
+      const response = await POST(makeRequest("trip-1", "LAUNCH"));
+      expect(response.status).toBe(400);
+      expect(await response.json()).toMatchObject({ code: "LAUNCH", errorCode: "PROMO_COUNTRY_NOT_ALLOWED" });
+      expect(stripeMock.paymentIntents.create).not.toHaveBeenCalled();
+    });
+
+    it("rejects a code whose coupon is no longer valid", async () => {
+      vi.mocked(prisma.tripRequest.findUnique).mockResolvedValue(baseTrip() as never);
+      stripeMock.promotionCodes.list.mockResolvedValue({ data: [promo({ promotion: { coupon: { valid: false, percent_off: 10 } } })] });
+      const response = await POST(makeRequest("trip-1", "LAUNCH"));
+      expect(response.status).toBe(400);
+      expect(await response.json()).toMatchObject({ code: "LAUNCH", error: "This promo code is no longer valid" });
+      expect(stripeMock.paymentIntents.create).not.toHaveBeenCalled();
+    });
+
+    it("caps a fixed-amount code larger than the trip at the USD 0.50 minimum", async () => {
+      vi.mocked(prisma.tripRequest.findUnique).mockResolvedValue(baseTrip() as never);
+      stripeMock.promotionCodes.list.mockResolvedValue({ data: [promo({ promotion: { coupon: { valid: true, amount_off: 50000 } } })] });
+      stripeMock.paymentIntents.create.mockResolvedValue({ id: "pi_new", client_secret: "new_secret" });
+      const response = await POST(makeRequest("trip-1", "BIG"));
+      expect(await response.json()).toMatchObject({ discountAmount: 199.5, total: 0.5 });
+      expect(stripeMock.paymentIntents.create).toHaveBeenCalledWith(expect.objectContaining({ amount: 50 }));
+    });
+
     it("counts only settled payments with the code, excluding this trip, for the buyer and the code", async () => {
       vi.mocked(prisma.tripRequest.findUnique).mockResolvedValue(baseTrip() as never);
       stripeMock.promotionCodes.list.mockResolvedValue({ data: [promo({ max_redemptions: 5 }, { first_time_transaction: true })] });
