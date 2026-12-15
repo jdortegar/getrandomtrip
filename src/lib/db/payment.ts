@@ -13,7 +13,8 @@ export interface CreatePaymentData {
   provider: string;
   amount: number;
   currency?: string;
-  stripePaymentIntentId?: string;
+  /** `null` leaves the payment without an intent (a USD 0 checkout). */
+  stripePaymentIntentId?: string | null;
   expiresAt?: Date;
 }
 
@@ -107,6 +108,8 @@ export async function upsertPaymentForTripCheckout(data: CreatePaymentData & {
   previousPayment: { id: string; stripePaymentIntentId: string | null } | null;
   previousPaymentMode?: PaymentMode;
   split?: CheckoutSplit;
+  /** The code behind a USD 0 total, kept so the free confirmation can re-validate it. */
+  promo?: { code: string; promotionCodeId: string; discountUsd: number };
 }) {
   const currency = data.currency ?? "USD";
   const paymentMode: PaymentMode = data.split ? "INDIVIDUAL" : "TOTAL";
@@ -123,6 +126,9 @@ export async function upsertPaymentForTripCheckout(data: CreatePaymentData & {
     const fields = {
       amount: data.amount, currency, expiresAt: data.expiresAt, provider: data.provider,
       stripePaymentIntentId: data.stripePaymentIntentId, status: "PENDING" as const,
+      // A paid checkout never carries a stale free-quote code; the webhook sets its own.
+      promoCode: data.promo?.code ?? null, stripePromotionCodeId: data.promo?.promotionCodeId ?? null,
+      promoDiscountUsd: data.promo?.discountUsd ?? null,
     };
     if (data.previousPayment) {
       const updated = await tx.payment.updateMany({
@@ -145,7 +151,7 @@ export async function upsertPaymentForTripCheckout(data: CreatePaymentData & {
  */
 async function syncCheckoutSplit(
   tx: Prisma.TransactionClient,
-  data: { tripRequestId: string; userId: string; stripePaymentIntentId?: string;
+  data: { tripRequestId: string; userId: string; stripePaymentIntentId?: string | null;
     previousPaymentMode?: PaymentMode; split?: CheckoutSplit },
   paymentId: string,
   currency: string,
@@ -158,7 +164,7 @@ async function syncCheckoutSplit(
   if (!data.split) return;
   await tx.paymentShare.create({
     data: { paymentId, userId: data.userId, kind: "SHARE", currency,
-      amount: data.split.organizerCents / 100, stripePaymentIntentId: data.stripePaymentIntentId },
+      amount: data.split.organizerCents / 100, stripePaymentIntentId: data.stripePaymentIntentId ?? undefined },
   });
   for (const companion of data.split.companions) {
     const traveler = await tx.tripTraveler.create({

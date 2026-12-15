@@ -1403,6 +1403,11 @@ export interface DashboardDict {
   };
   unpaidTrips: {
     action: string;
+    columnActions: string;
+    columnAmount: string;
+    columnDate: string;
+    columnOrigin: string;
+    columnTrip: string;
     bookingRefLabel: string;
     deleteAction: string;
     deleteCancel: string;
@@ -5107,6 +5112,10 @@ export interface MarketingDictionary {
       reviewTripDates: string;
       paymentRetry: string;
       paymentFailed: string;
+      freeNote: string;
+      freeConfirm: string;
+      freeProcessing: string;
+      freeConfirmFailed: string;
       contactCityLabel: string;
       contactCountryLabel: string;
       contactCountryPlaceholder: string;

@@ -30,6 +30,9 @@ vi.mock("@/lib/prisma", () => ({
     paymentShare: {
       findFirst: vi.fn(),
     },
+    payment: {
+      findUnique: vi.fn(),
+    },
   },
 }));
 
@@ -187,3 +190,41 @@ describe("GET /api/stripe/trip-summary", () => {
   });
 });
 
+
+describe("GET /api/stripe/trip-summary?tripId (free booking)", () => {
+  let GET: RouteModule["GET"];
+  const request = () =>
+    new NextRequest("http://localhost/api/stripe/trip-summary?tripId=trip-1", { method: "GET" });
+  const freePayment = (overrides: Record<string, unknown> = {}) => ({
+    id: "payment-1", amount: 0, status: "APPROVED", currency: "USD", userId: "buyer-1",
+    provider: "complimentary", stripePaymentIntentId: null,
+    tripRequest: { ...makeTripRow(), paymentMode: "TOTAL" },
+    ...overrides,
+  });
+
+  beforeEach(async () => {
+    vi.resetAllMocks();
+    vi.mocked(getServerSession).mockResolvedValue({ user: { id: "buyer-1" } } as never);
+    vi.mocked(prisma.tripRequest.findUnique).mockResolvedValue(makeTripRow() as never);
+    GET = (await import("../route")).GET;
+  });
+
+  it("summarizes a complimentary booking at USD 0 without a receipt", async () => {
+    vi.mocked(prisma.payment.findUnique).mockResolvedValue(freePayment() as never);
+    const res = await GET(request());
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.payment).toEqual({ amount: 0, currency: "USD", status: "APPROVED", receiptUrl: null });
+    expect(body.trip.status).toBe("CONFIRMED");
+  });
+
+  it("refuses another buyer's free booking", async () => {
+    vi.mocked(prisma.payment.findUnique).mockResolvedValue(freePayment({ userId: "someone-else" }) as never);
+    expect((await GET(request())).status).toBe(403);
+  });
+
+  it("does not resolve a paid booking by trip id", async () => {
+    vi.mocked(prisma.payment.findUnique).mockResolvedValue(freePayment({ provider: "stripe" }) as never);
+    expect((await GET(request())).status).toBe(404);
+  });
+});

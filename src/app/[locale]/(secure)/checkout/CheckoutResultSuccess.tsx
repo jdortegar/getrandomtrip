@@ -21,6 +21,7 @@ import { getCardForType } from "@/lib/utils/traveler-card";
 import { DEFAULT_LOCALE, hasLocale, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { hasMissingTravelerDetails } from "@/lib/travelers/travelerPolicy";
+import { useVerifiedFreeBooking } from "@/components/app/checkout/useVerifiedFreeBooking";
 import { useVerifiedCheckoutResult } from "@/lib/hooks/useVerifiedCheckoutResult";
 
 interface CheckoutResultSuccessProps {
@@ -50,7 +51,11 @@ export default function CheckoutResultSuccess({
   const safeLocale: Locale = hasLocale(locale) ? locale : DEFAULT_LOCALE;
 
   const paymentIntentId = stripeReturn?.paymentIntent ?? searchParams.get("payment_intent");
-  const verification = useVerifiedCheckoutResult(paymentIntentId);
+  const freeTripId = searchParams.get("free_trip");
+  const paidVerification = useVerifiedCheckoutResult(paymentIntentId);
+  const freeVerification = useVerifiedFreeBooking(freeTripId);
+  // A free booking has no PaymentIntent: it is verified by trip id instead.
+  const verification = freeTripId && !paymentIntentId ? freeVerification : paidVerification;
   const tripData = verification.data;
   usePurchaseTracking(paymentIntentId, tripData);
   const rosterRef = useRef<TravelerRosterSectionHandle>(null);
@@ -86,7 +91,7 @@ export default function CheckoutResultSuccess({
         <main className="container mx-auto grow px-4 py-12 text-center">
           <p aria-live="polite" role={status === "error" || status === "failed" ? "alert" : "status"}>{description}</p>
           <div className="mt-6 flex justify-center gap-3">
-            {paymentIntentId && (
+            {(paymentIntentId || freeTripId) && (
               <Button aria-busy={verification.isChecking} disabled={verification.isChecking} onClick={verification.retry} type="button">
                 {verification.isChecking && <Loader2 aria-hidden className="h-4 w-4 animate-spin" />}
                 {verification.isChecking ? labels.verifyingTitle : labels.checkPaymentStatus}

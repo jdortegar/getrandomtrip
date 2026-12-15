@@ -2,7 +2,7 @@ import { render } from "@react-email/render";
 import { describe, expect, it } from "vitest";
 import AdminNewBooking from "../AdminNewBooking";
 
-const renderEmail = () =>
+const renderEmail = (extra: Record<string, unknown> = {}) =>
   render(
     <AdminNewBooking
       clientName="Ana"
@@ -15,6 +15,7 @@ const renderEmail = () =>
       level="essenza"
       amount={315}
       currency="USD"
+      {...extra}
     />,
   );
 
@@ -36,5 +37,25 @@ describe("AdminNewBooking", () => {
     expect(html).toMatch(
       /<a[^>]*href="mailto:ana@example.test"[^>]*color:#0f5c60/,
     );
+  });
+
+  it("flags a complimentary booking with the promo code and trip ID", async () => {
+    const html = await renderEmail({
+      amount: 0,
+      complimentary: true,
+      promoCode: "FREE100",
+    });
+
+    expect(html).toContain("Complimentary");
+    expect(html).toContain("FREE100");
+    expect(html).toContain("trip_123");
+  });
+
+  it("renders a paid booking without any complimentary marker", async () => {
+    const html = await renderEmail();
+
+    expect(html).not.toContain("Complimentary");
+    expect(html).toContain("Total pagado");
+    expect(html).toContain("USD 315");
   });
 });

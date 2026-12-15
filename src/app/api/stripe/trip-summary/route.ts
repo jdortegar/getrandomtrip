@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { findPaymentByStripeIntentId } from "@/lib/db/payment";
 import { findShareByIntent } from "@/lib/db/paymentShare";
+import { COMPLIMENTARY_PROVIDER } from "@/lib/payments/complimentary";
 import { prisma } from "@/lib/prisma";
 import { getStripeReceiptUrl } from "@/lib/payments/stripeReceiptUrl";
 import { getRosterForTrip } from "@/lib/travelers/travelerRoster";
@@ -23,17 +24,24 @@ export async function GET(request: NextRequest) {
   }
 
   const paymentIntentId = request.nextUrl.searchParams.get("paymentIntentId");
-  if (!paymentIntentId) {
+  const tripId = request.nextUrl.searchParams.get("tripId");
+  if (!paymentIntentId && !tripId) {
     return NextResponse.json(
       { error: "paymentIntentId is required" },
       { status: 400 },
     );
   }
 
-  const payment = await findPaymentByStripeIntentId(paymentIntentId);
+  // A free booking has no PaymentIntent: its complimentary payment is found by trip.
+  const payment = paymentIntentId
+    ? await findPaymentByStripeIntentId(paymentIntentId)
+    : await findFreePaymentByTrip(tripId!);
+  if (!paymentIntentId && !payment) {
+    return NextResponse.json({ error: "Payment not found" }, { status: 404 });
+  }
   if (!payment) {
     // A companion's share or top-up: their own amount and receipt, never the roster or the bill.
-    const share = await findShareByIntent(paymentIntentId);
+    const share = await findShareByIntent(paymentIntentId!);
     if (!share) {
       return NextResponse.json({ error: "Payment not found" }, { status: 404 });
     }
@@ -96,4 +104,13 @@ function tripSummary(trip: TripRequest) {
     departureTimeZone: trip.departureTimeZone,
     type: trip.type,
   };
+}
+
+/** Only a complimentary booking is addressable by trip id; paid ones need their intent. */
+async function findFreePaymentByTrip(tripId: string) {
+  const payment = await prisma.payment.findUnique({
+    where: { tripRequestId: tripId },
+    include: { tripRequest: true },
+  });
+  return payment?.provider === COMPLIMENTARY_PROVIDER ? payment : null;
 }
