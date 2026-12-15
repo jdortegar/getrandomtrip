@@ -331,3 +331,17 @@ npm run db:seed         # Seed database
   read [`.agents/skills/worktree/SKILL.md`](.agents/skills/worktree/SKILL.md).
   Work in place unless the checkout is busy; never copy `.env` or remove a
   worktree with real changes.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues on `jdortegar/getrandomtrip` (via `gh`, authenticated as `jdortegar`). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five-role vocabulary: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` plus `docs/adr/` at the repo root (both created lazily). See `docs/agents/domain.md`.

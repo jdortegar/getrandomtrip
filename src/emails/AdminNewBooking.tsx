@@ -20,6 +20,9 @@ interface AdminNewBookingProps {
   departureDate?: string;
   amount: number;
   currency: string;
+  /** Booking covered in full by a promo code; nothing was charged. */
+  complimentary?: boolean;
+  promoCode?: string;
 }
 
 export const subject = "Nueva reserva confirmada";
@@ -36,6 +39,8 @@ export default function AdminNewBooking({
   departureDate,
   amount,
   currency,
+  complimentary = false,
+  promoCode,
 }: AdminNewBookingProps) {
   const ctaHref = `${getApplicationOrigin()}/es/dashboard/admin/trip-requests/${encodeURIComponent(tripRequestId)}`;
 
@@ -56,7 +61,7 @@ export default function AdminNewBooking({
             label: "Email",
             value: (
               <Link href={`mailto:${clientEmail}`} style={emailLink}>
-                {clientEmail}
+                <EmailAddress address={clientEmail} />
               </Link>
             ),
           },
@@ -67,7 +72,19 @@ export default function AdminNewBooking({
           ...(departureDate
             ? [{ label: "Fecha de salida", value: departureDate }]
             : []),
-          { label: "Total pagado", value: `${currency.toUpperCase()} ${amount}` },
+          ...(complimentary
+            ? [
+                { label: "Reserva", value: "Complimentary (sin cobro)" },
+                ...(promoCode
+                  ? [{ label: "Código promo", value: promoCode }]
+                  : []),
+              ]
+            : [
+                {
+                  label: "Total pagado",
+                  value: `${currency.toUpperCase()} ${amount}`,
+                },
+              ]),
           { label: "ID reserva", value: tripRequestId },
         ]}
       />
@@ -76,9 +93,29 @@ export default function AdminNewBooking({
   );
 }
 
+/**
+ * Keeps each half of an address whole (a hyphen is a line-break point) and
+ * lets a narrow screen break only before the "@". The copied text is unchanged.
+ */
+function EmailAddress({ address }: { address: string }) {
+  const at = address.lastIndexOf("@");
+  if (at <= 0) return <>{address}</>;
+  return (
+    <>
+      <span style={noWrap}>{address.slice(0, at)}</span>
+      <wbr />
+      <span style={noWrap}>{address.slice(at)}</span>
+    </>
+  );
+}
+
 // ── Styles ────────────────────────────────────────────────────────────────────
 
 const emailLink: React.CSSProperties = {
   color: emailColors.primary,
   textDecoration: "underline",
+};
+
+const noWrap: React.CSSProperties = {
+  whiteSpace: "nowrap",
 };

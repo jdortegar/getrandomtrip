@@ -23,6 +23,7 @@ const view = vi.hoisted(() => ({
   contact: null as ContactProps | null,
 }));
 const toastError = vi.hoisted(() => vi.fn());
+const scrollIntoView = vi.fn();
 // Next provides one stable router instance; a fresh object per render would refetch forever.
 const router = vi.hoisted(() => ({ replace: vi.fn(), back: vi.fn() }));
 const session = vi.hoisted(() => ({
@@ -50,7 +51,7 @@ vi.mock("@/components/app/checkout/CheckoutTravelDetailsCard", () => ({
 vi.mock("@/components/app/checkout/CheckoutTravelDocumentsCard", () => ({
   CheckoutTravelDocumentsCard: (props: DocumentsCardProps) => {
     view.documents = props;
-    return null;
+    return <div data-testid="documents-card" />;
   },
 }));
 vi.mock("@/components/app/checkout/CheckoutContactCard", () => ({
@@ -99,6 +100,8 @@ describe("checkout travel documents", () => {
     view.documents = null;
     view.contact = null;
     toastError.mockReset();
+    scrollIntoView.mockReset();
+    Element.prototype.scrollIntoView = scrollIntoView;
     fetchMock.mockReset();
     fetchMock.mockImplementation(async (url: string) => {
       if (url === "/api/trips") return Response.json({ trips: [trip] });
@@ -160,6 +163,10 @@ describe("checkout travel documents", () => {
     expect(await confirm()).toBe(false);
     expect(toastError).toHaveBeenCalledWith(errors.nationalitiesRequired);
     expect(view.documents?.showErrors).toBe(true);
+    expect(scrollIntoView).toHaveBeenCalledOnce();
+    expect(
+      (scrollIntoView.mock.contexts[0] as HTMLElement).querySelector('[data-testid="documents-card"]'),
+    ).not.toBeNull();
     expect(urls()).not.toContain("/api/trips/trip/buyer-documents");
     expect(urls()).not.toContain("/api/user/update");
   });
@@ -174,6 +181,7 @@ describe("checkout travel documents", () => {
     const [, init] = fetchMock.mock.calls[saveIndex];
     expect(init.method).toBe("PATCH");
     expect(JSON.parse(init.body)).toEqual({ nationalities: ["AR", "IT"], visas: [] });
+    expect(scrollIntoView).not.toHaveBeenCalled();
   });
 
   it("blocks payment with a localized toast when the documents save fails", async () => {

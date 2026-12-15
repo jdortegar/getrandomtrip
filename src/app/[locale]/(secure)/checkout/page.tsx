@@ -151,7 +151,9 @@ function CheckoutContent() {
   const splitErrorCode = payment.errorCode === "INVALID_COMPANION_EMAILS" ||
     payment.errorCode === "INDIVIDUAL_REQUIRES_COMPANIONS";
   // Never offer the full-total intent while the buyer chose to pay individually.
-  const splitPending = paymentMode === "INDIVIDUAL" && (!quoteSplit || quotedEmailsChanged);
+  // A code that covers the whole trip means USD 0: no card, and no split to pay.
+  const isFree = payment.isReady() && payment.quote?.total === 0;
+  const splitPending = !isFree && paymentMode === "INDIVIDUAL" && (!quoteSplit || quotedEmailsChanged);
   const appliedPromocode = payment.promoCode;
   const promoDiscount = payment.quote?.discountAmount ?? 0;
   const promoLoading = payment.pending || isConfirming;
@@ -162,9 +164,10 @@ function CheckoutContent() {
       ? dict?.journey.checkout.errors.promo[promoRejection] ?? payment.error
       : payment.error;
   const promoError = paymentError;
-  const clientSecret = payment.isReady() && !splitPending ? payment.quote?.clientSecret ?? null : null;
+  const clientSecret = payment.isReady() && !splitPending ? payment.quote?.clientSecret || null : null;
   const onPaymentInfoSubmitted = useCheckoutTracking(trip?.id, trip?.type, clientSecret ? payment.quote : null);
   const contactFormRef = useRef<HTMLFormElement>(null);
+  const documentsRef = useRef<HTMLDivElement>(null);
   const [formData, setFormData] = useState<CheckoutFormFields>({
     city: "",
     country: "",
@@ -508,9 +511,34 @@ function CheckoutContent() {
     setIsConfirming(processing);
   }
 
+  /** Books a USD 0 trip on the server; returns an error message, or null once it is confirmed. */
+  async function handleConfirmFree(): Promise<string | null> {
+    const copy = dict?.journey?.checkout;
+    if (!trip?.id) return copy?.freeConfirmFailed ?? null;
+    try {
+      const response = await fetch("/api/stripe/confirm-free", {
+        body: JSON.stringify({ tripId: trip.id }),
+        headers: { "Content-Type": "application/json" },
+        method: "POST",
+      });
+      if (!response.ok) {
+        const data = (await response.json().catch(() => ({}))) as { errorCode?: string };
+        // The server's view of the total changed: drop the stale USD 0 quote and
+        // its Confirm button by re-quoting (a rejected code surfaces as the quote error).
+        void payment.refresh().catch(() => {});
+        const reason = promoReasonFromErrorCode(data.errorCode);
+        return (reason && copy?.errors.promo[reason]) || copy?.freeConfirmFailed || null;
+      }
+      window.location.href = `/${resolvedLocale}/checkout/success?free_trip=${encodeURIComponent(trip.id)}`;
+      return null;
+    } catch {
+      return copy?.freeConfirmFailed ?? null;
+    }
+  }
+
   const onBeforeConfirm = async (): Promise<boolean> => {
     if (!hasTripId || !trip?.id || !payment.isReady() || splitPending) return false;
-    if (paymentMode === "INDIVIDUAL" && !disclaimerAccepted) {
+    if (paymentMode === "INDIVIDUAL" && !isFree && !disclaimerAccepted) {
       setShowDisclaimerError(true);
       toast.error(dict?.journey?.checkout?.paymentMode?.disclaimerRequired);
       return false;
@@ -529,6 +557,8 @@ function CheckoutContent() {
     }
     if (buyerDocuments.nationalities.length === 0) {
       setShowDocumentErrors(true);
+      // The pickers sit far above the confirm button: bring them into view.
+      documentsRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       toast.error(dict?.journey?.checkout?.errors?.nationalitiesRequired);
       return false;
     }
@@ -713,17 +743,19 @@ function CheckoutContent() {
           />
 
           <div className="flex flex-col gap-8">
-            <CheckoutTravelDocumentsCard
-              checkoutCopy={checkoutCopy}
-              locale={resolvedLocale}
-              onChange={handleBuyerDocumentsChange}
-              profileCopy={dict.profile}
-              readOnly={isConfirming}
-              showErrors={showDocumentErrors}
-              value={buyerDocuments}
-            />
+            <div ref={documentsRef}>
+              <CheckoutTravelDocumentsCard
+                checkoutCopy={checkoutCopy}
+                locale={resolvedLocale}
+                onChange={handleBuyerDocumentsChange}
+                profileCopy={dict.profile}
+                readOnly={isConfirming}
+                showErrors={showDocumentErrors}
+                value={buyerDocuments}
+              />
+            </div>
 
-            {canSplitPayment(paxDetails) ? (
+            {canSplitPayment(paxDetails) && !isFree ? (
               <CheckoutPaymentModeCard
                 calculating={payment.pending && paymentMode === "INDIVIDUAL"}
                 copy={checkoutCopy.paymentMode}
@@ -758,6 +790,7 @@ function CheckoutContent() {
               paymentNotice={splitPending && !payment.pending ? checkoutCopy.paymentMode.calculateFirst : null}
               formData={formData}
               formRef={contactFormRef}
+              freeBooking={isFree ? { onConfirm: handleConfirmFree } : undefined}
               isXsed={trip?.type === "xsed"}
               onBack={() => router.back()}
               onBeforeConfirm={onBeforeConfirm}

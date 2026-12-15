@@ -142,4 +142,22 @@ describe("useCheckoutQuote", () => {
     expect(current.quote?.clientSecret).toBe("trip-b");
     expect(current.isReady()).toBe(true);
   });
+
+  it("accepts a USD 0 quote that has no client secret", async () => {
+    fetchMock.mockResolvedValueOnce(
+      Response.json({ clientSecret: null, paymentIntentId: null, code: "GIFT", total: 0 }),
+    );
+    await mount();
+    expect(current.error).toBeNull();
+    expect(current.isReady()).toBe(true);
+    expect(current.quote?.total).toBe(0);
+    expect(current.quote?.clientSecret).toBe("");
+  });
+
+  it("still rejects a charged quote without a client secret", async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({ clientSecret: null, code: null, total: 500 }));
+    await mount();
+    expect(current.error).toBe("Invalid checkout quote");
+    expect(current.isReady()).toBe(false);
+  });
 });

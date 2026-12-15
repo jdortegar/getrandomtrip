@@ -20,11 +20,12 @@ interface EmailLayoutProps {
 }
 
 // Clients that honour <style> stack the footer and drop the card edge on phones.
+// iOS Mail turns dates and addresses into underlined links; keep our styling.
 const responsiveCss = `
+a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; font: inherit !important; }
 @media (max-width: 480px) {
   .rt-px { padding-left: 24px !important; padding-right: 24px !important; }
   .rt-card-body { padding: 32px 24px 28px !important; }
-  .rt-detail-value { font-size: 18px !important; }
   .rt-stack { display: block !important; width: 100% !important; text-align: left !important; }
   .rt-stack + .rt-stack { padding-top: 14px !important; }
   .rt-social { margin-left: 0 !important; margin-right: 8px !important; }
