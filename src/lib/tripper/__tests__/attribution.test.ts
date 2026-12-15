@@ -31,55 +31,29 @@ describe("GRT_TRIPPER_COOKIE / COOKIE_MAX_AGE / attributionCookieOptions", () =>
   });
 });
 
-describe("resolveAttribution — precedence table (design Data Flow section)", () => {
-  it("claim is a string slug -> force-set to claim, regardless of param/cookie", () => {
+describe("resolveAttribution — the landing cookie is the only source", () => {
+  it("param present -> set to param (newest link wins over the cookie)", () => {
     expect(
-      resolveAttribution({
-        claimSlug: "carla",
-        paramSlug: "maria",
-        cookieSlug: "maria",
-      }),
+      resolveAttribution({ paramSlug: "carla", cookieSlug: "maria" }),
     ).toEqual({ kind: "set", slug: "carla" });
   });
 
-  it("claim is explicit null -> clear, regardless of param/cookie", () => {
+  it("param present, no cookie -> set to param", () => {
     expect(
-      resolveAttribution({
-        claimSlug: null,
-        paramSlug: "maria",
-        cookieSlug: "maria",
-      }),
-    ).toEqual({ kind: "clear" });
-  });
-
-  it("claim is undefined (anon/legacy token) + param present -> set to param", () => {
-    expect(
-      resolveAttribution({
-        claimSlug: undefined,
-        paramSlug: "maria",
-        cookieSlug: null,
-      }),
+      resolveAttribution({ paramSlug: "maria", cookieSlug: null }),
     ).toEqual({ kind: "set", slug: "maria" });
   });
 
-  it("claim is undefined + no param + valid cookie -> keep (refresh exp)", () => {
+  it("no param + valid cookie -> keep (refresh exp)", () => {
     expect(
-      resolveAttribution({
-        claimSlug: undefined,
-        paramSlug: null,
-        cookieSlug: "maria",
-      }),
+      resolveAttribution({ paramSlug: null, cookieSlug: "maria" }),
     ).toEqual({ kind: "keep" });
   });
 
-  it("claim is undefined + no param + invalid/expired cookie (already nulled by caller) -> clear", () => {
-    expect(
-      resolveAttribution({
-        claimSlug: undefined,
-        paramSlug: null,
-        cookieSlug: null,
-      }),
-    ).toEqual({ kind: "clear" });
+  it("no param + invalid/expired cookie (already nulled by caller) -> clear", () => {
+    expect(resolveAttribution({ paramSlug: null, cookieSlug: null })).toEqual({
+      kind: "clear",
+    });
   });
 });
 

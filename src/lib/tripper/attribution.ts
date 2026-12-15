@@ -268,38 +268,26 @@ export async function verifyAttribution(
 // Pure precedence resolver (design "Data Flow" section — table-testable)
 // ─────────────────────────────────────────────────────────────────────────
 
-/** The NextAuth JWT's `referredByTripperSlug` claim value (ADR-5). */
-export type AttributionClaim = string | null | undefined;
-
 export type AttributionAction =
   | { kind: "keep" }
   | { kind: "set"; slug: string }
   | { kind: "clear" };
 
 /**
- * Pure decision function — no I/O. Precedence (highest to lowest):
- * 1. `claimSlug` is a string -> force-set (frozen referral beats today's link).
- * 2. `claimSlug` is explicit `null` -> clear (signed-in user with no referrer).
- * 3. `claimSlug` is `undefined` (anonymous or pre-deploy token):
- *    a. `paramSlug` present -> set to param.
- *    b. otherwise, `cookieSlug` valid (already HMAC-verified by the caller,
- *       else `null`) -> keep (caller refreshes `exp`).
- *    c. otherwise -> clear.
+ * Pure decision function — no I/O. The landing cookie is the ONLY source of
+ * the landing: the traveler's permanent referrer (a session claim) neither
+ * forces nor clears it, so a signed-in traveler sees whichever Tripper's
+ * link they opened last. Precedence:
+ * 1. `paramSlug` present (newest link wins) -> set to param.
+ * 2. otherwise, `cookieSlug` valid (already HMAC-verified by the caller,
+ *    else `null`) -> keep (caller refreshes `exp`).
+ * 3. otherwise -> clear.
  */
 export function resolveAttribution(input: {
-  claimSlug: AttributionClaim;
   paramSlug: string | null;
   cookieSlug: string | null;
 }): AttributionAction {
-  const { claimSlug, paramSlug, cookieSlug } = input;
-
-  if (typeof claimSlug === "string") {
-    return { kind: "set", slug: claimSlug };
-  }
-
-  if (claimSlug === null) {
-    return { kind: "clear" };
-  }
+  const { paramSlug, cookieSlug } = input;
 
   if (paramSlug) {
     return { kind: "set", slug: paramSlug };

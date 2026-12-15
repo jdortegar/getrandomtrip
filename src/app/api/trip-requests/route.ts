@@ -92,14 +92,34 @@ function excuseError(errorCode: string) {
   );
 }
 
+/**
+ * The journey's Pagar sends `tripper` as the CURRENT landing: the Tripper's
+ * slug, or explicit `null` for "no landing now". Returns `undefined` when the
+ * key is absent — every other caller of this endpoint (checkout, dashboard
+ * edits, XSED) omits it and must never touch the stored Landing Tripper. A
+ * slug that no longer resolves to a live Tripper counts as no landing.
+ */
+async function resolveLandingTripperId(
+  body: Record<string, unknown>,
+): Promise<string | null | undefined> {
+  if (!hasBodyKey(body, "tripper")) return undefined;
+  const slug = typeof body.tripper === "string" ? body.tripper.trim() : "";
+  if (!slug) return null;
+  const tripperUser = await prisma.user.findFirst({
+    where: { tripperSlug: slug, roles: { has: "TRIPPER" }, isActive: true },
+    select: { id: true },
+  });
+  return tripperUser?.id ?? null;
+}
+
 function buildTripRequestPartialUpdate(
   body: Record<string, unknown>,
   paxDetailsPayload:
     | Prisma.InputJsonValue
     | Prisma.NullableJsonNullValueInput
     | undefined,
-): Prisma.TripRequestUpdateInput {
-  const data: Prisma.TripRequestUpdateInput = {};
+): Prisma.TripRequestUncheckedUpdateInput {
+  const data: Prisma.TripRequestUncheckedUpdateInput = {};
 
   if (hasBodyKey(body, "from")) {
     data.from = typeof body.from === "string" ? body.from || "admin" : "admin";
@@ -391,7 +411,6 @@ export async function POST(request: NextRequest) {
       originCountry,
       originCity,
       paxDetails: paxDetailsRaw,
-      tripper: tripperSlug,
     } = body;
 
     for (const key of ["startDate", "endDate"]) {
@@ -448,6 +467,11 @@ export async function POST(request: NextRequest) {
           return NextResponse.json({ error: "Checkout manages pending payment status" }, { status: 403 });
         }
         const updateData = buildTripRequestPartialUpdate(body, paxDetailsValue);
+        const landingTripperId = await resolveLandingTripperId(body);
+        // Pagar replaces the draft's Tripper with the current landing (or
+        // none). A changed Tripper is a price input: the checkout
+        // invalidation below cancels any live payment intent.
+        if (landingTripperId !== undefined) updateData.tripperId = landingTripperId;
         // Canonicalize only editable requests, never opportunistically repair paid
         // or terminal records during administrative metadata/status updates.
         const nextType = String(updateData.type ?? owned.type);
@@ -563,20 +587,9 @@ export async function POST(request: NextRequest) {
 
     const family = tripFamilyOf(type as string);
 
-    // Resolve tripper slug → tripperId. Used only when the active row (if
-    // any) doesn't already carry attribution — updates never clobber it.
-    let resolvedTripperId: string | null = null;
-    if (typeof tripperSlug === "string" && tripperSlug.trim() !== "") {
-      const tripperUser = await prisma.user.findFirst({
-        where: {
-          tripperSlug: tripperSlug.trim(),
-          roles: { has: "TRIPPER" },
-          isActive: true,
-        },
-        select: { id: true },
-      });
-      resolvedTripperId = tripperUser?.id ?? null;
-    }
+    // Current landing (Pagar): slug -> tripperId, null for "no landing now",
+    // undefined when the caller did not send `tripper` at all.
+    const landingTripperId = await resolveLandingTripperId(body);
 
     const fields = await buildTripRequestCreateFields(body, paxDetailsValue);
     const dateError = validateTripDates(fields);
@@ -598,7 +611,11 @@ export async function POST(request: NextRequest) {
       const updateData = {
         ...reusedFields,
         ...(hasTimeZoneInput(body) ? { departureTimeZone } : {}),
-        tripperId: active.tripperId ?? resolvedTripperId,
+        // Pagar replaces the draft's Tripper with the current landing (or
+        // none); callers that send no `tripper` keep what the draft has. A
+        // changed Tripper is a price input, so the invalidation below
+        // cancels any live payment intent.
+        tripperId: landingTripperId === undefined ? active.tripperId : landingTripperId,
       };
       await invalidateCheckoutForEdit(active.payment, checkoutPriceInputsChanged(active, updateData));
       console.log("Updating active trip request for family:", family, active.id);
@@ -613,7 +630,7 @@ export async function POST(request: NextRequest) {
     } else {
       console.log("Creating new trip request for user:", user.id);
       tripRequest = await prisma.tripRequest.create({
-        data: { userId: user.id, ...fields, tripperId: resolvedTripperId },
+        data: { userId: user.id, ...fields, tripperId: landingTripperId ?? null },
       });
       statusCode = 201;
     }
