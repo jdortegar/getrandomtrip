@@ -5107,6 +5107,10 @@ export interface MarketingDictionary {
       reviewTripDates: string;
       paymentRetry: string;
       paymentFailed: string;
+      freeNote: string;
+      freeConfirm: string;
+      freeProcessing: string;
+      freeConfirmFailed: string;
       contactCityLabel: string;
       contactCountryLabel: string;
       contactCountryPlaceholder: string;

@@ -18,6 +18,7 @@ import { getStripePromise } from "@/lib/stripe-client";
 import { stripeAppearance } from "@/lib/stripe-appearance";
 import { cn } from "@/lib/utils";
 import { CheckoutCurrencyNote } from "./CheckoutCurrencyNote";
+import { FreeBookingConfirmForm } from "./FreeBookingConfirmForm";
 import { StripePaymentForm } from "./StripePaymentForm";
 
 
@@ -26,6 +27,8 @@ interface CheckoutContactCardProps {
   clientSecret: string | null;
   /** Shows the permanent "charged in USD" note above the payment form. */
   currencyCopy?: CurrencyDict;
+  /** USD 0 total: replaces the card form with a "Confirm booking" button. */
+  freeBooking?: { onConfirm: () => Promise<string | null> };
   formData: CheckoutFormFields;
   formRef: React.RefObject<HTMLFormElement | null>;
   isXsed?: boolean;
@@ -49,6 +52,7 @@ export function CheckoutContactCard({
   clientSecret,
   currencyCopy,
   paymentNotice = null,
+  freeBooking,
   formData,
   formRef,
   isXsed = false,
@@ -212,6 +216,19 @@ export function CheckoutContactCard({
           <p className="text-sm text-neutral-600" role="status">
             {paymentNotice}
           </p>
+        ) : freeBooking ? (
+          <FreeBookingConfirmForm
+            copy={{
+              paymentBack: checkoutCopy.paymentBack,
+              freeNote: checkoutCopy.freeNote,
+              freeConfirm: checkoutCopy.freeConfirm,
+              freeProcessing: checkoutCopy.freeProcessing,
+            }}
+            onBeforeConfirm={onBeforeConfirm}
+            onCancel={onBack}
+            onConfirm={freeBooking.onConfirm}
+            onProcessingChange={onPaymentProcessingChange}
+          />
         ) : clientSecret ? (
           <>
             {currencyCopy ? <CheckoutCurrencyNote copy={currencyCopy} /> : null}

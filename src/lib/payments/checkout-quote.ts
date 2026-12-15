@@ -5,22 +5,19 @@ import { isTripStartDateEligible, validateTripDates } from "@/lib/helpers/tripCa
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getStripe } from "@/lib/stripe";
-import { canSplitPayment, getCheckoutLevel, getCheckoutPaxDetails } from "@/lib/helpers/checkout-party";
+import { canSplitPayment, getCheckoutPaxDetails } from "@/lib/helpers/checkout-party";
 import { RETRYABLE_PAYMENT_STATUSES } from "@/lib/helpers/checkout-trip";
-import { resolveBasePricePerPerson } from "@/lib/pricing/resolve-base-price";
-import { loadTripperPriceOverrides } from "@/lib/pricing/tripper-price-overrides.server";
 import { upsertPaymentForTripCheckout } from "@/lib/db/payment";
 import { revertExpiredPendingPayment } from "@/lib/db/tripRequest";
 import { priceTripWithPromo } from "@/lib/payments/trip-promo-pricing.server";
 import {
   maxTopUpCents,
   splitInitialShares,
-  type TotalsAtPax,
   type TripDiscount,
   withTripDiscount,
 } from "@/lib/payments/split-shares";
 import { parseCompanionEmails } from "@/lib/payments/companion-emails";
-import { totalsAtPrice } from "@/lib/payments/trip-totals.server";
+import { computeTripBill } from "@/lib/payments/trip-bill.server";
 import type { PaymentMode } from "@prisma/client";
 
 const fail = (error: string, status: number, errorCode?: string) =>
@@ -122,15 +119,7 @@ export async function checkoutQuoteResponse(
       if (parsed) companionEmails = parsed;
       else paymentMode = "TOTAL";
     }
-    const level = getCheckoutLevel(trip);
-    const overrides = await loadTripperPriceOverrides(trip.tripperId);
-    const resolution = resolveBasePricePerPerson({
-      levelId: level,
-      overrides,
-      travelerType: trip.type,
-    });
-    const totalsAt: TotalsAtPax = totalsAtPrice(trip, resolution.price);
-    const totals = totalsAt(pax);
+    const { level, totalsAt, totals } = await computeTripBill(trip, pax);
     if (!Number.isFinite(totals.totalTrip) || totals.totalTrip <= 0) {
       return fail("Could not compute payment amount", 422);
     }
@@ -203,8 +192,48 @@ export async function checkoutQuoteResponse(
       tripDiscount = priced.tripDiscount;
       discountedTripCents = priced.discountedTripCents;
     }
-    // Preserve the existing paid-checkout minimum; never advertise a free order
-    // when Stripe will actually charge USD 0.50.
+    if (code && discountedTripCents === 0) {
+      // The code covers the whole trip: nothing is charged, so no intent exists
+      // and the booking is confirmed through /api/stripe/confirm-free.
+      if (existing && existing.status !== "canceled") {
+        try {
+          await stripe.paymentIntents.cancel(existing.id);
+        } catch {
+          return fail("Payment already in progress, please retry", 409);
+        }
+      }
+      await upsertPaymentForTripCheckout({
+        userId: session.user.id,
+        tripRequestId: tripId,
+        provider: "stripe",
+        amount: 0,
+        currency: "USD",
+        stripePaymentIntentId: null,
+        expectedTripUpdatedAt: trip.updatedAt,
+        paxDetails,
+        level,
+        previousPayment: trip.payment,
+        previousPaymentMode: trip.paymentMode,
+        promo: { code, promotionCodeId: promoCodeId, discountUsd: totals.totalTrip },
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+      });
+      return NextResponse.json({
+        clientSecret: null,
+        paymentIntentId: null,
+        code,
+        discountAmount: totals.totalTrip,
+        total: 0,
+        newTotal: 0,
+        originalTotal: totals.totalTrip,
+        totals,
+        paxDetails,
+        level,
+        paymentMode: "TOTAL",
+        tripTotal: 0,
+      });
+    }
+    // Preserve the existing paid-checkout minimum for a code that leaves a
+    // balance, so Stripe is never asked for less than USD 0.50.
     const tripAmountCents = Math.max(code ? 50 : 0, discountedTripCents);
     // INDIVIDUAL: the organizer is charged only their share of the discounted trip.
     const party = { invitedTravelerIds: companionEmails, minors: paxDetails.minors };

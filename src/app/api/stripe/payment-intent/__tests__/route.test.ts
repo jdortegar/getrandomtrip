@@ -338,15 +338,6 @@ describe("POST /api/stripe/payment-intent — stale-intent amount guard", () => 
       expect(stripeMock.paymentIntents.create).not.toHaveBeenCalled();
     });
 
-    it("caps a fixed-amount code larger than the trip at the USD 0.50 minimum", async () => {
-      vi.mocked(prisma.tripRequest.findUnique).mockResolvedValue(baseTrip() as never);
-      stripeMock.promotionCodes.list.mockResolvedValue({ data: [promo({ promotion: { coupon: { valid: true, amount_off: 50000 } } })] });
-      stripeMock.paymentIntents.create.mockResolvedValue({ id: "pi_new", client_secret: "new_secret" });
-      const response = await POST(makeRequest("trip-1", "BIG"));
-      expect(await response.json()).toMatchObject({ discountAmount: 199.5, total: 0.5 });
-      expect(stripeMock.paymentIntents.create).toHaveBeenCalledWith(expect.objectContaining({ amount: 50 }));
-    });
-
     it("counts only settled payments with the code, excluding this trip, for the buyer and the code", async () => {
       vi.mocked(prisma.tripRequest.findUnique).mockResolvedValue(baseTrip() as never);
       stripeMock.promotionCodes.list.mockResolvedValue({ data: [promo({ max_redemptions: 5 }, { first_time_transaction: true })] });
@@ -395,11 +386,11 @@ describe("POST /api/stripe/payment-intent — stale-intent amount guard", () => 
     expect(upsertPaymentForTripCheckout).toHaveBeenCalledWith(expect.objectContaining({ amount: 180 }));
   });
 
-  it("reports the existing USD0.50 minimum for a full discount instead of displaying zero", async () => {
+  it("keeps the USD 0.50 minimum when a code leaves less than that to pay", async () => {
     vi.mocked(prisma.tripRequest.findUnique).mockResolvedValue(baseTrip() as never);
-    stripeMock.promotionCodes.list.mockResolvedValue({ data: [{ id: "promo_full", promotion: { coupon: { valid: true, percent_off: 100 } } }] });
+    stripeMock.promotionCodes.list.mockResolvedValue({ data: [{ id: "promo_almost", promotion: { coupon: { valid: true, percent_off: 99.9 } } }] });
     stripeMock.paymentIntents.create.mockResolvedValue({ id: "pi_new", client_secret: "new_secret" });
-    const response = await POST(makeRequest("trip-1", "FULL"));
+    const response = await POST(makeRequest("trip-1", "ALMOST"));
     expect(await response.json()).toMatchObject({ discountAmount: 199.5, total: 0.5 });
     expect(stripeMock.paymentIntents.create).toHaveBeenCalledWith(expect.objectContaining({ amount: 50 }));
     expect(upsertPaymentForTripCheckout).toHaveBeenCalledWith(expect.objectContaining({ amount: 0.5 }));

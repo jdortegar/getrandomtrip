@@ -62,12 +62,14 @@ export function useCheckoutQuote(tripId?: string) {
             if (isCurrent() && "code" in data) setPromoCode(data.code);
             if (!response.ok)
               throw Object.assign(new Error(data.error ?? "Could not refresh checkout"), { code: data.errorCode });
-            if (!data.clientSecret || !Number.isFinite(data.total))
+            // A USD 0 quote legitimately has no client secret: it is confirmed
+            // without a charge. Its empty secret is falsy, so no card form shows.
+            if (!Number.isFinite(data.total) || (data.total > 0 && !data.clientSecret))
               throw new Error("Invalid checkout quote");
             if (isCurrent()) {
-              setQuote(data as CheckoutQuote);
+              setQuote({ ...data, clientSecret: data.clientSecret ?? "" } as CheckoutQuote);
               ready.current = true;
-              secret.current = data.clientSecret;
+              secret.current = data.clientSecret ?? null;
             }
             return data as CheckoutQuote;
           } catch (cause) {

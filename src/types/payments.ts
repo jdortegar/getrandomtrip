@@ -50,3 +50,12 @@ export interface MyTopUp {
   /** ISO end of the top-up grace period; null for the organizer's remainder (due before the reveal). */
   deadline: string | null;
 }
+
+/** Why `POST /api/stripe/confirm-free` refused to confirm a trip. */
+export type FreeBookingErrorCode = PromoErrorCode | "TOTAL_NOT_ZERO" | "INVALID_TRIP_DATES";
+
+/** `POST /api/stripe/confirm-free` success body; repeating the call returns it again. */
+export interface ConfirmFreeResponse {
+  confirmed: true;
+  tripId: string;
+}
