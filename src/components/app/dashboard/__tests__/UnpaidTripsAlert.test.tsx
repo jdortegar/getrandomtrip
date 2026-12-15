@@ -127,6 +127,17 @@ describe("UnpaidTripsAlert confirmation", () => {
     },
   );
 
+  it.each([
+    ["es", ["Viaje", "Origen", "Fecha", "Monto", "Acciones"]],
+    ["en", ["Trip", "Origin", "Date", "Amount", "Actions"]],
+  ] as const)("labels the table columns in the %s locale", (locale, expected) => {
+    render(undefined, trips, locale);
+    const headers = Array.from(container.querySelectorAll("thead th")).map(
+      (th) => th.textContent?.trim(),
+    );
+    expect(headers).toEqual(expected);
+  });
+
   it("confirms only the newly selected row after cancelling another", async () => {
     const onDelete = render();
     act(() => click(rowDelete()));

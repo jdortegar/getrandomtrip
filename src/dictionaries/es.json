@@ -6583,6 +6583,11 @@
     },
     "unpaidTrips": {
       "action": "Completar pago",
+      "columnTrip": "Viaje",
+      "columnOrigin": "Origen",
+      "columnDate": "Fecha",
+      "columnAmount": "Monto",
+      "columnActions": "Acciones",
       "bookingRefLabel": "Referencia",
       "deleteAction": "Eliminar",
       "deleteCancel": "Cancelar",

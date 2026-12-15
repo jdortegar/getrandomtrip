@@ -105,22 +105,22 @@ export function UnpaidTripsAlert({
             <thead>
               <tr className="border-b border-gray-200 bg-gray-50">
                 <th className="px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-ink">
-                  Trip
+                  {copy.unpaidTrips.columnTrip}
                 </th>
                 <th className="hidden px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-ink sm:table-cell">
-                  Origin
+                  {copy.unpaidTrips.columnOrigin}
                 </th>
                 <th className="hidden px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-ink md:table-cell">
                   <span className="flex items-center gap-1.5">
                     <Calendar className="h-3.5 w-3.5" />
-                    Date
+                    {copy.unpaidTrips.columnDate}
                   </span>
                 </th>
                 <th className="px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-ink">
-                  Amount
+                  {copy.unpaidTrips.columnAmount}
                 </th>
                 <th className="px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-ink">
-                  Actions
+                  {copy.unpaidTrips.columnActions}
                 </th>
               </tr>
             </thead>

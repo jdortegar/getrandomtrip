@@ -1403,6 +1403,11 @@ export interface DashboardDict {
   };
   unpaidTrips: {
     action: string;
+    columnActions: string;
+    columnAmount: string;
+    columnDate: string;
+    columnOrigin: string;
+    columnTrip: string;
     bookingRefLabel: string;
     deleteAction: string;
     deleteCancel: string;
