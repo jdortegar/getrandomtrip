@@ -4912,13 +4912,13 @@
         "saveUserFailed": "No se pudieron guardar tus datos.",
         "updateTripFailed": "No se pudo actualizar el viaje.",
         "promo": {
-          "expired": "Este código promocional venció.",
-          "max_redemptions_reached": "Este código promocional alcanzó su límite de usos.",
-          "country_not_allowed": "Este código promocional no es válido para el país de salida de tu viaje.",
-          "already_used": "Ya usaste este código promocional.",
-          "first_time_only": "Este código promocional solo es válido en tu primera compra.",
-          "minimum_amount": "Tu viaje no alcanza el monto mínimo de este código promocional.",
-          "not_found": "Este código promocional no existe o ya no está activo."
+          "expired": "Este código venció.",
+          "max_redemptions_reached": "Este código alcanzó su límite de usos.",
+          "country_not_allowed": "Este código no es válido para el país de salida de tu viaje.",
+          "already_used": "Ya usaste este código.",
+          "first_time_only": "Este código solo es válido en tu primera compra.",
+          "minimum_amount": "Tu viaje no alcanza el monto mínimo de este código.",
+          "not_found": "Este código no existe o ya no está activo."
         }
       },
       "addonsPerPersonLabel": "Extras y seguro (por persona)",
@@ -4941,9 +4941,9 @@
       "summaryHeroPriceCaption": "Precio base tope por persona",
       "subtotalLabel": "Subtotal",
       "subtotalPerPersonLabel": "Subtotal por persona",
-      "promoTriggerTitle": "¿Tienes un código promocional?",
-      "promoTriggerHint": "Regalo, descuento o gift card",
-      "promoTitle": "Código promocional",
+      "promoTriggerTitle": "¿Tienes una giftcard?",
+      "promoTriggerHint": "También puedes usar un código promocional",
+      "promoTitle": "Giftcard",
       "promoPlaceholder": "Ingresa tu código",
       "promoApply": "Aplicar",
       "promoClose": "Cerrar",

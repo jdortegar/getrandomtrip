@@ -61,9 +61,9 @@ describe("CheckoutPricingSummary promo code", () => {
   });
 
   it.each([
-    ["es", es.journey.checkout, "¿Tienes un código promocional?"],
-    ["en", en.journey.checkout, "Have a promo code?"],
-  ])("offers the promo code in the %s locale and opens it on click", (_, copy, title) => {
+    ["es", es.journey.checkout, "¿Tienes una giftcard?"],
+    ["en", en.journey.checkout, "Have a gift card?"],
+  ])("offers the gift card field in the %s locale and opens it on click", (_, copy, title) => {
     const props = baseProps(copy);
     render(props);
 

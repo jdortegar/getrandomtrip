@@ -4905,13 +4905,13 @@
         "saveUserFailed": "Couldn't save your details.",
         "updateTripFailed": "Couldn't update the trip.",
         "promo": {
-          "expired": "This promo code has expired.",
-          "max_redemptions_reached": "This promo code has reached its usage limit.",
-          "country_not_allowed": "This promo code isn't valid for your trip's departure country.",
-          "already_used": "You've already used this promo code.",
-          "first_time_only": "This promo code is only valid on your first purchase.",
-          "minimum_amount": "Your trip doesn't reach this promo code's minimum amount.",
-          "not_found": "This promo code doesn't exist or is no longer active."
+          "expired": "This code has expired.",
+          "max_redemptions_reached": "This code has reached its usage limit.",
+          "country_not_allowed": "This code isn't valid for your trip's departure country.",
+          "already_used": "You've already used this code.",
+          "first_time_only": "This code is only valid on your first purchase.",
+          "minimum_amount": "Your trip doesn't reach this code's minimum amount.",
+          "not_found": "This code doesn't exist or is no longer active."
         }
       },
       "addonsPerPersonLabel": "Add-ons & insurance (per person)",
@@ -4934,9 +4934,9 @@
       "summaryHeroPriceCaption": "Base price per person",
       "subtotalLabel": "Subtotal",
       "subtotalPerPersonLabel": "Subtotal per person",
-      "promoTriggerTitle": "Have a promo code?",
-      "promoTriggerHint": "Gift, discount or gift card",
-      "promoTitle": "Promo code",
+      "promoTriggerTitle": "Have a gift card?",
+      "promoTriggerHint": "Promo codes work here too",
+      "promoTitle": "Gift card",
       "promoPlaceholder": "Enter your code",
       "promoApply": "Apply",
       "promoClose": "Close",
