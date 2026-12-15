@@ -522,6 +522,9 @@ function CheckoutContent() {
       });
       if (!response.ok) {
         const data = (await response.json().catch(() => ({}))) as { errorCode?: string };
+        // The server's view of the total changed: drop the stale USD 0 quote and
+        // its Confirm button by re-quoting (a rejected code surfaces as the quote error).
+        void payment.refresh().catch(() => {});
         const reason = promoReasonFromErrorCode(data.errorCode);
         return (reason && copy?.errors.promo[reason]) || copy?.freeConfirmFailed || null;
       }

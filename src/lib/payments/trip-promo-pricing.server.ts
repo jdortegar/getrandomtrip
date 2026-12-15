@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { resolveCountryCode } from "@/lib/geo/countryNameToCode";
 import {
@@ -24,7 +25,10 @@ const PROMO_RULE_MESSAGES: Record<PromoRejectionReason, string> = {
  * exclude this trip so re-quoting a code already applied here never rejects it.
  * Coupon-level `max_redemptions` is not enforced: payments only record the
  * promotion code, not every code that shares the coupon. */
+type PaymentCounter = { payment: Pick<Prisma.TransactionClient["payment"], "count"> };
+
 async function checkPromoRules(params: {
+  db: PaymentCounter;
   amountCents: number;
   tripOriginCountry: string | null;
   coupon: Stripe.Coupon;
@@ -32,7 +36,7 @@ async function checkPromoRules(params: {
   tripId: string;
   userId: string;
 }) {
-  const { coupon, promotion, tripId, userId } = params;
+  const { db, coupon, promotion, tripId, userId } = params;
   const restrictions: Partial<Stripe.PromotionCode.Restrictions> =
     promotion.restrictions ?? {};
   const settled = {
@@ -43,11 +47,11 @@ async function checkPromoRules(params: {
   const metadata = promoMetadataRules(promotion.metadata);
   const [codeRedemptions, userCodeUses, userSettledPayments] = await Promise.all([
     promotion.max_redemptions != null
-      ? prisma.payment.count({ where: byCode })
+      ? db.payment.count({ where: byCode })
       : 0,
-    metadata.reusable ? 0 : prisma.payment.count({ where: { ...byCode, userId } }),
+    metadata.reusable ? 0 : db.payment.count({ where: { ...byCode, userId } }),
     restrictions.first_time_transaction
-      ? prisma.payment.count({ where: { ...settled, userId } })
+      ? db.payment.count({ where: { ...settled, userId } })
       : 0,
   ]);
   return evaluatePromoRules({
@@ -86,22 +90,13 @@ export type TripPromoPricing =
     }
   | { ok: false; error: string; errorCode?: PromoErrorCode };
 
-/** Validates a promo code for a trip and prices the trip with it. The single
- * source of promo rules and the discounted total, shared by the checkout quote
- * and any other server step that must agree with it. The Stripe payment
- * minimum is the caller's concern: `discountedTripCents` can be 0. */
-export async function priceTripWithPromo(params: {
-  stripe: Stripe;
-  tripId: string;
-  userId: string;
-  /** The trip's origin country as stored (name or code). */
-  tripOriginCountry: string | null;
-  /** Server-computed trip total before any discount, in major units. */
-  totalTrip: number;
-  /** Normalized promotion code text. */
-  code: string;
-}): Promise<TripPromoPricing> {
-  const { stripe, tripId, userId, totalTrip, code } = params;
+export type LoadedPromo =
+  | { ok: true; promotion: Stripe.PromotionCode; coupon: Stripe.Coupon }
+  | { ok: false; error: string };
+
+/** The Stripe half of promo validation (network only, no database). Callers
+ * holding a database lock run it before taking the lock. */
+export async function loadPromo(stripe: Stripe, code: string): Promise<LoadedPromo> {
   const promotion = (
     await stripe.promotionCodes.list({ code, active: true, limit: 1 })
   ).data[0];
@@ -114,13 +109,30 @@ export async function priceTripWithPromo(params: {
       : (ref as Stripe.Coupon);
   if (!coupon.valid)
     return { ok: false, error: "This promo code is no longer valid" };
+  return { ok: true, promotion, coupon };
+}
+
+/** The database half: rules and discounted total for an already loaded promo.
+ * `db` may be a transaction client so redemption counts see (and wait on) the
+ * same locked snapshot without taking a second connection. */
+export async function priceLoadedPromo(params: {
+  db?: PaymentCounter;
+  loaded: Extract<LoadedPromo, { ok: true }>;
+  tripId: string;
+  userId: string;
+  tripOriginCountry: string | null;
+  totalTrip: number;
+}): Promise<TripPromoPricing> {
+  const { loaded, totalTrip } = params;
+  const { promotion, coupon } = loaded;
   const rules = await checkPromoRules({
+    db: params.db ?? prisma,
     amountCents: Math.round(totalTrip * 100),
     tripOriginCountry: resolveCountryCode(params.tripOriginCountry),
     coupon,
     promotion,
-    tripId,
-    userId,
+    tripId: params.tripId,
+    userId: params.userId,
   });
   if (!rules.ok)
     return {
@@ -141,4 +153,24 @@ export async function priceTripWithPromo(params: {
       : { amountOffUsd: (coupon.amount_off ?? 0) / 100 },
     discountedTripCents: Math.round((totalTrip - Math.min(discount, totalTrip)) * 100),
   };
+}
+
+/** Validates a promo code for a trip and prices the trip with it. The single
+ * source of promo rules and the discounted total, shared by the checkout quote
+ * and any other server step that must agree with it. The Stripe payment
+ * minimum is the caller's concern: `discountedTripCents` can be 0. */
+export async function priceTripWithPromo(params: {
+  stripe: Stripe;
+  tripId: string;
+  userId: string;
+  /** The trip's origin country as stored (name or code). */
+  tripOriginCountry: string | null;
+  /** Server-computed trip total before any discount, in major units. */
+  totalTrip: number;
+  /** Normalized promotion code text. */
+  code: string;
+}): Promise<TripPromoPricing> {
+  const loaded = await loadPromo(params.stripe, params.code);
+  if (!loaded.ok) return loaded;
+  return priceLoadedPromo({ ...params, loaded });
 }

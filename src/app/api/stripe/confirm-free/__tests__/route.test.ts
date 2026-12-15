@@ -21,7 +21,7 @@ vi.mock("@/lib/stripe", () => ({ getStripe: vi.fn(() => stripeMock) }));
 const tx = vi.hoisted(() => ({
   $executeRaw: vi.fn(),
   tripRequest: { updateMany: vi.fn(), findUnique: vi.fn() },
-  payment: { updateMany: vi.fn() },
+  payment: { updateMany: vi.fn(), count: vi.fn() },
   paymentShare: { deleteMany: vi.fn() },
   saleNotificationDelivery: { create: vi.fn() },
 }));
@@ -101,7 +101,7 @@ describe("POST /api/stripe/confirm-free", () => {
     vi.mocked(loadTripperPriceOverrides).mockResolvedValue(null as never);
     vi.mocked(resolveBasePricePerPerson).mockReturnValue({ offered: true, price: 100, source: "catalog" } as never);
     vi.mocked(calculatePaymentTotals).mockReturnValue({ totalTrip: 200 } as never);
-    vi.mocked(prisma.payment.count).mockResolvedValue(0);
+    tx.payment.count.mockResolvedValue(0);
     vi.mocked(prisma.tripRequest.findUnique).mockResolvedValue(freeTrip() as never);
     stripeMock.promotionCodes.list.mockResolvedValue({ data: [promotion()] });
     tx.tripRequest.updateMany.mockResolvedValue({ count: 1 });
@@ -130,7 +130,7 @@ describe("POST /api/stripe/confirm-free", () => {
         }),
       }),
     );
-    expect(tx.paymentShare.deleteMany).toHaveBeenCalledWith({ where: { paymentId: "pay-1" } });
+    expect(tx.paymentShare.deleteMany).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ paymentId: "pay-1" }) }));
   });
 
   it("confirms the trip and records a complimentary approved payment", async () => {
@@ -165,7 +165,39 @@ describe("POST /api/stripe/confirm-free", () => {
     expect(strings.join("?")).toContain("pg_advisory_xact_lock");
     expect(values).toEqual(["promo_1"]);
     expect(tx.$executeRaw.mock.invocationCallOrder[0]).toBeLessThan(tx.tripRequest.updateMany.mock.invocationCallOrder[0]);
-    expect(tx.$executeRaw.mock.invocationCallOrder[0]).toBeLessThan(stripeMock.promotionCodes.list.mock.invocationCallOrder[0]);
+  });
+
+  it("keeps Stripe lookups out of the locked transaction and counts redemptions on the transaction client", async () => {
+    stripeMock.promotionCodes.list.mockResolvedValue({ data: [promotion({ max_redemptions: 5 })] });
+    await POST(makeRequest());
+    expect(stripeMock.promotionCodes.list.mock.invocationCallOrder[0]).toBeLessThan(
+      tx.$executeRaw.mock.invocationCallOrder[0],
+    );
+    expect(tx.payment.count).toHaveBeenCalled();
+    expect(prisma.payment.count).not.toHaveBeenCalled();
+  });
+
+  it("only claims a payment that is still the free quote (no live intent, same code)", async () => {
+    await POST(makeRequest());
+    expect(tx.payment.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ id: "pay-1", stripePaymentIntentId: null, promoCode: "GIFT" }),
+      }),
+    );
+  });
+
+  it("answers 409 and leaves the trip unconfirmed when another tab re-quoted the payment", async () => {
+    tx.payment.updateMany.mockResolvedValue({ count: 0 });
+    const response = await POST(makeRequest());
+    expect(response.status).toBe(409);
+    expect(sendBookingConfirmed).not.toHaveBeenCalled();
+  });
+
+  it("never deletes a share that is already paid", async () => {
+    await POST(makeRequest());
+    expect(tx.paymentShare.deleteMany).toHaveBeenCalledWith({
+      where: { paymentId: "pay-1", status: { in: ["PENDING", "FAILED", "CANCELLED", "REJECTED"] } },
+    });
   });
 
   it("sends the buyer and admin emails once after the commit, and no sale notification", async () => {
@@ -212,7 +244,7 @@ describe("POST /api/stripe/confirm-free", () => {
     ["exhausted", promotion({ max_redemptions: 1 }), 1, "PROMO_MAX_REDEMPTIONS_REACHED"],
   ])("rejects an %s code inside the lock", async (_label, promo, redemptions, errorCode) => {
     stripeMock.promotionCodes.list.mockResolvedValue({ data: [promo] });
-    vi.mocked(prisma.payment.count).mockResolvedValue(redemptions);
+    tx.payment.count.mockResolvedValue(redemptions);
     const response = await POST(makeRequest());
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({ errorCode });

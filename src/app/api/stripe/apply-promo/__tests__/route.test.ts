@@ -116,6 +116,26 @@ describe("POST /api/stripe/apply-promo — free total", () => {
     );
   });
 
+  it("keeps the code of a free quote when a later refresh sends no promoCode", async () => {
+    vi.mocked(prisma.tripRequest.findUnique).mockResolvedValue(
+      trip({
+        payment: { id: "pay-1", status: "PENDING", stripePaymentIntentId: null, promoCode: "GIFT", stripePromotionCodeId: "promo_1" },
+      }) as never,
+    );
+    stripeMock.promotionCodes.list.mockResolvedValue({ data: [promotion({ percent_off: 100 })] });
+    const { POST: refresh } = await import("../../payment-intent/route");
+    const response = await refresh(
+      new Request("http://localhost/api/stripe/payment-intent", {
+        method: "POST",
+        body: JSON.stringify({ tripId: "trip-1" }),
+      }) as unknown as import("next/server").NextRequest,
+    );
+    expect(await response.json()).toMatchObject({ code: "GIFT", total: 0 });
+    expect(upsertPaymentForTripCheckout).toHaveBeenCalledWith(
+      expect.objectContaining({ promo: { code: "GIFT", promotionCodeId: "promo_1", discountUsd: 200 } }),
+    );
+  });
+
   it("cancels a live PaymentIntent for the trip", async () => {
     vi.mocked(prisma.tripRequest.findUnique).mockResolvedValue(
       trip({ payment: { id: "pay-1", status: "PENDING", stripePaymentIntentId: "pi_old" } }) as never,

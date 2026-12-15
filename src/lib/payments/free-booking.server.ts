@@ -7,7 +7,7 @@ import { isTripStartDateEligible, validateTripDates } from "@/lib/helpers/tripCa
 import { prisma } from "@/lib/prisma";
 import { COMPLIMENTARY_PROVIDER } from "@/lib/payments/complimentary";
 import { computeTripBill } from "@/lib/payments/trip-bill.server";
-import { priceTripWithPromo } from "@/lib/payments/trip-promo-pricing.server";
+import { loadPromo, priceLoadedPromo } from "@/lib/payments/trip-promo-pricing.server";
 import type { FreeBookingErrorCode } from "@/types/payments";
 
 export type FreeBookingResult =
@@ -86,6 +86,13 @@ export async function confirmFreeBooking(params: {
     return reject(422, "Could not compute payment amount");
   }
 
+  // Stripe lookups happen before the lock: slow network calls must never hold
+  // a transaction (and a pooled connection) open. Rules and total are still
+  // re-validated against the database inside the lock.
+  const loaded = await loadPromo(stripe, code);
+  if (!loaded.ok) return reject(400, loaded.error, undefined, code);
+  if (loaded.promotion.id !== promotionCodeId) return notZero();
+
   let outcome: FreeBookingResult & { winner?: boolean };
   try {
     outcome = await prisma.$transaction(
@@ -93,18 +100,18 @@ export async function confirmFreeBooking(params: {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${promotionCodeId}))`;
         // Full re-validation inside the lock: a concurrent redemption has either
         // committed (and is counted here) or is still waiting behind us.
-        const priced = await priceTripWithPromo({
-          stripe,
+        const priced = await priceLoadedPromo({
+          db: tx,
+          loaded,
           tripId,
           userId,
           tripOriginCountry: trip.originCountry,
           totalTrip: totals.totalTrip,
-          code,
         });
         if (!priced.ok) {
           return reject(400, priced.error, priced.errorCode, code);
         }
-        if (priced.promoCodeId !== promotionCodeId || priced.discountedTripCents !== 0) {
+        if (priced.discountedTripCents !== 0) {
           return notZero();
         }
         const promoted = await tx.tripRequest.updateMany({
@@ -122,9 +129,18 @@ export async function confirmFreeBooking(params: {
             : reject(409, "Trip is not in a payable state");
         }
         // A trip that was quoted as INDIVIDUAL must not keep unpaid shares around.
-        await tx.paymentShare.deleteMany({ where: { paymentId: payment.id } });
+        await tx.paymentShare.deleteMany({
+          where: { paymentId: payment.id, status: { in: [...RETRYABLE_PAYMENT_STATUSES] } },
+        });
         const settled = await tx.payment.updateMany({
-          where: { id: payment.id, status: { in: [...RETRYABLE_PAYMENT_STATUSES] } },
+          // Still the free quote: a tab that re-quoted a paid intent (or another
+          // code) in the meantime loses the claim instead of being overwritten.
+          where: {
+            id: payment.id,
+            status: { in: [...RETRYABLE_PAYMENT_STATUSES] },
+            stripePaymentIntentId: null,
+            promoCode: code,
+          },
           data: {
             provider: COMPLIMENTARY_PROVIDER,
             amount: 0,
@@ -142,8 +158,8 @@ export async function confirmFreeBooking(params: {
         if (settled.count !== 1) throw new LostClaim();
         return { ok: true, tripId, winner: true };
       },
-      // Promo validation calls Stripe while the lock is held.
-      { timeout: 20000, maxWait: 10000 },
+      // Only database work runs under the lock.
+      { timeout: 10000, maxWait: 10000 },
     );
   } catch (error) {
     if (error instanceof LostClaim) return reject(409, "Checkout changed, please retry");

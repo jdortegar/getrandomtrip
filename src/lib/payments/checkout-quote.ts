@@ -150,7 +150,7 @@ export async function checkoutQuoteResponse(
         ? null
         : body.promoCode !== undefined
           ? body.promoCode
-          : existing?.metadata?.promoCode
+          : (existing?.metadata?.promoCode ?? trip.payment?.promoCode)
       )
         ?.trim()
         .toUpperCase() || null;
