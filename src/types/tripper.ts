@@ -106,8 +106,14 @@ interface TripperCommissionEntryBase {
   paidAt: string;
 }
 
+/** What every role entry adds to the base: whether the trip was cancelled. */
+interface RoleEntryBase extends TripperCommissionEntryBase {
+  /** The trip was cancelled: a calculated commission will never become payable. */
+  tripCancelled: boolean;
+}
+
 /** What the Landing Tripper sees. Every amount is null while the state is PENDING_CALCULATION. */
-export interface LandingCommissionEntry extends TripperCommissionEntryBase {
+export interface LandingCommissionEntry extends RoleEntryBase {
   view: "LANDING";
   state: Exclude<TripperCommissionState, "PRIOR_SYSTEM">;
   /** Fraction (0.15 = 15%). */
@@ -130,7 +136,7 @@ export interface LandingCommissionEntry extends TripperCommissionEntryBase {
 }
 
 /** What the Linked Tripper sees: no margin and no costs. */
-export interface LinkedCommissionEntry extends TripperCommissionEntryBase {
+export interface LinkedCommissionEntry extends RoleEntryBase {
   view: "LINKED";
   state: Exclude<TripperCommissionState, "PRIOR_SYSTEM">;
   /** Fraction (0.02 = 2%). */
@@ -144,7 +150,7 @@ export interface LinkedCommissionEntry extends TripperCommissionEntryBase {
  * What the Landing Tripper's referrer sees: the margin, the rate and their commission.
  * No costs, no net sales, no amount charged, no other names.
  */
-export interface ReferrerCommissionEntry extends TripperCommissionEntryBase {
+export interface ReferrerCommissionEntry extends RoleEntryBase {
   view: "REFERRER";
   state: Exclude<TripperCommissionState, "PRIOR_SYSTEM">;
   /** Fraction of margin, frozen when the booking was paid. */

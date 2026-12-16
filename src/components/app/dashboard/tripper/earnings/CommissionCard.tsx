@@ -67,7 +67,11 @@ function noteFor(
   if (entry.view === "LANDING" && entry.alsoLinked)
     return copy.reasons.ALSO_LINKED;
   if (entry.view === "REFERRER") return copy.notes.referrer;
-  if (entry.state === "CALCULATED") return copy.notes.calculated;
+  if (entry.state === "CALCULATED") {
+    return entry.tripCancelled
+      ? copy.notes.calculatedCancelled
+      : copy.notes.calculated;
+  }
   return null;
 }
 

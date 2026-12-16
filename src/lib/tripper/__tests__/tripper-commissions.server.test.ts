@@ -160,6 +160,7 @@ describe("loadTripperCommissions", () => {
         view: "REFERRER",
         bookingId: "a",
         paidAt: "2026-03-10T12:00:00.000Z",
+        tripCancelled: false,
         state: "PAYABLE",
         rate: 0.05,
         reason: null,

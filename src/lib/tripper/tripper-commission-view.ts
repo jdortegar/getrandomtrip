@@ -62,7 +62,11 @@ export function toTripperCommissionEntries({
   const landing = mine.find((b) => b.role === "LANDING");
   const linked = mine.find((b) => b.role === "LINKED");
   const referrer = mine.find((b) => b.role === "REFERRER");
-  const common = { bookingId, paidAt: paidAt.toISOString() };
+  const common = {
+    bookingId,
+    paidAt: paidAt.toISOString(),
+    tripCancelled: trip.status === "CANCELLED",
+  };
 
   const out: TripperCommissionEntry[] = [];
   if (landing) {

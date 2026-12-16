@@ -94,6 +94,15 @@ function render(
 }
 
 describe("EarningsPageClient", () => {
+  it("does not promise a cancelled trip will become payable", () => {
+    const html = render([landing({ state: "CALCULATED", tripCancelled: true })]);
+    expect(html).toContain(dict.notes.calculatedCancelled);
+    expect(html).not.toContain(dict.notes.calculated);
+    expect(render([landing({ state: "CALCULATED", tripCancelled: false })])).toContain(
+      dict.notes.calculated,
+    );
+  });
+
   it("shows payable and calculated totals as separate figures", () => {
     const html = render([landing(), linked()]);
     expect(html).toContain(dict.kpis.payable);

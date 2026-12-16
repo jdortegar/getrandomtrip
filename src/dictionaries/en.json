@@ -6476,6 +6476,7 @@
       "activeExperiences": "Active Packages"
     },
     "recentBookings": {
+      "eyebrow": "Latest activity",
       "title": "Recent Bookings",
       "viewAll": "View all",
       "empty": "No recent bookings",
@@ -6503,7 +6504,6 @@
       "title": "Key Metrics",
       "totalClients": "Total Clients",
       "conversionRate": "Conversion Rate",
-      "growth": "Growth",
       "sectionEyebrow": "This month",
       "sectionTitle": "Your performance"
     },
@@ -6885,6 +6885,7 @@
       "pending": "Pending calculation: no amount is shown until the costs are final.",
       "prior": "This booking was paid before the new commission system. No amount is shown.",
       "calculated": "Calculated. It becomes \"Payable\" once the trip is completed.",
+      "calculatedCancelled": "This trip was cancelled, so this commission will not become payable.",
       "referrer": "You earn this commission on the margin because the Tripper this booking came from was referred by you. It does not reduce their commission."
     },
     "reasons": {

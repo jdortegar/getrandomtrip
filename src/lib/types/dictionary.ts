@@ -1145,6 +1145,7 @@ export interface TripperDashboardDict {
     activeExperiences: string;
   };
   recentBookings: {
+    eyebrow: string;
     title: string;
     viewAll: string;
     empty: string;
@@ -1172,7 +1173,6 @@ export interface TripperDashboardDict {
     title: string;
     totalClients: string;
     conversionRate: string;
-    growth: string;
     sectionEyebrow?: string;
     sectionTitle?: string;
   };
@@ -1529,6 +1529,7 @@ export interface TripperEarningsDict {
   };
   notes: {
     calculated: string;
+    calculatedCancelled: string;
     pending: string;
     prior: string;
     referrer: string;

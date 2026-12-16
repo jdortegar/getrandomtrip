@@ -81,6 +81,7 @@ describe("toTripperCommissionEntries", () => {
       view: "LANDING",
       bookingId: "b1",
       paidAt: "2026-03-10T12:00:00.000Z",
+      tripCancelled: false,
       state: "PAYABLE",
       rate: 0.15,
       reason: null,
@@ -113,6 +114,7 @@ describe("toTripperCommissionEntries", () => {
         "refundsUsd",
         "state",
         "stripeFeeUsd",
+        "tripCancelled",
         "view",
       ].sort(),
     );
@@ -125,6 +127,7 @@ describe("toTripperCommissionEntries", () => {
       view: "LINKED",
       bookingId: "b1",
       paidAt: "2026-03-10T12:00:00.000Z",
+      tripCancelled: false,
       state: "PAYABLE",
       rate: 0.02,
       reason: null,
@@ -169,6 +172,7 @@ describe("toTripperCommissionEntries", () => {
       view: "LANDING",
       bookingId: "b1",
       paidAt: "2026-03-10T12:00:00.000Z",
+      tripCancelled: false,
       state: "PENDING_CALCULATION",
       rate: 0.15,
       reason: null,
@@ -240,6 +244,7 @@ describe("toTripperCommissionEntries", () => {
         view: "REFERRER",
         bookingId: "b1",
         paidAt: "2026-03-10T12:00:00.000Z",
+        tripCancelled: false,
         state: "PAYABLE",
         rate: 0.05,
         reason: null,
@@ -247,7 +252,7 @@ describe("toTripperCommissionEntries", () => {
         commissionUsd: 35,
       });
       expect(Object.keys(result as object).sort()).toEqual(
-        ["bookingId", "commissionUsd", "marginUsd", "paidAt", "rate", "reason", "state", "view"],
+        ["bookingId", "commissionUsd", "marginUsd", "paidAt", "rate", "reason", "state", "tripCancelled", "view"],
       );
     });
 
@@ -285,6 +290,7 @@ describe("toTripperCommissionEntries", () => {
         view: "REFERRER",
         bookingId: "b1",
         paidAt: "2026-03-10T12:00:00.000Z",
+        tripCancelled: false,
         state: "PENDING_CALCULATION",
         rate: 0.05,
         reason: null,
@@ -317,5 +323,13 @@ describe("toTripperCommissionEntries", () => {
       expect(entries("referrer", legacy)).toEqual([]);
       expect(entry("landing", legacy)).toMatchObject({ view: "LANDING", commissionUsd: 105 });
     });
+  });
+
+  it("tells every role when the trip was cancelled, and nothing else about the trip", () => {
+    const cancelled = trip({ status: "CANCELLED" });
+    for (const id of ["landing", "linked", "referrer"]) {
+      expect(entry(id, cancelled)).toMatchObject({ state: "CALCULATED", tripCancelled: true });
+      expect(entry(id, trip())).toMatchObject({ tripCancelled: false });
+    }
   });
 });

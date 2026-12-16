@@ -6476,6 +6476,7 @@
       "activeExperiences": "Paquetes Activos"
     },
     "recentBookings": {
+      "eyebrow": "Actividad reciente",
       "title": "Reservas Recientes",
       "viewAll": "Ver todas",
       "empty": "No hay reservas recientes",
@@ -6503,7 +6504,6 @@
       "title": "Métricas Clave",
       "totalClients": "Clientes Totales",
       "conversionRate": "Tasa de Conversión",
-      "growth": "Crecimiento",
       "sectionEyebrow": "Este mes",
       "sectionTitle": "Tu rendimiento"
     },
@@ -6885,6 +6885,7 @@
       "pending": "Pendiente de cálculo: no se muestra ningún monto hasta que los costos sean finales.",
       "prior": "Reserva pagada antes del nuevo sistema de comisiones. No se muestra ningún monto.",
       "calculated": "Calculada. Pasará a «A pagar» cuando el viaje se complete.",
+      "calculatedCancelled": "Este viaje fue cancelado, por lo que esta comisión no pasará a «A pagar».",
       "referrer": "Ganas esta comisión sobre el margen porque el Tripper de esta reserva fue referido por ti. No reduce la comisión de ese Tripper."
     },
     "reasons": {
