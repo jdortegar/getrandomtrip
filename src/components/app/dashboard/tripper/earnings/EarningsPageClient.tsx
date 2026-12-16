@@ -93,30 +93,30 @@ export function EarningsPageClient({
   return (
     <div className="space-y-6 text-left" data-component="EarningsPageClient">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+        <p className="font-semibold text-primary text-xs tracking-[0.18em] uppercase">
           {copy.eyebrow}
         </p>
-        <h2 className="mt-1.5 font-barlow-condensed text-3xl font-bold uppercase leading-none text-ink">
+        <h2 className="font-barlow-condensed font-bold leading-none mt-1.5 text-3xl text-ink uppercase">
           {copy.title}
         </h2>
-        <p className="mt-2 text-sm text-neutral-700">{copy.description}</p>
+        <p className="mt-2 text-neutral-700 text-sm">{copy.description}</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className={cn("gap-4 grid grid-cols-1", "sm:grid-cols-2 lg:grid-cols-3")}>
         {kpis.map((card) => {
           const Icon = card.icon;
           return (
             <div
-              className="flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-200"
+              className="bg-white flex flex-col gap-4 p-5 ring-1 ring-gray-200 rounded-2xl shadow-sm"
               key={card.key}
             >
-              <div className="flex items-center justify-between gap-3">
-                <p className="min-w-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink">
+              <div className="flex gap-3 items-center justify-between">
+                <p className="font-semibold min-w-0 text-[11px] text-ink tracking-[0.14em] uppercase">
                   {card.label}
                 </p>
                 <span
                   className={cn(
-                    "grid h-10 w-10 shrink-0 place-items-center rounded-full",
+                    "grid h-10 place-items-center rounded-full shrink-0 w-10",
                     card.gold ? "bg-feature/15" : "bg-secondary/10",
                   )}
                 >
@@ -129,28 +129,28 @@ export function EarningsPageClient({
                   />
                 </span>
               </div>
-              <div className="flex items-stretch gap-3.5">
-                <span className="w-1 rounded-full bg-feature" />
-                <p className="font-barlow-condensed text-4xl font-bold leading-[0.9] text-ink">
+              <div className="flex gap-3.5 items-stretch">
+                <span className="bg-feature rounded-full w-1" />
+                <p className="font-barlow-condensed font-bold leading-[0.9] text-4xl text-ink">
                   {card.value}
                 </p>
               </div>
-              <p className="text-xs text-neutral-700">{card.hint}</p>
+              <p className="text-neutral-700 text-xs">{card.hint}</p>
             </div>
           );
         })}
       </div>
 
       <section>
-        <h3 className="mb-3 text-xl font-semibold text-ink">
+        <h3 className="font-semibold mb-3 text-ink text-xl">
           {copy.list.title}
         </h3>
         {entries.length === 0 ? (
-          <div className="rounded-xl border border-gray-200 bg-white py-16 text-center shadow-sm">
-            <p className="mb-2 text-sm font-semibold text-neutral-700">
+          <div className="bg-white border border-gray-200 py-16 rounded-xl shadow-sm text-center">
+            <p className="font-semibold mb-2 text-neutral-700 text-sm">
               {copy.emptyState.title}
             </p>
-            <p className="px-4 text-sm text-ink">
+            <p className="px-4 text-ink text-sm">
               {copy.emptyState.description}
             </p>
           </div>

@@ -130,8 +130,8 @@ export function ManualLandingTripper({ copy, freeze, locale, onChanged, tripId }
   const unconfirmed = Boolean(freeze?.refundsUnconfirmed);
 
   return (
-    <div className="mt-4 pt-4 border-t border-neutral-200" data-component="ManualLandingTripper">
-      <h3 className="font-semibold text-ink text-base">{copy.title}</h3>
+    <div className="border-neutral-200 border-t mt-4 pt-4" data-component="ManualLandingTripper">
+      <h3 className="font-semibold text-base text-ink">{copy.title}</h3>
       {!manual ? <p className="mt-1 text-neutral-500 text-sm">{copy.description}</p> : null}
       {manual ? (
         <p className="mt-1 text-neutral-700 text-sm">
@@ -166,12 +166,12 @@ export function ManualLandingTripper({ copy, freeze, locale, onChanged, tripId }
       {data?.state === "commission_paid" ? <p className="mt-2 text-neutral-700 text-sm" role="note">{copy.paidHint}</p> : null}
 
       {editable && !chosen && !picking ? (
-        <div className="flex sm:flex-row flex-col gap-3 mt-3">
-          <Button className="w-full sm:w-auto" onClick={() => setPicking(true)} size="sm" type="button" variant="secondary">
+        <div className={cn("flex flex-col gap-3 mt-3", "sm:flex-row")}>
+          <Button className={cn("w-full", "sm:w-auto")} onClick={() => setPicking(true)} size="sm" type="button" variant="secondary">
             {data.state === "can_set" ? copy.setButton : copy.changeButton}
           </Button>
           {data.state === "can_correct" && freeze?.landing ? (
-            <Button className="w-full sm:w-auto" onClick={() => setChosen("remove")} size="sm" type="button" variant="secondary">
+            <Button className={cn("w-full", "sm:w-auto")} onClick={() => setChosen("remove")} size="sm" type="button" variant="secondary">
               {copy.removeButton}
             </Button>
           ) : null}
@@ -183,19 +183,19 @@ export function ManualLandingTripper({ copy, freeze, locale, onChanged, tripId }
           <label className="font-medium text-neutral-700 text-sm" htmlFor={`${idPrefix}-search`}>{copy.searchLabel}</label>
           <input
             autoComplete="off"
-            className="bg-white mt-1 px-3 py-2 border border-neutral-300 rounded-md w-full min-w-0 text-base text-ink"
+            className="bg-white border border-neutral-300 min-w-0 mt-1 px-3 py-2 rounded-md text-base text-ink w-full"
             id={`${idPrefix}-search`}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={copy.searchPlaceholder}
             type="search"
             value={query}
           />
-          <ul className="mt-2 border border-neutral-200 rounded-md max-h-56 overflow-y-auto">
+          <ul className="border border-neutral-200 max-h-56 mt-2 overflow-y-auto rounded-md">
             {options.length === 0 ? <li className="p-3 text-neutral-500 text-sm">{copy.noResults}</li> : null}
             {options.map((t) => (
-              <li className="border-neutral-100 border-b last:border-b-0" key={t.id}>
+              <li className={cn("border-b border-neutral-100", "last:border-b-0")} key={t.id}>
                 <button
-                  className="hover:bg-neutral-50 px-3 py-2 w-full min-h-11 text-ink text-sm text-left [overflow-wrap:anywhere]"
+                  className={cn("[overflow-wrap:anywhere] min-h-11 px-3 py-2 text-ink text-left text-sm w-full", "hover:bg-neutral-50")}
                   onClick={() => setChosen(t)}
                   type="button"
                 >
@@ -205,32 +205,32 @@ export function ManualLandingTripper({ copy, freeze, locale, onChanged, tripId }
               </li>
             ))}
           </ul>
-          <Button className="mt-3 w-full sm:w-auto" onClick={() => { setPicking(false); setQuery(""); }} size="sm" type="button" variant="secondary">
+          <Button className={cn("mt-3 w-full", "sm:w-auto")} onClick={() => { setPicking(false); setQuery(""); }} size="sm" type="button" variant="secondary">
             {copy.cancel}
           </Button>
         </div>
       ) : null}
 
       {editable && chosen ? (
-        <div className="mt-3 p-3 border border-neutral-300 rounded-md" role="alertdialog" aria-label={chosen === "remove" ? copy.confirmRemoveTitle : interpolateTemplate(copy.confirmSetTitle, { name: chosen.name })}>
+        <div className="border border-neutral-300 mt-3 p-3 rounded-md" role="alertdialog" aria-label={chosen === "remove" ? copy.confirmRemoveTitle : interpolateTemplate(copy.confirmSetTitle, { name: chosen.name })}>
           <p className="font-medium text-ink text-sm">
             {chosen === "remove" ? copy.confirmRemoveTitle : interpolateTemplate(copy.confirmSetTitle, { name: chosen.name })}
           </p>
           <p className="mt-1 text-neutral-700 text-sm">
             {chosen === "remove" ? copy.confirmRemoveBody : interpolateTemplate(copy.confirmSetBody, { name: chosen.name, rate: formatPercent(chosen.rate, locale) })}
           </p>
-          <div className="flex sm:flex-row flex-col gap-3 mt-3">
+          <div className={cn("flex flex-col gap-3 mt-3", "sm:flex-row")}>
             <Button aria-busy={busy} className={cn("gap-2 w-full", "sm:w-auto")} disabled={busy} onClick={() => save(chosen === "remove" ? null : chosen.id)} size="sm" type="button">
               {busy ? <Loader2 aria-hidden className="animate-spin h-4 w-4" /> : null}
               {busy ? copy.saving : copy.confirm}
             </Button>
-            <Button className="w-full sm:w-auto" disabled={busy} onClick={() => setChosen(null)} size="sm" type="button" variant="secondary">
+            <Button className={cn("w-full", "sm:w-auto")} disabled={busy} onClick={() => setChosen(null)} size="sm" type="button" variant="secondary">
               {copy.cancel}
             </Button>
           </div>
         </div>
       ) : null}
-      <div aria-live="polite" className="mt-2 min-h-5">
+      <div aria-live="polite" className="min-h-5 mt-2">
         {error ? <p className="text-red-700 text-sm" role="alert">{error}</p> : null}
         {!error && refundsPending && !unconfirmed ? <p className="text-amber-800 text-sm">{copy.refundsUnconfirmed}</p> : null}
       </div>

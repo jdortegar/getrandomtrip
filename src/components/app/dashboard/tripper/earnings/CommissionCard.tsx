@@ -26,9 +26,9 @@ const money = (value: number | null) =>
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 py-1.5 text-sm">
+    <div className="flex gap-4 items-baseline justify-between py-1.5 text-sm">
       <dt className="min-w-0 text-neutral-700">{label}</dt>
-      <dd className="shrink-0 font-semibold text-ink">{value}</dd>
+      <dd className="font-semibold shrink-0 text-ink">{value}</dd>
     </div>
   );
 }
@@ -102,15 +102,15 @@ export function CommissionCard({ copy, entry, locale }: CommissionCardProps) {
 
   return (
     <li
-      className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5"
+      className={cn("bg-white border border-gray-200 p-4 rounded-xl shadow-sm", "sm:p-5")}
       data-component="CommissionCard"
     >
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+      <div className="flex flex-wrap gap-x-4 gap-y-2 items-start justify-between">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
+          <p className="font-semibold text-[11px] text-primary tracking-[0.14em] uppercase">
             {copy.role[entry.view]}
           </p>
-          <p className="mt-1 break-all text-sm text-neutral-700">
+          <p className="break-all mt-1 text-neutral-700 text-sm">
             {copy.list.booking}{" "}
             <span className="font-semibold text-ink">
               #{entry.bookingId.slice(-6)}
@@ -121,29 +121,29 @@ export function CommissionCard({ copy, entry, locale }: CommissionCardProps) {
         </div>
         <span
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold",
+            "border font-semibold gap-1.5 inline-flex items-center px-2.5 py-1 rounded-full text-xs",
             tone.badge,
           )}
         >
           <span
             aria-hidden
-            className={cn("h-1.5 w-1.5 rounded-full", tone.dot)}
+            className={cn("h-1.5 rounded-full w-1.5", tone.dot)}
           />
           {copy.state[entry.state]}
         </span>
       </div>
 
       {entry.view !== "PRIOR_SYSTEM" && (
-        <div className="mt-4 flex items-end justify-between gap-4">
+        <div className="flex gap-4 items-end justify-between mt-4">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink">
+            <p className="font-semibold text-[11px] text-ink tracking-[0.14em] uppercase">
               {copy.list.commission}
             </p>
-            <p className="mt-1 font-barlow-condensed text-4xl font-bold leading-none text-ink">
+            <p className="font-barlow-condensed font-bold leading-none mt-1 text-4xl text-ink">
               {money(commission)}
             </p>
           </div>
-          <p className="shrink-0 text-sm text-neutral-700">
+          <p className="shrink-0 text-neutral-700 text-sm">
             {copy.list.rate}{" "}
             <span className="font-semibold text-ink">
               {formatRate(entry.rate)}
@@ -153,7 +153,7 @@ export function CommissionCard({ copy, entry, locale }: CommissionCardProps) {
       )}
 
       {entry.view !== "PRIOR_SYSTEM" && entry.payout && (
-        <dl className="mt-3 divide-y divide-gray-50 rounded-lg bg-gray-50 px-3">
+        <dl className="bg-gray-50 divide-gray-50 divide-y mt-3 px-3 rounded-lg">
           <Row
             label={copy.list.paidOnDate}
             value={formatDate(entry.payout.date, locale)}
@@ -166,20 +166,20 @@ export function CommissionCard({ copy, entry, locale }: CommissionCardProps) {
         </dl>
       )}
 
-      {note && <p className="mt-3 text-sm text-neutral-700">{note}</p>}
+      {note && <p className="mt-3 text-neutral-700 text-sm">{note}</p>}
       {alsoLinkedNote && (
-        <p className="mt-1 text-sm text-neutral-700">{alsoLinkedNote}</p>
+        <p className="mt-1 text-neutral-700 text-sm">{alsoLinkedNote}</p>
       )}
 
       {rows.length > 0 && (
-        <details className="group mt-3 border-t border-gray-100 pt-2">
-          <summary className="cursor-pointer list-none py-1.5 text-[13px] font-semibold uppercase tracking-[0.04em] text-primary">
+        <details className="border-gray-100 border-t group mt-3 pt-2">
+          <summary className="cursor-pointer font-semibold list-none py-1.5 text-[13px] text-primary tracking-[0.04em] uppercase">
             <span className="group-open:hidden">{copy.list.showDetails}</span>
-            <span className="hidden group-open:inline">
+            <span className={cn("hidden", "group-open:inline")}>
               {copy.list.hideDetails}
             </span>
           </summary>
-          <dl className="divide-y divide-gray-50">
+          <dl className="divide-gray-50 divide-y">
             {rows.map(([label, value]) => (
               <Row key={label} label={label} value={money(value)} />
             ))}

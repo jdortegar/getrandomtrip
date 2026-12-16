@@ -4,6 +4,7 @@ import type { AdminTripFulfillmentDict } from "@/lib/types/dictionary";
 import { BookingCostsSection } from "./BookingCostsSection";
 import { ManualLandingTripper } from "./ManualLandingTripper";
 import styles from "./fulfillment.module.css";
+import { cn } from "@/lib/utils";
 
 interface TripCommissionPanelProps {
   copy: AdminTripFulfillmentDict["commission"];
@@ -25,7 +26,7 @@ export function TripCommissionPanel({ copy, freeze, locale, onChanged, paid, tri
   const tripper = (label: string, value: AdminFrozenTripper | null) => (
     <div className="min-w-0">
       <dt className="font-medium text-neutral-500 text-sm">{label}</dt>
-      <dd className="mt-1 text-ink text-sm [overflow-wrap:anywhere]">
+      <dd className="[overflow-wrap:anywhere] mt-1 text-ink text-sm">
         {value ? (
           <>
             {value.name ?? copy.deletedAccount}
@@ -65,7 +66,7 @@ export function TripCommissionPanel({ copy, freeze, locale, onChanged, paid, tri
         </h2>
         <p className={styles.panelDesc}>{copy.description}</p>
         {freeze ? (
-          <dl className="gap-4 grid min-w-0 mt-4 sm:grid-cols-2 xl:grid-cols-5">
+          <dl className={cn("gap-4 grid min-w-0 mt-4", "sm:grid-cols-2 xl:grid-cols-5")}>
             {tripper(copy.landingTripper, freeze.landing)}
             {tripper(copy.linkedTripper, freeze.linked)}
             {tripper(copy.referrerTripper, freeze.referrer)}

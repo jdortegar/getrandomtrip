@@ -150,8 +150,10 @@ export function BookingCostsSection({ copy, locale, tripId }: BookingCostsSectio
   const spinner = (action: Exclude<Pending, null>) =>
     pending === action ? <Loader2 aria-hidden className="animate-spin h-4 w-4" /> : null;
 
-  const inputClass =
-    "mt-1 w-full min-w-0 rounded-md border border-neutral-300 bg-white px-3 py-2 text-base text-ink disabled:bg-neutral-100 disabled:text-neutral-500 aria-[invalid=true]:border-red-600";
+  const inputClass = cn(
+    "bg-white border border-neutral-300 min-w-0 mt-1 px-3 py-2 rounded-md text-base text-ink w-full",
+    "aria-[invalid=true]:border-red-600 disabled:bg-neutral-100 disabled:text-neutral-500",
+  );
   const amountInput = (key: FieldKey, label: string, hint?: string) => {
     const id = `${idPrefix}-${key}`;
     return (
@@ -180,12 +182,12 @@ export function BookingCostsSection({ copy, locale, tripId }: BookingCostsSectio
   const notesId = `${idPrefix}-notes`;
 
   return (
-    <div className="mt-6 pt-6 border-t border-neutral-200" data-component="BookingCostsSection">
-      <h3 className="font-semibold text-ink text-base">{t.title}</h3>
+    <div className="border-neutral-200 border-t mt-6 pt-6" data-component="BookingCostsSection">
+      <h3 className="font-semibold text-base text-ink">{t.title}</h3>
       <p className="mt-1 text-neutral-500 text-sm">{t.description}</p>
 
       <form className="mt-4" onSubmit={(e) => e.preventDefault()}>
-        <div className="gap-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
+        <div className={cn("gap-4 grid grid-cols-1", "sm:grid-cols-2 xl:grid-cols-3")}>
           {AMOUNT_FIELDS.map((f) => amountInput(f.key, t.fields[f.label], f.key === "passedOnTaxesUsd" ? t.amountHint : undefined))}
           {feeEditable ? amountInput("stripeFeeManualUsd", t.manualFee, feeHint) : null}
         </div>
@@ -215,7 +217,7 @@ export function BookingCostsSection({ copy, locale, tripId }: BookingCostsSectio
           </p>
         ) : null}
 
-        <div className="flex sm:flex-row flex-col flex-wrap gap-3 mt-4">
+        <div className={cn("flex flex-col flex-wrap gap-3 mt-4", "sm:flex-row")}>
           {locked && paid ? null : locked ? (
             <Button aria-busy={pending === "reopen"} className={cn("gap-2 w-full", "sm:w-auto")} disabled={busy} onClick={() => run("reopen")} type="button" variant="secondary">
               {spinner("reopen")}
@@ -234,7 +236,7 @@ export function BookingCostsSection({ copy, locale, tripId }: BookingCostsSectio
             </>
           )}
         </div>
-        <div aria-live="polite" className="mt-3 min-h-5">
+        <div aria-live="polite" className="min-h-5 mt-3">
           {feedback?.kind === "error" ? (
             <p className="text-red-700 text-sm" role="alert">{feedback.message}</p>
           ) : feedback ? (

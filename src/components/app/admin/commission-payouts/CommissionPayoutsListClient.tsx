@@ -10,6 +10,7 @@ import { pathForLocale } from "@/lib/i18n/pathForLocale";
 import { hasLocale } from "@/lib/i18n/config";
 import type { AdminCommissionPayoutsDict } from "@/lib/types/dictionary";
 import { formatCents } from "./payoutSelection";
+import { cn } from "@/lib/utils";
 
 interface CommissionPayoutsListClientProps {
   copy: AdminCommissionPayoutsDict;
@@ -60,11 +61,11 @@ export function CommissionPayoutsListClient({ copy, locale }: CommissionPayoutsL
   return (
     <div className="space-y-6" data-component="CommissionPayoutsListClient">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">{copy.eyebrow}</p>
-        <h2 className="mt-1.5 font-barlow-condensed text-3xl font-bold uppercase leading-none text-ink">{copy.title}</h2>
-        <p className="mt-2 text-sm text-neutral-700">{copy.description}</p>
+        <p className="font-semibold text-primary text-xs tracking-[0.18em] uppercase">{copy.eyebrow}</p>
+        <h2 className="font-barlow-condensed font-bold leading-none mt-1.5 text-3xl text-ink uppercase">{copy.title}</h2>
+        <p className="mt-2 text-neutral-700 text-sm">{copy.description}</p>
         <Link
-          className="mt-3 inline-block text-[13px] font-semibold uppercase tracking-[0.04em] text-primary hover:text-primary/80"
+          className={cn("font-semibold inline-block mt-3 text-[13px] text-primary tracking-[0.04em] uppercase", "hover:text-primary/80")}
           href={pathForLocale(safeLocale, "/dashboard/admin/payments")}
         >
           ← {copy.backToPayments}
@@ -74,7 +75,7 @@ export function CommissionPayoutsListClient({ copy, locale }: CommissionPayoutsL
       {!data && !error ? <LoadingSpinner /> : null}
       {error && !data ? (
         <div role="alert">
-          <p className="text-sm text-red-600">{error}</p>
+          <p className="text-red-600 text-sm">{error}</p>
           <Button className="mt-2" onClick={() => setAttempt((n) => n + 1)} size="sm" type="button" variant="secondary">
             {copy.detail.retry}
           </Button>
@@ -84,7 +85,7 @@ export function CommissionPayoutsListClient({ copy, locale }: CommissionPayoutsL
       {data ? (
         <>
           {data.noAccount.count > 0 ? (
-            <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="note">
+            <p className="bg-amber-50 border border-amber-200 p-3 rounded-xl text-amber-900 text-sm" role="note">
               {interpolateTemplate(copy.list.noAccount, {
                 count: String(data.noAccount.count),
                 amount: formatCents(data.noAccount.totalCents, locale),
@@ -92,14 +93,14 @@ export function CommissionPayoutsListClient({ copy, locale }: CommissionPayoutsL
             </p>
           ) : null}
 
-          <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+          <div className="bg-white border border-gray-200 overflow-hidden rounded-xl shadow-sm">
             {data.trippers.length === 0 ? (
-              <p className="py-16 text-center text-sm text-ink">{copy.list.empty}</p>
+              <p className="py-16 text-center text-ink text-sm">{copy.list.empty}</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[640px] text-left">
+                <table className="min-w-[640px] text-left w-full">
                   <thead>
-                    <tr className="border-b border-gray-200 bg-gray-50">
+                    <tr className="bg-gray-50 border-b border-gray-200">
                       <th className={head}>{cols.tripper}</th>
                       <th className={head}>{cols.payable}</th>
                       <th className={head}>{cols.deductions}</th>
@@ -109,15 +110,15 @@ export function CommissionPayoutsListClient({ copy, locale }: CommissionPayoutsL
                       <th className={head}>{cols.actions}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-50">
+                  <tbody className="divide-gray-50 divide-y">
                     {data.trippers.map((t) => (
-                      <tr className="transition-colors hover:bg-gray-50" key={t.tripperId}>
-                        <td className="px-4 py-4 text-sm font-semibold text-ink">{t.name}</td>
-                        <td className="px-4 py-4 text-sm text-ink">{formatCents(t.payableCents, locale)}</td>
-                        <td className="px-4 py-4 text-sm text-ink">{formatCents(t.deductionsCents, locale)}</td>
-                        <td className="px-4 py-4 text-sm font-semibold text-ink">{formatCents(t.balanceCents, locale)}</td>
-                        <td className="px-4 py-4 text-sm text-ink">{formatCents(t.paidCents, locale)}</td>
-                        <td className="px-4 py-4 text-sm text-ink">{dateOf(t.lastPayoutDate, locale)}</td>
+                      <tr className={cn("transition-colors", "hover:bg-gray-50")} key={t.tripperId}>
+                        <td className="font-semibold px-4 py-4 text-ink text-sm">{t.name}</td>
+                        <td className="px-4 py-4 text-ink text-sm">{formatCents(t.payableCents, locale)}</td>
+                        <td className="px-4 py-4 text-ink text-sm">{formatCents(t.deductionsCents, locale)}</td>
+                        <td className="font-semibold px-4 py-4 text-ink text-sm">{formatCents(t.balanceCents, locale)}</td>
+                        <td className="px-4 py-4 text-ink text-sm">{formatCents(t.paidCents, locale)}</td>
+                        <td className="px-4 py-4 text-ink text-sm">{dateOf(t.lastPayoutDate, locale)}</td>
                         <td className="px-4 py-4">
                           <Button asChild size="sm" variant="secondary">
                             <Link
