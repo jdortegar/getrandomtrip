@@ -6847,7 +6847,7 @@
     "reasons": {
       "BUYER": "Your commission is 0 because you bought this trip yourself.",
       "NO_BASE": "Your commission is 0 because there was no margin or net sales to calculate it on.",
-      "ALSO_LINKED": "This traveler is also linked to you. Your landing already earned the 15%, so the 2% is not added."
+      "ALSO_LINKED": "This traveler is also linked to you. You already earn your landing commission, so the linked traveler commission is not added."
     },
     "emptyState": {
       "title": "No commissions yet",

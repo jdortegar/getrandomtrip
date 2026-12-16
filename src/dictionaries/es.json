@@ -6847,7 +6847,7 @@
     "reasons": {
       "BUYER": "Tu comisión es 0 porque fuiste quien compró este viaje.",
       "NO_BASE": "Tu comisión es 0 porque no quedó margen o ventas netas sobre las cuales calcularla.",
-      "ALSO_LINKED": "Este viajero también está vinculado a ti. Tu landing ya cobró el 15 %, así que no se suma el 2 %."
+      "ALSO_LINKED": "Este viajero también está vinculado a ti. Ya ganas la comisión de tu landing, así que no se suma la de viajero vinculado."
     },
     "emptyState": {
       "title": "Aún no hay comisiones",
