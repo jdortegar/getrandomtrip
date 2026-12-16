@@ -1,4 +1,5 @@
 import { act } from "react";
+import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NavMobileDrawer } from "../NavMobileDrawer";
@@ -111,6 +112,46 @@ describe("NavMobileDrawer", () => {
     });
 
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens and stays open after sitting closed past the exit animation", () => {
+    // A tap renders synchronously, ahead of the exit timer's lower-priority
+    // update; flushSync reproduces that ordering.
+    vi.useFakeTimers();
+    try {
+      const ui = (isOpen: boolean) => (
+        <NavMobileDrawer
+          currentLocale="es"
+          isActive={() => false}
+          isAuthed={false}
+          isOpen={isOpen}
+          links={LINKS}
+          nav={NAV_FIXTURE}
+          onClose={vi.fn()}
+          onLocaleChange={vi.fn()}
+          onSignIn={vi.fn()}
+          whatsappHref="https://wa.me/1"
+        />
+      );
+      const dialog = () => container.querySelector('[role="dialog"]');
+      render(ui(false));
+      act(() => vi.advanceTimersByTime(1000));
+      act(() => flushSync(() => root.render(ui(true))));
+      act(() => vi.advanceTimersByTime(1000));
+      expect(dialog()).not.toBeNull();
+
+      // Closing keeps the panel mounted for the exit animation, then removes it.
+      act(() => root.render(ui(false)));
+      expect(dialog()).not.toBeNull();
+      act(() => vi.advanceTimersByTime(1000));
+      expect(dialog()).toBeNull();
+
+      act(() => flushSync(() => root.render(ui(true))));
+      act(() => vi.advanceTimersByTime(1000));
+      expect(dialog()).not.toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("fires onClose when a link is clicked", () => {

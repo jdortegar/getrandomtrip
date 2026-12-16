@@ -9,11 +9,9 @@ import { NavbarChromeContext } from "@/context/NavbarChromeContext";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 
-/** Auth utility pages render on their own, without the site navbar/footer. */
+/** Standalone utility pages render on their own, without the site navbar/footer. */
 const BARE_ROUTES = [
   "/login",
-  "/verify-email",
-  "/reset-password",
   "/tripper-invite",
   "/invite",
   "/unsubscribe",
@@ -74,7 +72,7 @@ export function SiteChrome({
           locale={locale}
         />
         <NavbarChromeContext.Provider value={{ setNavbarBackgroundPrimary, setNavbarOverlay }}>
-          <main className="min-h-screen">{children}</main>
+          <main className="min-h-screen has-[[data-fit-viewport]]:min-h-0">{children}</main>
         </NavbarChromeContext.Provider>
         <Footer dict={dict} locale={locale} />
       </div>

@@ -192,3 +192,18 @@ it.each([
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
   },
 );
+
+it("keeps the query string when switching language", () => {
+  window.history.replaceState(null, "", "/reset-password?token=abc");
+  try {
+    navigation.path = "/reset-password";
+    render("es");
+    harness.click(languageTrigger());
+    harness.click(localeOption("English"));
+    expect(navigation.push).toHaveBeenCalledExactlyOnceWith(
+      "/en/reset-password?token=abc",
+    );
+  } finally {
+    window.history.replaceState(null, "", "/");
+  }
+});

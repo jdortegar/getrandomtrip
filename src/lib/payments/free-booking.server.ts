@@ -90,7 +90,7 @@ export async function confirmFreeBooking(params: {
   // a transaction (and a pooled connection) open. Rules and total are still
   // re-validated against the database inside the lock.
   const loaded = await loadPromo(stripe, code);
-  if (!loaded.ok) return reject(400, loaded.error, undefined, code);
+  if (!loaded.ok) return reject(400, loaded.error, loaded.errorCode, code);
   if (loaded.promotion.id !== promotionCodeId) return notZero();
 
   let outcome: FreeBookingResult & { winner?: boolean };

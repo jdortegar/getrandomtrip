@@ -18,6 +18,8 @@ export function useCheckoutQuote(tripId?: string) {
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [promoCode, setPromoCode] = useState<string | null>(null);
+  /** Last code the server accepted; a rejected code never replaces it. */
+  const appliedPromo = useRef<string | null>(null);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const currentTrip = useRef(tripId);
   const revision = useRef(0);
@@ -59,7 +61,16 @@ export function useCheckoutQuote(tripId?: string) {
               body: JSON.stringify(body),
             });
             const data = await response.json();
-            if (isCurrent() && "code" in data) setPromoCode(data.code);
+            if (isCurrent() && "code" in data) {
+              if (response.ok) {
+                appliedPromo.current = data.code ?? null;
+                setPromoCode(appliedPromo.current);
+              } else {
+                // The server rejected this code: keep the previously applied
+                // one, and retry with it instead of the rejected code.
+                lastOptions.current = { ...options, promoCode: appliedPromo.current };
+              }
+            }
             if (!response.ok)
               throw Object.assign(new Error(data.error ?? "Could not refresh checkout"), { code: data.errorCode });
             // A USD 0 quote legitimately has no client secret: it is confirmed

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, XCircle } from "lucide-react";
+import { AuthPageShell } from "@/components/auth/AuthPageShell";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { pathForLocale } from "@/lib/i18n/pathForLocale";
@@ -76,8 +77,8 @@ export default function ResetPasswordClient({
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4" data-component="ResetPasswordClient">
-      <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-10 shadow-sm">
+    <AuthPageShell>
+      <div data-component="ResetPasswordClient" className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-10 shadow-sm">
         {(state === "form" || state === "submitting") && (
           <>
             <h1 className="font-barlow-condensed text-2xl font-bold uppercase text-ink">
@@ -167,6 +168,6 @@ export default function ResetPasswordClient({
           </div>
         )}
       </div>
-    </div>
+    </AuthPageShell>
   );
 }

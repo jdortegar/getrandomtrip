@@ -5169,6 +5169,13 @@ export interface MarketingDictionary {
       summaryHeroPriceCaption: string;
       subtotalLabel: string;
       subtotalPerPersonLabel: string;
+      promoTriggerTitle: string;
+      promoTriggerHint: string;
+      promoTitle: string;
+      promoPlaceholder: string;
+      promoApply: string;
+      promoClose: string;
+      promoRemove: string;
       totalLabel: string;
       travelDetailsTitle: string;
       travelersAdultsMany: string;

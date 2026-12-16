@@ -47,17 +47,15 @@ export function NavMobileDrawer({
   const onCloseRef = useRef(onClose);
   useEffect(() => { onCloseRef.current = onClose; }, [onClose]);
 
-  const [shouldRender, setShouldRender] = useState(isOpen);
-
-  const [previousOpen, setPreviousOpen] = useState(isOpen);
-  if (previousOpen !== isOpen) {
-    setPreviousOpen(isOpen);
-    if (isOpen) setShouldRender(true);
-  }
+  // Keeps the panel mounted through the exit animation. Visibility also reads
+  // `isOpen` directly: a pending exit update must never hide an open drawer.
+  const [isMounted, setIsMounted] = useState(isOpen);
 
   useEffect(() => {
-    if (isOpen) return;
-    const timeout = setTimeout(() => setShouldRender(false), EXIT_ANIMATION_MS);
+    const timeout = setTimeout(
+      () => setIsMounted(isOpen),
+      isOpen ? 0 : EXIT_ANIMATION_MS,
+    );
     return () => clearTimeout(timeout);
   }, [isOpen]);
 
@@ -105,7 +103,7 @@ export function NavMobileDrawer({
 
   }, [isOpen]);
 
-  if (!shouldRender) return null;
+  if (!isOpen && !isMounted) return null;
 
   return (
     <div

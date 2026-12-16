@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
+import { AuthPageShell } from "@/components/auth/AuthPageShell";
 import { Button } from "@/components/ui/Button";
 import { pathForLocale } from "@/lib/i18n/pathForLocale";
 import type { Locale } from "@/lib/i18n/config";
@@ -82,8 +83,8 @@ export default function VerifyEmailClient({
   const loginHref = pathForLocale(locale, "/login");
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4" data-component="VerifyEmailClient">
-      <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-sm">
+    <AuthPageShell>
+      <div data-component="VerifyEmailClient" className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-sm">
         {state === "verifying" && (
           <>
             <Loader2
@@ -137,6 +138,6 @@ export default function VerifyEmailClient({
           </>
         )}
       </div>
-    </div>
+    </AuthPageShell>
   );
 }

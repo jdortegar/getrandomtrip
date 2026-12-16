@@ -19,6 +19,7 @@ const PROMO_RULE_MESSAGES: Record<PromoRejectionReason, string> = {
   first_time_only: "This promo code is only valid on your first purchase",
   max_redemptions_reached: "This promo code has reached its usage limit",
   minimum_amount: "Your trip does not reach this promo code's minimum amount",
+  not_found: "Invalid or expired promo code",
 };
 
 /** Enforces the promotion code rules Stripe would apply on redemption. Counts
@@ -92,7 +93,7 @@ export type TripPromoPricing =
 
 export type LoadedPromo =
   | { ok: true; promotion: Stripe.PromotionCode; coupon: Stripe.Coupon }
-  | { ok: false; error: string };
+  | { ok: false; error: string; errorCode?: PromoErrorCode };
 
 /** The Stripe half of promo validation (network only, no database). Callers
  * holding a database lock run it before taking the lock. */
@@ -100,7 +101,12 @@ export async function loadPromo(stripe: Stripe, code: string): Promise<LoadedPro
   const promotion = (
     await stripe.promotionCodes.list({ code, active: true, limit: 1 })
   ).data[0];
-  if (!promotion) return { ok: false, error: "Invalid or expired promo code" };
+  if (!promotion)
+    return {
+      ok: false,
+      error: PROMO_RULE_MESSAGES.not_found,
+      errorCode: promoErrorCode("not_found"),
+    };
   const ref = promotion.promotion.coupon;
   if (!ref) return { ok: false, error: "Unsupported promo code" };
   const coupon =

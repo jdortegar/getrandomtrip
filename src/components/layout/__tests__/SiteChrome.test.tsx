@@ -64,8 +64,6 @@ it("wraps public pages in navbar, main and footer", () => {
 it.each([
   "/en/login",
   "/login",
-  "/en/verify-email/token",
-  "/reset-password",
   "/en/tripper-invite/t",
   "/invite/t",
   "/en/unsubscribe",
@@ -75,6 +73,18 @@ it.each([
   render();
   expect(hasChrome()).toBe(false);
   expect(container.textContent).toBe("children");
+});
+
+it.each([
+  "/reset-password",
+  "/en/reset-password",
+  "/verify-email",
+  "/en/verify-email",
+])("wraps %s in the site navbar and footer", (path) => {
+  mockPathname = path;
+  render();
+  expect(hasChrome()).toBe(true);
+  expect(container.querySelector('[data-testid="footer"]')).not.toBeNull();
 });
 
 it.each([

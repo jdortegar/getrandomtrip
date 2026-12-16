@@ -194,6 +194,7 @@ describe("promo error codes", () => {
       "already_used",
       "first_time_only",
       "minimum_amount",
+      "not_found",
     ] as const) {
       expect(promoReasonFromErrorCode(promoErrorCode(reason))).toBe(reason);
     }

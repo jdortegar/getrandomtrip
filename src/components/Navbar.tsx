@@ -119,7 +119,10 @@ export default function Navbar({
   const switchLocale = (loc: Locale) => {
     writeLocaleCookie(loc);
     const pathWithout = pathWithoutLocale(pathname);
-    router.push(pathForLocale(loc, pathWithout || "/"));
+    // Keep the query: links such as /reset-password?token=… depend on it.
+    router.push(
+      `${pathForLocale(loc, pathWithout || "/")}${window.location.search}`,
+    );
   };
 
   const headerClass = cn(

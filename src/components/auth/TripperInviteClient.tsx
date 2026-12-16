@@ -5,6 +5,7 @@ import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { trackCustomEvent } from "@/lib/helpers/tracking/gtm";
 import { CheckCircle2, Loader2, MailCheck, XCircle } from "lucide-react";
+import { AuthPageShell } from "@/components/auth/AuthPageShell";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { pathForLocale } from "@/lib/i18n/pathForLocale";
@@ -75,11 +76,11 @@ export default function TripperInviteClient({
 
 function CardShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
+    <AuthPageShell>
       <div className="w-full max-w-lg rounded-2xl border border-gray-200 bg-white px-8 py-14 text-center shadow-sm sm:px-12">
         {children}
       </div>
-    </div>
+    </AuthPageShell>
   );
 }
 
