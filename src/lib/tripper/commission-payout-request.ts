@@ -1,9 +1,10 @@
 import type { CommissionPayoutMethod, CommissionPayoutRole } from "@prisma/client";
+import { COMMISSION_ROLE } from "@/lib/constants/COMMISSION_ROLES";
 
 /** What an admin sends to record a payout. Pure: no database, the clock is passed in. */
 
 export const PAYOUT_METHODS: readonly CommissionPayoutMethod[] = ["STRIPE", "MERCURY"];
-export const PAYOUT_ROLES: readonly CommissionPayoutRole[] = ["LANDING", "LINKED", "REFERRER"];
+export const PAYOUT_ROLES: readonly CommissionPayoutRole[] = Object.values(COMMISSION_ROLE);
 export const MAX_REFERENCE_LENGTH = 200;
 
 export interface PayoutSelection {

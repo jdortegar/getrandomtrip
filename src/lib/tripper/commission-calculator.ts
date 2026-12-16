@@ -9,7 +9,9 @@
  * {@link CommissionState} and derive it in `stateFor()`.
  */
 
-export type CommissionRole = "LANDING" | "LINKED" | "REFERRER";
+import type { CommissionRole } from "@/lib/constants/COMMISSION_ROLES";
+
+export type { CommissionRole };
 export type CommissionState = "PENDING_CALCULATION" | "CALCULATED" | "PAYABLE";
 export type CommissionBaseKind = "MARGIN" | "NET_SALES";
 /** Why a beneficiary earns nothing, when they listed one. */

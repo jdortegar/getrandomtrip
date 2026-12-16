@@ -1,3 +1,5 @@
+import type { CommissionRole } from "@/lib/constants/COMMISSION_ROLES";
+import type { PayoutLineKind } from "@/lib/constants/PAYOUT_LINE_KINDS";
 import type { TripRequestStatus } from "./trip-status";
 
 export type { TripRequestStatus };
@@ -283,7 +285,7 @@ export interface AdminBookingCosts {
 }
 
 export interface AdminCommissionBeneficiary {
-  role: "LANDING" | "LINKED" | "REFERRER";
+  role: CommissionRole;
   tripperName: string | null;
   /** Fraction (0.15 = 15%). */
   rate: number;
@@ -321,10 +323,9 @@ export interface AdminBookingCommission {
 
 // Commission payouts (admin only). Money is whole USD cents; a payout only records a transfer made outside the app.
 
-export type AdminPayoutRole = "LANDING" | "LINKED" | "REFERRER";
+export type AdminPayoutRole = CommissionRole;
 export type AdminPayoutMethod = "STRIPE" | "MERCURY";
-/** FIRST: never paid, payable now. ADJUSTMENT: paid before and now worth more. DEDUCTION: paid before and now worth less. */
-export type AdminPayoutLineKind = "FIRST" | "ADJUSTMENT" | "DEDUCTION";
+export type AdminPayoutLineKind = PayoutLineKind;
 
 export interface AdminPayoutTripperRow {
   tripperId: string;

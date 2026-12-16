@@ -1,3 +1,4 @@
+import type { PayoutLineKind } from "@/lib/constants/PAYOUT_LINE_KINDS";
 import type { CommissionState } from "./commission-calculator";
 
 /**
@@ -16,7 +17,7 @@ import type { CommissionState } from "./commission-calculator";
  * - SETTLED: paid before, nothing left either way.
  * - NOT_PAYABLE: never paid and not payable (yet, or ever).
  */
-export type CommissionSettlementKind = "FIRST" | "ADJUSTMENT" | "DEDUCTION" | "SETTLED" | "NOT_PAYABLE";
+export type CommissionSettlementKind = PayoutLineKind | "SETTLED" | "NOT_PAYABLE";
 
 export interface CommissionSettlement {
   kind: CommissionSettlementKind;
