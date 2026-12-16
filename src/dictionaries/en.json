@@ -1,5 +1,17 @@
 {
   "socialImport": {
+    "slackRecovery": {
+      "title": "Resume Slack delivery",
+      "description": "Send an existing English draft for review. This won’t run AI or publish to Instagram.",
+      "jobs": "Open the job list",
+      "jobId": "Translation job ID",
+      "confirm": "I checked #social-media-translations and the draft isn’t there.",
+      "pending": "Sending the saved draft…",
+      "delivered": "Draft sent to #social-media-translations for review.",
+      "unconfirmed": "Delivery couldn’t be confirmed. Check the Slack channel before taking further action.",
+      "conflict": "This job can’t be resumed. It may already have a review or a previous delivery attempt.",
+      "disabled": "Slack review delivery is unavailable on this deployment."
+    },
     "check": "Check for posts",
     "checking": "Checking Spanish posts…",
     "checked": "Check complete. Open Slack to review the queue. Nothing was translated or published.",

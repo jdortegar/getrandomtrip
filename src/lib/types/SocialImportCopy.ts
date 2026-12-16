@@ -1,4 +1,5 @@
 export interface SocialImportCopy {
+  slackRecovery: SlackRecoveryCopy;
   check: string;
   checking: string;
   checked: string;
@@ -18,4 +19,17 @@ export interface SocialImportCopy {
   queued: string;
   error: string;
   errors: Record<string, string>;
+}
+
+export interface SlackRecoveryCopy {
+  title: string;
+  description: string;
+  jobs: string;
+  jobId: string;
+  confirm: string;
+  pending: string;
+  delivered: string;
+  unconfirmed: string;
+  conflict: string;
+  disabled: string;
 }

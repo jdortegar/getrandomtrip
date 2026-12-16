@@ -99,9 +99,13 @@ export async function decideSocialApproval(action: ApprovalAction) {
   );
 }
 
-export async function recordSocialMessage(id: string, messageTs: string) {
+export async function recordSocialMessage(
+  id: string,
+  messageTs: string,
+  db: Pick<Prisma.TransactionClient, "socialApproval"> = prisma,
+) {
   // A newer revision may have superseded this review while Slack was posting.
-  await prisma.socialApproval.updateMany({
+  return db.socialApproval.updateMany({
     where: { id, status: "POSTING" },
     data: { messageTs, status: "PENDING" },
   });

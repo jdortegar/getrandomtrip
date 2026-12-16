@@ -18,6 +18,7 @@ export async function postSocialReview(
   config: NonNullable<ReturnType<typeof approvalConfig>>,
   row: ApprovalContent,
   jobId?: string,
+  record: (id: string, ts: string) => Promise<unknown> = recordSocialMessage,
 ) {
   let stage: SocialDiagnosticStage = "slack.post";
   let httpStatus: number | undefined;
@@ -49,7 +50,7 @@ export async function postSocialReview(
     if (!response.ok || !result.ok || !result.ts)
       throw new Error("SLACK_DELIVERY_UNCONFIRMED");
     stage = "slack.record";
-    await recordSocialMessage(row.id, result.ts);
+    await record(row.id, result.ts);
     return result.ts;
   } catch (error) {
     logSocialFailure(stage, error, {

@@ -1,5 +1,17 @@
 {
   "socialImport": {
+    "slackRecovery": {
+      "title": "Reanudar el envío a Slack",
+      "description": "Envía un borrador en inglés para revisión. No ejecuta IA ni publica en Instagram.",
+      "jobs": "Abrir la lista de tareas",
+      "jobId": "ID de la tarea de traducción",
+      "confirm": "He comprobado que el borrador no está en #social-media-translations.",
+      "pending": "Enviando el borrador guardado…",
+      "delivered": "Se envió el borrador a #social-media-translations para revisión.",
+      "unconfirmed": "No se pudo confirmar el envío. Revisa el canal de Slack antes de volver a actuar.",
+      "conflict": "No se puede reanudar esta tarea. Es posible que ya tenga una revisión o un intento de envío.",
+      "disabled": "El envío de revisiones a Slack no está disponible en este entorno."
+    },
     "check": "Revisar publicaciones",
     "checking": "Revisando publicaciones en español…",
     "checked": "Revisión completa. Abre Slack para ver la cola. No se tradujo ni publicó nada.",

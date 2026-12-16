@@ -5,6 +5,7 @@ const m = vi.hoisted(() => ({
   findJob: vi.fn(),
   approvalUpdateMany: vi.fn(),
   sourceUpdateMany: vi.fn(),
+  resumeSlack: vi.fn(),
 }));
 vi.mock("next-auth", () => ({
   getServerSession: async () => ({ user: { id: "admin" } }),
@@ -13,6 +14,9 @@ vi.mock("@/lib/auth", () => ({ authOptions: {} }));
 vi.mock("@/lib/auth/roleAccess", () => ({ hasRoleAccess: () => true }));
 vi.mock("@/lib/social-approvals/dispatchSocialWorker", () => ({
   dispatchSocialWorker: vi.fn(),
+}));
+vi.mock("@/lib/social-approvals/resumeSlackDelivery", () => ({
+  resumeTranslationSlackDelivery: m.resumeSlack,
 }));
 vi.mock("next/server", async (original) => ({
   ...(await original<typeof import("next/server")>()),
@@ -28,6 +32,8 @@ vi.mock("@/lib/prisma", () => ({
 }));
 import { NextRequest } from "next/server";
 import { POST } from "@/app/api/admin/social-approvals/jobs/route";
+import { dispatchSocialWorker } from "@/lib/social-approvals/dispatchSocialWorker";
+import { after } from "next/server";
 
 const retry = () =>
   new NextRequest("https://app.test/api/admin/social-approvals/jobs", {
@@ -83,4 +89,56 @@ it("a retried translation puts its Spanish post back in the queue", async () => 
     where: { id: "src", status: "TRANSLATION_FAILED" },
     data: { status: "TRANSLATION_QUEUED" },
   });
+});
+
+const develop = "https://develop--getrandomtrip-1.netlify.app";
+function resumeRequest(origin = develop, confirmed = true) {
+  return new NextRequest(`${develop}/api/admin/social-approvals/jobs`, {
+    method: "POST",
+    headers: { origin },
+    body: JSON.stringify({
+      action: "resume_slack_delivery",
+      jobId: "job",
+      confirmNoExistingSlackReview: confirmed,
+    }),
+  });
+}
+
+function enableDevelop() {
+  vi.stubEnv("RT_DEPLOY_ENV", "nonproduction");
+  vi.stubEnv("NEXT_PUBLIC_RT_PUBLIC_ORIGIN", develop);
+  vi.stubEnv("NEXT_PUBLIC_RT_SITE_NAME", "getrandomtrip-1");
+}
+
+it("resumes only the saved draft, even with the AI and publication workers off", async () => {
+  enableDevelop();
+  vi.stubEnv("SLACK_SOCIAL_AI_ENABLED", "false");
+  vi.stubEnv("SLACK_SOCIAL_PUBLISH_ENABLED", "false");
+  m.resumeSlack.mockResolvedValue("delivered");
+  const result = await POST(resumeRequest());
+  expect(result.status).toBe(200);
+  expect(await result.json()).toEqual({ delivered: true });
+  expect(m.resumeSlack).toHaveBeenCalledWith("job");
+  expect(m.updateMany).not.toHaveBeenCalled();
+  expect(after).not.toHaveBeenCalled();
+  expect(dispatchSocialWorker).not.toHaveBeenCalled();
+});
+
+it("refuses a Slack resume without the develop deployment and same-origin confirmation", async () => {
+  vi.stubEnv("RT_DEPLOY_ENV", "production");
+  expect((await POST(resumeRequest())).status).toBe(404);
+  enableDevelop();
+  expect((await POST(resumeRequest("https://example.org"))).status).toBe(403);
+  expect((await POST(resumeRequest(develop, false))).status).toBe(400);
+  expect(m.resumeSlack).not.toHaveBeenCalled();
+});
+
+it("never enables Slack resume on a deploy preview sharing the develop database", async () => {
+  enableDevelop();
+  vi.stubEnv(
+    "NEXT_PUBLIC_RT_PUBLIC_ORIGIN",
+    "https://deploy-preview-42--getrandomtrip-1.netlify.app",
+  );
+  expect((await POST(resumeRequest())).status).toBe(404);
+  expect(m.resumeSlack).not.toHaveBeenCalled();
 });
