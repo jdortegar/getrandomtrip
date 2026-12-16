@@ -629,50 +629,19 @@ it("does not call an OAuth button click a successful authentication", async () =
   expect(trackCustomEvent).not.toHaveBeenCalled();
 });
 
-describe("AuthModal in production — tripper referrer picker is hidden", () => {
-  beforeEach(() => {
-    vi.stubEnv("NEXT_PUBLIC_RT_DEPLOY_ENV", "production");
+it("shows the referrer picker in production too", async () => {
+  vi.stubEnv("NEXT_PUBLIC_RT_DEPLOY_ENV", "production");
+  const fetchMock = mockFetchSequence(null);
+
+  render(<AuthModal defaultMode="register" isOpen onClose={() => {}} />);
+  await act(async () => {
+    await Promise.resolve();
   });
 
-  it("renders no picker and never fetches the active trippers", async () => {
-    const fetchMock = mockFetchSequence(null);
-
-    render(<AuthModal defaultMode="register" isOpen onClose={() => {}} />);
-    await act(async () => {
-      await Promise.resolve();
-    });
-
-    expect(container.querySelector("#auth-referred-by-tripper")).toBeNull();
-    expect(
-      fetchMock.mock.calls.some((args) => args[0] === "/api/trippers/active"),
-    ).toBe(false);
-  });
-
-  it("registers without a referrer and omits the key so the server uses the cookie", async () => {
-    const fetchMock = mockFetchSequence(null);
-
-    render(<AuthModal defaultMode="register" isOpen onClose={() => {}} />);
-    fillRequiredFields();
-    await submitForm();
-
-    const body = getRegisterRequestBody(fetchMock);
-    expect(body).not.toBeNull();
-    expect(body).not.toHaveProperty("referredByTripperSlug");
-  });
-
-  it("starts Google register without the referral gate or any choice call (the first-Tripper cookie applies)", async () => {
-    const fetchMock = mockFetchSequence(null);
-
-    render(<AuthModal defaultMode="register" isOpen onClose={() => {}} />);
-    await clickGoogleButton();
-
-    expect(
-      fetchMock.mock.calls.some((args) =>
-        String(args[0]).startsWith("/api/attribution/"),
-      ),
-    ).toBe(false);
-    expect(signInMock).toHaveBeenCalledWith("google", expect.anything());
-  });
+  expect(container.querySelector("#auth-referred-by-tripper")).not.toBeNull();
+  expect(
+    fetchMock.mock.calls.some((args) => args[0] === "/api/trippers/active"),
+  ).toBe(true);
 });
 
 describe("AuthModal lockEmail", () => {

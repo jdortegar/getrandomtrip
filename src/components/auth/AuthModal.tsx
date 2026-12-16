@@ -10,7 +10,6 @@ import { FormField, FormSelectField } from "@/components/ui/FormField";
 import { Loader2, X } from "lucide-react";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { isValidPassword } from "@/lib/validation/password";
-import { showTripperDiscovery } from "@/lib/deployment";
 import { isValidEmail } from "@/lib/validation/email";
 import { registerErrorMessage } from "@/lib/auth/registerErrorMessages";
 import { useGoogleProvider } from "@/lib/hooks/useGoogleProvider";
@@ -91,19 +90,14 @@ export default function AuthModal({
   // `null`, silently and permanently losing a real first-Tripper referral
   // (write-once field) if the user submitted before it resolved.
   //
-  // In production the picker is hidden (tripper discovery is off): the value
-  // stays NOT_DECIDED_VALUE, nothing is fetched or required, and the
-  // first-Tripper fallback above still applies on the server.
+  // Shown in every environment, unlike the rest of tripper discovery: it is
+  // the only way to record an in-person referral.
   const NOT_DECIDED_VALUE = "";
   const NONE_OPTION_VALUE = "none";
-  const showReferrerPicker = showTripperDiscovery();
   const [referredByTripperSlug, setReferredByTripperSlug] =
     useState(NOT_DECIDED_VALUE);
-  // Only a visible picker can be left unanswered; hidden, the cookie decides.
   const referralChoiceMissing =
-    showReferrerPicker &&
-    mode === "register" &&
-    referredByTripperSlug === NOT_DECIDED_VALUE;
+    mode === "register" && referredByTripperSlug === NOT_DECIDED_VALUE;
   const showGoogleSignIn = hasGoogleProvider && errorKind !== "notVerified";
   const googleWarning =
     showGoogleSignIn && errorAnchor === "google" ? error : "";
@@ -179,7 +173,6 @@ export default function AuthModal({
   // value (spec "Pre-filled from anonymous cookie"). Best-effort: a fetch
   // failure just leaves the picker on its "None" default.
   useEffect(() => {
-    if (!showReferrerPicker) return;
     if (mode !== "register" || hasFetchedActiveTrippers) return;
 
     fetch("/api/trippers/active")
@@ -205,7 +198,7 @@ export default function AuthModal({
         // No-op — register still works with the "not yet decided" default,
         // which falls back to the first Tripper server-side on submit.
       });
-  }, [mode, hasFetchedActiveTrippers, showReferrerPicker]);
+  }, [mode, hasFetchedActiveTrippers]);
 
   const validateForm = () => {
     setErrorAnchor("form");
@@ -396,7 +389,7 @@ export default function AuthModal({
     setIsLoading(true);
     setError("");
     try {
-      if (showReferrerPicker && mode === "register") {
+      if (mode === "register") {
         const syncResponse = await fetch("/api/attribution/signup-choice", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -410,7 +403,7 @@ export default function AuthModal({
         if (!syncResponse.ok) {
           throw new Error("Referral initialization failed");
         }
-      } else if (showReferrerPicker) {
+      } else {
         // Signing in (not registering): drop any choice left behind by an
         // abandoned register attempt so it can't leak into this sign-in.
         // Best-effort; the cookie also expires on its own.
@@ -437,7 +430,6 @@ export default function AuthModal({
     mode,
     referredByTripperSlug,
     referralChoiceMissing,
-    showReferrerPicker,
     googleReferralRequired,
     googleLoginFailed,
   ]);
@@ -666,7 +658,7 @@ export default function AuthModal({
                   />
                 </div>
 
-                {showReferrerPicker && mode === "register" && (
+                {mode === "register" && (
                   <div>
                     <FormSelectField
                       id="auth-referred-by-tripper"
