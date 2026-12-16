@@ -77,7 +77,7 @@ export async function loadTripperCommissions(
   dated.sort((a, b) => b.paidAt.getTime() - a.paidAt.getTime());
   const entries = dated.map((d) => d.entry);
 
-  const cents = { calculated: 0, payable: 0 };
+  const cents = { calculated: 0, payable: 0, paid: 0, deduction: 0 };
   const counts = { pendingCalculation: 0, priorSystem: 0 };
   for (const entry of entries) {
     if (entry.state === "PENDING_CALCULATION") counts.pendingCalculation += 1;
@@ -86,6 +86,13 @@ export async function loadTripperCommissions(
     const amount = Math.round(entry.commissionUsd * 100);
     if (entry.state === "PAYABLE") cents.payable += amount;
     else if (entry.state === "CALCULATED") cents.calculated += amount;
+    else if (entry.state === "PAID") {
+      cents.paid += Math.round((entry.paidUsd ?? 0) * 100);
+      // What is still to settle after a payout: more owed to the Tripper is payable, less is a deduction.
+      const adjustment = Math.round((entry.adjustmentUsd ?? 0) * 100);
+      if (adjustment > 0) cents.payable += adjustment;
+      else cents.deduction -= adjustment;
+    }
   }
   return {
     entries,
@@ -93,6 +100,8 @@ export async function loadTripperCommissions(
     totals: {
       calculatedUsd: cents.calculated / 100,
       payableUsd: cents.payable / 100,
+      paidUsd: cents.paid / 100,
+      outstandingDeductionUsd: cents.deduction / 100,
     },
   };
 }

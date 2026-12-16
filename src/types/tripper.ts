@@ -95,7 +95,16 @@ export interface Earning {
 // Tripper commissions (new rules: Landing, Linked and the Landing Tripper's referrer)
 
 /** `PRIOR_SYSTEM`: paid before commissions were frozen; listed with no amount. */
-export type TripperCommissionState = "PENDING_CALCULATION" | "CALCULATED" | "PAYABLE" | "PRIOR_SYSTEM";
+export type TripperCommissionState = "PENDING_CALCULATION" | "CALCULATED" | "PAYABLE" | "PAID" | "PRIOR_SYSTEM";
+
+/** The payout that paid a commission for the first time. Only the Tripper it was paid to ever receives it. */
+export interface TripperPayoutInfo {
+  /** ISO date the admin paid the Tripper. */
+  date: string;
+  method: "STRIPE" | "MERCURY";
+  /** The Stripe or Mercury reference of the transfer. */
+  reference: string;
+}
 
 /** Why a known commission is 0. `SAME_AS_LANDING` is folded into `alsoLinked` and never sent. */
 export type TripperCommissionReason = "BUYER" | "NO_BASE";
@@ -110,6 +119,15 @@ interface TripperCommissionEntryBase {
 interface RoleEntryBase extends TripperCommissionEntryBase {
   /** The trip was cancelled: a calculated commission will never become payable. */
   tripCancelled: boolean;
+  /** Null until the commission is paid (state PAID). */
+  payout: TripperPayoutInfo | null;
+  /** Net USD paid out so far for this commission, deductions included. Null until it is paid. */
+  paidUsd: number | null;
+  /**
+   * Signed USD still to settle after a payout, because the commission changed since (e.g. a refund).
+   * Negative is a deduction from the next payout. Null when nothing is outstanding.
+   */
+  adjustmentUsd: number | null;
 }
 
 /** What the Landing Tripper sees. Every amount is null while the state is PENDING_CALCULATION. */
@@ -172,11 +190,16 @@ export type TripperCommissionEntry =
   | ReferrerCommissionEntry
   | PriorSystemEntry;
 
-/** Sum of known commissions per state, USD. Add a `PAID` key here when payouts exist. */
+/** Sum of known commissions per state, USD. Paid is its own figure and is never added to payable. */
 export interface TripperCommissionTotals {
   /** Calculated, but the trip is not completed yet: not payable. */
   calculatedUsd: number;
+  /** Still to be paid: payable commissions plus adjustments in the Tripper's favor. */
   payableUsd: number;
+  /** Net USD already paid out, deductions included. */
+  paidUsd: number;
+  /** USD that will be deducted from the next payout (a refund after payout), as a positive number. */
+  outstandingDeductionUsd: number;
 }
 
 export interface TripperCommissions {

@@ -98,6 +98,9 @@ describe("toTripperCommissionEntries", () => {
       stripeFeeUsd: 30,
       marginUsd: 700,
       commissionUsd: 105,
+      payout: null,
+      paidUsd: null,
+      adjustmentUsd: null,
     });
     expect(Object.keys(result as object).sort()).toEqual(
       [
@@ -109,6 +112,9 @@ describe("toTripperCommissionEntries", () => {
         "marginUsd",
         "paidAt",
         "passedOnTaxesUsd",
+        "paidUsd",
+        "payout",
+        "adjustmentUsd",
         "rate",
         "reason",
         "refundsUsd",
@@ -133,6 +139,9 @@ describe("toTripperCommissionEntries", () => {
       reason: null,
       netSalesUsd: 1300,
       commissionUsd: 26,
+      payout: null,
+      paidUsd: null,
+      adjustmentUsd: null,
     });
   });
 
@@ -189,6 +198,9 @@ describe("toTripperCommissionEntries", () => {
       stripeFeeUsd: null,
       marginUsd: null,
       commissionUsd: null,
+      payout: null,
+      paidUsd: null,
+      adjustmentUsd: null,
     });
     expect(entry("linked", pending)).toMatchObject({
       view: "LINKED",
@@ -250,9 +262,12 @@ describe("toTripperCommissionEntries", () => {
         reason: null,
         marginUsd: 700,
         commissionUsd: 35,
+        payout: null,
+        paidUsd: null,
+        adjustmentUsd: null,
       });
       expect(Object.keys(result as object).sort()).toEqual(
-        ["bookingId", "commissionUsd", "marginUsd", "paidAt", "rate", "reason", "state", "tripCancelled", "view"],
+        ["adjustmentUsd", "bookingId", "commissionUsd", "marginUsd", "paidAt", "paidUsd", "payout", "rate", "reason", "state", "tripCancelled", "view"],
       );
     });
 
@@ -296,6 +311,9 @@ describe("toTripperCommissionEntries", () => {
         reason: null,
         marginUsd: null,
         commissionUsd: null,
+        payout: null,
+        paidUsd: null,
+        adjustmentUsd: null,
       });
     });
 
@@ -331,5 +349,86 @@ describe("toTripperCommissionEntries", () => {
       expect(entry(id, cancelled)).toMatchObject({ state: "CALCULATED", tripCancelled: true });
       expect(entry(id, trip())).toMatchObject({ tripCancelled: false });
     }
+  });
+
+  describe("payouts", () => {
+    const item = (over: Record<string, unknown> = {}) => ({
+      role: "LANDING",
+      amountCents: 10500,
+      isInitial: true,
+      payout: {
+        tripperId: "landing",
+        payoutDate: new Date("2026-12-15T00:00:00.000Z"),
+        reference: "po_777",
+        method: "STRIPE",
+      },
+      ...over,
+    });
+    const paid = (items: unknown[], status = "COMPLETED") =>
+      trip({ status, snapshot: { payoutItems: items } as never });
+
+    it("shows PAID with the payout date and the reference to the Tripper it belongs to", () => {
+      expect(entry("landing", paid([item()]))).toMatchObject({
+        view: "LANDING",
+        state: "PAID",
+        commissionUsd: 105,
+        paidUsd: 105,
+        adjustmentUsd: null,
+        payout: { date: "2026-12-15T00:00:00.000Z", method: "STRIPE", reference: "po_777" },
+      });
+    });
+
+    it("keeps PAID when the trip was cancelled afterwards, and shows the refund deduction in plain USD", () => {
+      // refunded down to 800: Landing commission is 30.00 but 105.00 was paid
+      const refunded = trip({ status: "CANCELLED", snapshot: { payoutItems: [item()] } as never });
+      (refunded.payment as { refundedAmount: number }).refundedAmount = 600;
+      expect(entry("landing", refunded)).toMatchObject({
+        state: "PAID",
+        commissionUsd: 30,
+        paidUsd: 105,
+        adjustmentUsd: -75,
+        tripCancelled: true,
+      });
+    });
+
+    it("a deduction already taken leaves no adjustment, and paid is the net", () => {
+      const refunded = trip({
+        snapshot: { payoutItems: [item(), item({ amountCents: -7500, isInitial: false })] } as never,
+      });
+      (refunded.payment as { refundedAmount: number }).refundedAmount = 600;
+      expect(entry("landing", refunded)).toMatchObject({ state: "PAID", paidUsd: 30, adjustmentUsd: null });
+    });
+
+    it("gives each role exactly its whitelisted keys once paid, and never ids of payouts, admins or other Trippers", () => {
+      const roleItem = (role: string) => item({ role });
+      const all = paid([roleItem("LANDING"), roleItem("LINKED"), roleItem("REFERRER")]);
+      const common = ["adjustmentUsd", "bookingId", "commissionUsd", "paidAt", "paidUsd", "payout", "rate", "reason", "state", "tripCancelled", "view"];
+      const keysOf = (id: string) => {
+        const result = entry(id, {
+          ...all,
+          commissionSnapshot: {
+            ...all.commissionSnapshot,
+            payoutItems: [{ ...roleItem(id.toUpperCase()), payout: { ...item().payout, tripperId: id } }],
+          },
+        } as TripFacts);
+        expect(result).toMatchObject({ state: "PAID" });
+        expect(Object.keys((result as { payout: object }).payout).sort()).toEqual(["date", "method", "reference"]);
+        return Object.keys(result as object).sort();
+      };
+      expect(keysOf("linked")).toEqual([...common, "netSalesUsd"].sort());
+      expect(keysOf("referrer")).toEqual([...common, "marginUsd"].sort());
+      expect(keysOf("landing")).toEqual(
+        [...common, "alsoLinked", "amountChargedUsd", "costs", "marginUsd", "passedOnTaxesUsd", "refundsUsd", "stripeFeeUsd"].sort(),
+      );
+    });
+
+    it("never shows another Tripper's payout or reference", () => {
+      const others = paid([item({ payout: { tripperId: "someone-else", payoutDate: new Date(), reference: "po_SECRET", method: "MERCURY" } })]);
+      expect(JSON.stringify(entry("landing", others))).not.toContain("po_SECRET");
+      // The Linked Tripper of the same booking sees nothing of the Landing payout.
+      const linkedView = entry("linked", paid([item()]));
+      expect(linkedView).toMatchObject({ state: "PAYABLE", payout: null, paidUsd: null });
+      expect(JSON.stringify(linkedView)).not.toContain("po_777");
+    });
   });
 });

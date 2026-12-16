@@ -7,6 +7,7 @@ import type {
   TripperCommissionReason,
 } from "@/types/tripper";
 import type { CommissionBeneficiary } from "./commission-calculator";
+import { settleCommission } from "./commission-payout";
 import {
   computeBookingFacts,
   toUsd,
@@ -46,6 +47,42 @@ export function priorSystemEntry(
   };
 }
 
+type PayoutFields = Pick<LandingCommissionEntry, "state" | "payout" | "paidUsd" | "adjustmentUsd">;
+
+/**
+ * State and payout facts of one role. Any payout item makes the commission PAID,
+ * whatever the trip status is by then; the payout date and reference go only to
+ * the Tripper the payout was made to.
+ */
+function payoutFields(
+  b: CommissionBeneficiary,
+  snapshot: NonNullable<TripFacts["commissionSnapshot"]>,
+  tripperId: string,
+): PayoutFields {
+  const items = (snapshot.payoutItems ?? []).filter((i) => i.role === b.role);
+  if (items.length === 0) {
+    return { state: b.state, payout: null, paidUsd: null, adjustmentUsd: null };
+  }
+  const { paidCents, owedCents } = settleCommission({
+    amountCents: b.amountCents,
+    state: b.state,
+    paidCents: items.map((i) => i.amountCents),
+  });
+  const first = items.find((i) => i.isInitial && i.payout.tripperId === tripperId);
+  return {
+    state: "PAID",
+    payout: first
+      ? {
+          date: first.payout.payoutDate.toISOString(),
+          method: first.payout.method,
+          reference: first.payout.reference,
+        }
+      : null,
+    paidUsd: paidCents / 100,
+    adjustmentUsd: owedCents === 0 ? null : owedCents / 100,
+  };
+}
+
 /** Empty when the booking does not name this Tripper. */
 export function toTripperCommissionEntries({
   tripperId,
@@ -74,7 +111,7 @@ export function toTripperCommissionEntries({
     const entry: LandingCommissionEntry = {
       view: "LANDING",
       ...common,
-      state: landing.state as LandingCommissionEntry["state"],
+      ...payoutFields(landing, snapshot, tripperId),
       rate: landing.rate,
       reason: reasonOf(landing),
       alsoLinked: linked !== undefined,
@@ -97,7 +134,7 @@ export function toTripperCommissionEntries({
     const entry: LinkedCommissionEntry = {
       view: "LINKED",
       ...common,
-      state: linked.state as LinkedCommissionEntry["state"],
+      ...payoutFields(linked, snapshot, tripperId),
       rate: linked.rate,
       reason: reasonOf(linked),
       netSalesUsd: known ? toUsd(result.netSalesCents) : null,
@@ -110,7 +147,7 @@ export function toTripperCommissionEntries({
     const entry: ReferrerCommissionEntry = {
       view: "REFERRER",
       ...common,
-      state: referrer.state as ReferrerCommissionEntry["state"],
+      ...payoutFields(referrer, snapshot, tripperId),
       rate: referrer.rate,
       reason: reasonOf(referrer),
       marginUsd: toUsd(result.marginCents),

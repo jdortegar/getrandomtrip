@@ -33,6 +33,10 @@ const landing = (
     stripeFeeUsd: 30,
     marginUsd: 700,
     commissionUsd: 105,
+    payout: null,
+    paidUsd: null,
+    adjustmentUsd: null,
+    tripCancelled: false,
     ...overrides,
   }) as TripperCommissionEntry;
 
@@ -48,6 +52,10 @@ const linked = (
     reason: null,
     netSalesUsd: 1300,
     commissionUsd: 26,
+    payout: null,
+    paidUsd: null,
+    adjustmentUsd: null,
+    tripCancelled: false,
     ...overrides,
   }) as TripperCommissionEntry;
 
@@ -63,8 +71,20 @@ const referrer = (
     reason: null,
     marginUsd: 700,
     commissionUsd: 35,
+    payout: null,
+    paidUsd: null,
+    adjustmentUsd: null,
+    tripCancelled: false,
     ...overrides,
   }) as TripperCommissionEntry;
+
+const paidFields = {
+  state: "PAID",
+  payout: { date: "2026-12-15T00:00:00.000Z", method: "MERCURY", reference: "wire-4471" },
+  paidUsd: 105,
+  adjustmentUsd: null,
+  tripCancelled: false,
+};
 
 const prior: TripperCommissionEntry = {
   view: "PRIOR_SYSTEM",
@@ -75,7 +95,7 @@ const prior: TripperCommissionEntry = {
 
 function render(
   entries: TripperCommissionEntry[],
-  totals = { payableUsd: 105, calculatedUsd: 26 },
+  totals: Partial<TripperCommissions["totals"]> = { payableUsd: 105, calculatedUsd: 26 },
   d = dict,
 ) {
   const commissions: TripperCommissions = {
@@ -86,7 +106,7 @@ function render(
       ).length,
       priorSystem: entries.filter((e) => e.state === "PRIOR_SYSTEM").length,
     },
-    totals,
+    totals: { payableUsd: 0, calculatedUsd: 0, paidUsd: 0, outstandingDeductionUsd: 0, ...totals },
   };
   return renderToStaticMarkup(
     <EarningsPageClient commissions={commissions} dict={d} locale="es" />,
@@ -254,5 +274,45 @@ describe("EarningsPageClient", () => {
       expect(d.role.REFERRER).not.toMatch(/\d/);
       expect(d.notes.referrer).not.toMatch(/\d/);
     }
+  });
+
+  describe("payouts", () => {
+    it("shows PAID with the payout date and the reference", () => {
+      const html = render([landing(paidFields)], { payableUsd: 0, calculatedUsd: 0, paidUsd: 105 });
+      expect(html).toContain(dict.state.PAID);
+      expect(html).toContain(dict.list.paidOnDate);
+      expect(html).toContain("15 dic 2026");
+      expect(html).toContain("wire-4471");
+      expect(html).toContain(dict.method.MERCURY);
+    });
+
+    it("keeps the paid total apart from the payable total, never adding them", () => {
+      const html = render([landing(paidFields), referrer()], { payableUsd: 35, calculatedUsd: 0, paidUsd: 105 });
+      expect(html).toContain(dict.kpis.paid);
+      expect(html).toContain(dict.kpis.payable);
+      expect(html).toMatch(/\$105\.00/);
+      expect(html).toMatch(/\$35\.00/);
+      expect(html).not.toMatch(/\$140/);
+    });
+
+    it("explains an outstanding deduction in plain words, with its amount", () => {
+      const html = render(
+        [landing({ ...paidFields, commissionUsd: 30, adjustmentUsd: -75 })],
+        { payableUsd: 0, calculatedUsd: 0, paidUsd: 105, outstandingDeductionUsd: 75 },
+      );
+      expect(html).toContain(dict.kpis.deduction);
+      expect(html).toContain(dict.notes.deduction.replace("{{amount}}", "$75.00"));
+    });
+
+    it("explains an adjustment in the Tripper's favor", () => {
+      const html = render([landing({ ...paidFields, commissionUsd: 110, adjustmentUsd: 5 })], { payableUsd: 5, calculatedUsd: 0, paidUsd: 105 });
+      expect(html).toContain(dict.notes.adjustment.replace("{{amount}}", "$5.00"));
+    });
+
+    it("shows no deduction card or reference when nothing was paid", () => {
+      const html = render([landing()]);
+      expect(html).not.toContain(dict.kpis.deduction);
+      expect(html).not.toContain(dict.list.reference);
+    });
   });
 });

@@ -15,6 +15,7 @@ interface CommissionCardProps {
 
 const STATE_TONE: Record<TripperCommissionState, keyof typeof BADGE_TONES> = {
   CALCULATED: "sage",
+  PAID: "teal",
   PAYABLE: "success",
   PENDING_CALCULATION: "ochre",
   PRIOR_SYSTEM: "ground",
@@ -62,6 +63,17 @@ function noteFor(
   copy: TripperEarningsDict,
 ): string | null {
   if (entry.view === "PRIOR_SYSTEM") return copy.notes.prior;
+  if (entry.state === "PAID") {
+    // What changed since the payout, in plain words; nothing to explain otherwise.
+    const adjustment = entry.adjustmentUsd ?? 0;
+    if (adjustment < 0) {
+      return copy.notes.deduction.replace("{{amount}}", formatUsd(-adjustment));
+    }
+    if (adjustment > 0) {
+      return copy.notes.adjustment.replace("{{amount}}", formatUsd(adjustment));
+    }
+    return copy.notes.paid;
+  }
   if (entry.state === "PENDING_CALCULATION") return copy.notes.pending;
   if (entry.reason) return copy.reasons[entry.reason];
   if (entry.view === "LANDING" && entry.alsoLinked)
@@ -138,6 +150,20 @@ export function CommissionCard({ copy, entry, locale }: CommissionCardProps) {
             </span>
           </p>
         </div>
+      )}
+
+      {entry.view !== "PRIOR_SYSTEM" && entry.payout && (
+        <dl className="mt-3 divide-y divide-gray-50 rounded-lg bg-gray-50 px-3">
+          <Row
+            label={copy.list.paidOnDate}
+            value={formatDate(entry.payout.date, locale)}
+          />
+          <Row
+            label={copy.list.method}
+            value={copy.method[entry.payout.method]}
+          />
+          <Row label={copy.list.reference} value={entry.payout.reference} />
+        </dl>
       )}
 
       {note && <p className="mt-3 text-sm text-neutral-700">{note}</p>}

@@ -97,7 +97,7 @@ describe("loadTripperCommissions", () => {
       }), // pending
     ]);
     const result = await loadTripperCommissions("me");
-    expect(result.totals).toEqual({ payableUsd: 120, calculatedUsd: 120 });
+    expect(result.totals).toEqual({ payableUsd: 120, calculatedUsd: 120, paidUsd: 0, outstandingDeductionUsd: 0 });
     expect(result.counts).toEqual({ pendingCalculation: 1, priorSystem: 0 });
     expect(result.entries.map((e) => [e.bookingId, e.state])).toEqual([
       ["done", "PAYABLE"],
@@ -117,7 +117,7 @@ describe("loadTripperCommissions", () => {
         state: "PRIOR_SYSTEM",
       },
     ]);
-    expect(result.totals).toEqual({ payableUsd: 0, calculatedUsd: 0 });
+    expect(result.totals).toEqual({ payableUsd: 0, calculatedUsd: 0, paidUsd: 0, outstandingDeductionUsd: 0 });
     expect(result.counts).toEqual({ pendingCalculation: 0, priorSystem: 1 });
   });
 
@@ -166,9 +166,12 @@ describe("loadTripperCommissions", () => {
         reason: null,
         marginUsd: 800,
         commissionUsd: 40,
+        payout: null,
+        paidUsd: null,
+        adjustmentUsd: null,
       },
     ]);
-    expect(result.totals).toEqual({ payableUsd: 40, calculatedUsd: 0 });
+    expect(result.totals).toEqual({ payableUsd: 40, calculatedUsd: 0, paidUsd: 0, outstandingDeductionUsd: 0 });
   });
 
   it("lists two entries for one booking when the same Tripper is Linked and the referrer, and totals both", async () => {
@@ -187,5 +190,29 @@ describe("loadTripperCommissions", () => {
     ]);
     // net sales 1400 * 2% = 28, margin 800 * 5% = 40
     expect(result.totals.payableUsd).toBe(68);
+  });
+
+  it("keeps paid apart from payable, and shows an outstanding deduction after a refund", async () => {
+    const payout = { tripperId: "me", payoutDate: new Date("2026-12-15T00:00:00.000Z"), reference: "po_9", method: "MERCURY" };
+    const paidRow = (id: string, refunded: number, status = "COMPLETED") => {
+      const base = row(id, { status });
+      return {
+        ...base,
+        payment: { ...base.payment, refundedAmount: refunded },
+        commissionSnapshot: {
+          ...base.commissionSnapshot,
+          payoutItems: [{ role: "LANDING", amountCents: 12000, isInitial: true, payout }],
+        },
+      };
+    };
+    findMany.mockResolvedValue([
+      row("open"), // 120.00 payable
+      paidRow("paid", 0), // paid 120.00, unchanged
+      paidRow("refunded", 400, "CANCELLED"), // margin 400: 60.00 now, 60.00 too much was paid
+    ]);
+    const result = await loadTripperCommissions("me");
+    expect(result.totals).toEqual({ payableUsd: 120, calculatedUsd: 0, paidUsd: 240, outstandingDeductionUsd: 60 });
+    const states = Object.fromEntries(result.entries.map((e) => [e.bookingId, e.state]));
+    expect(states).toEqual({ open: "PAYABLE", paid: "PAID", refunded: "PAID" });
   });
 });

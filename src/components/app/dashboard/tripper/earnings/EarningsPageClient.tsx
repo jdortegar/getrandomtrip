@@ -1,8 +1,10 @@
 import {
   BadgeDollarSign,
   CalendarClock,
+  CircleCheck,
   Hourglass,
   History,
+  MinusCircle,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { TripperEarningsDict } from "@/lib/types/dictionary";
@@ -29,7 +31,7 @@ interface KpiCard {
 /**
  * Presentation only: every figure arrives calculated and role-filtered from the
  * server. Payable and merely calculated amounts are separate figures and are
- * never added together; a new state (e.g. paid) is one more KPI.
+ * never added together, and neither is the paid total: each state is its own KPI.
  */
 export function EarningsPageClient({
   commissions,
@@ -47,6 +49,24 @@ export function EarningsPageClient({
       label: copy.kpis.payable,
       value: formatUsd(totals.payableUsd),
     },
+    {
+      hint: copy.kpiHints.paid,
+      icon: CircleCheck,
+      key: "paid",
+      label: copy.kpis.paid,
+      value: formatUsd(totals.paidUsd),
+    },
+    ...(totals.outstandingDeductionUsd > 0
+      ? [
+          {
+            hint: copy.kpiHints.deduction,
+            icon: MinusCircle,
+            key: "deduction",
+            label: copy.kpis.deduction,
+            value: formatUsd(totals.outstandingDeductionUsd),
+          },
+        ]
+      : []),
     {
       hint: copy.kpiHints.calculated,
       icon: CalendarClock,
@@ -82,7 +102,7 @@ export function EarningsPageClient({
         <p className="mt-2 text-sm text-neutral-700">{copy.description}</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {kpis.map((card) => {
           const Icon = card.icon;
           return (
