@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { Loader2 } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import type { AdminCommissionFreeze } from "@/lib/admin/types";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
+import { cn } from "@/lib/utils";
 import type { AdminManualLandingDict } from "@/lib/types/dictionary";
 
 interface TripperOption {
@@ -57,6 +59,8 @@ export function ManualLandingTripper({ copy, freeze, locale, onChanged, tripId }
   const [error, setError] = useState<string | null>(null);
   const [refundsPending, setRefundsPending] = useState(false);
   const [refundRetryFailed, setRefundRetryFailed] = useState(false);
+  // Set synchronously, so a double click cannot start a second request before React re-renders.
+  const inFlight = useRef(false);
   const manual = freeze?.manual ?? null;
 
   useEffect(() => {
@@ -80,7 +84,8 @@ export function ManualLandingTripper({ copy, freeze, locale, onChanged, tripId }
   if (freeze && !manual) return null;
 
   async function call(url: string, init: RequestInit, onOk?: (body: { refundsConfirmed?: boolean }) => void) {
-    if (busy) return;
+    if (inFlight.current) return;
+    inFlight.current = true;
     setBusy(true);
     setError(null);
     try {
@@ -95,6 +100,7 @@ export function ManualLandingTripper({ copy, freeze, locale, onChanged, tripId }
     } catch {
       setError(copy.errors.saveFailed);
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   }
@@ -140,7 +146,8 @@ export function ManualLandingTripper({ copy, freeze, locale, onChanged, tripId }
       {unconfirmed ? (
         <div className="mt-2">
           <p className="text-amber-800 text-sm" role="alert">{copy.refundsUnconfirmed}</p>
-          <Button aria-busy={busy} className="mt-2 w-full sm:w-auto" disabled={busy} onClick={retryRefunds} size="sm" type="button" variant="secondary">
+          <Button aria-busy={busy} className={cn("gap-2 mt-2 w-full", "sm:w-auto")} disabled={busy} onClick={retryRefunds} size="sm" type="button" variant="secondary">
+            {busy ? <Loader2 aria-hidden className="animate-spin h-4 w-4" /> : null}
             {busy ? copy.retrying : copy.retryRefunds}
           </Button>
           {refundRetryFailed ? <p className="mt-1 text-red-700 text-sm" role="alert">{copy.refundsStillUnconfirmed}</p> : null}
@@ -213,7 +220,8 @@ export function ManualLandingTripper({ copy, freeze, locale, onChanged, tripId }
             {chosen === "remove" ? copy.confirmRemoveBody : interpolateTemplate(copy.confirmSetBody, { name: chosen.name, rate: percent.format(chosen.rate) })}
           </p>
           <div className="flex sm:flex-row flex-col gap-3 mt-3">
-            <Button aria-busy={busy} className="w-full sm:w-auto" disabled={busy} onClick={() => save(chosen === "remove" ? null : chosen.id)} size="sm" type="button">
+            <Button aria-busy={busy} className={cn("gap-2 w-full", "sm:w-auto")} disabled={busy} onClick={() => save(chosen === "remove" ? null : chosen.id)} size="sm" type="button">
+              {busy ? <Loader2 aria-hidden className="animate-spin h-4 w-4" /> : null}
               {busy ? copy.saving : copy.confirm}
             </Button>
             <Button className="w-full sm:w-auto" disabled={busy} onClick={() => setChosen(null)} size="sm" type="button" variant="secondary">

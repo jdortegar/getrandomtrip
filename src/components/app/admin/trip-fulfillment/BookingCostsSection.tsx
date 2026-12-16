@@ -1,8 +1,10 @@
 "use client";
 
-import { useId, useState } from "react";
+import { Loader2 } from "lucide-react";
+import { useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
+import { cn } from "@/lib/utils";
 import type { AdminBookingCommission } from "@/lib/admin/types";
 import type { AdminTripFulfillmentDict } from "@/lib/types/dictionary";
 import { BookingCommissionResults } from "./BookingCommissionResults";
@@ -57,6 +59,8 @@ export function BookingCostsSection({ copy, locale, tripId }: BookingCostsSectio
   const [invalid, setInvalid] = useState<FieldKey[]>([]);
   const [pending, setPending] = useState<Pending>(null);
   const [feedback, setFeedback] = useState<Feedback>(null);
+  // Set synchronously, so a double click cannot start a second request before React re-renders.
+  const inFlight = useRef(false);
   const t = copy.costs;
 
   // Re-seed the form whenever the server hands back a new commission.
@@ -112,7 +116,7 @@ export function BookingCostsSection({ copy, locale, tripId }: BookingCostsSectio
   };
 
   async function run(action: Exclude<Pending, null>) {
-    if (busy || !form) return;
+    if (inFlight.current || busy || !form) return;
     setFeedback(null);
     setInvalid([]);
     let body: Record<string, unknown> = { action };
@@ -131,12 +135,20 @@ export function BookingCostsSection({ copy, locale, tripId }: BookingCostsSectio
       }
       body = { ...body, internalNotes: form.internalNotes.trim() === "" ? null : form.internalNotes };
     }
+    inFlight.current = true;
     setPending(action);
-    const result = await submit(body);
-    setPending(null);
-    if (result.ok) setFeedback({ kind: action === "reopen" ? "reopened" : "saved" });
-    else setFeedback({ kind: "error", message: errorFor(result.error, result.fields) });
+    try {
+      const result = await submit(body);
+      if (result.ok) setFeedback({ kind: action === "reopen" ? "reopened" : "saved" });
+      else setFeedback({ kind: "error", message: errorFor(result.error, result.fields) });
+    } finally {
+      inFlight.current = false;
+      setPending(null);
+    }
   }
+
+  const spinner = (action: Exclude<Pending, null>) =>
+    pending === action ? <Loader2 aria-hidden className="animate-spin h-4 w-4" /> : null;
 
   const inputClass =
     "mt-1 w-full min-w-0 rounded-md border border-neutral-300 bg-white px-3 py-2 text-base text-ink disabled:bg-neutral-100 disabled:text-neutral-500 aria-[invalid=true]:border-red-600";
@@ -205,15 +217,18 @@ export function BookingCostsSection({ copy, locale, tripId }: BookingCostsSectio
 
         <div className="flex sm:flex-row flex-col flex-wrap gap-3 mt-4">
           {locked && paid ? null : locked ? (
-            <Button aria-busy={pending === "reopen"} className="w-full sm:w-auto" disabled={busy} onClick={() => run("reopen")} type="button" variant="secondary">
+            <Button aria-busy={pending === "reopen"} className={cn("gap-2 w-full", "sm:w-auto")} disabled={busy} onClick={() => run("reopen")} type="button" variant="secondary">
+              {spinner("reopen")}
               {pending === "reopen" ? t.reopening : t.reopen}
             </Button>
           ) : (
             <>
-              <Button aria-busy={pending === "save"} className="w-full sm:w-auto" disabled={busy} onClick={() => run("save")} type="button" variant="secondary">
+              <Button aria-busy={pending === "save"} className={cn("gap-2 w-full", "sm:w-auto")} disabled={busy} onClick={() => run("save")} type="button" variant="secondary">
+                {spinner("save")}
                 {pending === "save" ? t.saving : t.save}
               </Button>
-              <Button aria-busy={pending === "finalize"} className="w-full sm:w-auto" disabled={busy} onClick={() => run("finalize")} type="button">
+              <Button aria-busy={pending === "finalize"} className={cn("gap-2 w-full", "sm:w-auto")} disabled={busy} onClick={() => run("finalize")} type="button">
+                {spinner("finalize")}
                 {pending === "finalize" ? t.finalizing : t.finalize}
               </Button>
             </>

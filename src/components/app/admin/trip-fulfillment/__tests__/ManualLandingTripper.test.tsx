@@ -87,6 +87,42 @@ it("picks a Tripper from a searchable list and asks for confirmation before savi
   expect(onChanged).toHaveBeenCalled();
 });
 
+it("shows a spinner while saving, sends one request on a double click and recovers after a failure", async () => {
+  fetchMock.mockResolvedValueOnce(json({ state: "can_set", trippers }));
+  await render(null);
+  await click(copy.manual.setButton);
+  await click(/Juana Perez/);
+  let release!: (v: unknown) => void;
+  fetchMock.mockReturnValueOnce(new Promise((r) => { release = r; }));
+  const confirm = [...host.querySelectorAll("button")].find((b) => b.textContent === copy.manual.confirm)!;
+  await act(async () => {
+    confirm.click();
+    confirm.click();
+  });
+  const saving = [...host.querySelectorAll("button")].find((b) => b.textContent === copy.manual.saving)!;
+  expect(saving.getAttribute("aria-busy")).toBe("true");
+  expect(saving.querySelector("svg.animate-spin")).not.toBeNull();
+  expect(urls().filter((u) => u.startsWith("PUT"))).toHaveLength(1);
+  await act(async () => release(json({ error: "conflict" }, false, 409)));
+  const again = [...host.querySelectorAll("button")].find((b) => b.textContent === copy.manual.confirm)!;
+  expect(again.getAttribute("aria-busy")).toBe("false");
+  expect(again.querySelector("svg.animate-spin")).toBeNull();
+  expect(again.hasAttribute("disabled")).toBe(false);
+});
+
+it("shows a spinner on the refund retry while it runs", async () => {
+  fetchMock.mockImplementation(async (url: string) =>
+    url.endsWith("/landing-tripper") ? json({ state: "can_correct", trippers }) : json({ commission: null }));
+  await render(freeze({ refundsUnconfirmed: true }));
+  let release!: (v: unknown) => void;
+  fetchMock.mockReturnValueOnce(new Promise((r) => { release = r; }));
+  await click(copy.manual.retryRefunds);
+  const retrying = [...host.querySelectorAll("button")].find((b) => b.textContent === copy.manual.retrying)!;
+  expect(retrying.getAttribute("aria-busy")).toBe("true");
+  expect(retrying.querySelector("svg.animate-spin")).not.toBeNull();
+  await act(async () => release(json({ refundsConfirmed: true })));
+});
+
 it("cancelling the confirmation saves nothing", async () => {
   fetchMock.mockResolvedValueOnce(json({ state: "can_set", trippers }));
   await render(null);

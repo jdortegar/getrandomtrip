@@ -127,6 +127,25 @@ it("shows a pending state and disables both actions while a save is in flight", 
   await act(async () => release(ok({ commission: commission() })));
 });
 
+it("shows a spinner while saving, ignores a second click and allows a retry after a failure", async () => {
+  await render("en", ok({ commission: commission() }));
+  let release!: (v: unknown) => void;
+  fetchMock.mockReturnValueOnce(new Promise((r) => { release = r; }));
+  const save = button(/Save costs/);
+  await act(async () => {
+    save.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    save.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  });
+  const saving = button(/Saving/);
+  expect(saving.getAttribute("aria-busy")).toBe("true");
+  expect(saving.querySelector("svg.animate-spin")).not.toBeNull();
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  await act(async () => release(fail(500, {})));
+  expect(button(/Save costs/).getAttribute("aria-busy")).toBe("false");
+  expect(button(/Save costs/).querySelector("svg.animate-spin")).toBeNull();
+  expect(button(/Save costs/).hasAttribute("disabled")).toBe(false);
+});
+
 it("explains which costs are missing when finalizing is refused", async () => {
   await render("en", ok({ commission: commission() }));
   fetchMock.mockResolvedValueOnce(fail(422, { error: "missing_costs", fields: ["hotelUsd", "extrasUsd"] }));
