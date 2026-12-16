@@ -33,6 +33,7 @@ const freeze = (over: Partial<AdminCommissionFreeze> = {}): AdminCommissionFreez
   frozenAt: "2026-12-16T10:00:00.000Z",
   landing: { id: "juana", name: "Juana Perez", slug: "juana", rate: 0.15 },
   linked: null,
+  referrer: null,
   stripeFee: { status: "PENDING", amountUsd: null },
   manual: { at: "2026-12-16T10:00:00.000Z", byName: "Ana Admin" },
   refundsUnconfirmed: false,
