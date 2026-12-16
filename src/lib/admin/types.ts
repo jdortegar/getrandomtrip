@@ -1,3 +1,5 @@
+import type { CommissionRole } from "@/lib/constants/COMMISSION_ROLES";
+import type { PayoutLineKind } from "@/lib/constants/PAYOUT_LINE_KINDS";
 import type { TripRequestStatus } from "./trip-status";
 
 export type { TripRequestStatus };
@@ -256,11 +258,17 @@ export interface AdminCommissionFreeze {
   frozenAt: string;
   landing: AdminFrozenTripper | null;
   linked: AdminFrozenTripper | null;
+  /** The Landing Tripper's referrer. Null when none, and on snapshots frozen before referrers existed. */
+  referrer: AdminFrozenTripper | null;
   stripeFee: {
     status: AdminStripeFeeStatus;
     /** USD. Null until known, or when Stripe settled in another currency. */
     amountUsd: number | null;
   };
+  /** Set when an admin created this record by hand for a booking paid before the system; null when frozen at payment. */
+  manual: { at: string; byName: string | null } | null;
+  /** A hand-made record whose Stripe refund total was not confirmed yet. */
+  refundsUnconfirmed: boolean;
 }
 
 /** Admin-entered costs of a paid booking. A null amount is "not entered", which is not 0. All USD. */
@@ -277,7 +285,7 @@ export interface AdminBookingCosts {
 }
 
 export interface AdminCommissionBeneficiary {
-  role: "LANDING" | "LINKED";
+  role: CommissionRole;
   tripperName: string | null;
   /** Fraction (0.15 = 15%). */
   rate: number;
@@ -309,4 +317,72 @@ export interface AdminBookingCommission {
     manualUsd: number | null;
   };
   beneficiaries: AdminCommissionBeneficiary[];
+  /** At least one commission of this booking was paid out: its costs and hand-set Landing Tripper can no longer change. */
+  commissionPaid: boolean;
+}
+
+// Commission payouts (admin only). Money is whole USD cents; a payout only records a transfer made outside the app.
+
+export type AdminPayoutRole = CommissionRole;
+export type AdminPayoutMethod = "STRIPE" | "MERCURY";
+export type AdminPayoutLineKind = PayoutLineKind;
+
+export interface AdminPayoutTripperRow {
+  tripperId: string;
+  name: string;
+  /** Payable commissions plus adjustments in the Tripper's favor. */
+  payableCents: number;
+  /** Outstanding deductions, as a positive number. */
+  deductionsCents: number;
+  /** payable - deductions. Only above 0 can be paid. */
+  balanceCents: number;
+  /** Net of every payout recorded so far. */
+  paidCents: number;
+  payoutCount: number;
+  lastPayoutDate: string | null;
+}
+
+export interface AdminPayoutsOverview {
+  trippers: AdminPayoutTripperRow[];
+  /** Payable commissions whose Tripper account was deleted: there is nobody to pay. */
+  noAccount: { count: number; totalCents: number };
+}
+
+export interface AdminPayoutLine {
+  tripRequestId: string;
+  role: AdminPayoutRole;
+  kind: AdminPayoutLineKind;
+  /** TripRequest status now. */
+  tripStatus: string;
+  /** Fraction (0.15 = 15%). */
+  rate: number;
+  /** The commission today. */
+  commissionCents: number;
+  /** Net of what earlier payouts recorded for it. */
+  paidCents: number;
+  /** Signed: what this payout adds (negative for a deduction). */
+  owedCents: number;
+  /** Deductions cannot be left out. */
+  required: boolean;
+}
+
+export interface AdminPayoutRecord {
+  id: string;
+  sequence: number;
+  payoutDate: string;
+  method: AdminPayoutMethod;
+  reference: string;
+  totalCents: number;
+  recordedByName: string | null;
+  createdAt: string;
+  items: { tripRequestId: string; role: AdminPayoutRole; amountCents: number }[];
+}
+
+export interface AdminTripperPayouts {
+  tripper: { id: string; name: string; email: string };
+  payableCents: number;
+  deductionsCents: number;
+  balanceCents: number;
+  lines: AdminPayoutLine[];
+  payouts: AdminPayoutRecord[];
 }

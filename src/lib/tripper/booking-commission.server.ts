@@ -1,7 +1,7 @@
 import { Prisma } from "@prisma/client";
 import type { AdminBookingCommission } from "@/lib/admin/types";
-import { bookingCollected } from "@/lib/payments/booking-collected";
 import { prisma } from "@/lib/prisma";
+import { hasPayoutItems, lockTrippers } from "./payout-lock.server";
 import {
   COST_FIELDS,
   missingForFinalize,
@@ -9,79 +9,17 @@ import {
   type CostsPatch,
   type ParsedCostsRequest,
 } from "./booking-costs";
-import { calculateBookingCommission, type CommissionStripeFee } from "./commission-calculator";
-
-const toCents = (usd: number | null) => (usd === null ? null : Math.round(usd * 100));
-const toUsd = (cents: number | null) => (cents === null ? null : cents / 100);
-
-const TRIP_SELECT = {
-  userId: true,
-  status: true,
-  paymentMode: true,
-  payment: {
-    select: {
-      amount: true,
-      status: true,
-      refundedAmount: true,
-      shares: { select: { amount: true, status: true, kind: true } },
-    },
-  },
-  commissionSnapshot: {
-    select: {
-      id: true,
-      landingTripperId: true,
-      landingTripperName: true,
-      landingRate: true,
-      linkedTripperId: true,
-      linkedTripperName: true,
-      linkedRate: true,
-      stripeFeeStatus: true,
-      stripeFeeUsd: true,
-      costs: true,
-    },
-  },
-} satisfies Prisma.TripRequestSelect;
-
-type TripFacts = Prisma.TripRequestGetPayload<{ select: typeof TRIP_SELECT }>;
-
-function feeFor(snapshot: NonNullable<TripFacts["commissionSnapshot"]>): CommissionStripeFee {
-  if (snapshot.stripeFeeStatus === "SETTLED" && snapshot.stripeFeeUsd !== null) {
-    return { status: "SETTLED", amountCents: toCents(snapshot.stripeFeeUsd) as number };
-  }
-  // Stripe settled in another currency: the admin may type the fee in USD.
-  const manual = snapshot.costs?.stripeFeeManualUsd ?? null;
-  if (snapshot.stripeFeeStatus === "UNSUPPORTED_CURRENCY" && manual !== null) {
-    return { status: "SETTLED", amountCents: toCents(manual) as number };
-  }
-  return {
-    status: snapshot.stripeFeeStatus === "UNSUPPORTED_CURRENCY" ? "UNSUPPORTED_CURRENCY" : "PENDING",
-    amountCents: null,
-  };
-}
+import { computeBookingFacts, toUsd, TRIP_SELECT, type TripFacts } from "./commission-facts.server";
 
 function toAdminCommission(trip: TripFacts): AdminBookingCommission | null {
   const snapshot = trip.commissionSnapshot;
   if (!snapshot) return null;
-  const costs = snapshot.costs;
-  const collected = bookingCollected({ paymentMode: trip.paymentMode, payment: trip.payment });
-  const fee = feeFor(snapshot);
-  const result = calculateBookingCommission({
-    snapshot,
-    buyerId: trip.userId,
-    tripStatus: trip.status,
-    amountChargedCents: collected.chargedCents,
-    refundsCents: collected.refundsCents,
-    costs: {
-      passedOnTaxesCents: toCents(costs?.passedOnTaxesUsd ?? null),
-      transportationCents: toCents(costs?.transportationUsd ?? null),
-      hotelCents: toCents(costs?.hotelUsd ?? null),
-      activitiesCents: toCents(costs?.activitiesUsd ?? null),
-      extrasCents: toCents(costs?.extrasUsd ?? null),
-      final: costs?.finalizedAt != null,
-    },
-    stripeFee: fee,
-  });
-  const names = { LANDING: snapshot.landingTripperName, LINKED: snapshot.linkedTripperName };
+  const { costs, collected, fee, result } = computeBookingFacts(trip, snapshot);
+  const names = {
+    LANDING: snapshot.landingTripperName,
+    LINKED: snapshot.linkedTripperName,
+    REFERRER: snapshot.referrerTripperName,
+  };
   return {
     state: result.state,
     costs: {
@@ -105,6 +43,7 @@ function toAdminCommission(trip: TripFacts): AdminBookingCommission | null {
       amountUsd: snapshot.stripeFeeUsd,
       manualUsd: costs?.stripeFeeManualUsd ?? null,
     },
+    commissionPaid: (snapshot.payoutItems ?? []).length > 0,
     beneficiaries: result.beneficiaries.map((b) => ({
       role: b.role,
       tripperName: names[b.role],
@@ -132,10 +71,17 @@ export type SaveCostsResult =
   | { ok: true; commission: AdminBookingCommission }
   | { ok: false; status: 404 | 409 | 422; error: string; fields?: CostField[] };
 
+type CostsOutcome = { ok: true } | Extract<SaveCostsResult, { ok: false }>;
+
 /**
  * Applies a validated costs request: save (partial allowed), finalize or reopen.
  * Final costs are locked until reopened; finalizing needs the taxes and the four
  * costs entered (0 counts).
+ *
+ * Once any commission of the booking was paid out, the costs can never change
+ * again: the payout was computed from them. The check lives in the write, after
+ * the same Tripper row locks a payout takes (see payout-lock.server.ts), so a
+ * payout and a costs change on one booking cannot race.
  */
 export async function saveBookingCosts(
   tripRequestId: string,
@@ -145,49 +91,59 @@ export async function saveBookingCosts(
   const trip = await prisma.tripRequest.findUnique({ where: { id: tripRequestId }, select: TRIP_SELECT });
   const snapshot = trip?.commissionSnapshot;
   if (!snapshot) return { ok: false, status: 404, error: "no_commission_record" };
-  const existing = snapshot.costs;
   const { action, patch } = request;
-  const isFinal = existing?.finalizedAt != null;
+  const trippers = [snapshot.landingTripperId, snapshot.linkedTripperId, snapshot.referrerTripperId];
 
-  if (action === "reopen") {
-    if (existing && isFinal) {
-      const { count } = await prisma.bookingCost.updateMany({
-        where: { id: existing.id, finalizedAt: { not: null } },
-        data: { finalizedAt: null, finalizedById: null, finalizedByName: null },
-      });
-      if (count === 0) return { ok: false, status: 409, error: "conflict" };
-    }
-    return { ok: true, commission: (await loadAdminBookingCommission(tripRequestId)) as AdminBookingCommission };
-  }
+  let outcome: CostsOutcome;
+  try {
+    outcome = await prisma.$transaction(async (tx): Promise<CostsOutcome> => {
+      await lockTrippers(tx, trippers);
+      if (await hasPayoutItems(tx, snapshot.id)) return { ok: false, status: 409, error: "commission_paid" };
 
-  if (isFinal) return { ok: false, status: 409, error: "costs_final" };
-  if ("stripeFeeManualUsd" in patch && snapshot.stripeFeeStatus !== "UNSUPPORTED_CURRENCY") {
-    return { ok: false, status: 409, error: "fee_not_editable" };
-  }
+      const existing = snapshot.costs;
+      const isFinal = existing?.finalizedAt != null;
 
-  let data: CostsPatch & { finalizedAt?: Date; finalizedById?: string; finalizedByName?: string | null } = { ...patch };
-  if (action === "finalize") {
-    const merged = Object.fromEntries(
-      COST_FIELDS.map((f) => [f, f in patch ? (patch[f] ?? null) : (existing?.[f] ?? null)]),
-    ) as Record<CostField, number | null>;
-    const missing = missingForFinalize(merged);
-    if (missing.length > 0) return { ok: false, status: 422, error: "missing_costs", fields: missing };
-    const who = await prisma.user.findUnique({ where: { id: admin.id }, select: { name: true } });
-    data = { ...data, finalizedAt: new Date(), finalizedById: admin.id, finalizedByName: who?.name ?? null };
-  }
-
-  if (existing) {
-    const { count } = await prisma.bookingCost.updateMany({ where: { id: existing.id, finalizedAt: null }, data });
-    if (count === 0) return { ok: false, status: 409, error: "costs_final" };
-  } else {
-    try {
-      await prisma.bookingCost.create({ data: { snapshotId: snapshot.id, ...data } });
-    } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-        return { ok: false, status: 409, error: "conflict" };
+      if (action === "reopen") {
+        if (existing && isFinal) {
+          const { count } = await tx.bookingCost.updateMany({
+            where: { id: existing.id, finalizedAt: { not: null } },
+            data: { finalizedAt: null, finalizedById: null, finalizedByName: null },
+          });
+          if (count === 0) return { ok: false, status: 409, error: "conflict" };
+        }
+        return { ok: true };
       }
-      throw error;
+
+      if (isFinal) return { ok: false, status: 409, error: "costs_final" };
+      if ("stripeFeeManualUsd" in patch && snapshot.stripeFeeStatus === "SETTLED") {
+        return { ok: false, status: 409, error: "fee_not_editable" };
+      }
+
+      let data: CostsPatch & { finalizedAt?: Date; finalizedById?: string; finalizedByName?: string | null } = { ...patch };
+      if (action === "finalize") {
+        const merged = Object.fromEntries(
+          COST_FIELDS.map((f) => [f, f in patch ? (patch[f] ?? null) : (existing?.[f] ?? null)]),
+        ) as Record<CostField, number | null>;
+        const missing = missingForFinalize(merged);
+        if (missing.length > 0) return { ok: false, status: 422, error: "missing_costs", fields: missing };
+        const who = await tx.user.findUnique({ where: { id: admin.id }, select: { name: true } });
+        data = { ...data, finalizedAt: new Date(), finalizedById: admin.id, finalizedByName: who?.name ?? null };
+      }
+
+      if (existing) {
+        const { count } = await tx.bookingCost.updateMany({ where: { id: existing.id, finalizedAt: null }, data });
+        if (count === 0) return { ok: false, status: 409, error: "costs_final" };
+      } else {
+        await tx.bookingCost.create({ data: { snapshotId: snapshot.id, ...data } });
+      }
+      return { ok: true };
+    });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return { ok: false, status: 409, error: "conflict" };
     }
+    throw error;
   }
+  if (!outcome.ok) return outcome;
   return { ok: true, commission: (await loadAdminBookingCommission(tripRequestId)) as AdminBookingCommission };
 }

@@ -1,8 +1,10 @@
 "use client";
 
-import { useId, useState } from "react";
+import { Loader2 } from "lucide-react";
+import { useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
+import { cn } from "@/lib/utils";
 import type { AdminBookingCommission } from "@/lib/admin/types";
 import type { AdminTripFulfillmentDict } from "@/lib/types/dictionary";
 import { BookingCommissionResults } from "./BookingCommissionResults";
@@ -57,6 +59,8 @@ export function BookingCostsSection({ copy, locale, tripId }: BookingCostsSectio
   const [invalid, setInvalid] = useState<FieldKey[]>([]);
   const [pending, setPending] = useState<Pending>(null);
   const [feedback, setFeedback] = useState<Feedback>(null);
+  // Set synchronously, so a double click cannot start a second request before React re-renders.
+  const inFlight = useRef(false);
   const t = copy.costs;
 
   // Re-seed the form whenever the server hands back a new commission.
@@ -80,8 +84,11 @@ export function BookingCostsSection({ copy, locale, tripId }: BookingCostsSectio
   // No commission record: the panel's own "paid before the system" message covers it.
   if (!commission || !form) return null;
 
-  const locked = commission.costs.final;
-  const feeEditable = commission.stripeFee.status === "UNSUPPORTED_CURRENCY";
+  // Paid out: the payout was computed from these costs, so they are frozen for good.
+  const paid = commission.commissionPaid;
+  const locked = commission.costs.final || paid;
+  const feeEditable = commission.stripeFee.status !== "SETTLED";
+  const feeHint = commission.stripeFee.status === "PENDING" ? t.manualFeePendingHint : t.manualFeeHint;
   const busy = pending !== null;
   const labelOf = (key: string) => {
     const field = AMOUNT_FIELDS.find((f) => f.key === key);
@@ -93,6 +100,8 @@ export function BookingCostsSection({ copy, locale, tripId }: BookingCostsSectio
         return interpolateTemplate(t.errors.missingCosts, { fields: (Array.isArray(fields) ? fields : []).map(labelOf).join(", ") });
       case "costs_final":
         return t.errors.costsFinal;
+      case "commission_paid":
+        return t.errors.commissionPaid;
       case "fee_not_editable":
         return t.errors.feeNotEditable;
       case "conflict":
@@ -107,7 +116,7 @@ export function BookingCostsSection({ copy, locale, tripId }: BookingCostsSectio
   };
 
   async function run(action: Exclude<Pending, null>) {
-    if (busy || !form) return;
+    if (inFlight.current || busy || !form) return;
     setFeedback(null);
     setInvalid([]);
     let body: Record<string, unknown> = { action };
@@ -126,15 +135,25 @@ export function BookingCostsSection({ copy, locale, tripId }: BookingCostsSectio
       }
       body = { ...body, internalNotes: form.internalNotes.trim() === "" ? null : form.internalNotes };
     }
+    inFlight.current = true;
     setPending(action);
-    const result = await submit(body);
-    setPending(null);
-    if (result.ok) setFeedback({ kind: action === "reopen" ? "reopened" : "saved" });
-    else setFeedback({ kind: "error", message: errorFor(result.error, result.fields) });
+    try {
+      const result = await submit(body);
+      if (result.ok) setFeedback({ kind: action === "reopen" ? "reopened" : "saved" });
+      else setFeedback({ kind: "error", message: errorFor(result.error, result.fields) });
+    } finally {
+      inFlight.current = false;
+      setPending(null);
+    }
   }
 
-  const inputClass =
-    "mt-1 w-full min-w-0 rounded-md border border-neutral-300 bg-white px-3 py-2 text-base text-ink disabled:bg-neutral-100 disabled:text-neutral-500 aria-[invalid=true]:border-red-600";
+  const spinner = (action: Exclude<Pending, null>) =>
+    pending === action ? <Loader2 aria-hidden className="animate-spin h-4 w-4" /> : null;
+
+  const inputClass = cn(
+    "bg-white border border-neutral-300 min-w-0 mt-1 px-3 py-2 rounded-md text-base text-ink w-full",
+    "aria-[invalid=true]:border-red-600 disabled:bg-neutral-100 disabled:text-neutral-500",
+  );
   const amountInput = (key: FieldKey, label: string, hint?: string) => {
     const id = `${idPrefix}-${key}`;
     return (
@@ -163,14 +182,14 @@ export function BookingCostsSection({ copy, locale, tripId }: BookingCostsSectio
   const notesId = `${idPrefix}-notes`;
 
   return (
-    <div className="mt-6 pt-6 border-t border-neutral-200" data-component="BookingCostsSection">
-      <h3 className="font-semibold text-ink text-base">{t.title}</h3>
+    <div className="border-neutral-200 border-t mt-6 pt-6" data-component="BookingCostsSection">
+      <h3 className="font-semibold text-base text-ink">{t.title}</h3>
       <p className="mt-1 text-neutral-500 text-sm">{t.description}</p>
 
       <form className="mt-4" onSubmit={(e) => e.preventDefault()}>
-        <div className="gap-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
+        <div className={cn("gap-4 grid grid-cols-1", "sm:grid-cols-2 xl:grid-cols-3")}>
           {AMOUNT_FIELDS.map((f) => amountInput(f.key, t.fields[f.label], f.key === "passedOnTaxesUsd" ? t.amountHint : undefined))}
-          {feeEditable ? amountInput("stripeFeeManualUsd", t.manualFee, t.manualFeeHint) : null}
+          {feeEditable ? amountInput("stripeFeeManualUsd", t.manualFee, feeHint) : null}
         </div>
         <div className="mt-4">
           <label className="font-medium text-neutral-700 text-sm" htmlFor={notesId}>{t.internalNotes}</label>
@@ -186,7 +205,10 @@ export function BookingCostsSection({ copy, locale, tripId }: BookingCostsSectio
           <p className="mt-1 text-neutral-500 text-xs">{t.internalNotesHint}</p>
         </div>
 
-        {locked ? (
+        {paid ? (
+          <p className="mt-4 text-amber-800 text-sm" role="note">{t.paidHint}</p>
+        ) : null}
+        {commission.costs.final ? (
           <p className="mt-4 text-neutral-700 text-sm">
             {commission.costs.finalizedByName
               ? interpolateTemplate(t.finalizedBy, { date: finalizedOn, name: commission.costs.finalizedByName })
@@ -195,23 +217,26 @@ export function BookingCostsSection({ copy, locale, tripId }: BookingCostsSectio
           </p>
         ) : null}
 
-        <div className="flex sm:flex-row flex-col flex-wrap gap-3 mt-4">
-          {locked ? (
-            <Button aria-busy={pending === "reopen"} className="w-full sm:w-auto" disabled={busy} onClick={() => run("reopen")} type="button" variant="secondary">
+        <div className={cn("flex flex-col flex-wrap gap-3 mt-4", "sm:flex-row")}>
+          {locked && paid ? null : locked ? (
+            <Button aria-busy={pending === "reopen"} className={cn("gap-2 w-full", "sm:w-auto")} disabled={busy} onClick={() => run("reopen")} type="button" variant="secondary">
+              {spinner("reopen")}
               {pending === "reopen" ? t.reopening : t.reopen}
             </Button>
           ) : (
             <>
-              <Button aria-busy={pending === "save"} className="w-full sm:w-auto" disabled={busy} onClick={() => run("save")} type="button" variant="secondary">
+              <Button aria-busy={pending === "save"} className={cn("gap-2 w-full", "sm:w-auto")} disabled={busy} onClick={() => run("save")} type="button" variant="secondary">
+                {spinner("save")}
                 {pending === "save" ? t.saving : t.save}
               </Button>
-              <Button aria-busy={pending === "finalize"} className="w-full sm:w-auto" disabled={busy} onClick={() => run("finalize")} type="button">
+              <Button aria-busy={pending === "finalize"} className={cn("gap-2 w-full", "sm:w-auto")} disabled={busy} onClick={() => run("finalize")} type="button">
+                {spinner("finalize")}
                 {pending === "finalize" ? t.finalizing : t.finalize}
               </Button>
             </>
           )}
         </div>
-        <div aria-live="polite" className="mt-3 min-h-5">
+        <div aria-live="polite" className="min-h-5 mt-3">
           {feedback?.kind === "error" ? (
             <p className="text-red-700 text-sm" role="alert">{feedback.message}</p>
           ) : feedback ? (

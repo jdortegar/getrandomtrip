@@ -4,10 +4,9 @@ import { EarningsPageClient } from "@/components/app/dashboard/tripper/earnings/
 import Section from "@/components/layout/Section";
 import { authOptions } from "@/lib/auth";
 import { hasRoleAccess } from "@/lib/auth/roleAccess";
-import { getTripperEarnings } from "@/lib/db/tripper-queries";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { prisma } from "@/lib/prisma";
-import type { Earning } from "@/types/tripper";
+import { loadTripperCommissions } from "@/lib/tripper/tripper-commissions.server";
 import { dashboardPageMetadata } from "@/lib/dashboard/pageMetadata";
 
 export const generateMetadata = dashboardPageMetadata("/dashboard/tripper/earnings");
@@ -33,14 +32,14 @@ export default async function TripperEarningsPage(props: {
     redirect(`/${params.locale}/dashboard`);
   }
 
-  const earnings = (await getTripperEarnings(user.id, 6)) as Earning[];
+  const commissions = await loadTripperCommissions(user.id);
   const dict = await getDictionary(params.locale);
 
   return (
     <Section>
       <EarningsPageClient
+        commissions={commissions}
         dict={dict.tripperEarnings}
-        earnings={earnings}
         locale={params.locale}
       />
     </Section>

@@ -51,6 +51,19 @@ export function BadgeExamples({ copy }: BadgeExamplesProps) {
           <p className="mt-5 text-neutral-600 text-sm">
             {labels.travelerStatusHint}
           </p>
+          <div className="flex flex-wrap gap-3 mt-6">
+            {Object.entries(labels.commissionStatuses).map(([status, label]) => (
+              <StatusIndicatorBadge
+                family="commission"
+                key={status}
+                label={label}
+                status={status}
+              />
+            ))}
+          </div>
+          <p className="mt-5 text-neutral-600 text-sm">
+            {labels.commissionStatusHint}
+          </p>
         </GalleryPanel>
         <GalleryPanel className="bg-accent" title={labels.chipTitle}>
           <div

@@ -1,6 +1,7 @@
 import type Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
 import { getStripe } from "@/lib/stripe";
+import { collectedIntentIds } from "@/lib/payments/booking-collected";
 
 /** Fee statuses on `BookingCommissionSnapshot.stripeFeeStatus`. */
 export const STRIPE_FEE_STATUS = {
@@ -55,6 +56,7 @@ export async function fillStripeFee(tripRequestId: string): Promise<void> {
     select: {
       id: true,
       stripeFeeStatus: true,
+      costs: { select: { stripeFeeManualUsd: true } },
       fees: { select: { stripePaymentIntentId: true } },
       tripRequest: {
         select: {
@@ -64,6 +66,7 @@ export async function fillStripeFee(tripRequestId: string): Promise<void> {
             select: {
               status: true,
               stripePaymentIntentId: true,
+              providerPaymentId: true,
               shares: { select: { kind: true, status: true, stripePaymentIntentId: true } },
             },
           },
@@ -72,18 +75,12 @@ export async function fillStripeFee(tripRequestId: string): Promise<void> {
     },
   });
   if (!snapshot || snapshot.stripeFeeStatus !== STRIPE_FEE_STATUS.pending) return;
+  // An admin-typed fee is final; settling it from Stripe later would move a commission already shown or paid.
+  if (snapshot.costs?.stripeFeeManualUsd != null) return;
 
   const { payment, paymentMode, topUpDeadline } = snapshot.tripRequest;
   const individual = paymentMode === "INDIVIDUAL";
-  const intentIds = !payment
-    ? []
-    : individual
-      ? payment.shares
-          .filter((s) => s.status === "APPROVED" && s.stripePaymentIntentId)
-          .map((s) => s.stripePaymentIntentId as string)
-      : payment.status === "APPROVED" && payment.stripePaymentIntentId
-        ? [payment.stripePaymentIntentId]
-        : [];
+  const intentIds = collectedIntentIds({ paymentMode, payment });
   const collecting =
     individual &&
     (topUpDeadline !== null ||
@@ -144,7 +141,10 @@ export interface StripeFeePassResult {
  */
 export async function runStripeFeePass(): Promise<StripeFeePassResult> {
   const pending = await prisma.bookingCommissionSnapshot.findMany({
-    where: { stripeFeeStatus: STRIPE_FEE_STATUS.pending },
+    where: {
+      stripeFeeStatus: STRIPE_FEE_STATUS.pending,
+      NOT: { costs: { is: { stripeFeeManualUsd: { not: null } } } },
+    },
     orderBy: { stripeFeeCheckedAt: { sort: "asc", nulls: "first" } },
     take: PASS_BATCH_SIZE,
     select: { tripRequestId: true },

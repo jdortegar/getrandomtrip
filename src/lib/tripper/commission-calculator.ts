@@ -3,13 +3,15 @@
  * network, no clock. All money is whole cents (integers); each commission is
  * rounded once, at the end, and is never negative.
  *
- * To add a role (e.g. the Tripper's referrer at 5%), add it to
+ * To add a role, add it to
  * {@link CommissionRole}, its frozen facts to {@link CommissionSnapshotFacts}
  * and one entry in `rules()`. To add a state (e.g. "PAID"), add it to
  * {@link CommissionState} and derive it in `stateFor()`.
  */
 
-export type CommissionRole = "LANDING" | "LINKED";
+import type { CommissionRole } from "@/lib/constants/COMMISSION_ROLES";
+
+export type { CommissionRole };
 export type CommissionState = "PENDING_CALCULATION" | "CALCULATED" | "PAYABLE";
 export type CommissionBaseKind = "MARGIN" | "NET_SALES";
 /** Why a beneficiary earns nothing, when they listed one. */
@@ -23,6 +25,10 @@ export interface CommissionSnapshotFacts {
   linkedTripperId: string | null;
   /** Fraction (0.02 = 2%). Null when the booking had no Linked Tripper. */
   linkedRate: number | null;
+  /** The Landing Tripper's referrer. Absent on snapshots frozen before referrers existed. */
+  referrerTripperId?: string | null;
+  /** Fraction (0.05 = 5%). Null or absent when the booking had no referrer. */
+  referrerRate?: number | null;
 }
 
 /** Null = still empty, which is different from 0. */
@@ -88,6 +94,7 @@ function rules(snapshot: CommissionSnapshotFacts): Rule[] {
   const isBuyer = (id: string | null) => (buyerId: string) => (id !== null && id === buyerId ? ("BUYER" as const) : null);
   const landingId = snapshot.landingTripperId;
   const linkedId = snapshot.linkedTripperId;
+  const referrerId = snapshot.referrerTripperId ?? null;
   return [
     {
       role: "LANDING",
@@ -103,6 +110,14 @@ function rules(snapshot: CommissionSnapshotFacts): Rule[] {
       baseKind: "NET_SALES",
       excludedReason: (buyerId) =>
         isBuyer(linkedId)(buyerId) ?? (linkedId !== null && linkedId === landingId ? "SAME_AS_LANDING" : null),
+    },
+    {
+      // Paid on margin like the Landing Tripper, but on top of it: the 15% is never lowered.
+      role: "REFERRER",
+      tripperId: referrerId,
+      rate: snapshot.referrerRate ?? null,
+      baseKind: "MARGIN",
+      excludedReason: isBuyer(referrerId),
     },
   ];
 }

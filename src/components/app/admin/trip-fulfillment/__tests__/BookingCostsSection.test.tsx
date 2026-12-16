@@ -31,6 +31,7 @@ const commission = (over: Partial<AdminBookingCommission> = {}): AdminBookingCom
   },
   amountChargedUsd: 1100, refundsUsd: 0, refundNotRecorded: false, netSalesUsd: null, marginUsd: null,
   stripeFee: { status: "SETTLED", amountUsd: 20, manualUsd: null },
+  commissionPaid: false,
   beneficiaries: [
     { role: "LANDING", tripperName: "Pedro", rate: 0.15, baseKind: "MARGIN", baseUsd: null, amountUsd: null, state: "PENDING_CALCULATION", reason: null },
     { role: "LINKED", tripperName: "Juana", rate: 0.02, baseKind: "NET_SALES", baseUsd: null, amountUsd: null, state: "PENDING_CALCULATION", reason: null },
@@ -126,6 +127,25 @@ it("shows a pending state and disables both actions while a save is in flight", 
   await act(async () => release(ok({ commission: commission() })));
 });
 
+it("shows a spinner while saving, ignores a second click and allows a retry after a failure", async () => {
+  await render("en", ok({ commission: commission() }));
+  let release!: (v: unknown) => void;
+  fetchMock.mockReturnValueOnce(new Promise((r) => { release = r; }));
+  const save = button(/Save costs/);
+  await act(async () => {
+    save.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    save.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  });
+  const saving = button(/Saving/);
+  expect(saving.getAttribute("aria-busy")).toBe("true");
+  expect(saving.querySelector("svg.animate-spin")).not.toBeNull();
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  await act(async () => release(fail(500, {})));
+  expect(button(/Save costs/).getAttribute("aria-busy")).toBe("false");
+  expect(button(/Save costs/).querySelector("svg.animate-spin")).toBeNull();
+  expect(button(/Save costs/).hasAttribute("disabled")).toBe(false);
+});
+
 it("explains which costs are missing when finalizing is refused", async () => {
   await render("en", ok({ commission: commission() }));
   fetchMock.mockResolvedValueOnce(fail(422, { error: "missing_costs", fields: ["hotelUsd", "extrasUsd"] }));
@@ -164,6 +184,13 @@ it("offers a USD fee field only when Stripe settled in another currency, and sen
   expect(JSON.parse(fetchMock.mock.calls[2][1].body).stripeFeeManualUsd).toBe(12.3);
 });
 
+it("offers the USD fee field while Stripe has not reported the fee, with its own hint", async () => {
+  await render("en", ok({ commission: commission({ stripeFee: { status: "PENDING", amountUsd: null, manualUsd: null } }) }));
+  expect(input(/Stripe fee/)).toBeTruthy();
+  expect(host.textContent).toContain(en.adminTripFulfillment.commission.costs.manualFeePendingHint);
+  expect(host.textContent).not.toContain(en.adminTripFulfillment.commission.costs.manualFeeHint);
+});
+
 it("shows a refund warning when a refunded status has no recorded amount", async () => {
   await render("en", ok({ commission: commission({ refundNotRecorded: true }) }));
   expect(host.textContent).toContain("no refunded amount was recorded");
@@ -182,4 +209,25 @@ it("renders in Spanish", async () => {
   expect(host.textContent).toContain("Costos de la reserva");
   expect(host.textContent).toContain("Ventas netas");
   expect(host.textContent).toContain("Calculada");
+});
+
+it("once a commission was paid, it cannot be reopened and the screen says why", async () => {
+  await render("en", ok({ commission: { ...finalCommission(), commissionPaid: true } }));
+  expect(button(/Reopen costs/)).toBeUndefined();
+  expect(host.textContent).toContain(en.adminTripFulfillment.commission.costs.paidHint);
+  expect(input(/^Hotel/).disabled).toBe(true);
+});
+
+it("a booking with no paid commission still offers to reopen", async () => {
+  await render("en", ok({ commission: finalCommission() }));
+  expect(button(/Reopen costs/)).toBeDefined();
+  expect(host.textContent).not.toContain(en.adminTripFulfillment.commission.costs.paidHint);
+});
+
+it("explains a refusal by the server when a payout landed meanwhile", async () => {
+  await render("es", ok({ commission: finalCommission() }));
+  fetchMock.mockResolvedValueOnce(fail(409, { error: "commission_paid" }));
+  await click(button(/Reabrir/));
+  await flush();
+  expect(host.textContent).toContain(es.adminTripFulfillment.commission.costs.errors.commissionPaid);
 });

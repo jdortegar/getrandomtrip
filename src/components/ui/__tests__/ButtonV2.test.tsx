@@ -20,14 +20,14 @@ afterEach(() => {
   container?.remove();
 });
 
-it("renders a square, sentence-case primary button that lifts on hover, except with reduced motion", () => {
+it("renders a near-square, sentence-case primary button that lifts on hover, except with reduced motion", () => {
   const onClick = vi.fn();
   render(<ButtonV2 onClick={onClick}>Reveal my destination</ButtonV2>);
   const button = container.querySelector("button")!;
 
   expect(button.dataset.slot).toBe("button-v2");
   expect(button.className).toContain("bg-primary");
-  expect(button.className).toContain("rounded-none");
+  expect(button.className).toContain("rounded-sm");
   expect(button.className).toContain("normal-case");
   expect(button.className).toContain("hover:-translate-y-0.5");
   expect(button.className).toContain("motion-reduce:hover:translate-y-0");

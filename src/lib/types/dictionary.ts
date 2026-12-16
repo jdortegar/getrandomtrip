@@ -474,6 +474,14 @@ export interface DesignSystemDict {
       ARCHIVED: string;
     };
     travelerStatusHint: string;
+    commissionStatusHint: string;
+    commissionStatuses: {
+      CALCULATED: string;
+      PAID: string;
+      PAYABLE: string;
+      PENDING_CALCULATION: string;
+      PRIOR_SYSTEM: string;
+    };
     travelerStatuses: {
       CONFIRMED: string;
       REVEALED: string;
@@ -1140,11 +1148,12 @@ export interface TripperDashboardDict {
   };
   stats: {
     totalBookings: string;
-    monthlyRevenue: string;
+    payableCommission: string;
     averageRating: string;
     activeExperiences: string;
   };
   recentBookings: {
+    eyebrow: string;
     title: string;
     viewAll: string;
     empty: string;
@@ -1172,7 +1181,6 @@ export interface TripperDashboardDict {
     title: string;
     totalClients: string;
     conversionRate: string;
-    growth: string;
     sectionEyebrow?: string;
     sectionTitle?: string;
   };
@@ -1482,30 +1490,85 @@ export interface TripperEarningsDict {
   title: string;
   eyebrow: string;
   description: string;
-  exportCsv: string;
   kpis: {
-    bookings: string;
-    currentCycle: string;
-    pendingPayout: string;
-    totalEarned: string;
+    calculated: string;
+    deduction: string;
+    paid: string;
+    payable: string;
+    pendingCalculation: string;
+    priorSystem: string;
   };
-  status: {
+  kpiHints: {
+    calculated: string;
+    deduction: string;
+    paid: string;
+    payable: string;
+    pendingCalculation: string;
+    priorSystem: string;
+  };
+  state: {
+    CALCULATED: string;
+    PAID: string;
+    PAYABLE: string;
+    PENDING_CALCULATION: string;
+    PRIOR_SYSTEM: string;
+  };
+  role: {
+    LANDING: string;
+    LINKED: string;
+    REFERRER: string;
+    PRIOR_SYSTEM: string;
+  };
+  list: {
+    booking: string;
+    commission: string;
+    hideDetails: string;
+    method: string;
+    paidOn: string;
+    paidOnDate: string;
+    rate: string;
+    reference: string;
+    showDetails: string;
+    title: string;
+  };
+  method: {
+    MERCURY: string;
+    STRIPE: string;
+  };
+  fields: {
+    activities: string;
+    amountCharged: string;
+    extras: string;
+    hotel: string;
+    margin: string;
+    netSales: string;
+    passedOnTaxes: string;
+    refunds: string;
+    stripeFee: string;
+    transportation: string;
+  };
+  notes: {
+    adjustment: string;
+    calculated: string;
+    calculatedCancelled: string;
+    deduction: string;
     paid: string;
     pending: string;
-    processing: string;
+    prior: string;
+    referrer: string;
   };
-  table: {
-    base: string;
-    bonus: string;
-    bookings: string;
-    month: string;
-    payout: string;
-    status: string;
-    title: string;
-    total: string;
+  reasons: {
+    ALSO_LINKED: string;
+    BUYER: string;
+    NO_BASE: string;
   };
   emptyState: {
     description: string;
+    title: string;
+  };
+  error: {
+    description: string;
+    retry: string;
     title: string;
   };
 }
@@ -2690,6 +2753,102 @@ export interface EmailCampaignsAdminDict {
   };
 }
 
+/** Admin pages that record the payouts made to Trippers. Placeholders use {{name}}; counts use {n}. */
+export interface AdminCommissionPayoutsDict {
+  eyebrow: string;
+  title: string;
+  description: string;
+  backToPayments: string;
+  backToList: string;
+  list: {
+    count: string;
+    errorLoad: string;
+    empty: string;
+    /** {{count}} and {{amount}}. */
+    noAccount: string;
+    open: string;
+    /** {{name}}. */
+    openLabel: string;
+    columns: {
+      tripper: string;
+      payable: string;
+      deductions: string;
+      balance: string;
+      paid: string;
+      lastPayout: string;
+      actions: string;
+    };
+  };
+  detail: {
+    errorLoad: string;
+    notFound: string;
+    retry: string;
+    summary: { payable: string; deductions: string; balance: string };
+    carryOver: string;
+    nothingToPay: string;
+    linesTitle: string;
+    linesEmpty: string;
+    deductionsHint: string;
+    required: string;
+    columns: {
+      include: string;
+      booking: string;
+      role: string;
+      kind: string;
+      commission: string;
+      paid: string;
+      thisPayout: string;
+    };
+    kind: { FIRST: string; ADJUSTMENT: string; DEDUCTION: string };
+    role: { LANDING: string; LINKED: string; REFERRER: string };
+  };
+  form: {
+    title: string;
+    methodLabel: string;
+    method: { STRIPE: string; MERCURY: string };
+    referenceLabel: string;
+    referenceHint: string;
+    dateLabel: string;
+    totalLabel: string;
+    submit: string;
+    submitting: string;
+    /** {{n}}. */
+    selectedCount: string;
+    selectedCountOne: string;
+  };
+  confirm: {
+    title: string;
+    /** {{total}}, {{tripper}}, {{method}} and {{reference}}. */
+    body: string;
+    confirm: string;
+    cancel: string;
+  };
+  success: string;
+  history: {
+    title: string;
+    empty: string;
+    columns: {
+      date: string;
+      method: string;
+      reference: string;
+      total: string;
+      recordedBy: string;
+      items: string;
+    };
+    /** {{n}}. */
+    items: string;
+    itemsOne: string;
+  };
+  errors: {
+    changed: string;
+    notPositive: string;
+    invalid: string;
+    forbidden: string;
+    notFound: string;
+    saveFailed: string;
+  };
+}
+
 export interface AdminPagesDict {
   home: {
     eyebrow: string;
@@ -2715,6 +2874,8 @@ export interface AdminPagesDict {
     count: string;
     errorLoad: string;
     empty: string;
+    /** Link to the Tripper payouts pages. */
+    payoutsLink: string;
     columns: {
       paymentId: string;
       traveler: string;
@@ -2724,6 +2885,7 @@ export interface AdminPagesDict {
       created: string;
     };
   };
+  commissionPayouts: AdminCommissionPayoutsDict;
   experiences: {
     eyebrow: string;
     title: string;
@@ -3273,6 +3435,8 @@ export interface AdminUserEditPageDict {
     commissionLabel: string;
     commissionPlaceholder: string;
     commissionError: string;
+    referralCommissionLabel: string;
+    referralCommissionHint: string;
   };
   pricingPanel: {
     number: string;
@@ -3320,6 +3484,7 @@ export interface AdminBookingCostsDict {
   internalNotesHint: string;
   manualFee: string;
   manualFeeHint: string;
+  manualFeePendingHint: string;
   save: string;
   saving: string;
   saved: string;
@@ -3328,6 +3493,7 @@ export interface AdminBookingCostsDict {
   finalizedBy: string;
   finalizedNoName: string;
   finalizedHint: string;
+  paidHint: string;
   reopen: string;
   reopening: string;
   reopened: string;
@@ -3335,6 +3501,7 @@ export interface AdminBookingCostsDict {
     invalidAmount: string;
     saveFailed: string;
     costsFinal: string;
+    commissionPaid: string;
     missingCosts: string;
     feeNotEditable: string;
     conflict: string;
@@ -3364,6 +3531,53 @@ export interface AdminBookingResultsDict {
   };
 }
 
+export interface AdminManualLandingDict {
+  title: string;
+  description: string;
+  loading: string;
+  loadFailed: string;
+  retry: string;
+  notEligible: string;
+  setButton: string;
+  changeButton: string;
+  removeButton: string;
+  searchLabel: string;
+  searchPlaceholder: string;
+  noResults: string;
+  /** Interpolated with {{name}}. */
+  confirmSetTitle: string;
+  /** Interpolated with {{name}} and {{rate}}. */
+  confirmSetBody: string;
+  confirmRemoveTitle: string;
+  confirmRemoveBody: string;
+  confirm: string;
+  cancel: string;
+  saving: string;
+  saved: string;
+  /** Interpolated with {{name}} and {{date}}. */
+  setBy: string;
+  /** Interpolated with {{date}}. */
+  setByNoName: string;
+  lockedHint: string;
+  paidHint: string;
+  feeByHand: string;
+  refundsUnconfirmed: string;
+  retryRefunds: string;
+  retrying: string;
+  refundsStillUnconfirmed: string;
+  errors: {
+    notPaid: string;
+    collecting: string;
+    frozenAtPayment: string;
+    costsFinal: string;
+    commissionPaid: string;
+    tripperNotFound: string;
+    conflict: string;
+    forbidden: string;
+    saveFailed: string;
+  };
+}
+
 export interface AdminTripFulfillmentDict {
   commission: {
     eyebrow: string;
@@ -3372,6 +3586,7 @@ export interface AdminTripFulfillmentDict {
     frozenAt: string;
     landingTripper: string;
     linkedTripper: string;
+    referrerTripper: string;
     none: string;
     rate: string;
     deletedAccount: string;
@@ -3379,6 +3594,7 @@ export interface AdminTripFulfillmentDict {
     feePending: string;
     feeUnsupportedCurrency: string;
     notFrozen: string;
+    manual: AdminManualLandingDict;
     costs: AdminBookingCostsDict;
     results: AdminBookingResultsDict;
   };
@@ -3886,6 +4102,8 @@ export interface TripperAttributionDict {
   bannerSwitchToTripper: string;
   /** Accessible label of the banner's close (dismiss) button. */
   bannerClose: string;
+  /** Shown on the toggle while the mode change is in flight. */
+  bannerSwitching: string;
 }
 
 /**

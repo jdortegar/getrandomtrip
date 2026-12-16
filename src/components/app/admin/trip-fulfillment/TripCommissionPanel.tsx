@@ -1,13 +1,18 @@
 import type { AdminCommissionFreeze, AdminFrozenTripper } from "@/lib/admin/types";
+import { formatPercent, formatUsd } from "@/lib/helpers/formatAmounts";
 import type { AdminTripFulfillmentDict } from "@/lib/types/dictionary";
 import { BookingCostsSection } from "./BookingCostsSection";
+import { ManualLandingTripper } from "./ManualLandingTripper";
 import styles from "./fulfillment.module.css";
+import { cn } from "@/lib/utils";
 
 interface TripCommissionPanelProps {
   copy: AdminTripFulfillmentDict["commission"];
   /** Null for a booking paid before the commission system. */
   freeze: AdminCommissionFreeze | null;
   locale: string;
+  /** Reload the record after an admin sets the Landing Tripper by hand. */
+  onChanged?: () => void;
   /** The booking has been paid (confirmed); an unpaid trip shows no panel. */
   paid: boolean;
   /** When given, a booking with a frozen record also shows the admin costs form and the commissions. */
@@ -15,21 +20,19 @@ interface TripCommissionPanelProps {
 }
 
 /** Admin-only view of what a booking froze when it was paid. */
-export function TripCommissionPanel({ copy, freeze, locale, paid, tripId }: TripCommissionPanelProps) {
+export function TripCommissionPanel({ copy, freeze, locale, onChanged, paid, tripId }: TripCommissionPanelProps) {
   if (!freeze && !paid) return null;
-  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 });
-  const usd = new Intl.NumberFormat(locale, { style: "currency", currency: "USD" });
 
   const tripper = (label: string, value: AdminFrozenTripper | null) => (
     <div className="min-w-0">
       <dt className="font-medium text-neutral-500 text-sm">{label}</dt>
-      <dd className="mt-1 text-ink text-sm [overflow-wrap:anywhere]">
+      <dd className="[overflow-wrap:anywhere] mt-1 text-ink text-sm">
         {value ? (
           <>
             {value.name ?? copy.deletedAccount}
             {value.id === null && value.name ? ` (${copy.deletedAccount})` : ""}
             <span className="block text-neutral-500">
-              {copy.rate}: {percent.format(value.rate)}
+              {copy.rate}: {formatPercent(value.rate, locale)}
             </span>
           </>
         ) : (
@@ -44,7 +47,7 @@ export function TripCommissionPanel({ copy, freeze, locale, paid, tripId }: Trip
     const { status, amountUsd } = freeze.stripeFee;
     fee =
       status === "SETTLED" && amountUsd !== null
-        ? usd.format(amountUsd)
+        ? formatUsd(amountUsd, locale)
         : status === "UNSUPPORTED_CURRENCY"
           ? copy.feeUnsupportedCurrency
           : copy.feePending;
@@ -63,9 +66,10 @@ export function TripCommissionPanel({ copy, freeze, locale, paid, tripId }: Trip
         </h2>
         <p className={styles.panelDesc}>{copy.description}</p>
         {freeze ? (
-          <dl className="gap-4 grid min-w-0 mt-4 sm:grid-cols-2 xl:grid-cols-4">
+          <dl className={cn("gap-4 grid min-w-0 mt-4", "sm:grid-cols-2 xl:grid-cols-5")}>
             {tripper(copy.landingTripper, freeze.landing)}
             {tripper(copy.linkedTripper, freeze.linked)}
+            {tripper(copy.referrerTripper, freeze.referrer)}
             <div className="min-w-0">
               <dt className="font-medium text-neutral-500 text-sm">{copy.stripeFee}</dt>
               <dd className="mt-1 text-ink text-sm">{fee}</dd>
@@ -80,7 +84,10 @@ export function TripCommissionPanel({ copy, freeze, locale, paid, tripId }: Trip
         ) : (
           <p className="mt-3 text-neutral-700 text-sm">{copy.notFrozen}</p>
         )}
-        {freeze && tripId ? <BookingCostsSection copy={copy} key={tripId} locale={locale} tripId={tripId} /> : null}
+        {tripId ? <ManualLandingTripper copy={copy.manual} freeze={freeze} locale={locale} onChanged={onChanged} tripId={tripId} /> : null}
+        {freeze && tripId ? (
+          <BookingCostsSection copy={copy} key={`${tripId}:${freeze.landing?.id ?? ""}:${freeze.refundsUnconfirmed}`} locale={locale} tripId={tripId} />
+        ) : null}
       </div>
     </section>
   );

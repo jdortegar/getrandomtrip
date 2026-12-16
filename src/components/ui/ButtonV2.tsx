@@ -8,14 +8,14 @@ import { cn } from "@/lib/utils";
 
 /**
  * Editorial button from the "Randomtrip Reveal — Tablero v2" prototype:
- * square, sentence case, regular weight, label and icon pushed apart, and a
- * 2px lift on hover (none with reduced motion). Use it on prototype-styled
- * surfaces such as the revealed trip page; `Button` stays the default
- * everywhere else.
+ * near-square corners, sentence case, regular weight, label and icon pushed
+ * apart, and a 2px lift on hover (none with reduced motion). Use it on
+ * prototype-styled surfaces such as the revealed trip page; `Button` stays
+ * the default everywhere else.
  */
 const buttonV2Variants = cva(
   [
-    "inline-flex cursor-pointer items-center justify-between rounded-none border border-transparent",
+    "inline-flex cursor-pointer items-center justify-between rounded-sm border border-transparent",
     "font-barlow font-normal normal-case tracking-normal leading-[1.5] no-underline",
     "transition-[background-color,border-color,color,translate] duration-[220ms] ease-out hover:-translate-y-0.5",
     "motion-reduce:transition-none motion-reduce:hover:translate-y-0",

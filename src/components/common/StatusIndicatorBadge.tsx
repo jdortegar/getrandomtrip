@@ -21,7 +21,8 @@ interface StatusIndicatorBadgeProps {
     | "tripper-booking-summary"
     | "tripper-profile"
     | "notification"
-    | "review";
+    | "review"
+    | "commission";
   label: string;
   status: string;
 }
@@ -54,6 +55,16 @@ const TRIPPER_BOOKING: StatusFamily = {
 const FAMILIES: Record<StatusIndicatorBadgeProps["family"], StatusFamily> = {
   notification: { fallback: "sage", statuses: {} },
   review: { fallback: "ochre", statuses: { submitted: "success" } },
+  commission: {
+    fallback: "ground",
+    statuses: {
+      CALCULATED: "sage",
+      PAID: "teal",
+      PAYABLE: "success",
+      PENDING_CALCULATION: "ochre",
+      PRIOR_SYSTEM: "ground",
+    },
+  },
   "tripper-booking": TRIPPER_BOOKING,
   "tripper-booking-summary": TRIPPER_BOOKING,
   "tripper-profile": {

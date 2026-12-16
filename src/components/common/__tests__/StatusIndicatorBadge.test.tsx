@@ -47,6 +47,11 @@ describe("component-owned status treatments", () => {
     ["traveler", "INVITED", "bg-secondary/35"],
     ["traveler", "PENDING", "bg-feature/15"],
     ["earning", "processing", "bg-secondary/35"],
+    ["commission", "PAYABLE", "bg-green-50"],
+    ["commission", "PAID", "bg-primary/10"],
+    ["commission", "CALCULATED", "bg-secondary/35"],
+    ["commission", "PENDING_CALCULATION", "bg-feature/15"],
+    ["commission", "PRIOR_SYSTEM", "bg-ground"],
   ] as const)("maps %s %s to its brand tone", (family, status, wash) => {
     const html = renderToStaticMarkup(
       <StatusIndicatorBadge
@@ -80,6 +85,7 @@ describe("component-owned status treatments", () => {
       "tripper-profile",
       "notification",
       "review",
+      "commission",
     ] as const;
     const statuses = [
       "unknown",

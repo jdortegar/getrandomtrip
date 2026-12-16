@@ -51,6 +51,7 @@ it("explains that the referrer must propose the user first", async () => {
         locale="es"
         user={{
           commission: null,
+          referralCommission: null,
           id: "u1",
           name: "Ana",
           roles: ["TRAVELER"],

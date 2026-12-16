@@ -4,6 +4,7 @@ import { RecentBookingsList } from "../RecentBookingsList";
 import type { RecentBooking } from "@/types/tripper";
 
 const copy = {
+  eyebrow: "Eyebrow from the dictionary",
   title: "Recent Bookings",
   viewAll: "View all",
   empty: "None",
@@ -46,5 +47,13 @@ describe("RecentBookingsList excuse line", () => {
 
   it("shows nothing for legacy trips without an excuse", () => {
     expect(render(booking({}))).not.toContain("Excuse:");
+  });
+});
+
+describe("RecentBookingsList eyebrow", () => {
+  it("takes the eyebrow from the dictionary, not a hard-coded English string", () => {
+    const html = render(booking({}));
+    expect(html).toContain("Eyebrow from the dictionary");
+    expect(html).not.toContain("Latest activity");
   });
 });

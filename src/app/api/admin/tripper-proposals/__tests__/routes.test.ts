@@ -9,7 +9,7 @@ const svc = vi.hoisted(() => ({
   rejectProposal: vi.fn(),
   resendProposalInvite: vi.fn(),
 }));
-vi.mock("@/lib/tripper/proposals.server", () => svc);
+vi.mock("@/lib/tripper/proposal-decisions.server", () => svc);
 
 import { GET } from "../route";
 import { POST as approve } from "../[id]/approve/route";

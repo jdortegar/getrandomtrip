@@ -41,7 +41,7 @@ export function RecentBookingsList({
       <div className="mb-5 flex items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-            Latest activity
+            {copy.eyebrow}
           </p>
           <h2 className="mt-1.5 font-barlow-condensed text-3xl font-bold uppercase leading-none text-ink">
             {copy.title}
