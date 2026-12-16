@@ -247,6 +247,7 @@ export function AdminTripFulfillmentPageClient({
           copy={fulfillmentDict.commission}
           freeze={commissionFreeze}
           locale={locale}
+          onChanged={() => void loadTrip(false).catch(() => {})}
           paid={["CONFIRMED", "REVEALED", "COMPLETED"].includes(trip.status)}
           tripId={trip.id}
         />

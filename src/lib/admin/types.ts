@@ -263,6 +263,10 @@ export interface AdminCommissionFreeze {
     /** USD. Null until known, or when Stripe settled in another currency. */
     amountUsd: number | null;
   };
+  /** Set when an admin created this record by hand for a booking paid before the system; null when frozen at payment. */
+  manual: { at: string; byName: string | null } | null;
+  /** A hand-made record whose Stripe refund total was not confirmed yet. */
+  refundsUnconfirmed: boolean;
 }
 
 /** Admin-entered costs of a paid booking. A null amount is "not entered", which is not 0. All USD. */

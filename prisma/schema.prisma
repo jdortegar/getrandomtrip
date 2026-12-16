@@ -1363,6 +1363,14 @@ model BookingCommissionSnapshot {
 
   frozenAt DateTime @default(now())
 
+  /// Set only on a booking paid before the commission system, whose snapshot an admin created by hand
+  /// (Landing Tripper only). Null on every snapshot frozen at payment, which can never be changed this way.
+  manualSetAt     DateTime?
+  manualSetById   String?
+  manualSetByName String?
+  /// A hand-made snapshot syncs the Stripe refunds of its charges once; null until that succeeded.
+  refundsConfirmedAt DateTime?
+
   /// Sum of the Stripe fees of every charge, in USD. Null until all are known.
   stripeFeeUsd       Float?
   /// PENDING | SETTLED | UNSUPPORTED_CURRENCY (Stripe settled in a currency other than USD)

@@ -189,6 +189,7 @@ describe("GET /api/admin/trip-requests/[id]", () => {
         linkedTripperId: null, linkedTripperName: null, linkedTripperSlug: null, linkedRate: null,
         referrerTripperId: "rosa", referrerTripperName: "Rosa", referrerTripperSlug: "rosa", referrerRate: 0.05,
         stripeFeeUsd: null, stripeFeeStatus: "PENDING",
+        manualSetAt: null, manualSetByName: null, refundsConfirmedAt: null,
       });
       const body = await (await get()).json();
       expect(prisma.bookingCommissionSnapshot.findUnique).toHaveBeenCalledWith(
@@ -200,6 +201,8 @@ describe("GET /api/admin/trip-requests/[id]", () => {
         linked: null,
         referrer: { id: "rosa", name: "Rosa", slug: "rosa", rate: 0.05 },
         stripeFee: { status: "PENDING", amountUsd: null },
+        manual: null,
+        refundsUnconfirmed: false,
       });
     });
 

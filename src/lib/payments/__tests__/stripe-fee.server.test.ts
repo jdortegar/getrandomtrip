@@ -12,6 +12,7 @@ interface State {
       payment: null | {
         status: string;
         stripePaymentIntentId: string | null;
+        providerPaymentId?: string | null;
         shares: { kind: string; status: string; stripePaymentIntentId: string | null }[];
       };
     };
@@ -70,6 +71,25 @@ describe("fillStripeFee", () => {
     await fillStripeFee("trip");
     expect(stripe.paymentIntents.retrieve).toHaveBeenCalledWith("pi_1", { expand: ["latest_charge.balance_transaction"] });
     expect(state.snapshot).toMatchObject({ stripeFeeStatus: "SETTLED", stripeFeeUsd: 0.87 });
+  });
+
+  it("finds the charge of an older payment that keeps its Stripe id only in providerPaymentId", async () => {
+    state.snapshot!.tripRequest = totalTrip({
+      payment: { status: "APPROVED", stripePaymentIntentId: null, providerPaymentId: "pi_legacy", shares: [] },
+    });
+    stripe.paymentIntents.retrieve.mockResolvedValue(usd(87));
+    await fillStripeFee("trip");
+    expect(stripe.paymentIntents.retrieve).toHaveBeenCalledWith("pi_legacy", expect.anything());
+    expect(state.snapshot).toMatchObject({ stripeFeeStatus: "SETTLED", stripeFeeUsd: 0.87 });
+  });
+
+  it("still finds the charge once a refund moved the payment to PARTIALLY_REFUNDED", async () => {
+    state.snapshot!.tripRequest = totalTrip({
+      payment: { status: "PARTIALLY_REFUNDED", stripePaymentIntentId: "pi_1", providerPaymentId: null, shares: [] },
+    });
+    stripe.paymentIntents.retrieve.mockResolvedValue(usd(5028));
+    await fillStripeFee("trip");
+    expect(state.snapshot).toMatchObject({ stripeFeeStatus: "SETTLED", stripeFeeUsd: 50.28 });
   });
 
   it("stays pending when Stripe has not attached the balance transaction yet", async () => {

@@ -50,3 +50,32 @@ export function bookingCollected({ paymentMode, payment }: CollectedFacts): Book
     REFUNDED_STATUSES.includes(payment.status) || payment.shares.some((s) => REFUNDED_STATUSES.includes(s.status));
   return { chargedCents, refundsCents, refundNotRecorded: markedRefunded && refundsCents === 0 };
 }
+
+export interface IntentFacts {
+  paymentMode: string;
+  payment: {
+    status: string;
+    stripePaymentIntentId: string | null;
+    /** Older payments keep their Stripe id only here (a PaymentIntent id starts with `pi_`). */
+    providerPaymentId: string | null;
+    shares: { status: string; stripePaymentIntentId: string | null }[];
+  } | null;
+}
+
+/**
+ * The Stripe PaymentIntent of every charge that moved money (refunded ones
+ * included, they were charged first). TOTAL mode has one, INDIVIDUAL mode one
+ * per collected share. Empty for a free booking or a payment with no Stripe id.
+ */
+export function collectedIntentIds({ paymentMode, payment }: IntentFacts): string[] {
+  if (!payment) return [];
+  if (paymentMode === "INDIVIDUAL") {
+    return payment.shares
+      .filter((s) => COLLECTED_STATUSES.includes(s.status) && s.stripePaymentIntentId)
+      .map((s) => s.stripePaymentIntentId as string);
+  }
+  if (!COLLECTED_STATUSES.includes(payment.status)) return [];
+  const legacy = payment.providerPaymentId?.startsWith("pi_") ? payment.providerPaymentId : null;
+  const id = payment.stripePaymentIntentId ?? legacy;
+  return id ? [id] : [];
+}

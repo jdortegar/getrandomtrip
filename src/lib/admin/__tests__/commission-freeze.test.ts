@@ -7,6 +7,7 @@ const base = {
   linkedTripperId: "juana", linkedTripperName: "Juana", linkedTripperSlug: "juana", linkedRate: 0.02,
   referrerTripperId: "rosa", referrerTripperName: "Rosa", referrerTripperSlug: "rosa", referrerRate: 0.05,
   stripeFeeUsd: 12.34, stripeFeeStatus: "SETTLED",
+  manualSetAt: null, manualSetByName: null, refundsConfirmedAt: null,
 };
 
 describe("toAdminCommissionFreeze", () => {
@@ -17,7 +18,23 @@ describe("toAdminCommissionFreeze", () => {
       linked: { id: "juana", name: "Juana", slug: "juana", rate: 0.02 },
       referrer: { id: "rosa", name: "Rosa", slug: "rosa", rate: 0.05 },
       stripeFee: { status: "SETTLED", amountUsd: 12.34 },
+      manual: null,
+      refundsUnconfirmed: false,
     });
+  });
+
+  it("tells a record set by hand from one frozen at payment, with who and when", () => {
+    const dto = toAdminCommissionFreeze({
+      ...base,
+      manualSetAt: new Date("2026-12-16T09:00:00.000Z"), manualSetByName: "Ana", refundsConfirmedAt: new Date(),
+    });
+    expect(dto.manual).toEqual({ at: "2026-12-16T09:00:00.000Z", byName: "Ana" });
+    expect(dto.refundsUnconfirmed).toBe(false);
+  });
+
+  it("flags a hand-set record whose refund total was never confirmed, and never a frozen one", () => {
+    expect(toAdminCommissionFreeze({ ...base, manualSetAt: new Date(), manualSetByName: null }).refundsUnconfirmed).toBe(true);
+    expect(toAdminCommissionFreeze(base).refundsUnconfirmed).toBe(false);
   });
 
   it("shows no Tripper for a role that was none, but still returns the record", () => {

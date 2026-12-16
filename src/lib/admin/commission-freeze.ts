@@ -17,6 +17,9 @@ interface FreezeRow {
   referrerRate?: number | null;
   stripeFeeUsd: number | null;
   stripeFeeStatus: string;
+  manualSetAt: Date | null;
+  manualSetByName: string | null;
+  refundsConfirmedAt: Date | null;
 }
 
 function frozenTripper(
@@ -37,5 +40,7 @@ export function toAdminCommissionFreeze(row: FreezeRow): AdminCommissionFreeze {
     linked: frozenTripper(row.linkedTripperId, row.linkedTripperName, row.linkedTripperSlug, row.linkedRate),
     referrer: frozenTripper(row.referrerTripperId, row.referrerTripperName, row.referrerTripperSlug, row.referrerRate),
     stripeFee: { status: row.stripeFeeStatus as AdminStripeFeeStatus, amountUsd: row.stripeFeeUsd },
+    manual: row.manualSetAt ? { at: row.manualSetAt.toISOString(), byName: row.manualSetByName } : null,
+    refundsUnconfirmed: row.manualSetAt !== null && row.refundsConfirmedAt === null,
   };
 }

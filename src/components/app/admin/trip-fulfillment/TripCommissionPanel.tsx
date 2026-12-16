@@ -1,6 +1,7 @@
 import type { AdminCommissionFreeze, AdminFrozenTripper } from "@/lib/admin/types";
 import type { AdminTripFulfillmentDict } from "@/lib/types/dictionary";
 import { BookingCostsSection } from "./BookingCostsSection";
+import { ManualLandingTripper } from "./ManualLandingTripper";
 import styles from "./fulfillment.module.css";
 
 interface TripCommissionPanelProps {
@@ -8,6 +9,8 @@ interface TripCommissionPanelProps {
   /** Null for a booking paid before the commission system. */
   freeze: AdminCommissionFreeze | null;
   locale: string;
+  /** Reload the record after an admin sets the Landing Tripper by hand. */
+  onChanged?: () => void;
   /** The booking has been paid (confirmed); an unpaid trip shows no panel. */
   paid: boolean;
   /** When given, a booking with a frozen record also shows the admin costs form and the commissions. */
@@ -15,7 +18,7 @@ interface TripCommissionPanelProps {
 }
 
 /** Admin-only view of what a booking froze when it was paid. */
-export function TripCommissionPanel({ copy, freeze, locale, paid, tripId }: TripCommissionPanelProps) {
+export function TripCommissionPanel({ copy, freeze, locale, onChanged, paid, tripId }: TripCommissionPanelProps) {
   if (!freeze && !paid) return null;
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 });
   const usd = new Intl.NumberFormat(locale, { style: "currency", currency: "USD" });
@@ -81,7 +84,10 @@ export function TripCommissionPanel({ copy, freeze, locale, paid, tripId }: Trip
         ) : (
           <p className="mt-3 text-neutral-700 text-sm">{copy.notFrozen}</p>
         )}
-        {freeze && tripId ? <BookingCostsSection copy={copy} key={tripId} locale={locale} tripId={tripId} /> : null}
+        {tripId ? <ManualLandingTripper copy={copy.manual} freeze={freeze} locale={locale} onChanged={onChanged} tripId={tripId} /> : null}
+        {freeze && tripId ? (
+          <BookingCostsSection copy={copy} key={`${tripId}:${freeze.landing?.id ?? ""}:${freeze.refundsUnconfirmed}`} locale={locale} tripId={tripId} />
+        ) : null}
       </div>
     </section>
   );

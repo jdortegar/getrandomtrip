@@ -25,6 +25,8 @@ const freeze = (over: Partial<AdminCommissionFreeze> = {}): AdminCommissionFreez
   linked: { id: "j", name: "Juana", slug: "juana", rate: 0.02 },
   referrer: { id: "r", name: "Rosa", slug: "rosa", rate: 0.05 },
   stripeFee: { status: "SETTLED", amountUsd: 12.34 },
+  manual: null,
+  refundsUnconfirmed: false,
   ...over,
 });
 function render(locale: "es" | "en", value: AdminCommissionFreeze | null, paid = true) {
@@ -88,7 +90,7 @@ it("shows the costs section only for a frozen booking, and keeps the old message
   vi.stubGlobal("fetch", fetchMock);
   const copy = en.adminTripFulfillment.commission;
   await act(async () => root.render(<TripCommissionPanel copy={copy} freeze={null} locale="en" paid tripId="t1" />));
-  expect(fetchMock).not.toHaveBeenCalled();
+  expect(fetchMock).not.toHaveBeenCalledWith("/api/admin/trip-requests/t1/costs", expect.anything());
   expect(host.textContent).toContain("paid before the commission system");
   await act(async () => root.render(<TripCommissionPanel copy={copy} freeze={freeze()} locale="en" paid tripId="t1" />));
   expect(fetchMock).toHaveBeenCalledWith("/api/admin/trip-requests/t1/costs", expect.anything());

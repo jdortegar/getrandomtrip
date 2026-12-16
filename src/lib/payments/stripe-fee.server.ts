@@ -1,6 +1,7 @@
 import type Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
 import { getStripe } from "@/lib/stripe";
+import { collectedIntentIds } from "@/lib/payments/booking-collected";
 
 /** Fee statuses on `BookingCommissionSnapshot.stripeFeeStatus`. */
 export const STRIPE_FEE_STATUS = {
@@ -64,6 +65,7 @@ export async function fillStripeFee(tripRequestId: string): Promise<void> {
             select: {
               status: true,
               stripePaymentIntentId: true,
+              providerPaymentId: true,
               shares: { select: { kind: true, status: true, stripePaymentIntentId: true } },
             },
           },
@@ -75,15 +77,7 @@ export async function fillStripeFee(tripRequestId: string): Promise<void> {
 
   const { payment, paymentMode, topUpDeadline } = snapshot.tripRequest;
   const individual = paymentMode === "INDIVIDUAL";
-  const intentIds = !payment
-    ? []
-    : individual
-      ? payment.shares
-          .filter((s) => s.status === "APPROVED" && s.stripePaymentIntentId)
-          .map((s) => s.stripePaymentIntentId as string)
-      : payment.status === "APPROVED" && payment.stripePaymentIntentId
-        ? [payment.stripePaymentIntentId]
-        : [];
+  const intentIds = collectedIntentIds({ paymentMode, payment });
   const collecting =
     individual &&
     (topUpDeadline !== null ||

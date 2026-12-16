@@ -3405,6 +3405,51 @@ export interface AdminBookingResultsDict {
   };
 }
 
+export interface AdminManualLandingDict {
+  title: string;
+  description: string;
+  loading: string;
+  loadFailed: string;
+  retry: string;
+  notEligible: string;
+  setButton: string;
+  changeButton: string;
+  removeButton: string;
+  searchLabel: string;
+  searchPlaceholder: string;
+  noResults: string;
+  /** Interpolated with {{name}}. */
+  confirmSetTitle: string;
+  /** Interpolated with {{name}} and {{rate}}. */
+  confirmSetBody: string;
+  confirmRemoveTitle: string;
+  confirmRemoveBody: string;
+  confirm: string;
+  cancel: string;
+  saving: string;
+  saved: string;
+  /** Interpolated with {{name}} and {{date}}. */
+  setBy: string;
+  /** Interpolated with {{date}}. */
+  setByNoName: string;
+  lockedHint: string;
+  feeByHand: string;
+  refundsUnconfirmed: string;
+  retryRefunds: string;
+  retrying: string;
+  refundsStillUnconfirmed: string;
+  errors: {
+    notPaid: string;
+    collecting: string;
+    frozenAtPayment: string;
+    costsFinal: string;
+    tripperNotFound: string;
+    conflict: string;
+    forbidden: string;
+    saveFailed: string;
+  };
+}
+
 export interface AdminTripFulfillmentDict {
   commission: {
     eyebrow: string;
@@ -3421,6 +3466,7 @@ export interface AdminTripFulfillmentDict {
     feePending: string;
     feeUnsupportedCurrency: string;
     notFrozen: string;
+    manual: AdminManualLandingDict;
     costs: AdminBookingCostsDict;
     results: AdminBookingResultsDict;
   };

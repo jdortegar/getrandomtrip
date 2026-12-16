@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bookingCollected } from "../booking-collected";
+import { bookingCollected, collectedIntentIds } from "../booking-collected";
 
 const share = (amount: number, status: string, kind = "SHARE") => ({ amount, status, kind });
 
@@ -42,5 +42,46 @@ describe("bookingCollected", () => {
 
   it("no payment row collected nothing", () => {
     expect(bookingCollected({ paymentMode: "TOTAL", payment: null })).toEqual({ chargedCents: 0, refundsCents: 0, refundNotRecorded: false });
+  });
+});
+
+describe("collectedIntentIds", () => {
+  const pay = (over: object = {}) => ({
+    status: "APPROVED",
+    stripePaymentIntentId: null as string | null,
+    providerPaymentId: null as string | null,
+    shares: [] as { status: string; stripePaymentIntentId: string | null }[],
+    ...over,
+  });
+
+  it("TOTAL: uses the indexed intent id", () => {
+    expect(collectedIntentIds({ paymentMode: "TOTAL", payment: pay({ stripePaymentIntentId: "pi_1" }) })).toEqual(["pi_1"]);
+  });
+
+  it("TOTAL: an older payment that keeps its Stripe id only in providerPaymentId still has one", () => {
+    expect(collectedIntentIds({ paymentMode: "TOTAL", payment: pay({ providerPaymentId: "pi_old" }) })).toEqual(["pi_old"]);
+  });
+
+  it("TOTAL: a provider id that is not a Stripe PaymentIntent is ignored, and so is a complimentary booking", () => {
+    expect(collectedIntentIds({ paymentMode: "TOTAL", payment: pay({ providerPaymentId: "mp-123" }) })).toEqual([]);
+    expect(collectedIntentIds({ paymentMode: "TOTAL", payment: null })).toEqual([]);
+  });
+
+  it("TOTAL: a refunded charge still counts, an unpaid one does not", () => {
+    expect(collectedIntentIds({ paymentMode: "TOTAL", payment: pay({ status: "PARTIALLY_REFUNDED", stripePaymentIntentId: "pi_1" }) })).toEqual(["pi_1"]);
+    expect(collectedIntentIds({ paymentMode: "TOTAL", payment: pay({ status: "PENDING", stripePaymentIntentId: "pi_1" }) })).toEqual([]);
+  });
+
+  it("INDIVIDUAL: one id per collected share, skipping cancelled and unpaid shares", () => {
+    const payment = pay({
+      stripePaymentIntentId: "pi_ignored",
+      shares: [
+        { status: "APPROVED", stripePaymentIntentId: "pi_a" },
+        { status: "REFUNDED", stripePaymentIntentId: "pi_b" },
+        { status: "CANCELLED", stripePaymentIntentId: "pi_c" },
+        { status: "PENDING", stripePaymentIntentId: null },
+      ],
+    });
+    expect(collectedIntentIds({ paymentMode: "INDIVIDUAL", payment })).toEqual(["pi_a", "pi_b"]);
   });
 });

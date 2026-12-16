@@ -131,6 +131,9 @@ export async function GET(
           referrerRate: true,
           stripeFeeUsd: true,
           stripeFeeStatus: true,
+          manualSetAt: true,
+          manualSetByName: true,
+          refundsConfirmedAt: true,
         },
       }),
     ]);
