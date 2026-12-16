@@ -23,8 +23,8 @@ import {
 } from "@/lib/helpers/excuse-helper";
 import { MAX_REFINE_DETAILS } from "@/lib/constants/product-config";
 import { clearJourneyDraftStorage } from "@/lib/helpers/journeyDraftStorage";
+import { buildJourneyCheckoutPayload } from "./journeyCheckoutPayload";
 import {
-  buildTripRequestPayloadFromSearchParams,
   getExcuseLabel,
   getExperienceLabel,
   getNextTab,
@@ -167,8 +167,9 @@ interface JourneyMainContentProps {
   /** Tripper branding info — when defined, shown on trip type cards (curated journey). */
   tripperBadge?: { name: string; avatarUrl: string | null };
   /**
-   * Tripper slug from the URL (?tripper=<slug>). When defined, included in the
-   * POST /api/trip-requests body so the server can resolve and persist tripperId.
+   * Current landing's Tripper slug (from the landing cookie). Pagar always
+   * sends it in the POST /api/trip-requests body — `null` when undefined — so
+   * the server replaces the draft's Landing Tripper with the current one.
    */
   tripperSlug?: string;
 }
@@ -316,11 +317,7 @@ export default function JourneyMainContent({
   };
 
   const handleGoToCheckout = useCallback(async () => {
-    const tripPayload = {
-      ...buildTripRequestPayloadFromSearchParams(searchParams),
-      status: "SAVED",
-      ...(tripperSlug ? { tripper: tripperSlug } : {}),
-    };
+    const tripPayload = buildJourneyCheckoutPayload(searchParams, tripperSlug);
     const { originCountry, originCity } = tripPayload;
     const timeZoneInputs = getBookingTimeZoneInputs({ countryName: originCountry });
     if (!originCountry || !originCity) {

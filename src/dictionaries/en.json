@@ -2967,10 +2967,10 @@
     "passwordPolicyHint": "Min. 8 characters, at least one letter and one number.",
     "forgotPasswordLink": "Forgot password?",
     "keepLoggedIn": "Keep me logged in",
-    "referredByLabel": "Were you referred by a tripper?",
+    "referredByLabel": "Referred by",
     "referredByPlaceholder": "Select an option",
     "referredByNoneOption": "None",
-    "referredByRequired": "Select whether a tripper referred you, or \"None\", to continue."
+    "referredByRequired": "Select who referred you, or \"None\", to continue."
   },
   "verifyEmailPage": {
     "verifyingTitle": "Verifying your email…",
@@ -5831,6 +5831,81 @@
     }
   },
   "adminTripFulfillment": {
+    "commission": {
+      "eyebrow": "Commissions",
+      "title": "Frozen Trippers and rates",
+      "description": "Recorded when the payment is confirmed and unchanged even if a Tripper's rate or account changes later. Visible to admins only.",
+      "frozenAt": "Frozen on",
+      "landingTripper": "Landing Tripper",
+      "linkedTripper": "Linked Tripper",
+      "none": "No Tripper",
+      "rate": "Rate",
+      "deletedAccount": "Account deleted",
+      "stripeFee": "Stripe fee",
+      "feePending": "Pending: Stripe has not reported the fee yet. It fills in automatically.",
+      "feeUnsupportedCurrency": "Stripe settled in a currency other than USD, so no value was saved.",
+      "notFrozen": "Booking paid before the commission system: it has no frozen Trippers or rates.",
+      "costs": {
+        "title": "Booking costs",
+        "description": "Admin only. Save partial amounts as you go; an empty field is not the same as 0. Commissions stay pending until the costs are marked final and the Stripe fee is known.",
+        "loading": "Loading costs…",
+        "loadFailed": "Could not load the costs.",
+        "retry": "Try again",
+        "fields": {
+          "passedOnTaxes": "Passed-on taxes",
+          "transportation": "Transportation",
+          "hotel": "Hotel",
+          "activities": "Activities",
+          "extras": "Extras"
+        },
+        "amountHint": "USD, up to 2 decimals. Enter 0 if there is no cost.",
+        "internalNotes": "Internal notes",
+        "internalNotesHint": "Visible to admins only, never to travelers or Trippers.",
+        "manualFee": "Stripe fee (USD)",
+        "manualFeeHint": "Stripe settled this booking in another currency. Type the fee in USD to continue.",
+        "save": "Save costs",
+        "saving": "Saving…",
+        "saved": "Costs saved.",
+        "finalize": "Mark costs as final",
+        "finalizing": "Finalizing…",
+        "finalizedBy": "Costs final on {{date}} by {{name}}.",
+        "finalizedNoName": "Costs final on {{date}}.",
+        "finalizedHint": "Final costs are locked. Reopen them to correct an amount.",
+        "reopen": "Reopen costs",
+        "reopening": "Reopening…",
+        "reopened": "Costs reopened. Commissions are pending again.",
+        "errors": {
+          "invalidAmount": "Enter a number of 0 or more, with up to 2 decimals.",
+          "saveFailed": "Could not save. Your changes are still here; try again.",
+          "costsFinal": "These costs are final. Reopen them to edit.",
+          "missingCosts": "Enter every amount before marking the costs final (0 counts): {{fields}}.",
+          "feeNotEditable": "The Stripe fee can only be typed when Stripe settled in another currency.",
+          "conflict": "The costs changed in the meantime. Reload and try again.",
+          "forbidden": "Only admins can edit costs."
+        }
+      },
+      "results": {
+        "title": "Net sales and commissions",
+        "amountCharged": "Amount charged",
+        "refunds": "Refunds",
+        "refundNotRecorded": "This payment is marked as refunded but no refunded amount was recorded, so refunds count as 0.",
+        "netSales": "Net sales",
+        "margin": "Margin",
+        "notAvailable": "Not available yet",
+        "commission": "Commission",
+        "baseMargin": "of margin",
+        "baseNetSales": "of net sales",
+        "reasonBuyer": "Earns nothing: this Tripper is the buyer.",
+        "reasonSameAsLanding": "Earns nothing: already the Landing Tripper of this booking.",
+        "reasonNoBase": "Earns nothing: no positive amount to apply the rate to.",
+        "pendingHint": "Pending calculation: costs must be final and the Stripe fee known.",
+        "states": {
+          "PENDING_CALCULATION": "Pending calculation",
+          "CALCULATED": "Calculated",
+          "PAYABLE": "Payable"
+        }
+      }
+    },
     "travelers": {
       "eyebrow": "Reservation details",
       "title": "Travelers",
@@ -6247,6 +6322,58 @@
       "banner": "You are viewing a draft preview. The public post may look different.",
       "emptyBody": "This post has no body content yet.",
       "loadError": "Could not load this post for preview."
+    }
+  },
+  "tripperProposals": {
+    "tripper": {
+      "title": "Travelers you referred",
+      "description": "You can propose a traveler you referred to join as a Tripper. An admin reviews every proposal.",
+      "loading": "Loading travelers...",
+      "empty": "You have no referred travelers yet. When someone signs up from your link, they will show up here.",
+      "error": "We couldn't load your referred travelers.",
+      "retry": "Retry",
+      "propose": "Propose as Tripper",
+      "proposing": "Sending...",
+      "unnamed": "Unnamed traveler",
+      "states": {
+        "available": "Not proposed",
+        "pending": "Pending review",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "refusals": {
+        "not_tripper": "Your Tripper account is not active.",
+        "not_referred": "You can only propose travelers you referred.",
+        "already_tripper": "This person is already a Tripper.",
+        "already_pending": "This person already has a pending proposal.",
+        "generic": "We couldn't send the proposal. Please try again."
+      }
+    },
+    "admin": {
+      "tab": "Tripper proposals",
+      "title": "Tripper proposals",
+      "description": "Trippers proposing a traveler they referred as a new Tripper. Approving sends the invitation; the role is granted when the person accepts it.",
+      "loading": "Loading proposals...",
+      "empty": "There are no pending proposals.",
+      "error": "We couldn't load the proposals.",
+      "retry": "Retry",
+      "proposedBy": "Proposed by {name}",
+      "unknownProposer": "a Tripper who is no longer available",
+      "unnamed": "Unnamed",
+      "approve": "Approve",
+      "reject": "Reject",
+      "resend": "Resend invitation",
+      "working": "Working...",
+      "inviteFailed": "Approved, but the invitation was not sent.",
+      "errors": {
+        "already_decided": "Someone else already decided this proposal.",
+        "already_tripper": "This person is already a Tripper.",
+        "not_found": "This proposal no longer exists.",
+        "referrer_required": "An active Tripper referred this person. That Tripper has to propose them first.",
+        "not_approved": "This proposal is not approved.",
+        "email_failed": "The proposal is approved, but we couldn't send the invitation. Use Resend invitation.",
+        "generic": "We couldn't complete the action. Please try again."
+      }
     }
   },
   "tripperDashboard": {
@@ -7699,7 +7826,8 @@
     "bannerTripperModeMessage": "You're viewing experiences curated by {name}.",
     "bannerRandomtripModeMessage": "You're viewing general Randomtrip experiences.",
     "bannerSwitchToRandomtrip": "View general Randomtrip experiences",
-    "bannerSwitchToTripper": "Switch back to {name}'s experiences"
+    "bannerSwitchToTripper": "Switch back to {name}'s experiences",
+    "bannerClose": "Close banner"
   },
   "documentPreview": {
     "loading": "Loading PDF…",

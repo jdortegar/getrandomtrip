@@ -58,6 +58,19 @@ Stripe webhooks route intents with `metadata.kind` in `SHARE | TOP_UP |
 ORGANIZER_REMAINDER` to the share (`settleShareFromStripe`); all other intents
 settle the trip `Payment` as before.
 
+## Refunds
+
+Refunds are made by hand in the Stripe dashboard (full or partial, several per
+charge). The webhook endpoint must be subscribed to `refund.created`,
+`refund.updated` and `refund.failed` besides the three `payment_intent.*`
+events. On each one the app adds up the refunds Stripe lists
+for the charge, leaving out failed and cancelled ones (USD only; another currency is logged and left unrecorded) and stores
+that total, so repeats, out-of-order events and a refund that later fails or is
+cancelled all end at Stripe's number. A trip payment stores it in
+`Payment.refundedAmount`; a split share stores it in `PaymentShare.refundedAmount`
+and the payment holds the sum of its shares. Nothing else changes: no status, no
+email, nothing the traveler sees.
+
 ## Scheduled job
 
 `netlify/functions/split-payment-deadline.ts` (hourly at :00, production only)

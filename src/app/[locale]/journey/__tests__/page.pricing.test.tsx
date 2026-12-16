@@ -18,7 +18,7 @@ import { readAttributionSlug } from "@/lib/tripper/attribution-server";
 import { resolveJourneyPricing } from "@/lib/pricing/journey-pricing.server";
 import Page from "../page";
 beforeEach(() => vi.resetAllMocks());
-it("keeps marketing context distinct from the persisted booking's price context", async () => {
+it("prices the journey with the current landing, not the draft's old Tripper (Pagar replaces it)", async () => {
   vi.mocked(getServerSession).mockResolvedValue({
     user: { email: "buyer@example.test" },
   });
@@ -46,9 +46,25 @@ it("keeps marketing context distinct from the persisted booking's price context"
     type: "couple",
     userId: "buyer",
   });
-  expect(result.props.pricing.overrides.couple.essenza).toBe(1000);
+  expect(result.props.pricing.overrides.couple.essenza).toBe(350);
+  expect(result.props.pricing.bookingBound).toBe(true);
   expect(result.props.tripperState.context.name).toBe("Current");
   expect(result.props.tripperSlug).toBe("current");
+});
+it("a bound draft with an old Tripper shows base prices when there is no landing now", async () => {
+  vi.mocked(readAttributionSlug).mockResolvedValue(null);
+  vi.mocked(getServerSession).mockResolvedValue({
+    user: { email: "buyer@example.test" },
+  });
+  vi.mocked(prisma.user.findUnique).mockResolvedValue({ id: "buyer" } as never);
+  vi.mocked(resolveJourneyPricing).mockResolvedValue({
+    bookingBound: true,
+    overrides: { couple: { essenza: 1000 } },
+  });
+  const result = await Page({
+    searchParams: Promise.resolve({ tripRequestId: "owned" }),
+  });
+  expect(result.props.pricing.overrides).toBeNull();
 });
 it("uses current anonymous context without treating a local draft ID as a database ID", async () => {
   vi.mocked(readAttributionSlug).mockResolvedValue(null);

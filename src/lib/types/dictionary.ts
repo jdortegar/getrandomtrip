@@ -3302,7 +3302,86 @@ export interface AdminUserEditPageDict {
   };
 }
 
+export interface AdminBookingCostsDict {
+  title: string;
+  description: string;
+  loading: string;
+  loadFailed: string;
+  retry: string;
+  fields: {
+    passedOnTaxes: string;
+    transportation: string;
+    hotel: string;
+    activities: string;
+    extras: string;
+  };
+  amountHint: string;
+  internalNotes: string;
+  internalNotesHint: string;
+  manualFee: string;
+  manualFeeHint: string;
+  save: string;
+  saving: string;
+  saved: string;
+  finalize: string;
+  finalizing: string;
+  finalizedBy: string;
+  finalizedNoName: string;
+  finalizedHint: string;
+  reopen: string;
+  reopening: string;
+  reopened: string;
+  errors: {
+    invalidAmount: string;
+    saveFailed: string;
+    costsFinal: string;
+    missingCosts: string;
+    feeNotEditable: string;
+    conflict: string;
+    forbidden: string;
+  };
+}
+
+export interface AdminBookingResultsDict {
+  title: string;
+  amountCharged: string;
+  refunds: string;
+  refundNotRecorded: string;
+  netSales: string;
+  margin: string;
+  notAvailable: string;
+  commission: string;
+  baseMargin: string;
+  baseNetSales: string;
+  reasonBuyer: string;
+  reasonSameAsLanding: string;
+  reasonNoBase: string;
+  pendingHint: string;
+  states: {
+    PENDING_CALCULATION: string;
+    CALCULATED: string;
+    PAYABLE: string;
+  };
+}
+
 export interface AdminTripFulfillmentDict {
+  commission: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    frozenAt: string;
+    landingTripper: string;
+    linkedTripper: string;
+    none: string;
+    rate: string;
+    deletedAccount: string;
+    stripeFee: string;
+    feePending: string;
+    feeUnsupportedCurrency: string;
+    notFrozen: string;
+    costs: AdminBookingCostsDict;
+    results: AdminBookingResultsDict;
+  };
   travelers: {
     eyebrow: string;
     title: string;
@@ -3805,6 +3884,8 @@ export interface TripperAttributionDict {
   bannerSwitchToRandomtrip: string;
   /** Toggle label: general experiences -> back to the tripper's curated experiences. Contains a literal "{name}" placeholder. */
   bannerSwitchToTripper: string;
+  /** Accessible label of the banner's close (dismiss) button. */
+  bannerClose: string;
 }
 
 /**
@@ -4185,6 +4266,57 @@ export type PageMetaKey =
 /** Copy used only inside JSON-LD structured data. */
 export interface StructuredDataDict {
   breadcrumbHome: string;
+}
+
+export interface TripperProposalsDict {
+  tripper: {
+    title: string;
+    description: string;
+    loading: string;
+    empty: string;
+    error: string;
+    retry: string;
+    propose: string;
+    proposing: string;
+    unnamed: string;
+    states: Record<"available" | "pending" | "approved" | "rejected", string>;
+    refusals: Record<
+      | "not_tripper"
+      | "not_referred"
+      | "already_tripper"
+      | "already_pending"
+      | "generic",
+      string
+    >;
+  };
+  admin: {
+    tab: string;
+    title: string;
+    description: string;
+    loading: string;
+    empty: string;
+    error: string;
+    retry: string;
+    /** Contains the `{name}` placeholder. */
+    proposedBy: string;
+    unknownProposer: string;
+    unnamed: string;
+    approve: string;
+    reject: string;
+    resend: string;
+    working: string;
+    inviteFailed: string;
+    errors: Record<
+      | "already_decided"
+      | "already_tripper"
+      | "not_found"
+      | "not_approved"
+      | "referrer_required"
+      | "email_failed"
+      | "generic",
+      string
+    >;
+  };
 }
 
 export interface MarketingDictionary {
@@ -5780,6 +5912,7 @@ export interface MarketingDictionary {
   dashboard: DashboardDict;
   adminDashboard: AdminDashboardDict;
   travelerDashboard: TravelerDashboardDict;
+  tripperProposals: TripperProposalsDict;
   tripperDashboard: TripperDashboardDict;
   tripperProfilePage: TripperProfilePageDict;
   tripperProfileEditor: TripperProfileEditorDict;

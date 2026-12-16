@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { toAdminCommissionFreeze } from "../commission-freeze";
+
+const base = {
+  frozenAt: new Date("2026-12-15T10:00:00.000Z"),
+  landingTripperId: "pedro", landingTripperName: "Pedro", landingTripperSlug: "pedro", landingRate: 0.15,
+  linkedTripperId: "juana", linkedTripperName: "Juana", linkedTripperSlug: "juana", linkedRate: 0.02,
+  stripeFeeUsd: 12.34, stripeFeeStatus: "SETTLED",
+};
+
+describe("toAdminCommissionFreeze", () => {
+  it("maps the frozen Trippers, rates and fee", () => {
+    expect(toAdminCommissionFreeze(base)).toEqual({
+      frozenAt: "2026-12-15T10:00:00.000Z",
+      landing: { id: "pedro", name: "Pedro", slug: "pedro", rate: 0.15 },
+      linked: { id: "juana", name: "Juana", slug: "juana", rate: 0.02 },
+      stripeFee: { status: "SETTLED", amountUsd: 12.34 },
+    });
+  });
+
+  it("shows no Tripper for a role that was none, but still returns the record", () => {
+    const dto = toAdminCommissionFreeze({
+      ...base, landingTripperId: null, landingTripperName: null, landingTripperSlug: null, landingRate: null,
+      linkedTripperId: null, linkedTripperName: null, linkedTripperSlug: null, linkedRate: null,
+    });
+    expect(dto.landing).toBeNull();
+    expect(dto.linked).toBeNull();
+  });
+
+  it("keeps the name and rate readable after the Tripper's account is deleted", () => {
+    const dto = toAdminCommissionFreeze({ ...base, landingTripperId: null });
+    expect(dto.landing).toEqual({ id: null, name: "Pedro", slug: "pedro", rate: 0.15 });
+  });
+
+  it("keeps an explicit 0% rate", () => {
+    expect(toAdminCommissionFreeze({ ...base, landingRate: 0 }).landing?.rate).toBe(0);
+  });
+
+  it("reports a pending fee without an amount", () => {
+    expect(toAdminCommissionFreeze({ ...base, stripeFeeUsd: null, stripeFeeStatus: "PENDING" }).stripeFee)
+      .toEqual({ status: "PENDING", amountUsd: null });
+  });
+
+  it("reports a fee Stripe settled in another currency as unsupported, with no amount", () => {
+    expect(toAdminCommissionFreeze({ ...base, stripeFeeUsd: null, stripeFeeStatus: "UNSUPPORTED_CURRENCY" }).stripeFee)
+      .toEqual({ status: "UNSUPPORTED_CURRENCY", amountUsd: null });
+  });
+
+  it("a free booking shows a fee of 0", () => {
+    expect(toAdminCommissionFreeze({ ...base, stripeFeeUsd: 0 }).stripeFee).toEqual({ status: "SETTLED", amountUsd: 0 });
+  });
+});

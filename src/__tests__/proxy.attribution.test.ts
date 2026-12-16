@@ -1,21 +1,17 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NextRequest, NextResponse } from "next/server";
-import { getToken } from "next-auth/jwt";
 import {
   GRT_TRIPPER_COOKIE,
+  GRT_TRIPPER_FIRST_COOKIE,
   GRT_TRIPPER_LAST_SEEN_COOKIE,
   signAttribution,
+  verifyAttribution,
 } from "@/lib/tripper/attribution";
 
 // Maintenance is covered by its own tests; keep these from calling /api/site-status.
 vi.mock("@/lib/maintenance/proxyGate", () => ({
   maintenanceResponse: async () => null,
 }));
-vi.mock("next-auth/jwt", () => ({
-  getToken: vi.fn(),
-}));
-
-const getTokenMock = getToken as ReturnType<typeof vi.fn>;
 
 describe("extractParamSlug — ?tripper= query-param collision guard (PR2 review finding #1)", () => {
   it("accepts a valid tripper slug from ?tripper=", async () => {
@@ -56,43 +52,45 @@ describe("applyAttribution", () => {
 
     await applyAttribution(req, res);
 
-    expect(getTokenMock).not.toHaveBeenCalled();
     expect(res.cookies.get(GRT_TRIPPER_COOKIE)).toBeUndefined();
   });
 
-  it("a token with referredByTripperSlug: null CLEARS a stale cookie instead of refreshing it (finding #2)", async () => {
-    getTokenMock.mockResolvedValue({ referredByTripperSlug: null });
+  it("the newest link replaces the previous landing", async () => {
     const { applyAttribution } = await import("../proxy");
 
-    const staleSigned = await signAttribution("stale-tripper", secret, 60);
-    const req = new NextRequest("http://localhost/");
-    req.cookies.set(GRT_TRIPPER_COOKIE, staleSigned);
+    const previous = await signAttribution("maria", secret, 60);
+    const req = new NextRequest("http://localhost/?tripper=carla");
+    req.cookies.set(GRT_TRIPPER_COOKIE, previous);
     const res = NextResponse.next();
-
     await applyAttribution(req, res);
 
-    // Cleared, not kept/refreshed — must not still carry the stale slug.
-    const cleared = res.cookies.get(GRT_TRIPPER_COOKIE);
-    expect(cleared?.value ?? "").toBe("");
+    expect(res.cookies.get(GRT_TRIPPER_COOKIE)?.value).toMatch(/^v1\.carla\./);
   });
 
-  it("a token with referredByTripperSlug: undefined (no claim) + a valid cookie KEEPS/refreshes it", async () => {
-    getTokenMock.mockResolvedValue({ referredByTripperSlug: undefined });
+  it("an existing landing cookie with no link is kept and refreshed", async () => {
     const { applyAttribution } = await import("../proxy");
 
     const signedCookie = await signAttribution("maria", secret, 60);
     const req = new NextRequest("http://localhost/");
     req.cookies.set(GRT_TRIPPER_COOKIE, signedCookie);
     const res = NextResponse.next();
-
     await applyAttribution(req, res);
 
-    const kept = res.cookies.get(GRT_TRIPPER_COOKIE);
-    expect(kept?.value).toMatch(/^v1\.maria\./);
+    expect(res.cookies.get(GRT_TRIPPER_COOKIE)?.value).toMatch(/^v1\.maria\./);
+  });
+
+  it("exposes the new landing to the same request (Next merges x-middleware-set-cookie into cookies())", async () => {
+    const { applyAttribution } = await import("../proxy");
+
+    const res = NextResponse.next();
+    await applyAttribution(new NextRequest("http://localhost/?tripper=carla"), res);
+
+    expect(res.headers.get("x-middleware-set-cookie")).toMatch(
+      /grt_tripper=v1\.carla\./,
+    );
   });
 
   it("ignores a display-name ?tripper= query param (no cookie set) but accepts a real ?tripper= slug", async () => {
-    getTokenMock.mockResolvedValue(null);
     const { applyAttribution } = await import("../proxy");
 
     const reqDisplayName = new NextRequest(
@@ -114,9 +112,65 @@ describe("applyAttribution", () => {
     );
   });
 
+  describe("grt_tripper_first (first link wins, 90 days)", () => {
+    it("the first link opened writes the first-Tripper cookie, signed, for 90 days", async () => {
+      const { applyAttribution } = await import("../proxy");
+
+      const res = NextResponse.next();
+      await applyAttribution(new NextRequest("http://localhost/?tripper=juana"), res);
+
+      const cookie = res.cookies.get(GRT_TRIPPER_FIRST_COOKIE);
+      expect(await verifyAttribution(cookie?.value, secret)).toBe("juana");
+      expect(cookie?.maxAge).toBe(90 * 24 * 60 * 60);
+    });
+
+    it("a later link never overwrites a valid first-Tripper cookie, but still sets landing and last seen", async () => {
+      const { applyAttribution } = await import("../proxy");
+
+      const first = await signAttribution("juana", secret, 60);
+      const req = new NextRequest("http://localhost/?tripper=pedro");
+      req.cookies.set(GRT_TRIPPER_FIRST_COOKIE, first);
+      const res = NextResponse.next();
+      await applyAttribution(req, res);
+
+      expect(res.cookies.get(GRT_TRIPPER_FIRST_COOKIE)).toBeUndefined();
+      expect(res.cookies.get(GRT_TRIPPER_COOKIE)?.value).toMatch(/^v1\.pedro\./);
+      expect(res.cookies.get(GRT_TRIPPER_LAST_SEEN_COOKIE)?.value).toMatch(
+        /^v1\.pedro\./,
+      );
+    });
+
+    it("an expired or tampered first-Tripper cookie does not block the next link", async () => {
+      const { applyAttribution } = await import("../proxy");
+
+      const req = new NextRequest("http://localhost/?tripper=pedro");
+      req.cookies.set(GRT_TRIPPER_FIRST_COOKIE, "v1.juana.1.forged");
+      const res = NextResponse.next();
+      await applyAttribution(req, res);
+
+      expect(
+        await verifyAttribution(
+          res.cookies.get(GRT_TRIPPER_FIRST_COOKIE)?.value,
+          secret,
+        ),
+      ).toBe("pedro");
+    });
+
+    it("browsing without a link neither writes nor extends the first-Tripper cookie", async () => {
+      const { applyAttribution } = await import("../proxy");
+
+      const first = await signAttribution("juana", secret, 60);
+      const req = new NextRequest("http://localhost/");
+      req.cookies.set(GRT_TRIPPER_FIRST_COOKIE, first);
+      const res = NextResponse.next();
+      await applyAttribution(req, res);
+
+      expect(res.cookies.get(GRT_TRIPPER_FIRST_COOKIE)).toBeUndefined();
+    });
+  });
+
   describe("grt_tripper_last_seen (review finding #4)", () => {
     it("a NEW referral ('set') also (re-)signs the longer-lived last-seen cookie", async () => {
-      getTokenMock.mockResolvedValue(null);
       const { applyAttribution } = await import("../proxy");
 
       const req = new NextRequest("http://localhost/blog?tripper=carla-diaz");
@@ -129,7 +183,6 @@ describe("applyAttribution", () => {
     });
 
     it("a 'keep' (exp refresh only, no new referral) does NOT touch the last-seen cookie", async () => {
-      getTokenMock.mockResolvedValue({ referredByTripperSlug: undefined });
       const { applyAttribution } = await import("../proxy");
 
       const signedCookie = await signAttribution("maria", secret, 60);
@@ -142,16 +195,11 @@ describe("applyAttribution", () => {
       expect(res.cookies.get(GRT_TRIPPER_LAST_SEEN_COOKIE)).toBeUndefined();
     });
 
-    it("clearing the live cookie ('clear') does NOT delete the last-seen cookie", async () => {
-      getTokenMock.mockResolvedValue({ referredByTripperSlug: null });
+    it("having no landing at all does NOT delete the last-seen cookie", async () => {
       const { applyAttribution } = await import("../proxy");
 
-      const staleSigned = await signAttribution("stale-tripper", secret, 60);
-      const req = new NextRequest("http://localhost/");
-      req.cookies.set(GRT_TRIPPER_COOKIE, staleSigned);
       const res = NextResponse.next();
-
-      await applyAttribution(req, res);
+      await applyAttribution(new NextRequest("http://localhost/"), res);
 
       expect(res.cookies.get(GRT_TRIPPER_LAST_SEEN_COOKIE)).toBeUndefined();
     });
@@ -161,11 +209,11 @@ describe("applyAttribution", () => {
 
 afterEach(() => vi.unstubAllEnvs());
 it.each([
-  ["http://localhost:3010", "", false],
-  ["https://develop--site.netlify.app", "site", true],
+  ["http://localhost:3010", ""],
+  ["https://develop--site.netlify.app", "site"],
 ] as const)(
-  "uses isolated secret and matching session cookie for %s",
-  async (origin, site, secureCookie) => {
+  "signs the landing with the isolated nonproduction secret for %s",
+  async (origin, site) => {
     vi.stubEnv("RT_DEPLOY_ENV", "nonproduction");
     vi.stubEnv("ATTRIBUTION_ENABLED", "true");
     vi.stubEnv("RT_NONPRODUCTION_AUTH_SECRET", "isolated-secret");
@@ -173,24 +221,26 @@ it.each([
     vi.stubEnv("NEXTAUTH_URL", "https://getrandomtrip.com");
     vi.stubEnv("NEXT_PUBLIC_RT_PUBLIC_ORIGIN", origin);
     vi.stubEnv("NEXT_PUBLIC_RT_SITE_NAME", site);
-    getTokenMock.mockClear();
-    getTokenMock.mockResolvedValue({});
     const { applyAttribution } = await import("../proxy");
-    await applyAttribution(new NextRequest(origin), NextResponse.next());
-    expect(getTokenMock).toHaveBeenCalledWith(
-      expect.objectContaining({ secret: "isolated-secret", secureCookie }),
-    );
+    const res = NextResponse.next();
+    await applyAttribution(new NextRequest(`${origin}/?tripper=carla`), res);
+    expect(
+      await verifyAttribution(
+        res.cookies.get(GRT_TRIPPER_COOKIE)?.value,
+        "isolated-secret",
+      ),
+    ).toBe("carla");
   },
 );
 it("keeps browsing working without an isolated attribution secret", async () => {
   vi.stubEnv("RT_DEPLOY_ENV", "nonproduction");
   vi.stubEnv("ATTRIBUTION_ENABLED", "true");
   vi.stubEnv("RT_NONPRODUCTION_AUTH_SECRET", "");
-  getTokenMock.mockClear();
   const { applyAttribution } = await import("../proxy");
+  const res = NextResponse.next();
   await applyAttribution(
-    new NextRequest("https://develop--site.netlify.app"),
-    NextResponse.next(),
+    new NextRequest("https://develop--site.netlify.app/?tripper=carla"),
+    res,
   );
-  expect(getTokenMock).not.toHaveBeenCalled();
+  expect(res.cookies.get(GRT_TRIPPER_COOKIE)).toBeUndefined();
 });

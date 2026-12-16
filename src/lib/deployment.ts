@@ -52,6 +52,8 @@ export function getNonproductionOrigin(): string | null {
 /**
  * Tripper discovery UI is hidden in production until there are enough
  * trippers. Fails closed: only an explicit nonproduction build shows it.
+ * The landing banner and the signup referrer picker are not discovery: they
+ * belong to attribution and show everywhere.
  */
 export function showTripperDiscovery(): boolean {
   return process.env.NEXT_PUBLIC_RT_DEPLOY_ENV === "nonproduction";

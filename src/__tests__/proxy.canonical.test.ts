@@ -87,7 +87,6 @@ describe("canonical traveler-type redirects with real locale middleware", () => 
   it("still applies referral attribution to canonical redirects", async () => {
     vi.stubEnv("ATTRIBUTION_ENABLED", "true");
     vi.stubEnv("NEXTAUTH_SECRET", "test-secret-for-canonical-redirect");
-    vi.mocked(getToken).mockResolvedValue(null);
     const response = await proxy(
       new NextRequest(
         `${ORIGIN}/en/experiences/by-type/familia?tripper=carla-diaz`,
@@ -98,7 +97,6 @@ describe("canonical traveler-type redirects with real locale middleware", () => 
     expect(response.headers.get("location")).toBe(
       `${ORIGIN}/en/experiences/by-type/family?tripper=carla-diaz`,
     );
-    expect(getToken).toHaveBeenCalledOnce();
     expect(response.cookies.get(GRT_TRIPPER_COOKIE)?.value).toMatch(
       /^v1\.carla-diaz\./,
     );

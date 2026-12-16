@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ constructEvent: vi.fn(), update: vi.fn(), settleShare: vi.fn() }));
+const mocks = vi.hoisted(() => ({ constructEvent: vi.fn(), update: vi.fn(), settleShare: vi.fn(), syncRefunds: vi.fn() }));
 vi.mock("@/lib/stripe", () => ({
   getStripe: () => ({ webhooks: { constructEvent: mocks.constructEvent } }),
 }));
@@ -12,6 +12,7 @@ vi.mock("@/lib/db/payment", async (importOriginal) => ({
   updatePaymentFromStripeWebhook: mocks.update,
 }));
 vi.mock("@/lib/db/paymentShare", () => ({ settleShareFromStripe: mocks.settleShare }));
+vi.mock("@/lib/payments/refund-sync.server", () => ({ syncRefundsForIntent: mocks.syncRefunds }));
 import { POST } from "../route";
 beforeEach(() => vi.resetAllMocks());
 afterEach(() => vi.unstubAllEnvs());
@@ -226,4 +227,45 @@ it.each(["TOP_UP", "ORGANIZER_REMAINDER"])("settles a %s intent on its share", a
   expect((await POST(request())).status).toBe(200);
   expect(mocks.settleShare).toHaveBeenCalledWith("pi_extra", "APPROVED", new Date(10_000));
   expect(mocks.update).not.toHaveBeenCalled();
+});
+
+const refundEvent = (type: string, object: object, extra: object = {}) => ({
+  type,
+  livemode: false,
+  data: { object },
+  ...extra,
+});
+it.each([
+  ["refund.created", { id: "re_1", payment_intent: "pi_1" }],
+  ["refund.updated", { id: "re_1", payment_intent: "pi_1" }],
+  ["refund.failed", { id: "re_1", payment_intent: { id: "pi_1" } }],
+])("records refunds from %s by PaymentIntent and touches no payment status", async (type, object) => {
+  mocks.constructEvent.mockReturnValue(refundEvent(type, object));
+  mocks.syncRefunds.mockResolvedValue("recorded");
+  expect((await POST(request())).status).toBe(200);
+  expect(mocks.syncRefunds).toHaveBeenCalledWith("pi_1");
+  expect(mocks.update).not.toHaveBeenCalled();
+  expect(mocks.settleShare).not.toHaveBeenCalled();
+});
+it("answers 200 for a refund that has no PaymentIntent", async () => {
+  mocks.constructEvent.mockReturnValue(refundEvent("refund.created", { id: "re_1", payment_intent: null }));
+  expect((await POST(request())).status).toBe(200);
+  expect(mocks.syncRefunds).not.toHaveBeenCalled();
+});
+it("answers 200 for a refund of an unknown payment", async () => {
+  mocks.constructEvent.mockReturnValue(refundEvent("refund.created", { payment_intent: "pi_x" }));
+  mocks.syncRefunds.mockResolvedValue("unknown");
+  expect((await POST(request())).status).toBe(200);
+});
+it("answers 500 when recording a refund fails temporarily, so Stripe retries", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  mocks.constructEvent.mockReturnValue(refundEvent("refund.created", { payment_intent: "pi_1" }));
+  mocks.syncRefunds.mockRejectedValue(new Error("db timeout"));
+  expect((await POST(request())).status).toBe(500);
+});
+it("still rejects live refund events outside production before any write", async () => {
+  vi.stubEnv("RT_DEPLOY_ENV", "nonproduction");
+  mocks.constructEvent.mockReturnValue(refundEvent("refund.created", { payment_intent: "pi_1" }, { livemode: true }));
+  expect((await POST(request())).status).toBe(400);
+  expect(mocks.syncRefunds).not.toHaveBeenCalled();
 });

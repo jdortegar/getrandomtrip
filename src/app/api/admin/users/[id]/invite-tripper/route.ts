@@ -5,6 +5,7 @@ import { hasRoleAccess } from "@/lib/auth/roleAccess";
 import { issueAccessInvite } from "@/lib/auth/accessInviteTokens";
 import { sendAccessInviteEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
+import { checkDirectUpgrade } from "@/lib/tripper/proposals.server";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +48,13 @@ export async function POST(
         { error: "User already has TRIPPER or ADMIN role" },
         { status: 400 },
       );
+    }
+
+    // Same rule as the direct role change: with an active referring Tripper,
+    // the invitation needs an approved proposal.
+    const upgrade = await checkDirectUpgrade(params.id);
+    if (!upgrade.allowed) {
+      return NextResponse.json({ error: upgrade.reason }, { status: 409 });
     }
 
     const token = await issueAccessInvite(target.email, "TRIPPER");

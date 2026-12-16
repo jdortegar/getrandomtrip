@@ -67,6 +67,8 @@ interface XsedBookClientProps {
   /** Localized refine options (journey.refineDetailOptions). */
   localizedRefineOptions?: LocalizedRefineOptions;
   locale: string;
+  /** Slug of the live landing Tripper; undefined when there is none. */
+  tripperSlug?: string;
   userBadgeLabels: JourneyUserBadgeLabels;
 }
 
@@ -81,6 +83,7 @@ export function XsedBookClient({
   localizedExcuses,
   localizedRefineOptions,
   locale,
+  tripperSlug,
   userBadgeLabels,
 }: XsedBookClientProps) {
   const router = useRouter();
@@ -311,6 +314,8 @@ export function XsedBookClient({
           excuseKey,
           refineDetails,
           status: "SAVED",
+          // Current landing, or explicit null so a reused draft drops its old one.
+          tripper: tripperSlug ?? null,
           ...(experienceId ? { experienceId } : {}),
         }),
       });
@@ -350,6 +355,7 @@ export function XsedBookClient({
     experienceId,
     saturday,
     sunday,
+    tripperSlug,
   ]);
 
   return (

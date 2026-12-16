@@ -8,6 +8,7 @@ import { ConfirmModal } from "@/components/ui/ConfirmModal";
 import { TripRequestDetails } from "@/components/app/admin/TripRequestDetails";
 import { TripFulfillmentHeader } from "@/components/app/admin/trip-fulfillment/TripFulfillmentHeader";
 import { TripManagePanel } from "@/components/app/admin/trip-fulfillment/TripManagePanel";
+import { TripCommissionPanel } from "@/components/app/admin/trip-fulfillment/TripCommissionPanel";
 import { TripTravelersPanel } from "@/components/app/admin/trip-fulfillment/TripTravelersPanel";
 import { TripItineraryReference } from "@/components/app/admin/trip-fulfillment/TripItineraryReference";
 import { useTripDocumentSource } from "@/components/app/admin/trip-fulfillment/useTripDocumentSource";
@@ -25,7 +26,7 @@ import { ContactTravelerModal } from "@/components/app/admin/trip-fulfillment/Co
 import { buildAssignableExperiencesQuery } from "@/lib/admin/assignableExperiences";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { summarizeBookingTravelDocuments } from "@/lib/travelers/travelDocumentsSummary";
-import type { AdminTripRequest, TripRequestStatus } from "@/lib/admin/types";
+import type { AdminCommissionFreeze, AdminTripRequest, TripRequestStatus } from "@/lib/admin/types";
 import type { MarketingDictionary } from "@/lib/types/dictionary";
 import type { TripDocumentDTO } from "@/types/tripDocument";
 import type { AdminBookingTravelerWithDocuments } from "@/types/traveler";
@@ -65,6 +66,8 @@ export function AdminTripFulfillmentPageClient({
   const [bookingTravelers, setBookingTravelers] = useState<
     AdminBookingTravelerWithDocuments[]
   >([]);
+  const [commissionFreeze, setCommissionFreeze] =
+    useState<AdminCommissionFreeze | null>(null);
   const attached = useAttachedDocuments(tripId);
   const { documents, replace: setDocuments } = attached;
   const dictionary = locale === "en" ? en : es;
@@ -113,8 +116,10 @@ export function AdminTripFulfillmentPageClient({
           tripRequest: AdminTripRequest;
           documents: TripDocumentDTO[];
           bookingTravelers: AdminBookingTravelerWithDocuments[];
+          commissionFreeze?: AdminCommissionFreeze | null;
         };
         setTrip(data.tripRequest);
+        setCommissionFreeze(data.commissionFreeze ?? null);
         setBookingTravelers(data.bookingTravelers);
         setDocuments(data.documents);
         setDraft({ experienceId: data.tripRequest.experienceId ?? "", status: data.tripRequest.status });
@@ -236,6 +241,14 @@ export function AdminTripFulfillmentPageClient({
           paymentStatusLabels={paymentStatusLabels}
           statusLabel={statusLabel}
           trip={trip}
+        />
+
+        <TripCommissionPanel
+          copy={fulfillmentDict.commission}
+          freeze={commissionFreeze}
+          locale={locale}
+          paid={["CONFIRMED", "REVEALED", "COMPLETED"].includes(trip.status)}
+          tripId={trip.id}
         />
 
         <TripTravelersPanel

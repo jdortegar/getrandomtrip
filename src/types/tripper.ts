@@ -696,3 +696,28 @@ export interface TripperProfileCountryGroup {
   countryCode: string;
   places: TripperProfilePlace[];
 }
+
+/** State of one referred traveler from their referrer's point of view. */
+export type ReferredTravelerState =
+  | "available"
+  | "pending"
+  | "approved"
+  | "rejected";
+
+/** Only what a Tripper needs to recognise the person: no email, phone, trips or amounts. */
+export interface ReferredTraveler {
+  id: string;
+  name: string | null;
+  state: ReferredTravelerState;
+}
+
+/** A proposal an admin still has to act on. */
+export interface AdminProposalRow {
+  id: string;
+  /** APPROVED rows appear only while their invitation email has not gone out. */
+  status: "PENDING" | "APPROVED";
+  /** ISO-8601 */
+  createdAt: string;
+  user: { id: string; name: string | null; email: string };
+  proposer: { id: string; name: string | null } | null;
+}

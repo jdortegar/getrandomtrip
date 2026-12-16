@@ -16,23 +16,22 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
-it("renders nothing in production without reading cookies or the DB", async () => {
-  vi.stubEnv("NEXT_PUBLIC_RT_DEPLOY_ENV", "production");
-  server.readAttributionSlug.mockResolvedValue("alex");
-  server.resolveLiveAttribution.mockResolvedValue({ name: "Alex" });
+it.each(["production", "nonproduction"])(
+  "shows the landing's Tripper in %s",
+  async (deployEnv) => {
+    vi.stubEnv("NEXT_PUBLIC_RT_DEPLOY_ENV", deployEnv);
+    server.readAttributionSlug.mockResolvedValue("alex");
+    server.resolveLiveAttribution.mockResolvedValue({ name: "Alex" });
+
+    const banner = await AttributionModeBanner({ copy });
+    expect(banner).not.toBeNull();
+    expect(server.resolveLiveAttribution).toHaveBeenCalledWith("alex");
+  },
+);
+
+it("renders nothing for a visitor who never opened a Tripper link", async () => {
+  server.readAttributionSlug.mockResolvedValue(null);
+  server.readLastSeenTripperSlug.mockResolvedValue(null);
 
   expect(await AttributionModeBanner({ copy })).toBeNull();
-  expect(server.readAttributionSlug).not.toHaveBeenCalled();
-  expect(server.readLastSeenTripperSlug).not.toHaveBeenCalled();
-  expect(server.resolveLiveAttribution).not.toHaveBeenCalled();
-});
-
-it("still resolves attribution in nonproduction", async () => {
-  vi.stubEnv("NEXT_PUBLIC_RT_DEPLOY_ENV", "nonproduction");
-  server.readAttributionSlug.mockResolvedValue("alex");
-  server.resolveLiveAttribution.mockResolvedValue({ name: "Alex" });
-
-  const banner = await AttributionModeBanner({ copy });
-  expect(banner).not.toBeNull();
-  expect(server.resolveLiveAttribution).toHaveBeenCalledWith("alex");
 });

@@ -1,23 +1,40 @@
 import { NextResponse } from "next/server";
 import { getActiveTripperSlugsAndNames } from "@/lib/db/tripper-queries";
-import { readAttributionSlug } from "@/lib/tripper/attribution-server";
+import {
+  readFirstTripperSlug,
+  resolveFirstTripper,
+} from "@/lib/tripper/attribution-server";
+import {
+  FIRST_COOKIE_MAX_AGE,
+  GRT_TRIPPER_FIRST_COOKIE,
+  firstCookieOptions,
+  getAttributionSecret,
+  signAttribution,
+} from "@/lib/tripper/attribution";
 
 export const dynamic = "force-dynamic";
 
 /**
  * GET -> { trippers: [{slug, name}], current: slug | null }
  *
- * `current` is derived server-side from the httpOnly `grt_tripper` cookie —
- * the register modal (client component) can't read it directly (design
- * "current derived server-side"). Only surfaced when it matches an
- * ACTIVE tripper in the same response — a stale/deactivated cookie slug
- * resolves to `current: null`, matching the register `<select>`'s "None"
- * default rather than pre-selecting a value absent from its own options.
+ * `current` is the signup picker's preselection: the FIRST Tripper whose
+ * link this browser opened (httpOnly `grt_tripper_first`, which the register
+ * modal can't read), never the landing. It is resolved against the database,
+ * so it is always live; if it is live but absent from the list it is added to
+ * the options so the preselection can never point at a missing option. If it
+ * cannot be resolved, `current` is null (no preselection).
+ *
+ * Self-healing: the proxy writes the first cookie once and has no database,
+ * so a dead first Tripper would otherwise stick for 90 days. When
+ * `resolveFirstTripper` had to fall back to the newest live link, the first
+ * cookie is rewritten to it; when nobody is live, the dead cookie is dropped
+ * so the next link becomes the first.
  */
 export async function GET() {
-  const [trippers, cookieSlug] = await Promise.all([
+  const [trippers, first, storedFirstSlug] = await Promise.all([
     getActiveTripperSlugsAndNames(),
-    readAttributionSlug(),
+    resolveFirstTripper(),
+    readFirstTripperSlug(),
   ]);
 
   const list = trippers.map((tripper) => ({
@@ -25,10 +42,25 @@ export async function GET() {
     name: tripper.name,
   }));
 
-  const current =
-    cookieSlug && list.some((tripper) => tripper.slug === cookieSlug)
-      ? cookieSlug
-      : null;
+  if (first && !list.some((tripper) => tripper.slug === first.slug)) {
+    list.push({ slug: first.slug, name: first.name });
+  }
 
-  return NextResponse.json({ trippers: list, current });
+  const response = NextResponse.json({
+    trippers: list,
+    current: first?.slug ?? null,
+  });
+
+  if (first?.source === "last-seen") {
+    const signed = await signAttribution(
+      first.slug,
+      getAttributionSecret(),
+      FIRST_COOKIE_MAX_AGE,
+    );
+    response.cookies.set(GRT_TRIPPER_FIRST_COOKIE, signed, firstCookieOptions());
+  } else if (!first && storedFirstSlug) {
+    response.cookies.delete(GRT_TRIPPER_FIRST_COOKIE);
+  }
+
+  return response;
 }

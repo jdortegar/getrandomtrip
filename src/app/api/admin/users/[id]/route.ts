@@ -9,6 +9,7 @@ import {
 import { withDocumentCascadeCleanup } from "@/lib/db/withDocumentCascadeCleanup";
 import { prisma } from "@/lib/prisma";
 import { generateUniqueTripperSlug } from "@/lib/db/tripper-queries";
+import { checkDirectUpgrade } from "@/lib/tripper/proposals.server";
 import {
   commissionPercentToFraction,
   isValidCommissionPercent,
@@ -187,6 +188,16 @@ export async function PATCH(
       }
 
       isNewTripper = !target.roles.includes("TRIPPER");
+
+      // Only the user's referrer starts the upgrade: with an active referring
+      // Tripper, a direct upgrade needs an approved proposal. Editing or
+      // demoting an existing Tripper never reaches this check.
+      if (isNewTripper) {
+        const upgrade = await checkDirectUpgrade(params.id);
+        if (!upgrade.allowed) {
+          return NextResponse.json({ error: upgrade.reason }, { status: 409 });
+        }
+      }
 
       if (!target.tripperSlug) {
         tripperSlug = await generateUniqueTripperSlug(target.name, params.id);

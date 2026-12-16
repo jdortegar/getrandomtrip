@@ -27,41 +27,10 @@ import {
   hasLiveTravelerInviteGrant,
 } from "@/lib/travelers/travelerInviteTokens";
 import {
-  readAttributionSlug,
-  resolveReferrerId,
+  consumeReferralChoice,
+  resolveSignupReferrerId,
   stampReferral,
 } from "@/lib/tripper/attribution-server";
-
-/**
- * Read-time liveness re-validation of the referring tripper (design
- * ADR-5/ADR-6, spec "Read-Time Liveness Re-Validation"): emits the referrer's
- * slug ONLY if that referrer is still `isActive` AND still holds the
- * `TRIPPER` role. A deactivated or demoted referrer resolves to `null` here,
- * exactly like an unset referrer — the claim is never trusted from a stale
- * `referredByTripperId` alone.
- */
-async function getReferralClaim(userId: string): Promise<string | null> {
-  const dbUser = await prisma.user.findUnique({
-    where: { id: userId },
-    select: {
-      referredBy: {
-        select: { tripperSlug: true, isActive: true, roles: true },
-      },
-    },
-  });
-
-  const referrer = dbUser?.referredBy;
-  if (
-    !referrer ||
-    !referrer.isActive ||
-    !referrer.tripperSlug ||
-    !referrer.roles.includes("TRIPPER")
-  ) {
-    return null;
-  }
-
-  return referrer.tripperSlug;
-}
 
 configureAuthEnvironment();
 
@@ -238,16 +207,14 @@ export const authOptions: NextAuthOptions = {
         console.log("✅ Created new user from Google OAuth:", dbUser.id);
         sendWelcomeEmail(dbUser.id);
 
-        // Referral capture at signup (design ADR-5/spec "Referral Capture
-        // at Signup") also applies to the Google-OAuth new-user path, not
-        // just the credentials `/api/auth/register` route — otherwise a
-        // visitor referred by a tripper who signs up via "Continue with
-        // Google" never earns that tripper credit (write-once field, so
-        // this is the only chance). Reuses the exact same
-        // read-cookie -> resolve-active-referrer -> write-once-stamp
-        // pipeline as the register route.
-        const referralSlug = await readAttributionSlug();
-        const referrerId = await resolveReferrerId(referralSlug);
+        // Referral capture at signup, new Google accounts only (referrer is
+        // write-once, so signing in to an existing account never reaches
+        // here). Precedence: the picker's explicit choice carried across the
+        // OAuth redirect (a slug, or `null` = "None", which never falls
+        // back), then the visitor's first-Tripper cookie. The choice is
+        // consumed (deleted) so it can't affect another signup.
+        const choice = await consumeReferralChoice();
+        const referrerId = await resolveSignupReferrerId(choice);
         await stampReferral(dbUser.id, referrerId);
 
         if (grantAccess && inviteToken) {
@@ -304,7 +271,7 @@ export const authOptions: NextAuthOptions = {
       }
       return true;
     },
-    async jwt({ token, user, trigger, account }) {
+    async jwt({ token, user, account }) {
       if (user) {
         token.analyticsAuthSuccess = user.analyticsAuthSuccess;
         token.id = user.id;
@@ -318,24 +285,11 @@ export const authOptions: NextAuthOptions = {
             token.id = dbUser.id;
           }
         }
-
-        // Tripper attribution claim (design ADR-5) — computed once per
-        // sign-in, from the CURRENT DB state, never from client input.
-        token.referredByTripperSlug = await getReferralClaim(
-          token.id as string,
-        );
       }
 
-      // Treat client updates only as refresh requests, never as JWT claims.
-      // Callers persist profile changes through authenticated API routes;
+      // Client updates are only refresh requests, never JWT claims: callers
+      // persist profile changes through authenticated API routes, and
       // session() reloads them from the DB using this trusted token.id.
-      if (trigger === "update") {
-        return {
-          ...token,
-          referredByTripperSlug: await getReferralClaim(token.id as string),
-        };
-      }
-
       return token;
     },
     async session({ session, token }) {

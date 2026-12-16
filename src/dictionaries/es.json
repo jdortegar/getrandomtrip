@@ -2967,10 +2967,10 @@
     "passwordPolicyHint": "Mín. 8 caracteres, con al menos una letra y un número.",
     "forgotPasswordLink": "¿Olvidaste tu contraseña?",
     "keepLoggedIn": "Mantenerme conectado",
-    "referredByLabel": "¿Te recomendó un tripper?",
+    "referredByLabel": "Referido por",
     "referredByPlaceholder": "Selecciona una opción",
     "referredByNoneOption": "Ninguno",
-    "referredByRequired": "Elige si te recomendó un tripper o \"Ninguno\" para continuar."
+    "referredByRequired": "Elige quién te refirió, o \"Ninguno\", para continuar."
   },
   "verifyEmailPage": {
     "verifyingTitle": "Verificando tu email…",
@@ -5831,6 +5831,81 @@
     }
   },
   "adminTripFulfillment": {
+    "commission": {
+      "eyebrow": "Comisiones",
+      "title": "Tripper y tarifas congelados",
+      "description": "Se registran al confirmar el pago y no cambian aunque después se modifique la tarifa o la cuenta de un Tripper. Solo visible para administradores.",
+      "frozenAt": "Congelado el",
+      "landingTripper": "Tripper de landing",
+      "linkedTripper": "Tripper vinculado",
+      "none": "Sin Tripper",
+      "rate": "Tarifa",
+      "deletedAccount": "Cuenta eliminada",
+      "stripeFee": "Comisión de Stripe",
+      "feePending": "Pendiente: Stripe aún no informa la comisión. Se completa automáticamente.",
+      "feeUnsupportedCurrency": "Stripe liquidó en otra moneda que USD, por lo que no se guardó un valor.",
+      "notFrozen": "Reserva pagada antes del sistema de comisiones: no tiene Tripper ni tarifas congelados.",
+      "costs": {
+        "title": "Costos de la reserva",
+        "description": "Solo para administradores. Guarda montos parciales a medida que los tengas; un campo vacío no es lo mismo que 0. Las comisiones quedan pendientes hasta que los costos se marquen como finales y se conozca la comisión de Stripe.",
+        "loading": "Cargando costos…",
+        "loadFailed": "No se pudieron cargar los costos.",
+        "retry": "Reintentar",
+        "fields": {
+          "passedOnTaxes": "Impuestos trasladados",
+          "transportation": "Transporte",
+          "hotel": "Hotel",
+          "activities": "Actividades",
+          "extras": "Extras"
+        },
+        "amountHint": "USD, hasta 2 decimales. Ingresa 0 si no hay costo.",
+        "internalNotes": "Notas internas",
+        "internalNotesHint": "Visibles solo para administradores, nunca para viajeros ni Trippers.",
+        "manualFee": "Comisión de Stripe (USD)",
+        "manualFeeHint": "Stripe liquidó esta reserva en otra moneda. Ingresa la comisión en USD para continuar.",
+        "save": "Guardar costos",
+        "saving": "Guardando…",
+        "saved": "Costos guardados.",
+        "finalize": "Marcar costos como finales",
+        "finalizing": "Finalizando…",
+        "finalizedBy": "Costos finales el {{date}} por {{name}}.",
+        "finalizedNoName": "Costos finales el {{date}}.",
+        "finalizedHint": "Los costos finales están bloqueados. Reábrelos para corregir un monto.",
+        "reopen": "Reabrir costos",
+        "reopening": "Reabriendo…",
+        "reopened": "Costos reabiertos. Las comisiones vuelven a quedar pendientes.",
+        "errors": {
+          "invalidAmount": "Ingresa un número de 0 o más, con hasta 2 decimales.",
+          "saveFailed": "No se pudo guardar. Tus cambios siguen aquí; inténtalo de nuevo.",
+          "costsFinal": "Estos costos son finales. Reábrelos para editarlos.",
+          "missingCosts": "Ingresa todos los montos antes de marcar los costos como finales (0 cuenta): {{fields}}.",
+          "feeNotEditable": "La comisión de Stripe solo se puede ingresar cuando Stripe liquidó en otra moneda.",
+          "conflict": "Los costos cambiaron mientras tanto. Recarga e inténtalo de nuevo.",
+          "forbidden": "Solo los administradores pueden editar los costos."
+        }
+      },
+      "results": {
+        "title": "Ventas netas y comisiones",
+        "amountCharged": "Monto cobrado",
+        "refunds": "Reembolsos",
+        "refundNotRecorded": "Este pago figura como reembolsado, pero no se registró el monto reembolsado, por lo que los reembolsos cuentan como 0.",
+        "netSales": "Ventas netas",
+        "margin": "Margen",
+        "notAvailable": "Aún no disponible",
+        "commission": "Comisión",
+        "baseMargin": "del margen",
+        "baseNetSales": "de las ventas netas",
+        "reasonBuyer": "No gana comisión: este Tripper es quien compró.",
+        "reasonSameAsLanding": "No gana comisión: ya es el Tripper de landing de esta reserva.",
+        "reasonNoBase": "No gana comisión: no hay un monto positivo al que aplicar la tarifa.",
+        "pendingHint": "Pendiente de cálculo: los costos deben ser finales y la comisión de Stripe conocida.",
+        "states": {
+          "PENDING_CALCULATION": "Pendiente de cálculo",
+          "CALCULATED": "Calculada",
+          "PAYABLE": "A pagar"
+        }
+      }
+    },
     "travelers": {
       "eyebrow": "Datos para reservas",
       "title": "Viajeros",
@@ -6247,6 +6322,58 @@
       "banner": "Estás viendo una vista previa del borrador. El post público puede verse distinto.",
       "emptyBody": "Este post aún no tiene contenido en el cuerpo.",
       "loadError": "No se pudo cargar el post para la vista previa."
+    }
+  },
+  "tripperProposals": {
+    "tripper": {
+      "title": "Viajeros que referiste",
+      "description": "Puedes proponer a un viajero que referiste para que se una como Tripper. Un administrador revisa cada propuesta.",
+      "loading": "Cargando viajeros...",
+      "empty": "Aún no tienes viajeros referidos. Cuando alguien se registre desde tu enlace, aparecerá aquí.",
+      "error": "No pudimos cargar tus viajeros referidos.",
+      "retry": "Reintentar",
+      "propose": "Proponer como Tripper",
+      "proposing": "Enviando...",
+      "unnamed": "Viajero sin nombre",
+      "states": {
+        "available": "Sin propuesta",
+        "pending": "Pendiente de revisión",
+        "approved": "Aprobada",
+        "rejected": "Rechazada"
+      },
+      "refusals": {
+        "not_tripper": "Tu cuenta de Tripper no está activa.",
+        "not_referred": "Solo puedes proponer viajeros que referiste tú.",
+        "already_tripper": "Esta persona ya es Tripper.",
+        "already_pending": "Esta persona ya tiene una propuesta pendiente.",
+        "generic": "No pudimos enviar la propuesta. Inténtalo de nuevo."
+      }
+    },
+    "admin": {
+      "tab": "Propuestas de Tripper",
+      "title": "Propuestas de Tripper",
+      "description": "Trippers que proponen a un viajero referido como nuevo Tripper. Aprobar envía la invitación; el rol se otorga cuando la persona la acepta.",
+      "loading": "Cargando propuestas...",
+      "empty": "No hay propuestas pendientes.",
+      "error": "No pudimos cargar las propuestas.",
+      "retry": "Reintentar",
+      "proposedBy": "Propuesto por {name}",
+      "unknownProposer": "un Tripper que ya no está disponible",
+      "unnamed": "Sin nombre",
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "resend": "Reenviar invitación",
+      "working": "Procesando...",
+      "inviteFailed": "Aprobada, pero la invitación no se envió.",
+      "errors": {
+        "already_decided": "Otra persona ya resolvió esta propuesta.",
+        "already_tripper": "Esta persona ya es Tripper.",
+        "not_found": "La propuesta ya no existe.",
+        "referrer_required": "Esta persona fue referida por un Tripper activo. Ese Tripper tiene que proponerla primero.",
+        "not_approved": "Esta propuesta no está aprobada.",
+        "email_failed": "La propuesta quedó aprobada, pero no pudimos enviar la invitación. Usa Reenviar invitación.",
+        "generic": "No pudimos completar la acción. Inténtalo de nuevo."
+      }
     }
   },
   "tripperDashboard": {
@@ -7699,7 +7826,8 @@
     "bannerTripperModeMessage": "Estás viendo experiencias curadas por {name}.",
     "bannerRandomtripModeMessage": "Estás viendo experiencias generales de Randomtrip.",
     "bannerSwitchToRandomtrip": "Ver experiencias generales de Randomtrip",
-    "bannerSwitchToTripper": "Volver a experiencias de {name}"
+    "bannerSwitchToTripper": "Volver a experiencias de {name}",
+    "bannerClose": "Cerrar aviso"
   },
   "documentPreview": {
     "loading": "Cargando PDF…",

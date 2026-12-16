@@ -10,6 +10,7 @@ import {
   type RemainderPassResult,
   type TopUpReminderResult,
 } from "./passes";
+import { runStripeFeePass, type StripeFeePassResult } from "@/lib/payments/stripe-fee.server";
 
 // ─── Auth guard ───────────────────────────────────────────────────────────────
 
@@ -22,7 +23,7 @@ function isAuthorized(request: Request): boolean {
 
 // ─── Handler ──────────────────────────────────────────────────────────────────
 
-/** Hourly: confirms INDIVIDUAL trips past their deadline, re-sends missed invites, and reminds top-up payers. */
+/** Hourly: confirms INDIVIDUAL trips past their deadline, re-sends missed invites, reminds top-up payers, and fills pending Stripe fees. */
 export async function POST(request: Request) {
   if (!isProductionDeployment()) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -71,11 +72,21 @@ export async function POST(request: Request) {
       errors.push(msg);
     }
 
+    // Bookings never wait on the fee: this fills any that Stripe could not report at confirmation.
+    let stripeFee: StripeFeePassResult = { checked: 0, failed: 0 };
+    try {
+      stripeFee = await runStripeFeePass();
+    } catch (err) {
+      const msg = `Stripe fee pass failed: ${err instanceof Error ? err.message : String(err)}`;
+      console.error(`[split-deadline] ${msg}`);
+      errors.push(msg);
+    }
+
     console.log(
-      `[split-deadline] deadline=${JSON.stringify(deadline)} reinvite=${JSON.stringify(reinvite)} topUpReminder=${JSON.stringify(topUpReminder)} remainder=${JSON.stringify(remainder)} errors=${errors.length}`,
+      `[split-deadline] deadline=${JSON.stringify(deadline)} reinvite=${JSON.stringify(reinvite)} topUpReminder=${JSON.stringify(topUpReminder)} remainder=${JSON.stringify(remainder)} stripeFee=${JSON.stringify(stripeFee)} errors=${errors.length}`,
     );
 
-    return NextResponse.json({ deadline, reinvite, topUpReminder, remainder, errors });
+    return NextResponse.json({ deadline, reinvite, topUpReminder, remainder, stripeFee, errors });
   } catch (err) {
     console.error("[split-deadline] Unhandled error:", err);
     return NextResponse.json(

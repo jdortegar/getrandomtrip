@@ -51,3 +51,9 @@ export function isValidCommissionPercent(value: unknown): value is number {
 export function commissionPercentToFraction(percent: number): number {
   return percent / 100;
 }
+
+/**
+ * Fraction a Linked Tripper earns on net sales when their traveler buys outside
+ * their own landing. One global rate, frozen on each booking when it is paid.
+ */
+export const LINKED_TRIPPER_RATE = 0.02;
