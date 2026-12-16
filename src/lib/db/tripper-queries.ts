@@ -610,16 +610,11 @@ export async function getTripperDashboardStats(tripperId: string) {
       },
     });
 
-    // Calculate stats
-    const totalBookings = tripRequests.filter(
-      (tr) =>
-        tr.status === "CONFIRMED" ||
-        tr.status === "REVEALED" ||
-        tr.status === "COMPLETED",
-    ).length;
-
     // Payable commissions under the new rules (never gross payments of owned experiences)
-    const { totals } = await loadTripperCommissions(tripperId);
+    const { entries, totals } = await loadTripperCommissions(tripperId);
+
+    // Same bookings as the earnings page; one booking can hold several roles.
+    const totalBookings = new Set(entries.map((entry) => entry.bookingId)).size;
 
     // Average rating from completed trips
     const completedTrips = tripRequests.filter(

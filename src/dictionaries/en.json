@@ -2008,7 +2008,8 @@
         "totalLabel": "Payout total",
         "submit": "Record payout",
         "submitting": "Recording…",
-        "selectedCount": "{{n}} commissions selected"
+        "selectedCount": "{{n}} commissions selected",
+        "selectedCountOne": "1 commission selected"
       },
       "confirm": {
         "title": "Record this payout?",
@@ -2032,7 +2033,8 @@
           "recordedBy": "Recorded by",
           "items": "Commissions"
         },
-        "items": "{{n}} commissions"
+        "items": "{{n}} commissions",
+        "itemsOne": "1 commission"
       },
       "errors": {
         "changed": "The figures changed while you were looking at this page, so nothing was recorded. We refreshed the list: check the new total.",
@@ -6013,6 +6015,7 @@
         "internalNotesHint": "Visible to admins only, never to travelers or Trippers.",
         "manualFee": "Stripe fee (USD)",
         "manualFeeHint": "Stripe settled this booking in another currency. Type the fee in USD to continue.",
+        "manualFeePendingHint": "Stripe has not reported the fee yet, for example because a group remainder was never paid. If it stays that way, type the fee in USD to calculate the commissions. Once typed, Stripe no longer updates it.",
         "save": "Save costs",
         "saving": "Saving…",
         "saved": "Costs saved.",
@@ -6031,7 +6034,7 @@
           "costsFinal": "These costs are final. Reopen them to edit.",
           "commissionPaid": "A commission of this booking was already paid. Its costs can no longer be reopened or edited.",
           "missingCosts": "Enter every amount before marking the costs final (0 counts): {{fields}}.",
-          "feeNotEditable": "The Stripe fee can only be typed when Stripe settled in another currency.",
+          "feeNotEditable": "Stripe already reported the fee in USD, so it cannot be typed by hand.",
           "conflict": "The costs changed in the meantime. Reload and try again.",
           "forbidden": "Only admins can edit costs."
         }
@@ -6979,7 +6982,7 @@
     "list": {
       "title": "Bookings",
       "booking": "Booking",
-      "paidOn": "Paid on",
+      "paidOn": "Booked on",
       "rate": "Rate",
       "commission": "Your commission",
       "showDetails": "Show details",

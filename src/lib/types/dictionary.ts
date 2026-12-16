@@ -2806,6 +2806,7 @@ export interface AdminCommissionPayoutsDict {
     submitting: string;
     /** {{n}}. */
     selectedCount: string;
+    selectedCountOne: string;
   };
   confirm: {
     title: string;
@@ -2828,6 +2829,7 @@ export interface AdminCommissionPayoutsDict {
     };
     /** {{n}}. */
     items: string;
+    itemsOne: string;
   };
   errors: {
     changed: string;
@@ -3474,6 +3476,7 @@ export interface AdminBookingCostsDict {
   internalNotesHint: string;
   manualFee: string;
   manualFeeHint: string;
+  manualFeePendingHint: string;
   save: string;
   saving: string;
   saved: string;

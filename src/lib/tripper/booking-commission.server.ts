@@ -115,7 +115,7 @@ export async function saveBookingCosts(
       }
 
       if (isFinal) return { ok: false, status: 409, error: "costs_final" };
-      if ("stripeFeeManualUsd" in patch && snapshot.stripeFeeStatus !== "UNSUPPORTED_CURRENCY") {
+      if ("stripeFeeManualUsd" in patch && snapshot.stripeFeeStatus === "SETTLED") {
         return { ok: false, status: 409, error: "fee_not_editable" };
       }
 

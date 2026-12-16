@@ -51,6 +51,21 @@ describe("getTripperDashboardStats earnings figure", () => {
     expect(loadTripperCommissions).toHaveBeenCalledWith("tripper-1");
   });
 
+  it("counts every booking on the earnings list once, owned experience or not", async () => {
+    (prisma.tripRequest.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([]);
+    (loadTripperCommissions as ReturnType<typeof vi.fn>).mockResolvedValue({
+      entries: [
+        { bookingId: "b1", view: "LANDING" },
+        { bookingId: "b1", view: "LINKED" },
+        { bookingId: "b2", view: "REFERRER" },
+        { bookingId: "b3", view: "PRIOR_SYSTEM" },
+      ],
+      totals: { payableUsd: 0, calculatedUsd: 0 },
+    });
+    const stats = await getTripperDashboardStats("tripper-1");
+    expect(stats.totalBookings).toBe(3);
+  });
+
   it("keeps the other stats as before", async () => {
     (prisma.tripRequest.findMany as ReturnType<typeof vi.fn>).mockResolvedValue(
       [
@@ -72,7 +87,6 @@ describe("getTripperDashboardStats earnings figure", () => {
     );
     const stats = await getTripperDashboardStats("tripper-1");
     expect(stats).toMatchObject({
-      totalBookings: 2,
       averageRating: 4,
       totalClients: 2,
       conversionRate: 50,

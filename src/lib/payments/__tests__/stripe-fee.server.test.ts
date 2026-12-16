@@ -92,6 +92,14 @@ describe("fillStripeFee", () => {
     expect(state.snapshot).toMatchObject({ stripeFeeStatus: "SETTLED", stripeFeeUsd: 50.28 });
   });
 
+  it("leaves a fee an admin typed by hand alone, so Stripe never changes it afterwards", async () => {
+    (state.snapshot as unknown as { costs: unknown }).costs = { stripeFeeManualUsd: 12 };
+    stripe.paymentIntents.retrieve.mockResolvedValue(usd(87));
+    await fillStripeFee("trip");
+    expect(stripe.paymentIntents.retrieve).not.toHaveBeenCalled();
+    expect(state.snapshot).toMatchObject({ stripeFeeStatus: "PENDING", stripeFeeUsd: null });
+  });
+
   it("stays pending when Stripe has not attached the balance transaction yet", async () => {
     stripe.paymentIntents.retrieve.mockResolvedValue(intentWith("txn_123")); // not expanded / not ready
     await fillStripeFee("trip");
@@ -190,7 +198,10 @@ describe("runStripeFeePass", () => {
     stripe.paymentIntents.retrieve.mockResolvedValue(usd(10));
     const result = await runStripeFeePass();
     expect(db.bookingCommissionSnapshot.findMany).toHaveBeenCalledWith(expect.objectContaining({
-      where: { stripeFeeStatus: "PENDING" },
+      where: {
+        stripeFeeStatus: "PENDING",
+        NOT: { costs: { is: { stripeFeeManualUsd: { not: null } } } },
+      },
       orderBy: { stripeFeeCheckedAt: { sort: "asc", nulls: "first" } },
     }));
     expect(result).toEqual({ checked: 2, failed: 1 });

@@ -112,6 +112,7 @@ export function CommissionPayoutDetailClient({ copy, locale, tripperId }: Commis
   }
 
   const total = payoutTotalCents(data.lines, selected);
+  const selectedCount = selectionFor(data.lines, selected).length;
   const hasReference = reference.trim() !== "";
   const canRecord = total > 0 && hasReference && payoutDate !== "";
   const dateText = (iso: string) =>
@@ -310,7 +311,9 @@ export function CommissionPayoutDetailClient({ copy, locale, tripperId }: Commis
             </div>
 
             <p className="mt-4 text-sm text-neutral-700">
-              {interpolateTemplate(copy.form.selectedCount, { n: String(selectionFor(data.lines, selected).length) })}
+              {selectedCount === 1
+                ? copy.form.selectedCountOne
+                : interpolateTemplate(copy.form.selectedCount, { n: String(selectedCount) })}
             </p>
             <p className="mt-1 text-sm font-medium text-ink">
               {copy.form.totalLabel}: <span className="font-barlow-condensed text-2xl font-bold">{formatCents(total, locale)}</span>
@@ -353,7 +356,9 @@ export function CommissionPayoutDetailClient({ copy, locale, tripperId }: Commis
                   <dt>{copy.history.columns.recordedBy}</dt>
                   <dd className="text-right font-semibold text-ink">{p.recordedByName ?? "—"}</dd>
                   <dt>{copy.history.columns.items}</dt>
-                  <dd className="text-right font-semibold text-ink">{interpolateTemplate(copy.history.items, { n: String(p.items.length) })}</dd>
+                  <dd className="text-right font-semibold text-ink">{p.items.length === 1
+                    ? copy.history.itemsOne
+                    : interpolateTemplate(copy.history.items, { n: String(p.items.length) })}</dd>
                 </dl>
               </li>
             ))}

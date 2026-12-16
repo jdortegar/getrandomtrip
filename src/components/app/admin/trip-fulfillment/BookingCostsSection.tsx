@@ -83,7 +83,8 @@ export function BookingCostsSection({ copy, locale, tripId }: BookingCostsSectio
   // Paid out: the payout was computed from these costs, so they are frozen for good.
   const paid = commission.commissionPaid;
   const locked = commission.costs.final || paid;
-  const feeEditable = commission.stripeFee.status === "UNSUPPORTED_CURRENCY";
+  const feeEditable = commission.stripeFee.status !== "SETTLED";
+  const feeHint = commission.stripeFee.status === "PENDING" ? t.manualFeePendingHint : t.manualFeeHint;
   const busy = pending !== null;
   const labelOf = (key: string) => {
     const field = AMOUNT_FIELDS.find((f) => f.key === key);
@@ -174,7 +175,7 @@ export function BookingCostsSection({ copy, locale, tripId }: BookingCostsSectio
       <form className="mt-4" onSubmit={(e) => e.preventDefault()}>
         <div className="gap-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
           {AMOUNT_FIELDS.map((f) => amountInput(f.key, t.fields[f.label], f.key === "passedOnTaxesUsd" ? t.amountHint : undefined))}
-          {feeEditable ? amountInput("stripeFeeManualUsd", t.manualFee, t.manualFeeHint) : null}
+          {feeEditable ? amountInput("stripeFeeManualUsd", t.manualFee, feeHint) : null}
         </div>
         <div className="mt-4">
           <label className="font-medium text-neutral-700 text-sm" htmlFor={notesId}>{t.internalNotes}</label>

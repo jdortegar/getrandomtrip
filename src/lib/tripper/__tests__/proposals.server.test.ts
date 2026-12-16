@@ -4,6 +4,7 @@ const prismaMock = vi.hoisted(() => ({
   user: { findUnique: vi.fn(), findMany: vi.fn() },
   tripperProposal: {
     create: vi.fn(),
+    findFirst: vi.fn(),
     findUnique: vi.fn(),
     findMany: vi.fn(),
     updateMany: vi.fn(),
@@ -179,6 +180,19 @@ describe("proposeTraveler", () => {
       ok: false,
       reason: "already_tripper",
     });
+  });
+
+  it("refuses a traveler whose approved invite is still open", async () => {
+    setup(activeTripper, { roles: ["TRAVELER"], referredByTripperId: "t1" });
+    prismaMock.tripperProposal.findFirst.mockResolvedValueOnce({ id: "p0" });
+    expect(await proposeTraveler({ proposerId: "t1", userId: "u1" })).toEqual({
+      ok: false,
+      reason: "already_pending",
+    });
+    expect(prismaMock.tripperProposal.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { userId: "u1", status: "APPROVED" } }),
+    );
+    expect(prismaMock.tripperProposal.create).not.toHaveBeenCalled();
   });
 
   it("maps the database unique violation to already_pending", async () => {

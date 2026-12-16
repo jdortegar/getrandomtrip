@@ -71,9 +71,10 @@ export function feeFor(snapshot: SnapshotFacts): CommissionStripeFee {
       amountCents: toCents(snapshot.stripeFeeUsd) as number,
     };
   }
-  // Stripe settled in another currency: the admin may type the fee in USD.
+  // Stripe settled in another currency, or the fee never settles (an unpaid
+  // organizer remainder): the admin may type the fee in USD.
   const manual = snapshot.costs?.stripeFeeManualUsd ?? null;
-  if (snapshot.stripeFeeStatus === "UNSUPPORTED_CURRENCY" && manual !== null) {
+  if (manual !== null) {
     return { status: "SETTLED", amountCents: toCents(manual) as number };
   }
   return {

@@ -87,9 +87,15 @@ describe("loadAdminBookingCommission", () => {
     expect(r?.costs).toMatchObject({ hotelUsd: null, final: false });
   });
 
-  it("waits on a PENDING Stripe fee and uses an admin-typed fee only for UNSUPPORTED_CURRENCY", async () => {
+  it("waits on an unknown Stripe fee until Stripe reports it or an admin types it", async () => {
     db.tripRequest.findUnique.mockResolvedValue(trip({}, { stripeFeeStatus: "PENDING", stripeFeeUsd: null }));
     expect((await loadAdminBookingCommission("t1"))?.state).toBe("PENDING_CALCULATION");
+
+    // A remainder that is never paid leaves the fee PENDING for good: the typed fee unblocks it.
+    db.tripRequest.findUnique.mockResolvedValue(
+      trip({}, { stripeFeeStatus: "PENDING", stripeFeeUsd: null, costs: costsRow({ stripeFeeManualUsd: 20, finalizedAt: new Date() }) }),
+    );
+    expect(await loadAdminBookingCommission("t1")).toMatchObject({ state: "CALCULATED", marginUsd: 250 });
 
     db.tripRequest.findUnique.mockResolvedValue(trip({}, { stripeFeeStatus: "UNSUPPORTED_CURRENCY", stripeFeeUsd: null }));
     expect((await loadAdminBookingCommission("t1"))?.state).toBe("PENDING_CALCULATION");
@@ -184,9 +190,13 @@ describe("saveBookingCosts", () => {
     expect(call.data.finalizedAt).toBeInstanceOf(Date);
   });
 
-  it("accepts a manual fee only for an UNSUPPORTED_CURRENCY booking", async () => {
+  it("accepts a manual fee only while Stripe has not reported it in USD", async () => {
     db.tripRequest.findUnique.mockResolvedValue(trip({}, { costs: null }));
     expect(await saveBookingCosts("t1", parsed({ stripeFeeManualUsd: 3 }), admin)).toMatchObject({ ok: false, status: 409, error: "fee_not_editable" });
+
+    db.tripRequest.findUnique.mockResolvedValue(trip({}, { costs: null, stripeFeeStatus: "PENDING", stripeFeeUsd: null }));
+    db.bookingCost.create.mockResolvedValue({});
+    expect((await saveBookingCosts("t1", parsed({ stripeFeeManualUsd: 3 }), admin)).ok).toBe(true);
 
     db.tripRequest.findUnique.mockResolvedValue(trip({}, { costs: null, stripeFeeStatus: "UNSUPPORTED_CURRENCY", stripeFeeUsd: null }));
     db.bookingCost.create.mockResolvedValue({});

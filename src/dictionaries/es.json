@@ -2008,7 +2008,8 @@
         "totalLabel": "Total del pago",
         "submit": "Registrar pago",
         "submitting": "Registrando…",
-        "selectedCount": "{{n}} comisiones seleccionadas"
+        "selectedCount": "{{n}} comisiones seleccionadas",
+        "selectedCountOne": "1 comisión seleccionada"
       },
       "confirm": {
         "title": "¿Registrar este pago?",
@@ -2032,7 +2033,8 @@
           "recordedBy": "Registrado por",
           "items": "Comisiones"
         },
-        "items": "{{n}} comisiones"
+        "items": "{{n}} comisiones",
+        "itemsOne": "1 comisión"
       },
       "errors": {
         "changed": "Las cifras cambiaron mientras mirabas esta página, así que no se registró nada. Actualizamos la lista: revisa el nuevo total.",
@@ -6013,6 +6015,7 @@
         "internalNotesHint": "Visibles solo para administradores, nunca para viajeros ni Trippers.",
         "manualFee": "Comisión de Stripe (USD)",
         "manualFeeHint": "Stripe liquidó esta reserva en otra moneda. Ingresa la comisión en USD para continuar.",
+        "manualFeePendingHint": "Stripe todavía no informó la comisión, por ejemplo porque nunca se pagó el saldo de un grupo. Si sigue así, ingresa la comisión en USD para calcular las comisiones. Una vez ingresada, Stripe ya no la actualiza.",
         "save": "Guardar costos",
         "saving": "Guardando…",
         "saved": "Costos guardados.",
@@ -6031,7 +6034,7 @@
           "costsFinal": "Estos costos son finales. Reábrelos para editarlos.",
           "commissionPaid": "Ya se pagó una comisión de esta reserva. Sus costos no se pueden reabrir ni editar.",
           "missingCosts": "Ingresa todos los montos antes de marcar los costos como finales (0 cuenta): {{fields}}.",
-          "feeNotEditable": "La comisión de Stripe solo se puede ingresar cuando Stripe liquidó en otra moneda.",
+          "feeNotEditable": "Stripe ya informó la comisión en USD, así que no se puede ingresar a mano.",
           "conflict": "Los costos cambiaron mientras tanto. Recarga e inténtalo de nuevo.",
           "forbidden": "Solo los administradores pueden editar los costos."
         }
@@ -6979,7 +6982,7 @@
     "list": {
       "title": "Reservas",
       "booking": "Reserva",
-      "paidOn": "Pagada el",
+      "paidOn": "Reservada el",
       "rate": "Tasa",
       "commission": "Tu comisión",
       "showDetails": "Ver detalle",

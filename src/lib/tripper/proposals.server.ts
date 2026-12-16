@@ -162,6 +162,12 @@ export async function proposeTraveler(input: {
   if (target.roles.includes("TRIPPER") || target.roles.includes("ADMIN")) {
     return { ok: false, reason: "already_tripper" };
   }
+  // The partial unique index only covers PENDING; an approved invite not yet accepted is still open.
+  const openApproval = await prisma.tripperProposal.findFirst({
+    where: { userId: input.userId, status: "APPROVED" },
+    select: { id: true },
+  });
+  if (openApproval) return { ok: false, reason: "already_pending" };
 
   try {
     const proposal = await prisma.tripperProposal.create({

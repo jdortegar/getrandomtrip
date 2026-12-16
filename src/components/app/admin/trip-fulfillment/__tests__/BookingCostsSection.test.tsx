@@ -165,6 +165,13 @@ it("offers a USD fee field only when Stripe settled in another currency, and sen
   expect(JSON.parse(fetchMock.mock.calls[2][1].body).stripeFeeManualUsd).toBe(12.3);
 });
 
+it("offers the USD fee field while Stripe has not reported the fee, with its own hint", async () => {
+  await render("en", ok({ commission: commission({ stripeFee: { status: "PENDING", amountUsd: null, manualUsd: null } }) }));
+  expect(input(/Stripe fee/)).toBeTruthy();
+  expect(host.textContent).toContain(en.adminTripFulfillment.commission.costs.manualFeePendingHint);
+  expect(host.textContent).not.toContain(en.adminTripFulfillment.commission.costs.manualFeeHint);
+});
+
 it("shows a refund warning when a refunded status has no recorded amount", async () => {
   await render("en", ok({ commission: commission({ refundNotRecorded: true }) }));
   expect(host.textContent).toContain("no refunded amount was recorded");

@@ -56,6 +56,7 @@ export async function fillStripeFee(tripRequestId: string): Promise<void> {
     select: {
       id: true,
       stripeFeeStatus: true,
+      costs: { select: { stripeFeeManualUsd: true } },
       fees: { select: { stripePaymentIntentId: true } },
       tripRequest: {
         select: {
@@ -74,6 +75,8 @@ export async function fillStripeFee(tripRequestId: string): Promise<void> {
     },
   });
   if (!snapshot || snapshot.stripeFeeStatus !== STRIPE_FEE_STATUS.pending) return;
+  // An admin-typed fee is final; settling it from Stripe later would move a commission already shown or paid.
+  if (snapshot.costs?.stripeFeeManualUsd != null) return;
 
   const { payment, paymentMode, topUpDeadline } = snapshot.tripRequest;
   const individual = paymentMode === "INDIVIDUAL";
@@ -138,7 +141,10 @@ export interface StripeFeePassResult {
  */
 export async function runStripeFeePass(): Promise<StripeFeePassResult> {
   const pending = await prisma.bookingCommissionSnapshot.findMany({
-    where: { stripeFeeStatus: STRIPE_FEE_STATUS.pending },
+    where: {
+      stripeFeeStatus: STRIPE_FEE_STATUS.pending,
+      NOT: { costs: { is: { stripeFeeManualUsd: { not: null } } } },
+    },
     orderBy: { stripeFeeCheckedAt: { sort: "asc", nulls: "first" } },
     take: PASS_BATCH_SIZE,
     select: { tripRequestId: true },

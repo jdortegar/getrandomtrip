@@ -104,6 +104,17 @@ it("leaving a commission out lowers the total", async () => {
   expect(host.textContent).toContain("$80.00");
 });
 
+it("counts the selection in singular and plural", async () => {
+  await render(ok(detail({ lines: [line({})] })), "es");
+  expect(host.textContent).toContain("1 comisión seleccionada");
+  expect(host.textContent).toContain("1 comisión");
+  expect(host.textContent).not.toContain("1 comisiones");
+  act(() => root.unmount());
+  root = createRoot(host);
+  await render(ok(detail()), "es");
+  expect(host.textContent).toContain("2 comisiones seleccionadas");
+});
+
 it("will not record without a reference", async () => {
   await render();
   expect(button(/^Record payout$/).disabled).toBe(true);
