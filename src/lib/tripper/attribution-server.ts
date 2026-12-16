@@ -15,8 +15,11 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import {
+  GRT_REFERRAL_CHOICE_COOKIE,
   GRT_TRIPPER_COOKIE,
+  GRT_TRIPPER_FIRST_COOKIE,
   GRT_TRIPPER_LAST_SEEN_COOKIE,
+  REFERRAL_CHOICE_NONE,
   getAttributionSecret,
   verifyAttribution,
 } from "@/lib/tripper/attribution";
@@ -56,6 +59,103 @@ export const readLastSeenTripperSlug = cache(
     return verifyAttribution(raw, getAttributionSecret());
   },
 );
+
+/**
+ * Reads and verifies the `grt_tripper_first` cookie: the first Tripper whose
+ * link this browser opened (write-once, 90 days). Pointer only — liveness is
+ * checked by `resolveFirstTripper`.
+ */
+export const readFirstTripperSlug = cache(async (): Promise<string | null> => {
+  const raw = (await cookies()).get(GRT_TRIPPER_FIRST_COOKIE)?.value;
+  return verifyAttribution(raw, getAttributionSecret());
+});
+
+/**
+ * Reads the signup picker's explicit choice carried across Google OAuth:
+ * `undefined` = no (valid) choice made, `null` = explicit "none", string =
+ * a chosen Tripper slug. Unsigned or tampered values read as no choice.
+ */
+export async function readReferralChoice(): Promise<
+  string | null | undefined
+> {
+  const raw = (await cookies()).get(GRT_REFERRAL_CHOICE_COOKIE)?.value;
+  const value = await verifyAttribution(raw, getAttributionSecret());
+  if (!value) return undefined;
+  return value === REFERRAL_CHOICE_NONE ? null : value;
+}
+
+/**
+ * Reads the carried choice and deletes it, so a single OAuth attempt can
+ * never leak its choice into another signup on the same browser. The delete
+ * is best-effort (a read-only cookie store must not break sign-in); the
+ * cookie's own 15-minute TTL bounds anything left behind.
+ */
+export async function consumeReferralChoice(): Promise<
+  string | null | undefined
+> {
+  const choice = await readReferralChoice();
+  try {
+    (await cookies()).delete(GRT_REFERRAL_CHOICE_COOKIE);
+  } catch {
+    // Best-effort; see above.
+  }
+  return choice;
+}
+
+export interface ResolvedFirstTripper {
+  slug: string;
+  id: string;
+  name: string;
+  /** `first` = the remembered first Tripper; `last-seen` = fallback to the newest live link. */
+  source: "first" | "last-seen";
+}
+
+async function findLiveTripper(
+  slug: string | null,
+): Promise<{ slug: string; id: string; name: string } | null> {
+  if (!slug) return null;
+  const tripper = await prisma.user.findUnique({
+    where: { tripperSlug: slug, roles: { has: "TRIPPER" } },
+    select: { id: true, name: true, isActive: true },
+  });
+  if (!tripper || !tripper.isActive) return null;
+  return { slug, id: tripper.id, name: tripper.name ?? slug };
+}
+
+/**
+ * The Tripper to credit/preselect when the visitor makes no explicit choice.
+ *
+ * The first-Tripper cookie is write-once and the proxy has no database, so
+ * it cannot know the first Tripper died (deactivated, demoted, deleted).
+ * Rather than let a dead first Tripper block every later one for the cookie's
+ * 90 days, the liveness check happens here (Node): a dead first Tripper falls
+ * back to the newest live link (`grt_tripper_last_seen`), and `source`
+ * tells the caller to heal the cookie.
+ */
+export async function resolveFirstTripper(): Promise<ResolvedFirstTripper | null> {
+  const firstSlug = await readFirstTripperSlug();
+  const first = await findLiveTripper(firstSlug);
+  if (first) return { ...first, source: "first" };
+
+  const lastSlug = await readLastSeenTripperSlug();
+  if (lastSlug && lastSlug !== firstSlug) {
+    const last = await findLiveTripper(lastSlug);
+    if (last) return { ...last, source: "last-seen" };
+  }
+  return null;
+}
+
+/**
+ * Signup precedence: explicit choice first (`null` = none, never falls back),
+ * then the first Tripper. Returns the live referrer `User.id` or `null`.
+ */
+export async function resolveSignupReferrerId(
+  choice: string | null | undefined,
+): Promise<string | null> {
+  if (choice === null) return null;
+  if (typeof choice === "string") return resolveReferrerId(choice);
+  return (await resolveFirstTripper())?.id ?? null;
+}
 
 /**
  * Re-validates a slug's liveness via `getTripperJourneyContext` and returns

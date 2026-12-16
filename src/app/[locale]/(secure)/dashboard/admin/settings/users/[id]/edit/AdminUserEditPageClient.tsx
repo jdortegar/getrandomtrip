@@ -11,15 +11,21 @@ import {
   overridesPayloadFromGridState,
   type PriceGridState,
 } from "@/components/app/admin/user-edit/userEditHelpers";
-import { isValidCommissionPercent, toCommissionPercent } from "@/lib/tripper/commission";
+import {
+  isValidCommissionPercent,
+  toCommissionPercent,
+  toReferralCommissionPercent,
+} from "@/lib/tripper/commission";
 import type { TripperPriceOverrides } from "@/lib/pricing/tripper-price-overrides";
 import type { AdminUserEditPageDict } from "@/lib/types/dictionary";
 import type { PriceLevelId, TravelerTypeSlug } from "@/lib/data/traveler-types";
 import type { UserRole } from "@prisma/client";
+import { useDictionary } from "@/hooks/useDictionary";
 import styles from "@/components/app/admin/user-edit/userEdit.module.css";
 
 interface EditableUser {
   commission: number | null;
+  referralCommission: number | null;
   id: string;
   name: string;
   roles: UserRole[];
@@ -57,10 +63,17 @@ export function AdminUserEditPageClient({
   user,
 }: AdminUserEditPageClientProps) {
   const router = useRouter();
+  const referrerRequired = useDictionary(
+    (d) => d.tripperProposals.admin.errors.referrer_required,
+  );
   const initialRoles = useMemo(() => sortRoles(user.roles), [user.roles]);
   const initialCommissionPct = useMemo(
     () => String(toCommissionPercent(user.commission)),
     [user.commission],
+  );
+  const initialReferralPct = useMemo(
+    () => String(toReferralCommissionPercent(user.referralCommission)),
+    [user.referralCommission],
   );
   const initialGrid = useMemo(
     () => gridStateFromOverrides(user.tripperPriceOverrides),
@@ -69,6 +82,7 @@ export function AdminUserEditPageClient({
 
   const [roles, setRoles] = useState<UserRole[]>(initialRoles);
   const [commissionPct, setCommissionPct] = useState(initialCommissionPct);
+  const [referralPct, setReferralPct] = useState(initialReferralPct);
   const [gridState, setGridState] = useState<PriceGridState>(initialGrid);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -81,6 +95,11 @@ export function AdminUserEditPageClient({
     (commissionPct.trim() !== "" &&
       isValidCommissionPercent(Number(commissionPct)));
 
+  const referralValid =
+    !tripper ||
+    (referralPct.trim() !== "" &&
+      isValidCommissionPercent(Number(referralPct)));
+
   const gridHasInvalidCell = Object.values(gridState).some((levels) =>
     Object.values(levels ?? {}).some((raw) => {
       const trimmed = (raw ?? "").trim();
@@ -92,9 +111,11 @@ export function AdminUserEditPageClient({
 
   const rolesChanged = !rolesEqual(roles, initialRoles);
   const commissionChanged = tripper && commissionPct !== initialCommissionPct;
+  const referralChanged = tripper && referralPct !== initialReferralPct;
   const gridChanged = tripper && isGridStateDirty(initialGrid, gridState);
-  const dirty = rolesChanged || commissionChanged || gridChanged;
-  const canSave = dirty && !saving && commissionValid && !gridHasInvalidCell;
+  const dirty = rolesChanged || commissionChanged || referralChanged || gridChanged;
+  const canSave =
+    dirty && !saving && commissionValid && referralValid && !gridHasInvalidCell;
 
   const currentOverridesPayload = overridesPayloadFromGridState(gridState);
 
@@ -130,6 +151,8 @@ export function AdminUserEditPageClient({
         body: JSON.stringify({
           roles,
           ...(tripper ? { commission: Number(commissionPct) } : {}),
+          // Only when edited, so an untouched null keeps meaning "the default".
+          ...(referralChanged ? { referralCommission: Number(referralPct) } : {}),
           ...(tripper ? { priceOverrides: currentOverridesPayload } : {}),
         }),
         headers: { "Content-Type": "application/json" },
@@ -140,7 +163,11 @@ export function AdminUserEditPageClient({
         return;
       }
       const data = (await res.json()) as { error?: string };
-      setError(data.error ?? copy.errorFallback);
+      setError(
+        data.error === "referrer_required"
+          ? referrerRequired
+          : (data.error ?? copy.errorFallback),
+      );
     } catch {
       setError(copy.errorFallback);
     } finally {
@@ -202,6 +229,9 @@ export function AdminUserEditPageClient({
             setRoles((prev) => withMembershipToggled(prev, "ADMIN", checked))
           }
           onCommissionChange={setCommissionPct}
+          onReferralCommissionChange={setReferralPct}
+          referralCommissionError={tripper && !referralValid}
+          referralCommissionPct={referralPct}
           onTripperChange={(checked) =>
             setRoles((prev) => withMembershipToggled(prev, "TRIPPER", checked))
           }

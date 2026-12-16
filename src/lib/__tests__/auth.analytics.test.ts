@@ -24,8 +24,8 @@ vi.mock("@/lib/travelers/travelerInviteTokens", () => ({
   TRAVELER_INVITE_COOKIE: "traveler",
 }));
 vi.mock("@/lib/tripper/attribution-server", () => ({
-  readAttributionSlug: vi.fn(),
-  resolveReferrerId: vi.fn(),
+  consumeReferralChoice: vi.fn(),
+  resolveSignupReferrerId: vi.fn(),
   stampReferral: vi.fn(),
 }));
 import { prisma } from "@/lib/prisma";

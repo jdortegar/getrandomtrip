@@ -45,6 +45,35 @@ export const GRT_TRIPPER_LAST_SEEN_COOKIE = "grt_tripper_last_seen";
 /** Last-seen cookie TTL: 90 days — deliberately longer than `COOKIE_MAX_AGE` so it outlives the live pricing cookie's own natural expiry, not just the toggle-to-randomtrip clear. */
 export const LAST_SEEN_COOKIE_MAX_AGE = 90 * 24 * 60 * 60;
 
+/**
+ * "First Tripper" cookie: the first Tripper whose link this browser opened.
+ * Written only when no valid one exists, never overwritten by a later link,
+ * never refreshed by browsing. Independent from `grt_tripper` (the landing,
+ * newest link) and `grt_tripper_last_seen` (UI memory, newest link). Used as
+ * the signup referrer when the visitor makes no explicit picker choice.
+ *
+ * The proxy cannot tell whether that Tripper is still live (no database at
+ * the edge), so a dead first Tripper is handled at the Node read sites (see
+ * `attribution-server.ts#resolveFirstTripper`).
+ */
+export const GRT_TRIPPER_FIRST_COOKIE = "grt_tripper_first";
+
+/** First-Tripper cookie TTL: 90 days, in seconds. */
+export const FIRST_COOKIE_MAX_AGE = 90 * 24 * 60 * 60;
+
+/**
+ * Short-lived, signed carrier of the signup picker's explicit choice across
+ * the Google OAuth round trip. Independent from the landing cookie. Holds a
+ * Tripper slug or `REFERRAL_CHOICE_NONE`.
+ */
+export const GRT_REFERRAL_CHOICE_COOKIE = "grt_referral_choice";
+
+/** Choice cookie TTL: 15 minutes, in seconds — just long enough for OAuth. */
+export const REFERRAL_CHOICE_MAX_AGE = 15 * 60;
+
+/** Payload for an explicit "none" pick. The underscore can never be a valid Tripper slug. */
+export const REFERRAL_CHOICE_NONE = "_none";
+
 /** Domain-separation label for the derived HMAC signing key (ADR-3). `v1` gives free key rotation. */
 const KEY_DERIVATION_LABEL = "grt_tripper.v1";
 
@@ -86,6 +115,18 @@ export function lastSeenCookieOptions(): {
   maxAge: number;
 } {
   return cookieOptionsWithMaxAge(LAST_SEEN_COOKIE_MAX_AGE);
+}
+
+/** Cookie options for `GRT_TRIPPER_FIRST_COOKIE`. */
+export function firstCookieOptions(): ReturnType<typeof cookieOptionsWithMaxAge> {
+  return cookieOptionsWithMaxAge(FIRST_COOKIE_MAX_AGE);
+}
+
+/** Cookie options for `GRT_REFERRAL_CHOICE_COOKIE`. */
+export function referralChoiceCookieOptions(): ReturnType<
+  typeof cookieOptionsWithMaxAge
+> {
+  return cookieOptionsWithMaxAge(REFERRAL_CHOICE_MAX_AGE);
 }
 
 /** Reads the `ATTRIBUTION_ENABLED` feature flag. Off = never write/trust the cookie (base Randomtrip catalog only, never a wrong price). */
@@ -268,38 +309,26 @@ export async function verifyAttribution(
 // Pure precedence resolver (design "Data Flow" section — table-testable)
 // ─────────────────────────────────────────────────────────────────────────
 
-/** The NextAuth JWT's `referredByTripperSlug` claim value (ADR-5). */
-export type AttributionClaim = string | null | undefined;
-
 export type AttributionAction =
   | { kind: "keep" }
   | { kind: "set"; slug: string }
   | { kind: "clear" };
 
 /**
- * Pure decision function — no I/O. Precedence (highest to lowest):
- * 1. `claimSlug` is a string -> force-set (frozen referral beats today's link).
- * 2. `claimSlug` is explicit `null` -> clear (signed-in user with no referrer).
- * 3. `claimSlug` is `undefined` (anonymous or pre-deploy token):
- *    a. `paramSlug` present -> set to param.
- *    b. otherwise, `cookieSlug` valid (already HMAC-verified by the caller,
- *       else `null`) -> keep (caller refreshes `exp`).
- *    c. otherwise -> clear.
+ * Pure decision function — no I/O. The landing cookie is the ONLY source of
+ * the landing: the traveler's permanent referrer (a session claim) neither
+ * forces nor clears it, so a signed-in traveler sees whichever Tripper's
+ * link they opened last. Precedence:
+ * 1. `paramSlug` present (newest link wins) -> set to param.
+ * 2. otherwise, `cookieSlug` valid (already HMAC-verified by the caller,
+ *    else `null`) -> keep (caller refreshes `exp`).
+ * 3. otherwise -> clear.
  */
 export function resolveAttribution(input: {
-  claimSlug: AttributionClaim;
   paramSlug: string | null;
   cookieSlug: string | null;
 }): AttributionAction {
-  const { claimSlug, paramSlug, cookieSlug } = input;
-
-  if (typeof claimSlug === "string") {
-    return { kind: "set", slug: claimSlug };
-  }
-
-  if (claimSlug === null) {
-    return { kind: "clear" };
-  }
+  const { paramSlug, cookieSlug } = input;
 
   if (paramSlug) {
     return { kind: "set", slug: paramSlug };
@@ -310,4 +339,15 @@ export function resolveAttribution(input: {
   }
 
   return { kind: "clear" };
+}
+
+/**
+ * Pure: the first-Tripper cookie is written only by a link, and only when no
+ * valid one exists yet (`firstSlug` is already HMAC-verified, else `null`).
+ */
+export function shouldWriteFirstTripper(input: {
+  paramSlug: string | null;
+  firstSlug: string | null;
+}): boolean {
+  return Boolean(input.paramSlug) && !input.firstSlug;
 }

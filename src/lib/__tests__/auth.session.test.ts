@@ -163,7 +163,7 @@ describe("session update — trusted identity and persisted profile refresh", ()
       typeof sessionCallback
     >[0])) as import("next-auth").Session;
 
-    expect(prisma.user.findUnique).toHaveBeenCalledTimes(2);
+    expect(prisma.user.findUnique).toHaveBeenCalledTimes(1);
     for (const [query] of (prisma.user.findUnique as ReturnType<typeof vi.fn>)
       .mock.calls) {
       expect(query.where).toEqual({ id: "user-1" });

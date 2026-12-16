@@ -11,6 +11,9 @@ vi.mock("@/lib/data/traveler-types", () => ({ applyPaxMultiplier: vi.fn((base: n
 vi.mock("@/lib/pricing/resolve-base-price", () => ({ resolveBasePricePerPerson: vi.fn() }));
 vi.mock("@/lib/pricing/tripper-price-overrides.server", () => ({ loadTripperPriceOverrides: vi.fn() }));
 
+vi.mock("@/lib/tripper/booking-freeze.server", () => ({ freezeBookingCommission: vi.fn() }));
+import { freezeBookingCommission } from "@/lib/tripper/booking-freeze.server";
+
 const stripeMock = {
   promotionCodes: { list: vi.fn() },
   coupons: { retrieve: vi.fn() },
@@ -106,6 +109,7 @@ describe("POST /api/stripe/confirm-free", () => {
     stripeMock.promotionCodes.list.mockResolvedValue({ data: [promotion()] });
     tx.tripRequest.updateMany.mockResolvedValue({ count: 1 });
     tx.payment.updateMany.mockResolvedValue({ count: 1 });
+    vi.mocked(freezeBookingCommission).mockResolvedValue(true);
     POST = (await import("../route")).POST;
   });
 
@@ -131,6 +135,26 @@ describe("POST /api/stripe/confirm-free", () => {
       }),
     );
     expect(tx.paymentShare.deleteMany).toHaveBeenCalledWith(expect.objectContaining({ where: expect.objectContaining({ paymentId: "pay-1" }) }));
+  });
+
+  it("freezes the roles with a fee of 0 inside the confirming transaction", async () => {
+    const response = await POST(makeRequest());
+    expect(response.status).toBe(200);
+    expect(freezeBookingCommission).toHaveBeenCalledOnce();
+    expect(freezeBookingCommission).toHaveBeenCalledWith(tx, "trip-1", { free: true });
+    expect(tx.payment.updateMany.mock.invocationCallOrder[0])
+      .toBeLessThan(vi.mocked(freezeBookingCommission).mock.invocationCallOrder[0]);
+  });
+
+  it("does not freeze when the claim is lost or another confirmation already won", async () => {
+    tx.payment.updateMany.mockResolvedValue({ count: 0 });
+    await POST(makeRequest());
+    expect(freezeBookingCommission).not.toHaveBeenCalled();
+
+    tx.tripRequest.updateMany.mockResolvedValue({ count: 0 });
+    tx.tripRequest.findUnique.mockResolvedValue(null);
+    await POST(makeRequest());
+    expect(freezeBookingCommission).not.toHaveBeenCalled();
   });
 
   it("confirms the trip and records a complimentary approved payment", async () => {

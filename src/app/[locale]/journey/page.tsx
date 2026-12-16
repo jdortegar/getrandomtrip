@@ -118,13 +118,19 @@ export default async function JourneyPage(props: {
   const user = email ? await prisma.user.findUnique({ where: { email }, select: { id: true } }) : null;
   const type = firstSearchValue(search?.travelType) ?? "couple";
   const tripRequestId = firstSearchValue(search?.tripRequestId)?.trim() || undefined;
-  const pricing = await resolveJourneyPricing({
-    currentOverrides: tripperState.status === "ok" ? tripperState.context.priceOverrides : null,
+  const currentOverrides =
+    tripperState.status === "ok" ? tripperState.context.priceOverrides : null;
+  const resolved = await resolveJourneyPricing({
+    currentOverrides,
     tripRequestId,
     type,
     userId: user?.id,
   });
-  if (!pricing) notFound();
+  if (!resolved) notFound();
+  // Pagar replaces the draft's Tripper with the current landing (or none), so
+  // the journey shows the current landing's prices, never the draft's old
+  // Tripper's. `resolved` only decides whether the lookup is allowed at all.
+  const pricing = { ...resolved, overrides: currentOverrides };
   return (
     <JourneyPageClient
       params={props.params}

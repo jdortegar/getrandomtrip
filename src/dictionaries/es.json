@@ -738,7 +738,7 @@
       "hint": "Prueba una acción para ver la respuesta aquí.",
       "v2": {
         "title": "ButtonV2 — editorial",
-        "hint": "Para superficies con el estilo del prototipo, como el viaje revelado: esquinas rectas, sin mayúsculas, se eleva 2px al pasar el cursor.",
+        "hint": "Para superficies con el estilo del prototipo, como el viaje revelado: esquinas apenas redondeadas, sin mayúsculas, se eleva 2px al pasar el cursor.",
         "labels": {
           "primary": "Revelar mi destino",
           "light": "Explorar mi viaje",
@@ -791,6 +791,14 @@
         "ARCHIVED": "Archivado"
       },
       "travelerStatusHint": "Las insignias de viajes del viajero usan los tonos de marca: viven en páginas con la paleta de marca.",
+      "commissionStatusHint": "Las insignias de comisión del Tripper usan la misma insignia de estado que la página de ganancias.",
+      "commissionStatuses": {
+        "CALCULATED": "Calculada",
+        "PAID": "Pagada",
+        "PAYABLE": "A pagar",
+        "PENDING_CALCULATION": "Pendiente de cálculo",
+        "PRIOR_SYSTEM": "Anterior al nuevo sistema"
+      },
       "travelerStatuses": {
         "CONFIRMED": "Confirmado",
         "REVEALED": "Revelado",
@@ -1139,11 +1147,11 @@
     }
   },
   "analyticsConsent": {
-    "title": "Preferencias de Analytics",
-    "description": "Con tu permiso, usamos cookies de Analytics para entender cómo se usan nuestras páginas públicas. La publicidad permanece desactivada. Puedes cambiar tu elección en cualquier momento.",
-    "accept": "Aceptar Analytics",
-    "reject": "Rechazar Analytics",
-    "preferences": "Preferencias de Analytics",
+    "title": "Preferencias de cookies",
+    "description": "Con tu permiso, usamos cookies de analítica y publicidad (Google Analytics y el píxel de Meta) para entender cómo se usan nuestras páginas y medir nuestros anuncios. Puedes cambiar tu elección en cualquier momento.",
+    "accept": "Aceptar",
+    "reject": "Rechazar",
+    "preferences": "Preferencias de cookies",
     "close": "Cerrar"
   },
   "xsedRoadmapPdf": {
@@ -1927,6 +1935,7 @@
       "count": "{n} pagos",
       "errorLoad": "Error al cargar los pagos",
       "empty": "No se encontraron pagos.",
+      "payoutsLink": "Pagos a Trippers",
       "columns": {
         "paymentId": "ID de pago",
         "traveler": "Viajero",
@@ -1934,6 +1943,114 @@
         "status": "Estado",
         "provider": "Proveedor",
         "created": "Creado"
+      }
+    },
+    "commissionPayouts": {
+      "eyebrow": "Comisiones de Trippers",
+      "title": "Pagos a Trippers",
+      "description": "Registra los pagos que ya hiciste a los Trippers por Stripe o Mercury. Esta página no mueve dinero ni llama a Stripe.",
+      "backToPayments": "Volver a pagos",
+      "backToList": "Volver a pagos a Trippers",
+      "list": {
+        "count": "{n} Trippers",
+        "errorLoad": "No se pudieron cargar los pagos a Trippers",
+        "empty": "Ningún Tripper tiene comisiones por pagar ni pagos registrados.",
+        "noAccount": "{{count}} comisiones por {{amount}} pertenecen a Trippers cuya cuenta fue eliminada. No hay a quién pagar.",
+        "open": "Abrir",
+        "openLabel": "Abrir pagos de {{name}}",
+        "columns": {
+          "tripper": "Tripper",
+          "payable": "A pagar",
+          "deductions": "Descuentos",
+          "balance": "Saldo",
+          "paid": "Pagado",
+          "lastPayout": "Último pago",
+          "actions": "Acciones"
+        }
+      },
+      "detail": {
+        "errorLoad": "No se pudo cargar este Tripper",
+        "notFound": "Este Tripper no existe.",
+        "retry": "Reintentar",
+        "summary": {
+          "payable": "A pagar",
+          "deductions": "Descuentos pendientes",
+          "balance": "Saldo a pagar"
+        },
+        "carryOver": "Los descuentos son mayores que lo que hay por pagar, así que no se puede registrar un pago. El saldo pasa a un pago posterior, cuando haya más comisiones por pagar.",
+        "nothingToPay": "No hay nada por pagar a este Tripper.",
+        "linesTitle": "Comisiones por pagar",
+        "linesEmpty": "Sin comisiones por pagar ni descuentos.",
+        "deductionsHint": "Los descuentos se incluyen siempre en el pago y no se pueden quitar.",
+        "required": "Obligatorio",
+        "columns": {
+          "include": "Incluir",
+          "booking": "Reserva",
+          "role": "Rol",
+          "kind": "Tipo",
+          "commission": "Comisión hoy",
+          "paid": "Pagado antes",
+          "thisPayout": "En este pago"
+        },
+        "kind": {
+          "FIRST": "Pago nuevo",
+          "ADJUSTMENT": "Ajuste a favor",
+          "DEDUCTION": "Descuento"
+        },
+        "role": {
+          "LANDING": "Landing",
+          "LINKED": "Vinculado",
+          "REFERRER": "Referido"
+        }
+      },
+      "form": {
+        "title": "Registrar un pago",
+        "methodLabel": "Método",
+        "method": {
+          "STRIPE": "Stripe",
+          "MERCURY": "Mercury"
+        },
+        "referenceLabel": "Referencia",
+        "referenceHint": "El identificador de la transferencia en Stripe o Mercury.",
+        "dateLabel": "Fecha del pago",
+        "totalLabel": "Total del pago",
+        "submit": "Registrar pago",
+        "submitting": "Registrando…",
+        "selectedCount": "{{n}} comisiones seleccionadas",
+        "selectedCountOne": "1 comisión seleccionada"
+      },
+      "confirm": {
+        "title": "¿Registrar este pago?",
+        "body": "Vas a registrar un pago de {{total}} a {{tripper}} por {{method}} con la referencia {{reference}}. Esto solo lo deja anotado: no envía dinero.",
+        "tripper": "Tripper",
+        "total": "Total",
+        "method": "Método",
+        "reference": "Referencia",
+        "confirm": "Registrar pago",
+        "cancel": "Cancelar"
+      },
+      "success": "Pago registrado.",
+      "history": {
+        "title": "Pagos anteriores",
+        "empty": "Aún no hay pagos registrados.",
+        "columns": {
+          "date": "Fecha",
+          "method": "Método",
+          "reference": "Referencia",
+          "total": "Total",
+          "recordedBy": "Registrado por",
+          "items": "Comisiones"
+        },
+        "items": "{{n}} comisiones",
+        "itemsOne": "1 comisión"
+      },
+      "errors": {
+        "changed": "Las cifras cambiaron mientras mirabas esta página, así que no se registró nada. Actualizamos la lista: revisa el nuevo total.",
+        "notPositive": "Los descuentos dejan el total en 0 o menos, así que no se puede registrar el pago.",
+        "invalid": "Revisa los datos: la referencia, el método y la fecha son obligatorios, y la fecha no puede ser futura.",
+        "forbidden": "Solo los administradores pueden registrar pagos.",
+        "notFound": "Este Tripper no existe.",
+        "saveFailed": "No se pudo registrar el pago. Intenta de nuevo."
       }
     },
     "experiences": {
@@ -2865,7 +2982,7 @@
         },
         {
           "question": "¿Qué pasa si tengo que cambiar la fecha?",
-          "answer": "Puedes reagendar hasta 7 días antes del XSED. Contáctanos por soporte y te ayudamos a mover tu cupo al siguiente disponible."
+          "answer": "Tu escapada es para el sábado indicado al reservar. Si necesitas cambiar la fecha, contacta a nuestro equipo de soporte lo antes posible con tu número de reserva. Te confirmaremos si el cambio es posible según las condiciones de tu compra."
         },
         {
           "question": "¿Qué incluye?",
@@ -2967,10 +3084,10 @@
     "passwordPolicyHint": "Mín. 8 caracteres, con al menos una letra y un número.",
     "forgotPasswordLink": "¿Olvidaste tu contraseña?",
     "keepLoggedIn": "Mantenerme conectado",
-    "referredByLabel": "¿Te recomendó un tripper?",
+    "referredByLabel": "Referido por",
     "referredByPlaceholder": "Selecciona una opción",
     "referredByNoneOption": "Ninguno",
-    "referredByRequired": "Elige si te recomendó un tripper o \"Ninguno\" para continuar."
+    "referredByRequired": "Elige quién te refirió, o \"Ninguno\", para continuar."
   },
   "verifyEmailPage": {
     "verifyingTitle": "Verificando tu email…",
@@ -5117,6 +5234,7 @@
           "Cookies estrictamente necesarias: seguridad, autenticación, continuidad de sesión, balanceo de carga y prevención de fraude (por ejemplo mantener tu sesión o recordar tu idioma).",
           "Cookies funcionales: recuerdan elecciones como idioma, avance del journey cuando el producto lo contempla y preferencias de interfaz.",
           "Cookies de analítica: nos ayudan a entender uso agregado (páginas vistas, embudos, errores) para mejorar rendimiento y contenido. Donde la ley lo exija, solo las activamos con tu consentimiento.",
+          "Cookies de publicidad: con tu consentimiento, el píxel de Meta (Facebook e Instagram) registra visitas y compras confirmadas para medir y mejorar nuestros anuncios. No compartimos tu nombre, email ni datos de tu viaje.",
           "Cookies o almacenamiento de pagos: nuestro proveedor de pago (Stripe) puede establecer cookies o tokens propios al pagar; se rigen por sus políticas."
         ]
       },
@@ -5831,6 +5949,127 @@
     }
   },
   "adminTripFulfillment": {
+    "commission": {
+      "eyebrow": "Comisiones",
+      "title": "Tripper y tarifas congelados",
+      "description": "Se registran al confirmar el pago y no cambian aunque después se modifique la tarifa o la cuenta de un Tripper. Solo visible para administradores.",
+      "frozenAt": "Congelado el",
+      "landingTripper": "Tripper de landing",
+      "linkedTripper": "Tripper vinculado",
+      "referrerTripper": "Referente del Tripper de landing",
+      "none": "Sin Tripper",
+      "rate": "Tarifa",
+      "deletedAccount": "Cuenta eliminada",
+      "stripeFee": "Comisión de Stripe",
+      "feePending": "Pendiente: Stripe aún no informa la comisión. Se completa automáticamente.",
+      "feeUnsupportedCurrency": "Stripe liquidó en otra moneda que USD, por lo que no se guardó un valor.",
+      "notFrozen": "Reserva pagada antes del sistema de comisiones: no tiene Tripper ni tarifas congelados.",
+      "manual": {
+        "title": "Pagada antes del sistema de comisiones",
+        "description": "Define el Tripper de landing a mano para que esta reserva calcule su comisión. Solo se registra el Tripper de landing, con su tarifa actual: no hay Tripper vinculado y no se paga nada automáticamente.",
+        "loading": "Cargando…",
+        "loadFailed": "No se pudieron cargar las opciones de Tripper de landing.",
+        "retry": "Reintentar",
+        "notEligible": "Esta reserva no tiene un pago registrado, por lo que no puede tener registro de comisión.",
+        "setButton": "Definir Tripper de landing",
+        "changeButton": "Cambiar Tripper de landing",
+        "removeButton": "Quitar Tripper de landing",
+        "searchLabel": "Buscar Trippers activos",
+        "searchPlaceholder": "Nombre o usuario",
+        "noResults": "Ningún Tripper activo coincide.",
+        "confirmSetTitle": "¿Definir a {{name}} como Tripper de landing?",
+        "confirmSetBody": "{{name}} se registra con su tarifa actual de {{rate}}. Después esta reserva calcula su comisión como cualquier otra. Puedes corregirlo hasta que los costos sean finales.",
+        "confirmRemoveTitle": "¿Quitar el Tripper de landing?",
+        "confirmRemoveBody": "El registro y sus costos se mantienen, pero nadie gana la comisión de aterrizaje hasta que elijas otro Tripper.",
+        "confirm": "Confirmar",
+        "cancel": "Cancelar",
+        "saving": "Guardando…",
+        "saved": "Tripper de landing guardado.",
+        "setBy": "Definido a mano por {{name}} el {{date}}.",
+        "setByNoName": "Definido a mano el {{date}}.",
+        "lockedHint": "Los costos son finales. Reábrelos para cambiar el Tripper de landing.",
+        "paidHint": "Ya se pagó una comisión de esta reserva, así que el Landing Tripper no se puede cambiar ni quitar.",
+        "feeByHand": "Stripe no tiene un id de pago para esta reserva, así que no se puede leer la tarifa. Escríbela en USD en el campo de tarifa de Stripe del formulario de costos.",
+        "refundsUnconfirmed": "El total de reembolsos de Stripe aún no está confirmado, así que los montos de abajo pueden ser incorrectos.",
+        "retryRefunds": "Revisar reembolsos de nuevo",
+        "retrying": "Revisando…",
+        "refundsStillUnconfirmed": "No se pudo leer Stripe. Inténtalo de nuevo en un momento.",
+        "errors": {
+          "notPaid": "Esta reserva no fue pagada, por lo que no puede tener registro de comisión.",
+          "collecting": "Esta reserva todavía está recibiendo pagos.",
+          "frozenAtPayment": "Esta reserva quedó congelada al pagarse. Su Tripper de landing no se puede cambiar.",
+          "costsFinal": "Los costos son finales. Reábrelos primero.",
+          "commissionPaid": "Ya se pagó una comisión de esta reserva. El Landing Tripper no se puede cambiar.",
+          "tripperNotFound": "Ese Tripper ya no está activo. Elige otro.",
+          "conflict": "La reserva cambió mientras guardabas. Recarga e inténtalo de nuevo.",
+          "forbidden": "No tienes permiso para hacer esto.",
+          "saveFailed": "No se pudo guardar. Inténtalo de nuevo."
+        }
+      },
+      "costs": {
+        "title": "Costos de la reserva",
+        "description": "Solo para administradores. Guarda montos parciales a medida que los tengas; un campo vacío no es lo mismo que 0. Las comisiones quedan pendientes hasta que los costos se marquen como finales y se conozca la comisión de Stripe.",
+        "loading": "Cargando costos…",
+        "loadFailed": "No se pudieron cargar los costos.",
+        "retry": "Reintentar",
+        "fields": {
+          "passedOnTaxes": "Impuestos trasladados",
+          "transportation": "Transporte",
+          "hotel": "Hotel",
+          "activities": "Actividades",
+          "extras": "Extras"
+        },
+        "amountHint": "USD, hasta 2 decimales. Ingresa 0 si no hay costo.",
+        "internalNotes": "Notas internas",
+        "internalNotesHint": "Visibles solo para administradores, nunca para viajeros ni Trippers.",
+        "manualFee": "Comisión de Stripe (USD)",
+        "manualFeeHint": "Stripe liquidó esta reserva en otra moneda. Ingresa la comisión en USD para continuar.",
+        "manualFeePendingHint": "Stripe todavía no informó la comisión, por ejemplo porque nunca se pagó el saldo de un grupo. Si sigue así, ingresa la comisión en USD para calcular las comisiones. Una vez ingresada, Stripe ya no la actualiza.",
+        "save": "Guardar costos",
+        "saving": "Guardando…",
+        "saved": "Costos guardados.",
+        "finalize": "Marcar costos como finales",
+        "finalizing": "Finalizando…",
+        "finalizedBy": "Costos finales el {{date}} por {{name}}.",
+        "finalizedNoName": "Costos finales el {{date}}.",
+        "finalizedHint": "Los costos finales están bloqueados. Reábrelos para corregir un monto.",
+        "paidHint": "Ya se pagó una comisión de esta reserva, por lo que sus costos no se pueden reabrir ni editar.",
+        "reopen": "Reabrir costos",
+        "reopening": "Reabriendo…",
+        "reopened": "Costos reabiertos. Las comisiones vuelven a quedar pendientes.",
+        "errors": {
+          "invalidAmount": "Ingresa un número de 0 o más, con hasta 2 decimales.",
+          "saveFailed": "No se pudo guardar. Tus cambios siguen aquí; inténtalo de nuevo.",
+          "costsFinal": "Estos costos son finales. Reábrelos para editarlos.",
+          "commissionPaid": "Ya se pagó una comisión de esta reserva. Sus costos no se pueden reabrir ni editar.",
+          "missingCosts": "Ingresa todos los montos antes de marcar los costos como finales (0 cuenta): {{fields}}.",
+          "feeNotEditable": "Stripe ya informó la comisión en USD, así que no se puede ingresar a mano.",
+          "conflict": "Los costos cambiaron mientras tanto. Recarga e inténtalo de nuevo.",
+          "forbidden": "Solo los administradores pueden editar los costos."
+        }
+      },
+      "results": {
+        "title": "Ventas netas y comisiones",
+        "amountCharged": "Monto cobrado",
+        "refunds": "Reembolsos",
+        "refundNotRecorded": "Este pago figura como reembolsado, pero no se registró el monto reembolsado, por lo que los reembolsos cuentan como 0.",
+        "netSales": "Ventas netas",
+        "margin": "Margen",
+        "notAvailable": "Aún no disponible",
+        "commission": "Comisión",
+        "baseMargin": "del margen",
+        "baseNetSales": "de las ventas netas",
+        "reasonBuyer": "No gana comisión: este Tripper es quien compró.",
+        "reasonSameAsLanding": "No gana comisión: ya es el Tripper de landing de esta reserva.",
+        "reasonNoBase": "No gana comisión: no hay un monto positivo al que aplicar la tarifa.",
+        "pendingHint": "Pendiente de cálculo: los costos deben ser finales y la comisión de Stripe conocida.",
+        "states": {
+          "PENDING_CALCULATION": "Pendiente de cálculo",
+          "CALCULATED": "Calculada",
+          "PAYABLE": "A pagar"
+        }
+      }
+    },
     "travelers": {
       "eyebrow": "Datos para reservas",
       "title": "Viajeros",
@@ -6249,6 +6488,58 @@
       "loadError": "No se pudo cargar el post para la vista previa."
     }
   },
+  "tripperProposals": {
+    "tripper": {
+      "title": "Viajeros que referiste",
+      "description": "Puedes proponer a un viajero que referiste para que se una como Tripper. Un administrador revisa cada propuesta.",
+      "loading": "Cargando viajeros...",
+      "empty": "Aún no tienes viajeros referidos. Cuando alguien se registre desde tu enlace, aparecerá aquí.",
+      "error": "No pudimos cargar tus viajeros referidos.",
+      "retry": "Reintentar",
+      "propose": "Proponer como Tripper",
+      "proposing": "Enviando...",
+      "unnamed": "Viajero sin nombre",
+      "states": {
+        "available": "Sin propuesta",
+        "pending": "Pendiente de revisión",
+        "approved": "Aprobada",
+        "rejected": "Rechazada"
+      },
+      "refusals": {
+        "not_tripper": "Tu cuenta de Tripper no está activa.",
+        "not_referred": "Solo puedes proponer viajeros que referiste tú.",
+        "already_tripper": "Esta persona ya es Tripper.",
+        "already_pending": "Esta persona ya tiene una propuesta pendiente.",
+        "generic": "No pudimos enviar la propuesta. Inténtalo de nuevo."
+      }
+    },
+    "admin": {
+      "tab": "Propuestas de Tripper",
+      "title": "Propuestas de Tripper",
+      "description": "Trippers que proponen a un viajero referido como nuevo Tripper. Aprobar envía la invitación; el rol se otorga cuando la persona la acepta.",
+      "loading": "Cargando propuestas...",
+      "empty": "No hay propuestas pendientes.",
+      "error": "No pudimos cargar las propuestas.",
+      "retry": "Reintentar",
+      "proposedBy": "Propuesto por {name}",
+      "unknownProposer": "un Tripper que ya no está disponible",
+      "unnamed": "Sin nombre",
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "resend": "Reenviar invitación",
+      "working": "Procesando...",
+      "inviteFailed": "Aprobada, pero la invitación no se envió.",
+      "errors": {
+        "already_decided": "Otra persona ya resolvió esta propuesta.",
+        "already_tripper": "Esta persona ya es Tripper.",
+        "not_found": "La propuesta ya no existe.",
+        "referrer_required": "Esta persona fue referida por un Tripper activo. Ese Tripper tiene que proponerla primero.",
+        "not_approved": "Esta propuesta no está aprobada.",
+        "email_failed": "La propuesta quedó aprobada, pero no pudimos enviar la invitación. Usa Reenviar invitación.",
+        "generic": "No pudimos completar la acción. Inténtalo de nuevo."
+      }
+    }
+  },
   "tripperDashboard": {
     "header": {
       "title": "Tripper OS",
@@ -6303,11 +6594,12 @@
     },
     "stats": {
       "totalBookings": "Reservas Totales",
-      "monthlyRevenue": "Ingresos Mensuales",
+      "payableCommission": "Comisiones a pagar",
       "averageRating": "Rating Promedio",
       "activeExperiences": "Paquetes Activos"
     },
     "recentBookings": {
+      "eyebrow": "Actividad reciente",
       "title": "Reservas Recientes",
       "viewAll": "Ver todas",
       "empty": "No hay reservas recientes",
@@ -6335,7 +6627,6 @@
       "title": "Métricas Clave",
       "totalClients": "Clientes Totales",
       "conversionRate": "Tasa de Conversión",
-      "growth": "Crecimiento",
       "sectionEyebrow": "Este mes",
       "sectionTitle": "Tu rendimiento"
     },
@@ -6666,33 +6957,88 @@
   },
   "tripperEarnings": {
     "title": "MIS GANANCIAS",
-    "eyebrow": "Tus ingresos",
-    "description": "Revisa tus comisiones, bonos y pagos por mes.",
-    "exportCsv": "Exportar CSV",
+    "eyebrow": "Tus comisiones",
+    "description": "Cada comisión muestra su estado y solo las cifras en las que se basa.",
     "kpis": {
-      "currentCycle": "Ciclo actual",
-      "totalEarned": "Total ganado (6m)",
-      "pendingPayout": "Pago pendiente",
-      "bookings": "Reservas (6m)"
+      "payable": "A pagar",
+      "calculated": "Calculadas, aún no a pagar",
+      "pendingCalculation": "Pendientes de cálculo",
+      "priorSystem": "Anteriores al nuevo sistema",
+      "paid": "Pagadas",
+      "deduction": "Descuento pendiente"
     },
-    "status": {
-      "paid": "Pagado",
-      "pending": "Pendiente",
-      "processing": "Procesando"
+    "kpiHints": {
+      "payable": "Costos finales y viaje completado.",
+      "calculated": "Costos finales; el viaje aún no se completó.",
+      "pendingCalculation": "Reservas sin monto hasta que los costos sean finales.",
+      "priorSystem": "Reservas sin monto.",
+      "paid": "Lo que ya te pagamos, con descuentos incluidos. No se suma a «A pagar».",
+      "deduction": "Se resta de tu próximo pago."
     },
-    "table": {
-      "title": "Histórico (6 meses)",
-      "month": "Mes",
-      "bookings": "Reservas",
-      "base": "Base",
-      "bonus": "Bonus",
-      "total": "Total",
-      "status": "Estado",
-      "payout": "Pago"
+    "state": {
+      "PENDING_CALCULATION": "Pendiente de cálculo",
+      "CALCULATED": "Calculada",
+      "PAYABLE": "A pagar",
+      "PRIOR_SYSTEM": "Anterior al nuevo sistema",
+      "PAID": "Pagada"
+    },
+    "role": {
+      "LANDING": "Tu landing",
+      "LINKED": "Viajero vinculado",
+      "REFERRER": "Tripper que referiste",
+      "PRIOR_SYSTEM": "Experiencia asignada"
+    },
+    "list": {
+      "title": "Reservas",
+      "booking": "Reserva",
+      "paidOn": "Reservada el",
+      "rate": "Tasa",
+      "commission": "Tu comisión",
+      "showDetails": "Ver detalle",
+      "hideDetails": "Ocultar detalle",
+      "paidOnDate": "Fecha de tu pago",
+      "reference": "Referencia",
+      "method": "Método"
+    },
+    "method": {
+      "STRIPE": "Stripe",
+      "MERCURY": "Mercury"
+    },
+    "fields": {
+      "amountCharged": "Monto cobrado",
+      "refunds": "Reembolsos",
+      "passedOnTaxes": "Impuestos trasladados",
+      "transportation": "Transporte",
+      "hotel": "Hotel",
+      "activities": "Actividades",
+      "extras": "Extras",
+      "stripeFee": "Comisión de Stripe",
+      "margin": "Margen",
+      "netSales": "Ventas netas"
+    },
+    "notes": {
+      "pending": "Pendiente de cálculo: no se muestra ningún monto hasta que los costos sean finales.",
+      "prior": "Reserva pagada antes del nuevo sistema de comisiones. No se muestra ningún monto.",
+      "calculated": "Calculada. Pasará a «A pagar» cuando el viaje se complete.",
+      "calculatedCancelled": "Este viaje fue cancelado, por lo que esta comisión no pasará a «A pagar».",
+      "referrer": "Ganas esta comisión sobre el margen porque el Tripper de esta reserva fue referido por ti. No reduce la comisión de ese Tripper.",
+      "paid": "Esta comisión ya fue pagada.",
+      "deduction": "Después de tu pago, parte de esta reserva fue reembolsada. Se descontarán {{amount}} de tu próximo pago.",
+      "adjustment": "Esta comisión aumentó {{amount}} después de tu pago. Se sumarán a tu próximo pago."
+    },
+    "reasons": {
+      "BUYER": "Tu comisión es 0 porque fuiste quien compró este viaje.",
+      "NO_BASE": "Tu comisión es 0 porque no quedó margen o ventas netas sobre las cuales calcularla.",
+      "ALSO_LINKED": "Este viajero también está vinculado a ti. Ya ganas la comisión de tu landing, así que no se suma la de viajero vinculado."
     },
     "emptyState": {
-      "title": "Aún no hay ganancias",
-      "description": "Cuando completes reservas, tus comisiones aparecerán aquí."
+      "title": "Aún no hay comisiones",
+      "description": "Cuando una reserva atribuida a ti se confirme, aparecerá aquí."
+    },
+    "error": {
+      "title": "No pudimos cargar tus ganancias",
+      "description": "Intenta de nuevo en unos minutos.",
+      "retry": "Reintentar"
     }
   },
   "tripperExperiences": {
@@ -7146,7 +7492,9 @@
         "admin": "Admin",
         "commissionLabel": "Porcentaje de Ganancia",
         "commissionPlaceholder": "15",
-        "commissionError": "Ingresa un número entero entre 0 y 100"
+        "commissionError": "Ingresa un número entero entre 0 y 100",
+        "referralCommissionLabel": "Porcentaje de ganancia por referidos",
+        "referralCommissionHint": "Lo que gana este Tripper, sobre el margen, en las reservas de los Trippers que refirió."
       },
       "pricingPanel": {
         "number": "02",
@@ -7699,7 +8047,9 @@
     "bannerTripperModeMessage": "Estás viendo experiencias curadas por {name}.",
     "bannerRandomtripModeMessage": "Estás viendo experiencias generales de Randomtrip.",
     "bannerSwitchToRandomtrip": "Ver experiencias generales de Randomtrip",
-    "bannerSwitchToTripper": "Volver a experiencias de {name}"
+    "bannerSwitchToTripper": "Volver a experiencias de {name}",
+    "bannerClose": "Cerrar aviso",
+    "bannerSwitching": "Cambiando…"
   },
   "documentPreview": {
     "loading": "Cargando PDF…",

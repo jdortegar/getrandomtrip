@@ -1655,6 +1655,7 @@ For production, register `https://your-domain.com/api/stripe/webhook` in the Str
 - `payment_intent.succeeded`
 - `payment_intent.payment_failed`
 - `payment_intent.canceled`
+- `refund.created`, `refund.updated`, `refund.failed` (record refunds made in the Stripe dashboard; added after the migration)
 
 - [ ] **Step 5: Start dev server and smoke test**
 

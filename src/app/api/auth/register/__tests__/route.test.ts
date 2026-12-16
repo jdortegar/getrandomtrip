@@ -27,8 +27,7 @@ vi.mock("bcryptjs", () => ({
 }));
 
 vi.mock("@/lib/tripper/attribution-server", () => ({
-  readAttributionSlug: vi.fn(),
-  resolveReferrerId: vi.fn(),
+  resolveSignupReferrerId: vi.fn(),
   stampReferral: vi.fn(),
 }));
 
@@ -40,15 +39,13 @@ import {
 } from "@/lib/auth/accessInviteTokens";
 import { sendVerificationEmail } from "@/lib/email";
 import {
-  readAttributionSlug,
-  resolveReferrerId,
+  resolveSignupReferrerId,
   stampReferral,
 } from "@/lib/tripper/attribution-server";
 
-const readAttributionSlugMock = readAttributionSlug as ReturnType<
+const resolveSignupReferrerIdMock = resolveSignupReferrerId as ReturnType<
   typeof vi.fn
 >;
-const resolveReferrerIdMock = resolveReferrerId as ReturnType<typeof vi.fn>;
 const stampReferralMock = stampReferral as ReturnType<typeof vi.fn>;
 
 function makePostRequest(body: Record<string, unknown>) {
@@ -315,7 +312,7 @@ describe("POST /api/auth/register — referral capture (auth-verification spec)"
       email: "ana@example.com",
       createdAt: new Date("2026-01-01"),
     });
-    resolveReferrerIdMock.mockResolvedValue("tripper-maria-id");
+    resolveSignupReferrerIdMock.mockResolvedValue("tripper-maria-id");
 
     const mod = await import("../route");
     const res = await mod.POST(
@@ -328,8 +325,7 @@ describe("POST /api/auth/register — referral capture (auth-verification spec)"
     );
 
     expect(res.status).toBe(201);
-    expect(readAttributionSlugMock).not.toHaveBeenCalled();
-    expect(resolveReferrerIdMock).toHaveBeenCalledWith("maria");
+    expect(resolveSignupReferrerIdMock).toHaveBeenCalledWith("maria");
     expect(stampReferralMock).toHaveBeenCalledWith(
       "user-10",
       "tripper-maria-id",
@@ -343,7 +339,7 @@ describe("POST /api/auth/register — referral capture (auth-verification spec)"
       email: "bea@example.com",
       createdAt: new Date("2026-01-01"),
     });
-    resolveReferrerIdMock.mockResolvedValue(null);
+    resolveSignupReferrerIdMock.mockResolvedValue(null);
 
     const mod = await import("../route");
     const res = await mod.POST(
@@ -356,11 +352,11 @@ describe("POST /api/auth/register — referral capture (auth-verification spec)"
     );
 
     expect(res.status).toBe(201);
-    expect(resolveReferrerIdMock).toHaveBeenCalledWith("inactive-tripper");
+    expect(resolveSignupReferrerIdMock).toHaveBeenCalledWith("inactive-tripper");
     expect(stampReferralMock).toHaveBeenCalledWith("user-11", null);
   });
 
-  it("explicit None (referredByTripperSlug: null) freezes null without consulting the cookie", async () => {
+  it("explicit None (referredByTripperSlug: null) is passed as null so the server never falls back to the first Tripper", async () => {
     (prisma.user.create as ReturnType<typeof vi.fn>).mockResolvedValue({
       id: "user-12",
       name: "Caro",
@@ -379,20 +375,18 @@ describe("POST /api/auth/register — referral capture (auth-verification spec)"
     );
 
     expect(res.status).toBe(201);
-    expect(readAttributionSlugMock).not.toHaveBeenCalled();
-    expect(resolveReferrerIdMock).not.toHaveBeenCalled();
+    expect(resolveSignupReferrerIdMock).toHaveBeenCalledWith(null);
     expect(stampReferralMock).toHaveBeenCalledWith("user-12", null);
   });
 
-  it("omitted referredByTripperSlug (undefined) falls back to the anonymous cookie slug", async () => {
+  it("omitted referredByTripperSlug (undefined) falls back to the first Tripper (undefined choice)", async () => {
     (prisma.user.create as ReturnType<typeof vi.fn>).mockResolvedValue({
       id: "user-13",
       name: "Dan",
       email: "dan@example.com",
       createdAt: new Date("2026-01-01"),
     });
-    readAttributionSlugMock.mockResolvedValue("carla");
-    resolveReferrerIdMock.mockResolvedValue("tripper-carla-id");
+    resolveSignupReferrerIdMock.mockResolvedValue("tripper-carla-id");
 
     const mod = await import("../route");
     const res = await mod.POST(
@@ -404,23 +398,21 @@ describe("POST /api/auth/register — referral capture (auth-verification spec)"
     );
 
     expect(res.status).toBe(201);
-    expect(readAttributionSlugMock).toHaveBeenCalled();
-    expect(resolveReferrerIdMock).toHaveBeenCalledWith("carla");
+    expect(resolveSignupReferrerIdMock).toHaveBeenCalledWith(undefined);
     expect(stampReferralMock).toHaveBeenCalledWith(
       "user-13",
       "tripper-carla-id",
     );
   });
 
-  it("a non-string referredByTripperSlug (e.g. a number) does not 500 — treated as absent, falls back to the cookie (finding #6)", async () => {
+  it("a non-string referredByTripperSlug (e.g. a number) does not 500 — treated as absent, falls back to the first Tripper (finding #6)", async () => {
     (prisma.user.create as ReturnType<typeof vi.fn>).mockResolvedValue({
       id: "user-15",
       name: "Frank",
       email: "frank@example.com",
       createdAt: new Date("2026-01-01"),
     });
-    readAttributionSlugMock.mockResolvedValue("carla");
-    resolveReferrerIdMock.mockResolvedValue("tripper-carla-id");
+    resolveSignupReferrerIdMock.mockResolvedValue("tripper-carla-id");
 
     const mod = await import("../route");
     const res = await mod.POST(
@@ -434,8 +426,7 @@ describe("POST /api/auth/register — referral capture (auth-verification spec)"
     const json = await res.json();
 
     expect(res.status).toBe(201);
-    expect(readAttributionSlugMock).toHaveBeenCalled();
-    expect(resolveReferrerIdMock).toHaveBeenCalledWith("carla");
+    expect(resolveSignupReferrerIdMock).toHaveBeenCalledWith(undefined);
     expect(stampReferralMock).toHaveBeenCalledWith(
       "user-15",
       "tripper-carla-id",
@@ -452,7 +443,7 @@ describe("POST /api/auth/register — referral capture (auth-verification spec)"
       email: "eli@example.com",
       createdAt: new Date("2026-01-01"),
     });
-    resolveReferrerIdMock.mockResolvedValue("user-14");
+    resolveSignupReferrerIdMock.mockResolvedValue("user-14");
 
     const mod = await import("../route");
     const res = await mod.POST(

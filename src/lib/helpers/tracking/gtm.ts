@@ -4,6 +4,7 @@ import { sanitizeEvent } from "./privacy";
 import { currentAnalyticsPage } from "./runtime";
 import type { AiSource } from "./aiReferral";
 import type { CommerceValue } from "./commerce";
+import { trackMetaPurchase } from "./meta";
 
 export type GTMEvents = { event: string; [key: string]: unknown };
 const sentPurchases = new Set<string>();
@@ -92,6 +93,8 @@ export function trackPurchase(
   }
   if (sentPurchases.has(key)) return false;
   if (!trackCustomEvent({ event: "purchase", ...params })) return false;
+  // Same validated, consented purchase is mirrored to the Meta Pixel.
+  trackMetaPurchase(params);
   sentPurchases.add(key);
   try {
     window.localStorage.setItem(key, "1");

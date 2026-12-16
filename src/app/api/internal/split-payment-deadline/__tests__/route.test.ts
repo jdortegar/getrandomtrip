@@ -6,6 +6,8 @@ vi.mock("../passes", () => ({
   runTopUpReminderPass: passes.reminder,
   runRemainderPass: passes.remainder,
 }));
+const fees = vi.hoisted(() => ({ run: vi.fn() }));
+vi.mock("@/lib/payments/stripe-fee.server", () => ({ runStripeFeePass: fees.run }));
 const deployment = vi.hoisted(() => ({ production: true }));
 vi.mock("@/lib/deployment", () => ({ isProductionDeployment: () => deployment.production }));
 import { POST } from "../route";
@@ -25,6 +27,7 @@ describe("POST /api/internal/split-payment-deadline", () => {
     passes.reinvite.mockResolvedValue({ trips: 2 });
     passes.reminder.mockResolvedValue({ reminded: 1, failed: 0 });
     passes.remainder.mockResolvedValue({ closed: 1, remainders: 1, failed: 0 });
+    fees.run.mockResolvedValue({ checked: 3, failed: 0 });
   });
   afterEach(() => vi.unstubAllEnvs());
 
@@ -49,7 +52,18 @@ describe("POST /api/internal/split-payment-deadline", () => {
       reinvite: { trips: 2 },
       topUpReminder: { reminded: 1, failed: 0 },
       remainder: { closed: 1, remainders: 1, failed: 0 },
+      stripeFee: { checked: 3, failed: 0 },
       errors: ["Deadline pass failed: db down"],
     });
+  });
+
+  it("fills pending Stripe fees every hour, and a failing fee pass never blocks the others", async () => {
+    fees.run.mockRejectedValue(new Error("stripe down"));
+    const res = await POST(request("cron-secret"));
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.deadline).toEqual({ confirmed: 1, skipped: 0, failed: 0 });
+    expect(body.stripeFee).toEqual({ checked: 0, failed: 0 });
+    expect(body.errors).toEqual(["Stripe fee pass failed: stripe down"]);
   });
 });

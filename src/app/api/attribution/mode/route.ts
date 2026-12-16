@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
-import {
-  getNonproductionOrigin,
-  isProductionDeployment,
-} from "@/lib/deployment";
+import { isProductionDeployment } from "@/lib/deployment";
+import { isTrustedOrigin } from "../trustedOrigin";
 import {
   COOKIE_MAX_AGE,
   GRT_TRIPPER_COOKIE,
@@ -20,45 +18,6 @@ type ModeRequestBody = {
   mode?: unknown;
   slug?: unknown;
 };
-
-function resolveExpectedOrigin(): string | null {
-  if (!isProductionDeployment()) return getNonproductionOrigin();
-  const configured = process.env.NEXTAUTH_URL;
-  if (!configured) return null;
-  try {
-    return new URL(configured).origin;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Minimal origin/CSRF guard (finding #5, PR2 review): this route signs and
- * sets the `grt_tripper` cookie for whoever calls it, with no auth check —
- * without an origin check, any third-party page could POST here with
- * `credentials: "include"` (a CORS "simple" request, no preflight) and
- * silently attribute a visitor's eventual signup to an attacker-chosen
- * tripper. No other POST route in this codebase sets a sensitive cookie, so
- * there was no existing pattern to reuse — this is a small, route-local
- * check: falls back to `Referer` when `Origin` is absent (some same-origin
- * requests omit it), and rejects outright when neither is present/resolvable
- * or `NEXTAUTH_URL` isn't configured — a missing signal is never "trusted by
- * default" for a state-changing POST with no other protection.
- */
-function isTrustedOrigin(request: Request): boolean {
-  const expectedOrigin = resolveExpectedOrigin();
-  if (!expectedOrigin) return false;
-
-  const candidate =
-    request.headers.get("origin") ?? request.headers.get("referer");
-  if (!candidate) return false;
-
-  try {
-    return new URL(candidate).origin === expectedOrigin;
-  } catch {
-    return false;
-  }
-}
 
 /**
  * POST { mode: "tripper" | "randomtrip", slug?: string } — design ADR-9

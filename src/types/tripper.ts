@@ -77,7 +77,10 @@ export interface TripperRoute {
   createdAt: string;
 }
 
-// Tripper Earnings
+/**
+ * Legacy mock shape, still read by the demo tripper store. The earnings page no
+ * longer uses it: see {@link TripperCommissions}.
+ */
 export interface Earning {
   id: string;
   month: string;
@@ -87,6 +90,123 @@ export interface Earning {
   totalUSD: number;
   status: "pending" | "paid" | "processing";
   payoutDate?: string;
+}
+
+// Tripper commissions (new rules: Landing, Linked and the Landing Tripper's referrer)
+
+/** `PRIOR_SYSTEM`: paid before commissions were frozen; listed with no amount. */
+export type TripperCommissionState = "PENDING_CALCULATION" | "CALCULATED" | "PAYABLE" | "PAID" | "PRIOR_SYSTEM";
+
+/** The payout that paid a commission for the first time. Only the Tripper it was paid to ever receives it. */
+export interface TripperPayoutInfo {
+  /** ISO date the admin paid the Tripper. */
+  date: string;
+  method: "STRIPE" | "MERCURY";
+  /** The Stripe or Mercury reference of the transfer. */
+  reference: string;
+}
+
+/** Why a known commission is 0. `SAME_AS_LANDING` is folded into `alsoLinked` and never sent. */
+export type TripperCommissionReason = "BUYER" | "NO_BASE";
+
+interface TripperCommissionEntryBase {
+  bookingId: string;
+  /** ISO date the booking was paid. */
+  paidAt: string;
+}
+
+/** What every role entry adds to the base: whether the trip was cancelled. */
+interface RoleEntryBase extends TripperCommissionEntryBase {
+  /** The trip was cancelled: a calculated commission will never become payable. */
+  tripCancelled: boolean;
+  /** Null until the commission is paid (state PAID). */
+  payout: TripperPayoutInfo | null;
+  /** Net USD paid out so far for this commission, deductions included. Null until it is paid. */
+  paidUsd: number | null;
+  /**
+   * Signed USD still to settle after a payout, because the commission changed since (e.g. a refund).
+   * Negative is a deduction from the next payout. Null when nothing is outstanding.
+   */
+  adjustmentUsd: number | null;
+}
+
+/** What the Landing Tripper sees. Every amount is null while the state is PENDING_CALCULATION. */
+export interface LandingCommissionEntry extends RoleEntryBase {
+  view: "LANDING";
+  state: Exclude<TripperCommissionState, "PRIOR_SYSTEM">;
+  /** Fraction (0.15 = 15%). */
+  rate: number;
+  reason: TripperCommissionReason | null;
+  /** The same Tripper is also the Linked Tripper: the 2% is not added on top of the 15%. */
+  alsoLinked: boolean;
+  amountChargedUsd: number | null;
+  refundsUsd: number | null;
+  passedOnTaxesUsd: number | null;
+  costs: {
+    transportationUsd: number | null;
+    hotelUsd: number | null;
+    activitiesUsd: number | null;
+    extrasUsd: number | null;
+  };
+  stripeFeeUsd: number | null;
+  marginUsd: number | null;
+  commissionUsd: number | null;
+}
+
+/** What the Linked Tripper sees: no margin and no costs. */
+export interface LinkedCommissionEntry extends RoleEntryBase {
+  view: "LINKED";
+  state: Exclude<TripperCommissionState, "PRIOR_SYSTEM">;
+  /** Fraction (0.02 = 2%). */
+  rate: number;
+  reason: TripperCommissionReason | null;
+  netSalesUsd: number | null;
+  commissionUsd: number | null;
+}
+
+/**
+ * What the Landing Tripper's referrer sees: the margin, the rate and their commission.
+ * No costs, no net sales, no amount charged, no other names.
+ */
+export interface ReferrerCommissionEntry extends RoleEntryBase {
+  view: "REFERRER";
+  state: Exclude<TripperCommissionState, "PRIOR_SYSTEM">;
+  /** Fraction of margin, frozen when the booking was paid. */
+  rate: number;
+  reason: TripperCommissionReason | null;
+  marginUsd: number | null;
+  commissionUsd: number | null;
+}
+
+/** A booking paid before the new system: no amount, no snapshot. */
+export interface PriorSystemEntry extends TripperCommissionEntryBase {
+  view: "PRIOR_SYSTEM";
+  state: "PRIOR_SYSTEM";
+}
+
+export type TripperCommissionEntry =
+  | LandingCommissionEntry
+  | LinkedCommissionEntry
+  | ReferrerCommissionEntry
+  | PriorSystemEntry;
+
+/** Sum of known commissions per state, USD. Paid is its own figure and is never added to payable. */
+export interface TripperCommissionTotals {
+  /** Calculated, but the trip is not completed yet: not payable. */
+  calculatedUsd: number;
+  /** Still to be paid: payable commissions plus adjustments in the Tripper's favor. */
+  payableUsd: number;
+  /** Net USD already paid out, deductions included. */
+  paidUsd: number;
+  /** USD that will be deducted from the next payout (a refund after payout), as a positive number. */
+  outstandingDeductionUsd: number;
+}
+
+export interface TripperCommissions {
+  entries: TripperCommissionEntry[];
+  /** Bookings that show no amount, counted by why. */
+  counts: { pendingCalculation: number; priorSystem: number };
+  totals: TripperCommissionTotals;
 }
 
 /** Optional tripper fields on session (JWT / updateSession) or extended user view. */
@@ -262,7 +382,8 @@ export interface TripLike {
 // Tripper Dashboard
 export interface TripperDashboardStats {
   totalBookings: number;
-  monthlyRevenue: number;
+  /** Sum of the Tripper's commissions that are payable now, USD. */
+  payableCommissionUsd: number;
   averageRating: number;
   activeExperiences: number;
   totalClients: number;
@@ -695,4 +816,29 @@ export type TripperProfileStorySource = "tripper" | "editorial";
 export interface TripperProfileCountryGroup {
   countryCode: string;
   places: TripperProfilePlace[];
+}
+
+/** State of one referred traveler from their referrer's point of view. */
+export type ReferredTravelerState =
+  | "available"
+  | "pending"
+  | "approved"
+  | "rejected";
+
+/** Only what a Tripper needs to recognise the person: no email, phone, trips or amounts. */
+export interface ReferredTraveler {
+  id: string;
+  name: string | null;
+  state: ReferredTravelerState;
+}
+
+/** A proposal an admin still has to act on. */
+export interface AdminProposalRow {
+  id: string;
+  /** APPROVED rows appear only while their invitation email has not gone out. */
+  status: "PENDING" | "APPROVED";
+  /** ISO-8601 */
+  createdAt: string;
+  user: { id: string; name: string | null; email: string };
+  proposer: { id: string; name: string | null } | null;
 }

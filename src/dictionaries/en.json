@@ -738,7 +738,7 @@
       "hint": "Try an action to see feedback here.",
       "v2": {
         "title": "ButtonV2 — editorial",
-        "hint": "For prototype-styled surfaces such as the revealed trip: square corners, sentence case, lifts 2px on hover.",
+        "hint": "For prototype-styled surfaces such as the revealed trip: near-square corners, sentence case, lifts 2px on hover.",
         "labels": {
           "primary": "Reveal my destination",
           "light": "Explore my trip",
@@ -791,6 +791,14 @@
         "ARCHIVED": "Archived"
       },
       "travelerStatusHint": "Traveler trip badges use brand tones: they live on brand-palette pages.",
+      "commissionStatusHint": "Tripper commission badges use the same status badge as the earnings page.",
+      "commissionStatuses": {
+        "CALCULATED": "Calculated",
+        "PAID": "Paid",
+        "PAYABLE": "Payable",
+        "PENDING_CALCULATION": "Pending calculation",
+        "PRIOR_SYSTEM": "Prior to the new system"
+      },
       "travelerStatuses": {
         "CONFIRMED": "Confirmed",
         "REVEALED": "Revealed",
@@ -1139,11 +1147,11 @@
     }
   },
   "analyticsConsent": {
-    "title": "Analytics preferences",
-    "description": "With your permission, we use analytics cookies to understand how our public pages are used. Advertising remains disabled. You can change your choice at any time.",
-    "accept": "Accept analytics",
-    "reject": "Reject analytics",
-    "preferences": "Analytics preferences",
+    "title": "Cookie preferences",
+    "description": "With your permission, we use analytics and advertising cookies (Google Analytics and the Meta Pixel) to understand how our pages are used and to measure our ads. You can change your choice at any time.",
+    "accept": "Accept",
+    "reject": "Reject",
+    "preferences": "Cookie preferences",
     "close": "Close"
   },
   "xsedRoadmapPdf": {
@@ -1927,6 +1935,7 @@
       "count": "{n} payments",
       "errorLoad": "Failed to load payments",
       "empty": "No payments found.",
+      "payoutsLink": "Tripper payouts",
       "columns": {
         "paymentId": "Payment ID",
         "traveler": "Traveler",
@@ -1934,6 +1943,114 @@
         "status": "Status",
         "provider": "Provider",
         "created": "Created"
+      }
+    },
+    "commissionPayouts": {
+      "eyebrow": "Tripper commissions",
+      "title": "Tripper payouts",
+      "description": "Record the payouts you already made to Trippers through Stripe or Mercury. This page does not move money or call Stripe.",
+      "backToPayments": "Back to payments",
+      "backToList": "Back to Tripper payouts",
+      "list": {
+        "count": "{n} Trippers",
+        "errorLoad": "Could not load the Tripper payouts",
+        "empty": "No Tripper has commissions to pay or payouts recorded.",
+        "noAccount": "{{count}} commissions worth {{amount}} belong to Trippers whose account was deleted. There is nobody to pay.",
+        "open": "Open",
+        "openLabel": "Open payouts of {{name}}",
+        "columns": {
+          "tripper": "Tripper",
+          "payable": "Payable",
+          "deductions": "Deductions",
+          "balance": "Balance",
+          "paid": "Paid",
+          "lastPayout": "Last payout",
+          "actions": "Actions"
+        }
+      },
+      "detail": {
+        "errorLoad": "Could not load this Tripper",
+        "notFound": "This Tripper does not exist.",
+        "retry": "Try again",
+        "summary": {
+          "payable": "Payable",
+          "deductions": "Outstanding deductions",
+          "balance": "Balance to pay"
+        },
+        "carryOver": "Deductions are larger than what is payable, so a payout cannot be recorded. The balance carries over to a later payout, once more commissions are payable.",
+        "nothingToPay": "Nothing to pay this Tripper.",
+        "linesTitle": "Commissions to pay",
+        "linesEmpty": "No payable commissions or deductions.",
+        "deductionsHint": "Deductions are always part of the payout and cannot be left out.",
+        "required": "Required",
+        "columns": {
+          "include": "Include",
+          "booking": "Booking",
+          "role": "Role",
+          "kind": "Type",
+          "commission": "Commission today",
+          "paid": "Paid before",
+          "thisPayout": "In this payout"
+        },
+        "kind": {
+          "FIRST": "New payment",
+          "ADJUSTMENT": "Adjustment in favor",
+          "DEDUCTION": "Deduction"
+        },
+        "role": {
+          "LANDING": "Landing",
+          "LINKED": "Linked",
+          "REFERRER": "Referrer"
+        }
+      },
+      "form": {
+        "title": "Record a payout",
+        "methodLabel": "Method",
+        "method": {
+          "STRIPE": "Stripe",
+          "MERCURY": "Mercury"
+        },
+        "referenceLabel": "Reference",
+        "referenceHint": "The transfer id in Stripe or Mercury.",
+        "dateLabel": "Payout date",
+        "totalLabel": "Payout total",
+        "submit": "Record payout",
+        "submitting": "Recording…",
+        "selectedCount": "{{n}} commissions selected",
+        "selectedCountOne": "1 commission selected"
+      },
+      "confirm": {
+        "title": "Record this payout?",
+        "body": "You are about to record a payout of {{total}} to {{tripper}} through {{method}} with reference {{reference}}. This only writes it down: it does not send money.",
+        "tripper": "Tripper",
+        "total": "Total",
+        "method": "Method",
+        "reference": "Reference",
+        "confirm": "Record payout",
+        "cancel": "Cancel"
+      },
+      "success": "Payout recorded.",
+      "history": {
+        "title": "Past payouts",
+        "empty": "No payouts recorded yet.",
+        "columns": {
+          "date": "Date",
+          "method": "Method",
+          "reference": "Reference",
+          "total": "Total",
+          "recordedBy": "Recorded by",
+          "items": "Commissions"
+        },
+        "items": "{{n}} commissions",
+        "itemsOne": "1 commission"
+      },
+      "errors": {
+        "changed": "The figures changed while you were looking at this page, so nothing was recorded. We refreshed the list: check the new total.",
+        "notPositive": "The deductions leave the total at 0 or less, so the payout cannot be recorded.",
+        "invalid": "Check the data: reference, method and date are required, and the date cannot be in the future.",
+        "forbidden": "Only admins can record payouts.",
+        "notFound": "This Tripper does not exist.",
+        "saveFailed": "Could not record the payout. Try again."
       }
     },
     "experiences": {
@@ -2865,7 +2982,7 @@
         },
         {
           "question": "What if I need to change the date?",
-          "answer": "You can reschedule up to 7 days before your TGIS. Contact support and we'll move your spot to the next available drop."
+          "answer": "Your getaway is booked for the Saturday shown when you reserve. If you need to change the date, contact our support team as soon as possible with your booking reference. We'll let you know whether a change is possible under your booking terms."
         },
         {
           "question": "What's included?",
@@ -2967,10 +3084,10 @@
     "passwordPolicyHint": "Min. 8 characters, at least one letter and one number.",
     "forgotPasswordLink": "Forgot password?",
     "keepLoggedIn": "Keep me logged in",
-    "referredByLabel": "Were you referred by a tripper?",
+    "referredByLabel": "Referred by",
     "referredByPlaceholder": "Select an option",
     "referredByNoneOption": "None",
-    "referredByRequired": "Select whether a tripper referred you, or \"None\", to continue."
+    "referredByRequired": "Select who referred you, or \"None\", to continue."
   },
   "verifyEmailPage": {
     "verifyingTitle": "Verifying your email…",
@@ -5117,6 +5234,7 @@
           "Strictly necessary cookies: required for security, authentication, session continuity, load balancing, and fraud prevention (for example keeping you signed in or remembering your locale).",
           "Functional cookies: remember choices such as language, journey progress where designed into the product, and UI preferences.",
           "Analytics cookies: help us understand aggregate usage (pages viewed, funnels, errors) so we can improve performance and content. Where required by law, we only enable these with your consent.",
+          "Advertising cookies: with your consent, the Meta Pixel (Facebook and Instagram) records visits and confirmed purchases to measure and improve our ads. We do not share your name, email or trip details.",
           "Payment-related cookies or storage: our payment provider (Stripe) may set their own cookies or tokens when you pay; those are governed by their policies."
         ]
       },
@@ -5831,6 +5949,127 @@
     }
   },
   "adminTripFulfillment": {
+    "commission": {
+      "eyebrow": "Commissions",
+      "title": "Frozen Trippers and rates",
+      "description": "Recorded when the payment is confirmed and unchanged even if a Tripper's rate or account changes later. Visible to admins only.",
+      "frozenAt": "Frozen on",
+      "landingTripper": "Landing Tripper",
+      "linkedTripper": "Linked Tripper",
+      "referrerTripper": "Landing Tripper's referrer",
+      "none": "No Tripper",
+      "rate": "Rate",
+      "deletedAccount": "Account deleted",
+      "stripeFee": "Stripe fee",
+      "feePending": "Pending: Stripe has not reported the fee yet. It fills in automatically.",
+      "feeUnsupportedCurrency": "Stripe settled in a currency other than USD, so no value was saved.",
+      "notFrozen": "Booking paid before the commission system: it has no frozen Trippers or rates.",
+      "manual": {
+        "title": "Paid before the commission system",
+        "description": "Set the Landing Tripper by hand so this booking can calculate a commission. Only the Landing Tripper is recorded, at their current rate: there is no Linked Tripper, and nothing is paid automatically.",
+        "loading": "Loading…",
+        "loadFailed": "Could not load the Landing Tripper options.",
+        "retry": "Try again",
+        "notEligible": "This booking has no recorded payment, so it cannot get a commission record.",
+        "setButton": "Set Landing Tripper",
+        "changeButton": "Change Landing Tripper",
+        "removeButton": "Remove Landing Tripper",
+        "searchLabel": "Search active Trippers",
+        "searchPlaceholder": "Name or handle",
+        "noResults": "No active Tripper matches.",
+        "confirmSetTitle": "Set {{name}} as Landing Tripper?",
+        "confirmSetBody": "{{name}} is recorded at their current rate of {{rate}}. This booking then calculates its commission like any other. You can correct it until the costs are final.",
+        "confirmRemoveTitle": "Remove the Landing Tripper?",
+        "confirmRemoveBody": "The record and its costs stay, but nobody earns the Landing commission until a Tripper is picked again.",
+        "confirm": "Confirm",
+        "cancel": "Cancel",
+        "saving": "Saving…",
+        "saved": "Landing Tripper saved.",
+        "setBy": "Set by hand by {{name}} on {{date}}.",
+        "setByNoName": "Set by hand on {{date}}.",
+        "lockedHint": "The costs are final. Reopen them to change the Landing Tripper.",
+        "paidHint": "A commission of this booking was already paid, so the Landing Tripper cannot be changed or removed.",
+        "feeByHand": "Stripe has no payment id for this booking, so the fee cannot be read. Type it in USD in the Stripe fee field of the costs form.",
+        "refundsUnconfirmed": "The refund total from Stripe is not confirmed yet, so the amounts below may be wrong.",
+        "retryRefunds": "Check refunds again",
+        "retrying": "Checking…",
+        "refundsStillUnconfirmed": "Stripe could not be read. Try again in a moment.",
+        "errors": {
+          "notPaid": "This booking was not paid, so it cannot get a commission record.",
+          "collecting": "This booking is still collecting payments.",
+          "frozenAtPayment": "This booking was frozen when it was paid. Its Landing Tripper cannot be changed.",
+          "costsFinal": "The costs are final. Reopen them first.",
+          "commissionPaid": "A commission of this booking was already paid. The Landing Tripper cannot be changed.",
+          "tripperNotFound": "That Tripper is no longer active. Pick another one.",
+          "conflict": "The booking changed while you were saving. Reload and try again.",
+          "forbidden": "You do not have permission to do this.",
+          "saveFailed": "Could not save. Try again."
+        }
+      },
+      "costs": {
+        "title": "Booking costs",
+        "description": "Admin only. Save partial amounts as you go; an empty field is not the same as 0. Commissions stay pending until the costs are marked final and the Stripe fee is known.",
+        "loading": "Loading costs…",
+        "loadFailed": "Could not load the costs.",
+        "retry": "Try again",
+        "fields": {
+          "passedOnTaxes": "Passed-on taxes",
+          "transportation": "Transportation",
+          "hotel": "Hotel",
+          "activities": "Activities",
+          "extras": "Extras"
+        },
+        "amountHint": "USD, up to 2 decimals. Enter 0 if there is no cost.",
+        "internalNotes": "Internal notes",
+        "internalNotesHint": "Visible to admins only, never to travelers or Trippers.",
+        "manualFee": "Stripe fee (USD)",
+        "manualFeeHint": "Stripe settled this booking in another currency. Type the fee in USD to continue.",
+        "manualFeePendingHint": "Stripe has not reported the fee yet, for example because a group remainder was never paid. If it stays that way, type the fee in USD to calculate the commissions. Once typed, Stripe no longer updates it.",
+        "save": "Save costs",
+        "saving": "Saving…",
+        "saved": "Costs saved.",
+        "finalize": "Mark costs as final",
+        "finalizing": "Finalizing…",
+        "finalizedBy": "Costs final on {{date}} by {{name}}.",
+        "finalizedNoName": "Costs final on {{date}}.",
+        "finalizedHint": "Final costs are locked. Reopen them to correct an amount.",
+        "paidHint": "A commission of this booking was already paid, so its costs can no longer be reopened or edited.",
+        "reopen": "Reopen costs",
+        "reopening": "Reopening…",
+        "reopened": "Costs reopened. Commissions are pending again.",
+        "errors": {
+          "invalidAmount": "Enter a number of 0 or more, with up to 2 decimals.",
+          "saveFailed": "Could not save. Your changes are still here; try again.",
+          "costsFinal": "These costs are final. Reopen them to edit.",
+          "commissionPaid": "A commission of this booking was already paid. Its costs can no longer be reopened or edited.",
+          "missingCosts": "Enter every amount before marking the costs final (0 counts): {{fields}}.",
+          "feeNotEditable": "Stripe already reported the fee in USD, so it cannot be typed by hand.",
+          "conflict": "The costs changed in the meantime. Reload and try again.",
+          "forbidden": "Only admins can edit costs."
+        }
+      },
+      "results": {
+        "title": "Net sales and commissions",
+        "amountCharged": "Amount charged",
+        "refunds": "Refunds",
+        "refundNotRecorded": "This payment is marked as refunded but no refunded amount was recorded, so refunds count as 0.",
+        "netSales": "Net sales",
+        "margin": "Margin",
+        "notAvailable": "Not available yet",
+        "commission": "Commission",
+        "baseMargin": "of margin",
+        "baseNetSales": "of net sales",
+        "reasonBuyer": "Earns nothing: this Tripper is the buyer.",
+        "reasonSameAsLanding": "Earns nothing: already the Landing Tripper of this booking.",
+        "reasonNoBase": "Earns nothing: no positive amount to apply the rate to.",
+        "pendingHint": "Pending calculation: costs must be final and the Stripe fee known.",
+        "states": {
+          "PENDING_CALCULATION": "Pending calculation",
+          "CALCULATED": "Calculated",
+          "PAYABLE": "Payable"
+        }
+      }
+    },
     "travelers": {
       "eyebrow": "Reservation details",
       "title": "Travelers",
@@ -6249,6 +6488,58 @@
       "loadError": "Could not load this post for preview."
     }
   },
+  "tripperProposals": {
+    "tripper": {
+      "title": "Travelers you referred",
+      "description": "You can propose a traveler you referred to join as a Tripper. An admin reviews every proposal.",
+      "loading": "Loading travelers...",
+      "empty": "You have no referred travelers yet. When someone signs up from your link, they will show up here.",
+      "error": "We couldn't load your referred travelers.",
+      "retry": "Retry",
+      "propose": "Propose as Tripper",
+      "proposing": "Sending...",
+      "unnamed": "Unnamed traveler",
+      "states": {
+        "available": "Not proposed",
+        "pending": "Pending review",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "refusals": {
+        "not_tripper": "Your Tripper account is not active.",
+        "not_referred": "You can only propose travelers you referred.",
+        "already_tripper": "This person is already a Tripper.",
+        "already_pending": "This person already has a pending proposal.",
+        "generic": "We couldn't send the proposal. Please try again."
+      }
+    },
+    "admin": {
+      "tab": "Tripper proposals",
+      "title": "Tripper proposals",
+      "description": "Trippers proposing a traveler they referred as a new Tripper. Approving sends the invitation; the role is granted when the person accepts it.",
+      "loading": "Loading proposals...",
+      "empty": "There are no pending proposals.",
+      "error": "We couldn't load the proposals.",
+      "retry": "Retry",
+      "proposedBy": "Proposed by {name}",
+      "unknownProposer": "a Tripper who is no longer available",
+      "unnamed": "Unnamed",
+      "approve": "Approve",
+      "reject": "Reject",
+      "resend": "Resend invitation",
+      "working": "Working...",
+      "inviteFailed": "Approved, but the invitation was not sent.",
+      "errors": {
+        "already_decided": "Someone else already decided this proposal.",
+        "already_tripper": "This person is already a Tripper.",
+        "not_found": "This proposal no longer exists.",
+        "referrer_required": "An active Tripper referred this person. That Tripper has to propose them first.",
+        "not_approved": "This proposal is not approved.",
+        "email_failed": "The proposal is approved, but we couldn't send the invitation. Use Resend invitation.",
+        "generic": "We couldn't complete the action. Please try again."
+      }
+    }
+  },
   "tripperDashboard": {
     "header": {
       "title": "Tripper OS",
@@ -6303,11 +6594,12 @@
     },
     "stats": {
       "totalBookings": "Total Bookings",
-      "monthlyRevenue": "Monthly Revenue",
+      "payableCommission": "Payable commissions",
       "averageRating": "Average Rating",
       "activeExperiences": "Active Packages"
     },
     "recentBookings": {
+      "eyebrow": "Latest activity",
       "title": "Recent Bookings",
       "viewAll": "View all",
       "empty": "No recent bookings",
@@ -6335,7 +6627,6 @@
       "title": "Key Metrics",
       "totalClients": "Total Clients",
       "conversionRate": "Conversion Rate",
-      "growth": "Growth",
       "sectionEyebrow": "This month",
       "sectionTitle": "Your performance"
     },
@@ -6666,33 +6957,88 @@
   },
   "tripperEarnings": {
     "title": "MY EARNINGS",
-    "eyebrow": "Your income",
-    "description": "Review your commissions, bonuses, and payouts by month.",
-    "exportCsv": "Export CSV",
+    "eyebrow": "Your commissions",
+    "description": "Each commission shows its state and only the figures it is based on.",
     "kpis": {
-      "currentCycle": "Current cycle",
-      "totalEarned": "Total earned (6m)",
-      "pendingPayout": "Pending payout",
-      "bookings": "Bookings (6m)"
-    },
-    "status": {
+      "payable": "Payable",
+      "calculated": "Calculated, not payable yet",
+      "pendingCalculation": "Pending calculation",
+      "priorSystem": "Prior to the new system",
       "paid": "Paid",
-      "pending": "Pending",
-      "processing": "Processing"
+      "deduction": "Outstanding deduction"
     },
-    "table": {
-      "title": "History (6 months)",
-      "month": "Month",
-      "bookings": "Bookings",
-      "base": "Base",
-      "bonus": "Bonus",
-      "total": "Total",
-      "status": "Status",
-      "payout": "Payout"
+    "kpiHints": {
+      "payable": "Final costs and trip completed.",
+      "calculated": "Final costs; the trip is not completed yet.",
+      "pendingCalculation": "Bookings with no amount until costs are final.",
+      "priorSystem": "Bookings with no amount.",
+      "paid": "What we already paid you, deductions included. Never added to \"Payable\".",
+      "deduction": "Taken off your next payout."
+    },
+    "state": {
+      "PENDING_CALCULATION": "Pending calculation",
+      "CALCULATED": "Calculated",
+      "PAYABLE": "Payable",
+      "PRIOR_SYSTEM": "Prior to the new system",
+      "PAID": "Paid"
+    },
+    "role": {
+      "LANDING": "Your landing",
+      "LINKED": "Linked traveler",
+      "REFERRER": "Tripper you referred",
+      "PRIOR_SYSTEM": "Assigned experience"
+    },
+    "list": {
+      "title": "Bookings",
+      "booking": "Booking",
+      "paidOn": "Booked on",
+      "rate": "Rate",
+      "commission": "Your commission",
+      "showDetails": "Show details",
+      "hideDetails": "Hide details",
+      "paidOnDate": "Your payout date",
+      "reference": "Reference",
+      "method": "Method"
+    },
+    "method": {
+      "STRIPE": "Stripe",
+      "MERCURY": "Mercury"
+    },
+    "fields": {
+      "amountCharged": "Amount charged",
+      "refunds": "Refunds",
+      "passedOnTaxes": "Passed-on taxes",
+      "transportation": "Transportation",
+      "hotel": "Hotel",
+      "activities": "Activities",
+      "extras": "Extras",
+      "stripeFee": "Stripe fee",
+      "margin": "Margin",
+      "netSales": "Net sales"
+    },
+    "notes": {
+      "pending": "Pending calculation: no amount is shown until the costs are final.",
+      "prior": "This booking was paid before the new commission system. No amount is shown.",
+      "calculated": "Calculated. It becomes \"Payable\" once the trip is completed.",
+      "calculatedCancelled": "This trip was cancelled, so this commission will not become payable.",
+      "referrer": "You earn this commission on the margin because the Tripper this booking came from was referred by you. It does not reduce their commission.",
+      "paid": "This commission was already paid.",
+      "deduction": "After your payout, part of this booking was refunded. {{amount}} will be deducted from your next payout.",
+      "adjustment": "This commission grew by {{amount}} after your payout. It will be added to your next payout."
+    },
+    "reasons": {
+      "BUYER": "Your commission is 0 because you bought this trip yourself.",
+      "NO_BASE": "Your commission is 0 because there was no margin or net sales to calculate it on.",
+      "ALSO_LINKED": "This traveler is also linked to you. You already earn your landing commission, so the linked traveler commission is not added."
     },
     "emptyState": {
-      "title": "No earnings yet",
-      "description": "Once you complete bookings, your commissions will show up here."
+      "title": "No commissions yet",
+      "description": "When a booking attributed to you is confirmed, it will show up here."
+    },
+    "error": {
+      "title": "We could not load your earnings",
+      "description": "Please try again in a few minutes.",
+      "retry": "Try again"
     }
   },
   "tripperExperiences": {
@@ -7146,7 +7492,9 @@
         "admin": "Admin",
         "commissionLabel": "Earning Percentage",
         "commissionPlaceholder": "15",
-        "commissionError": "Enter a whole number between 0 and 100"
+        "commissionError": "Enter a whole number between 0 and 100",
+        "referralCommissionLabel": "Referral earning percentage",
+        "referralCommissionHint": "What this Tripper earns, on margin, from bookings of the Trippers they referred."
       },
       "pricingPanel": {
         "number": "02",
@@ -7699,7 +8047,9 @@
     "bannerTripperModeMessage": "You're viewing experiences curated by {name}.",
     "bannerRandomtripModeMessage": "You're viewing general Randomtrip experiences.",
     "bannerSwitchToRandomtrip": "View general Randomtrip experiences",
-    "bannerSwitchToTripper": "Switch back to {name}'s experiences"
+    "bannerSwitchToTripper": "Switch back to {name}'s experiences",
+    "bannerClose": "Close banner",
+    "bannerSwitching": "Switching…"
   },
   "documentPreview": {
     "loading": "Loading PDF…",

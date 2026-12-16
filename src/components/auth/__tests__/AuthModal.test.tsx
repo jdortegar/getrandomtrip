@@ -127,7 +127,7 @@ function mockFetchSequence(activeTrippersResponse: Promise<Response> | null) {
         ),
       );
     }
-    if (url === "/api/attribution/mode") {
+    if (url === "/api/attribution/signup-choice") {
       return Promise.resolve(
         new Response(JSON.stringify({ ok: true }), { status: 200 }),
       );
@@ -185,6 +185,25 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   vi.clearAllMocks();
+});
+
+describe("AuthModal picker label", () => {
+  it.each([
+    ["es", es, "Referido por"],
+    ["en", en, "Referred by"],
+  ])("uses the %s referred-by wording", async (_locale, dict, label) => {
+    mockFetchSequence(null);
+    render(
+      <AuthModal defaultMode="register" dict={dict} isOpen onClose={() => {}} />,
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(
+      container.querySelector('label[for="auth-referred-by-tripper"]')
+        ?.textContent,
+    ).toContain(label);
+  });
 });
 
 describe("AuthModal register submit — referredByTripperSlug mandatory picker", () => {
@@ -311,7 +330,7 @@ describe("AuthModal register submit — referredByTripperSlug mandatory picker",
 });
 
 describe("AuthModal Google sign-in — mandatory picker gates the OAuth redirect too", () => {
-  it('blocks signIn("google") and never calls the mode-sync endpoint when the picker is still undecided', async () => {
+  it('blocks signIn("google") and never calls the choice endpoint when the picker is still undecided', async () => {
     const fetchMock = mockFetchSequence(
       Promise.resolve(
         new Response(JSON.stringify({ trippers: [], current: null }), {
@@ -330,12 +349,14 @@ describe("AuthModal Google sign-in — mandatory picker gates the OAuth redirect
     await clickGoogleButton();
 
     expect(
-      fetchMock.mock.calls.some((args) => args[0] === "/api/attribution/mode"),
+      fetchMock.mock.calls.some(
+        (args) => args[0] === "/api/attribution/signup-choice",
+      ),
     ).toBe(false);
     expect(signInMock).not.toHaveBeenCalled();
   });
 
-  it("clears the live cookie via mode=randomtrip then calls signIn when the user picks None", async () => {
+  it("carries an explicit None as choice null (never the landing endpoint) then calls signIn", async () => {
     const fetchMock = mockFetchSequence(
       Promise.resolve(
         new Response(
@@ -362,15 +383,18 @@ describe("AuthModal Google sign-in — mandatory picker gates the OAuth redirect
 
     await clickGoogleButton();
 
-    const body = getRequestBody(fetchMock, "/api/attribution/mode");
-    expect(body).toEqual({ mode: "randomtrip" });
+    const body = getRequestBody(fetchMock, "/api/attribution/signup-choice");
+    expect(body).toEqual({ choice: null });
+    expect(
+      fetchMock.mock.calls.some((args) => args[0] === "/api/attribution/mode"),
+    ).toBe(false);
     expect(signInMock).toHaveBeenCalledWith(
       "google",
       expect.objectContaining({ callbackUrl: expect.any(String) }),
     );
   });
 
-  it("sets the cookie to the picked slug via mode=tripper then calls signIn when the user selects a real tripper", async () => {
+  it("carries the picked slug as the choice (never the landing endpoint) then calls signIn", async () => {
     const fetchMock = mockFetchSequence(
       Promise.resolve(
         new Response(
@@ -397,8 +421,11 @@ describe("AuthModal Google sign-in — mandatory picker gates the OAuth redirect
 
     await clickGoogleButton();
 
-    const body = getRequestBody(fetchMock, "/api/attribution/mode");
-    expect(body).toEqual({ mode: "tripper", slug: "carla-diaz" });
+    const body = getRequestBody(fetchMock, "/api/attribution/signup-choice");
+    expect(body).toEqual({ choice: "carla-diaz" });
+    expect(
+      fetchMock.mock.calls.some((args) => args[0] === "/api/attribution/mode"),
+    ).toBe(false);
     expect(signInMock).toHaveBeenCalledWith(
       "google",
       expect.objectContaining({ callbackUrl: expect.any(String) }),
@@ -435,7 +462,7 @@ describe("AuthModal Google sign-in — mandatory picker gates the OAuth redirect
     );
   });
 
-  it('does not gate login mode — signIn("google") fires immediately with no picker/sync involved', async () => {
+  it('does not gate login mode — signIn("google") fires with no picker, and a stale carried choice is cleared', async () => {
     const fetchMock = mockFetchSequence(null);
 
     render(<AuthModal defaultMode="login" isOpen onClose={() => {}} />);
@@ -445,6 +472,10 @@ describe("AuthModal Google sign-in — mandatory picker gates the OAuth redirect
     expect(
       fetchMock.mock.calls.some((args) => args[0] === "/api/attribution/mode"),
     ).toBe(false);
+    const clear = (fetchMock.mock.calls as unknown[][]).find(
+      (args) => args[0] === "/api/attribution/signup-choice",
+    );
+    expect((clear?.[1] as RequestInit | undefined)?.method).toBe("DELETE");
     expect(signInMock).toHaveBeenCalledWith(
       "google",
       expect.objectContaining({ callbackUrl: expect.any(String) }),
@@ -511,7 +542,9 @@ describe("AuthModal Google callback translation capture", () => {
       en.auth.referredByRequired,
     );
     expect(
-      fetchMock.mock.calls.some(([url]) => url === "/api/attribution/mode"),
+      fetchMock.mock.calls.some(
+        ([url]) => url === "/api/attribution/signup-choice",
+      ),
     ).toBe(false);
     expect(signInMock).not.toHaveBeenCalled();
   });
@@ -525,7 +558,7 @@ describe("AuthModal Google callback translation capture", () => {
           return Promise.resolve(
             Response.json({ trippers: [], current: null }),
           );
-        if (url === "/api/attribution/mode")
+        if (url === "/api/attribution/signup-choice")
           return failure === "HTTP"
             ? Promise.resolve(new Response("", { status: 500 }))
             : Promise.reject(new Error("Offline"));
@@ -556,9 +589,9 @@ describe("AuthModal Google callback translation capture", () => {
       expect(getGoogleButton().nextElementSibling?.textContent).toBe(
         en.auth.loginFailed,
       );
-      expect(getRequestBody(fetchMock, "/api/attribution/mode")).toEqual({
-        mode: "randomtrip",
-      });
+      expect(
+        getRequestBody(fetchMock, "/api/attribution/signup-choice"),
+      ).toEqual({ choice: null });
       expect(signInMock).not.toHaveBeenCalled();
       expect(
         [...container.querySelectorAll("button")].find(
@@ -596,48 +629,19 @@ it("does not call an OAuth button click a successful authentication", async () =
   expect(trackCustomEvent).not.toHaveBeenCalled();
 });
 
-describe("AuthModal in production — tripper referrer picker is hidden", () => {
-  beforeEach(() => {
-    vi.stubEnv("NEXT_PUBLIC_RT_DEPLOY_ENV", "production");
+it("shows the referrer picker in production too", async () => {
+  vi.stubEnv("NEXT_PUBLIC_RT_DEPLOY_ENV", "production");
+  const fetchMock = mockFetchSequence(null);
+
+  render(<AuthModal defaultMode="register" isOpen onClose={() => {}} />);
+  await act(async () => {
+    await Promise.resolve();
   });
 
-  it("renders no picker and never fetches the active trippers", async () => {
-    const fetchMock = mockFetchSequence(null);
-
-    render(<AuthModal defaultMode="register" isOpen onClose={() => {}} />);
-    await act(async () => {
-      await Promise.resolve();
-    });
-
-    expect(container.querySelector("#auth-referred-by-tripper")).toBeNull();
-    expect(
-      fetchMock.mock.calls.some((args) => args[0] === "/api/trippers/active"),
-    ).toBe(false);
-  });
-
-  it("registers without a referrer and omits the key so the server uses the cookie", async () => {
-    const fetchMock = mockFetchSequence(null);
-
-    render(<AuthModal defaultMode="register" isOpen onClose={() => {}} />);
-    fillRequiredFields();
-    await submitForm();
-
-    const body = getRegisterRequestBody(fetchMock);
-    expect(body).not.toBeNull();
-    expect(body).not.toHaveProperty("referredByTripperSlug");
-  });
-
-  it("starts Google register without the referral gate or the mode-sync call", async () => {
-    const fetchMock = mockFetchSequence(null);
-
-    render(<AuthModal defaultMode="register" isOpen onClose={() => {}} />);
-    await clickGoogleButton();
-
-    expect(
-      fetchMock.mock.calls.some((args) => args[0] === "/api/attribution/mode"),
-    ).toBe(false);
-    expect(signInMock).toHaveBeenCalledWith("google", expect.anything());
-  });
+  expect(container.querySelector("#auth-referred-by-tripper")).not.toBeNull();
+  expect(
+    fetchMock.mock.calls.some((args) => args[0] === "/api/trippers/active"),
+  ).toBe(true);
 });
 
 describe("AuthModal lockEmail", () => {

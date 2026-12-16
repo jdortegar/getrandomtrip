@@ -11,7 +11,10 @@ interface RoleAccessPanelProps {
   copy: AdminUserEditPageDict["rolesPanel"];
   onAdminChange: (checked: boolean) => void;
   onCommissionChange: (value: string) => void;
+  onReferralCommissionChange: (value: string) => void;
   onTripperChange: (checked: boolean) => void;
+  referralCommissionError: boolean;
+  referralCommissionPct: string;
   tripper: boolean;
 }
 
@@ -22,7 +25,10 @@ export function RoleAccessPanel({
   copy,
   onAdminChange,
   onCommissionChange,
+  onReferralCommissionChange,
   onTripperChange,
+  referralCommissionError,
+  referralCommissionPct,
   tripper,
 }: RoleAccessPanelProps) {
   return (
@@ -70,6 +76,34 @@ export function RoleAccessPanel({
                   <span className={styles.inputSuffix}>%</span>
                 </div>
                 {commissionError && (
+                  <p className="mt-2 text-sm font-medium text-red-600">
+                    {copy.commissionError}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+          {tripper && (
+            <div className={styles.fieldGroup}>
+              <div>
+                <span className={styles.label}>{copy.referralCommissionLabel}</span>
+                <div className={styles.inputWrap}>
+                  <input
+                    aria-label={copy.referralCommissionLabel}
+                    className={styles.numberInput}
+                    inputMode="numeric"
+                    max={100}
+                    min={0}
+                    onChange={(e) => onReferralCommissionChange(e.target.value)}
+                    type="number"
+                    value={referralCommissionPct}
+                  />
+                  <span className={styles.inputSuffix}>%</span>
+                </div>
+                <p className="mt-2 text-sm text-neutral-600">
+                  {copy.referralCommissionHint}
+                </p>
+                {referralCommissionError && (
                   <p className="mt-2 text-sm font-medium text-red-600">
                     {copy.commissionError}
                   </p>

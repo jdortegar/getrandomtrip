@@ -27,6 +27,11 @@ import {
   loadAnalyticsContainer,
 } from "@/lib/helpers/tracking/runtime";
 import { trackOAuthSuccess } from "@/lib/helpers/tracking/authSuccess";
+import {
+  loadMetaPixel,
+  revokeMetaPixel,
+  trackMetaPageView,
+} from "@/lib/helpers/tracking/meta";
 
 export default function AppTracking() {
   const pathname = usePathname();
@@ -60,12 +65,15 @@ export default function AppTracking() {
     const page = configureAnalytics(pathname);
     if (!page) {
       lastPage.current = null;
+      revokeMetaPixel();
       return;
     }
     loadAnalyticsContainer();
+    loadMetaPixel();
     const pageKey = pathname;
     if (lastPage.current !== pageKey && !page.purchaseOnly && !page.commerceOnly && trackPageview()) {
       lastPage.current = pageKey;
+      trackMetaPageView();
       const aiSource = landingAiSource.current;
       if (aiSource && trackAiReferral(aiSource)) landingAiSource.current = null;
     }

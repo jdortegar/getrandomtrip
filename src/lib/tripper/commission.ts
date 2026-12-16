@@ -51,3 +51,30 @@ export function isValidCommissionPercent(value: unknown): value is number {
 export function commissionPercentToFraction(percent: number): number {
   return percent / 100;
 }
+
+/**
+ * Fraction a Linked Tripper earns on net sales when their traveler buys outside
+ * their own landing. One global rate, frozen on each booking when it is paid.
+ */
+export const LINKED_TRIPPER_RATE = 0.02;
+
+/**
+ * Fraction the Tripper's referrer earns, on margin, when an admin never set a
+ * rate for them. The rate lives on the referrer (`User.referralCommission`),
+ * exactly like their own rate: null means this default, an explicit 0 stays 0.
+ * Validation and percent handling reuse the functions above.
+ */
+export const DEFAULT_REFERRAL_COMMISSION = 0.05;
+
+export function effectiveReferralCommission(
+  referralCommission: number | null | undefined,
+): number {
+  return referralCommission ?? DEFAULT_REFERRAL_COMMISSION;
+}
+
+/** Whole-percent for the admin input (e.g. `0.05` -> `5`), default applied. */
+export function toReferralCommissionPercent(
+  referralCommission: number | null | undefined,
+): number {
+  return Math.round(effectiveReferralCommission(referralCommission) * 100);
+}

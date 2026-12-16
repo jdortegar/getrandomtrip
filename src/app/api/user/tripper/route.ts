@@ -8,6 +8,8 @@ import {
 } from "@/lib/db/tripper-queries";
 import { isValidTripperSlug } from "@/lib/tripper/attribution";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     const session = await getServerSession(authOptions);

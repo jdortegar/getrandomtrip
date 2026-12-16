@@ -3,7 +3,6 @@ import {
   BadgeDollarSign,
   Star,
   ClipboardList,
-  TrendingUp,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -38,9 +37,9 @@ export function TripperStatsGrid({ stats, copy, metricsCopy }: TripperStatsGridP
     },
     {
       icon: BadgeDollarSign,
-      key: "monthly-revenue",
-      label: copy.monthlyRevenue,
-      value: `$${stats.monthlyRevenue.toLocaleString("es-AR")}`,
+      key: "payable-commission",
+      label: copy.payableCommission,
+      value: `$${stats.payableCommissionUsd.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}`,
     },
     {
       icon: Star,
@@ -116,7 +115,6 @@ export function TripperStatsGrid({ stats, copy, metricsCopy }: TripperStatsGridP
           value={`${stats.conversionRate}%`}
           divider
         />
-        <Metric label={metricsCopy.growth} value="+12.5%" trend divider />
       </div>
     </section>
   );
@@ -125,12 +123,10 @@ export function TripperStatsGrid({ stats, copy, metricsCopy }: TripperStatsGridP
 function Metric({
   label,
   value,
-  trend = false,
   divider = false,
 }: {
   label: string;
   value: string | number;
-  trend?: boolean;
   divider?: boolean;
 }) {
   return (
@@ -143,13 +139,7 @@ function Metric({
       <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink">
         {label}
       </span>
-      <span
-        className={cn(
-          "flex items-center gap-1.5 font-barlow-condensed text-3xl font-bold leading-none",
-          trend ? "text-green-600" : "text-ink",
-        )}
-      >
-        {trend && <TrendingUp className="h-[18px] w-[18px] text-green-500" />}
+      <span className="flex items-center gap-1.5 font-barlow-condensed text-3xl font-bold leading-none text-ink">
         {value}
       </span>
     </div>

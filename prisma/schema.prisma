@@ -35,6 +35,8 @@ model User {
   // Tripper-specific fields
   tripperSlug    String?  @unique // For trippers: 'dawson', 'alma', etc.
   commission     Float? // Tripper's commission rate (0.12 = 12%)
+  /// Fraction this Tripper earns, on margin, as the referrer of a Landing Tripper (0.05 = 5%). Null = the default; an explicit 0 stays 0. Admin-owned.
+  referralCommission Float?
   availableTypes String[] @default([]) // ['solo', 'couple', 'group']
   /**
    * Admin-set per-tripper price overrides. Shape:
@@ -106,6 +108,13 @@ model User {
   attributedTripRequests  TripRequest[]        @relation("TripperTripRequests")
   referredBy              User?                @relation("ReferredBy", fields: [referredByTripperId], references: [id], onDelete: SetNull)
   referredTravelers       User[]               @relation("ReferredBy")
+  tripperProposalsReceived TripperProposal[]   @relation("ProposalSubject")
+  tripperProposalsMade     TripperProposal[]   @relation("ProposalProposer")
+  tripperProposalsDecided  TripperProposal[]   @relation("ProposalDecider")
+  landingSnapshots        BookingCommissionSnapshot[] @relation("SnapshotLandingTripper")
+  linkedSnapshots         BookingCommissionSnapshot[] @relation("SnapshotLinkedTripper")
+  referrerSnapshots       BookingCommissionSnapshot[] @relation("SnapshotReferrerTripper")
+  commissionPayouts       CommissionPayout[]   @relation("PayoutTripper")
   ownedExperiences        Experience[]         @relation("OwnedExperiences")
   payments                Payment[]
   paymentShares           PaymentShare[]
@@ -219,6 +228,7 @@ model TripRequest {
   experience      Experience?          @relation(fields: [experienceId], references: [id], onDelete: SetNull)
   tripper         User?                @relation("TripperTripRequests", fields: [tripperId], references: [id], onDelete: SetNull)
   payment         Payment?
+  commissionSnapshot BookingCommissionSnapshot?
   review          Review?
   travelers       TripTraveler[]
   tripDocuments   TripDocument[]
@@ -547,8 +557,12 @@ model Payment {
   taxAmount Float? // Tax amount
 
   // Refund & Chargeback
+  // Total refunded, in `currency` major units. Set from Stripe's own charge total, never summed from events.
+  // A split payment holds the sum of its shares' refundedAmount.
   refundedAmount   Float     @default(0)
   refundedAt       DateTime?
+  // When Stripe was last read for this charge's refunds (TOTAL mode); an older read never overwrites a newer one.
+  refundSyncedAt   DateTime?
   chargebackAmount Float     @default(0)
   chargebackAt     DateTime?
 
@@ -597,6 +611,9 @@ model PaymentShare {
   failureReason         String?
   paidAt                DateTime?
   reminderSentAt        DateTime? // TOP_UP reminder before the grace period ends: provider accepted
+  // Refunded total of this share's charge (Stripe's amount_refunded), and the read that set it.
+  refundedAmount        Float         @default(0)
+  refundSyncedAt        DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1027,6 +1044,36 @@ model AccessInvite {
   @@map("access_invites")
 }
 
+enum TripperProposalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+/// A Tripper's proposal that a traveler they referred becomes a Tripper. Approval sends the
+/// existing Tripper invitation; the role only arrives when the invitee accepts it.
+/// One PENDING proposal per user is enforced by a partial unique index written by hand in the
+/// migration (Prisma cannot express it): tripper_proposals_one_pending_per_user_key.
+model TripperProposal {
+  id           String                @id @default(cuid())
+  userId       String
+  user         User                  @relation("ProposalSubject", fields: [userId], references: [id], onDelete: Cascade)
+  proposerId   String?
+  proposer     User?                 @relation("ProposalProposer", fields: [proposerId], references: [id], onDelete: SetNull)
+  status       TripperProposalStatus @default(PENDING)
+  createdAt    DateTime              @default(now())
+  decidedAt    DateTime?
+  decidedById  String?
+  decidedBy    User?                 @relation("ProposalDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+  /// Set once the invitation email was handed to the provider. Null on an APPROVED proposal = the send failed; an admin can resend.
+  inviteSentAt DateTime?
+
+  @@index([userId])
+  @@index([proposerId])
+  @@index([status, createdAt])
+  @@map("tripper_proposals")
+}
+
 model XsedNotificationSignup {
   id             String    @id @default(cuid())
   email          String    @unique
@@ -1283,4 +1330,173 @@ model SocialSource {
   job       SocialRevisionJob?
 
   @@map("social_sources")
+}
+
+/// Written once, in the transaction that confirms a booking. Its presence marks a
+/// booking as paid under the Tripper commission system (even with no Trippers).
+/// Names and slugs are copied so history stays readable if an account is deleted.
+model BookingCommissionSnapshot {
+  id            String      @id @default(cuid())
+  tripRequestId String      @unique
+  tripRequest   TripRequest @relation(fields: [tripRequestId], references: [id], onDelete: Cascade)
+
+  landingTripperId   String?
+  landingTripper     User?   @relation("SnapshotLandingTripper", fields: [landingTripperId], references: [id], onDelete: SetNull)
+  landingTripperName String?
+  landingTripperSlug String?
+  /// Fraction (0.15 = 15%) in force when frozen. Null when there is no Landing Tripper.
+  landingRate        Float?
+
+  linkedTripperId   String?
+  linkedTripper     User?   @relation("SnapshotLinkedTripper", fields: [linkedTripperId], references: [id], onDelete: SetNull)
+  linkedTripperName String?
+  linkedTripperSlug String?
+  /// Fraction (0.02 = 2%) in force when frozen. Null when there is no Linked Tripper.
+  linkedRate        Float?
+
+  /// The Landing Tripper's referrer (their `referredByTripperId`). All null on snapshots frozen before this existed.
+  referrerTripperId   String?
+  referrerTripper     User?   @relation("SnapshotReferrerTripper", fields: [referrerTripperId], references: [id], onDelete: SetNull)
+  referrerTripperName String?
+  referrerTripperSlug String?
+  /// Fraction (0.05 = 5%) of margin in force when frozen. Null when there is no referrer.
+  referrerRate        Float?
+
+  frozenAt DateTime @default(now())
+
+  /// Set only on a booking paid before the commission system, whose snapshot an admin created by hand
+  /// (Landing Tripper only). Null on every snapshot frozen at payment, which can never be changed this way.
+  manualSetAt     DateTime?
+  manualSetById   String?
+  manualSetByName String?
+  /// A hand-made snapshot syncs the Stripe refunds of its charges once; null until that succeeded.
+  refundsConfirmedAt DateTime?
+
+  /// Sum of the Stripe fees of every charge, in USD. Null until all are known.
+  stripeFeeUsd       Float?
+  /// PENDING | SETTLED | UNSUPPORTED_CURRENCY (Stripe settled in a currency other than USD)
+  stripeFeeStatus    String    @default("PENDING")
+  stripeFeeCheckedAt DateTime?
+
+  fees         BookingStripeFee[]
+  costs        BookingCost?
+  payoutItems  CommissionPayoutItem[]
+
+  @@index([stripeFeeStatus, stripeFeeCheckedAt])
+  @@index([landingTripperId])
+  @@index([linkedTripperId])
+  @@index([referrerTripperId])
+  @@map("booking_commission_snapshots")
+}
+
+/// One row per Stripe charge of a booking, keyed by PaymentIntent so a replay never double counts.
+model BookingStripeFee {
+  id                    String                    @id @default(cuid())
+  snapshotId            String
+  snapshot              BookingCommissionSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+  stripePaymentIntentId String                    @unique
+  /// USD. Null when Stripe settled in another currency.
+  feeUsd                Float?
+  /// Settlement currency reported by Stripe's balance transaction (lowercase ISO).
+  currency              String
+  createdAt             DateTime                  @default(now())
+
+  @@index([snapshotId])
+  @@map("booking_stripe_fees")
+}
+
+/// Admin-only costs of one paid booking, never shown to travelers or Trippers.
+/// A null amount is "not entered yet", which is different from an explicit 0.
+model BookingCost {
+  id         String                    @id @default(cuid())
+  snapshotId String                    @unique
+  snapshot   BookingCommissionSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+
+  /// All amounts in USD.
+  passedOnTaxesUsd  Float?
+  transportationUsd Float?
+  hotelUsd          Float?
+  activitiesUsd     Float?
+  extrasUsd         Float?
+  /// Typed by an admin when Stripe settled in another currency (stripeFeeStatus UNSUPPORTED_CURRENCY).
+  stripeFeeManualUsd Float?
+  internalNotes     String?
+
+  /// Set while the costs are final; cleared when an admin reopens them.
+  finalizedAt     DateTime?
+  finalizedById   String?
+  /// Copied so the record stays readable if the admin's account is deleted.
+  finalizedByName String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("booking_costs")
+}
+
+enum CommissionPayoutMethod {
+  STRIPE
+  MERCURY
+}
+
+enum CommissionPayoutRole {
+  LANDING
+  LINKED
+  REFERRER
+}
+
+/// A payout an admin recorded after paying a Tripper outside the app (Stripe or Mercury).
+/// The app never moves money. History is never erased: deleting the Tripper only clears
+/// `tripperId` (the name is copied), and payouts are never deleted with their items.
+model CommissionPayout {
+  id         String  @id @default(cuid())
+  tripperId  String?
+  tripper    User?   @relation("PayoutTripper", fields: [tripperId], references: [id], onDelete: SetNull)
+  /// Copied so the record stays readable if the Tripper's account is deleted.
+  tripperName String?
+
+  /// 1, 2, 3... per Tripper. Unique per Tripper, so two payouts racing for the same slot cannot both commit.
+  sequence   Int
+  /// The day the admin paid the Tripper (UTC midnight).
+  payoutDate DateTime
+  method     CommissionPayoutMethod
+  /// The Stripe or Mercury reference of the transfer.
+  reference  String
+  /// Sum of the items, in USD cents. Always above 0.
+  totalCents Int
+
+  /// Plain ids, not relations: the admin may be deleted later.
+  recordedById   String?
+  /// Copied so the record stays readable if the admin's account is deleted.
+  recordedByName String?
+  createdAt      DateTime @default(now())
+
+  items CommissionPayoutItem[]
+
+  @@unique([tripperId, sequence])
+  @@index([tripperId, payoutDate])
+  @@map("commission_payouts")
+}
+
+/// One commission (a booking snapshot and a role) inside a payout, with its signed amount in USD cents:
+/// positive when paid, negative for a deduction (a refund after an earlier payout).
+model CommissionPayoutItem {
+  id       String           @id @default(cuid())
+  payoutId String
+  payout   CommissionPayout @relation(fields: [payoutId], references: [id], onDelete: Restrict)
+
+  /// Null only after the booking was deleted; `tripRequestId` keeps pointing at what it was.
+  snapshotId    String?
+  snapshot      BookingCommissionSnapshot? @relation(fields: [snapshotId], references: [id], onDelete: SetNull)
+  tripRequestId String
+  role          CommissionPayoutRole
+  /// Signed USD cents, never 0.
+  amountCents   Int
+  /// True on the item that paid this commission for the first time. A partial unique index
+  /// (see the migration) allows one such item per snapshot and role: a commission is never paid twice.
+  isInitial     Boolean @default(false)
+
+  @@unique([payoutId, tripRequestId, role])
+  @@index([snapshotId])
+  @@map("commission_payout_items")
 }

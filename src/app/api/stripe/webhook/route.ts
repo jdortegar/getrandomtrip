@@ -7,6 +7,7 @@ import { getStripe } from "@/lib/stripe";
 import { promoAttributionFromMetadata, updatePaymentFromStripeWebhook } from "@/lib/db/payment";
 import type { UpdatePaymentData } from "@/lib/db/payment";
 import { settleShareFromStripe } from "@/lib/db/paymentShare";
+import { syncRefundsForIntent } from "@/lib/payments/refund-sync.server";
 
 // Only maps statuses produced by the three events we handle.
 // payment_intent.processing is intentionally omitted — we don't subscribe to that event.
@@ -87,6 +88,21 @@ export async function POST(request: NextRequest) {
               : undefined,
         };
         await updatePaymentFromStripeWebhook(intent.id, updateData, event, intent.livemode === true);
+        break;
+      }
+      // Refunds are made by hand in the Stripe dashboard. Each event only says
+      // "something changed on this intent": the total is re-read from Stripe, so
+      // a later failed or cancelled refund lowers it again.
+      case "refund.created":
+      case "refund.updated":
+      case "refund.failed": {
+        const { payment_intent: ref } = event.data.object as Stripe.Refund;
+        const intentId = typeof ref === "string" ? ref : ref?.id;
+        if (!intentId) {
+          console.error("Stripe webhook: refund event without a PaymentIntent", { eventType: event.type });
+          break;
+        }
+        await syncRefundsForIntent(intentId);
         break;
       }
       default:

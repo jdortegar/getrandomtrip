@@ -6,6 +6,8 @@ import { RETRYABLE_PAYMENT_STATUSES } from "@/lib/helpers/checkout-trip";
 import { runSaleNotificationBatch } from "@/lib/db/runSaleNotificationBatch";
 import { INDIVIDUAL_PAYMENT_WINDOW_MS } from "@/lib/payments/split-shares";
 import { issueTravelerInvite } from "@/lib/travelers/travelerInviteTokens";
+import { freezeBookingCommission } from "@/lib/tripper/booking-freeze.server";
+import { fillStripeFee } from "@/lib/payments/stripe-fee.server";
 
 export interface CreatePaymentData {
   userId: string;
@@ -376,6 +378,8 @@ export async function updatePaymentFromStripeWebhook(
       data: { ...finalData, updatedAt: new Date() },
     });
     if (count === 0) throw lostClaim;
+    // INDIVIDUAL trips are only collecting: the deadline pass confirms (and freezes) them.
+    if (promoted.count === 1 && !individual) await freezeBookingCommission(tx, payment.tripRequestId);
     if (individual && finalData.status) {
       await tx.paymentShare.updateMany({
         where: { paymentId: payment.id, stripePaymentIntentId },
@@ -422,6 +426,14 @@ export async function updatePaymentFromStripeWebhook(
       console.error("[sales] immediate delivery unavailable; queued for retry");
     });
   }
+  if (outcome.confirmed && !individual) {
+    // The fee may not exist at Stripe yet and the call is over the network: it
+    // never runs in the transaction and its failure never touches the booking.
+    // The hourly fee pass fills whatever this attempt could not.
+    await fillStripeFee(payment.tripRequestId).catch(() => {
+      console.error("[fees] Stripe fee not saved yet; the hourly pass will retry:", payment.tripRequestId);
+    });
+  }
 
   return { ...payment, ...finalData };
 }
@@ -443,4 +455,44 @@ export async function inviteSplitCompanions(tripRequestId: string) {
       console.error("[split] companion invite not issued:", id, error);
     }
   }
+}
+
+/** A write from a read taken at `readAt` never replaces a newer read. */
+const notNewerThan = (readAt: Date) => [{ refundSyncedAt: null }, { refundSyncedAt: { lte: readAt } }];
+
+/**
+ * What a refunded Stripe intent belongs to: a split share (share intents) or
+ * the trip payment. Null when we hold neither.
+ */
+export async function findRefundTarget(
+  intentId: string,
+): Promise<{ kind: "share"; shareId: string; paymentId: string } | { kind: "payment"; paymentId: string } | null> {
+  const share = await prisma.paymentShare.findUnique({
+    where: { stripePaymentIntentId: intentId },
+    select: { id: true, paymentId: true },
+  });
+  if (share) return { kind: "share", shareId: share.id, paymentId: share.paymentId };
+  const payment =
+    (await prisma.payment.findUnique({ where: { stripePaymentIntentId: intentId }, select: { id: true } })) ??
+    (await prisma.payment.findFirst({ where: { providerPaymentId: intentId }, select: { id: true } }));
+  return payment ? { kind: "payment", paymentId: payment.id } : null;
+}
+
+/**
+ * Stores the refunded total of a TOTAL-mode booking exactly as Stripe reported
+ * it (major units), so repeats converge and a lower total undoes a refund that
+ * failed. Returns false when a newer read is already stored. Touches no status.
+ */
+export async function recordPaymentRefundTotal(paymentId: string, total: number, readAt: Date): Promise<boolean> {
+  const current = await prisma.payment.findUnique({ where: { id: paymentId }, select: { refundedAmount: true } });
+  const changed = current?.refundedAmount !== total;
+  const { count } = await prisma.payment.updateMany({
+    where: { id: paymentId, OR: notNewerThan(readAt) },
+    data: {
+      refundedAmount: total,
+      ...(changed ? { refundedAt: total > 0 ? readAt : null } : {}),
+      refundSyncedAt: readAt,
+    },
+  });
+  return count > 0;
 }

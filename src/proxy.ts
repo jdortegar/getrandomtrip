@@ -1,28 +1,26 @@
-import {
-  getNonproductionOrigin,
-  isProductionDeployment,
-} from "@/lib/deployment";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { getToken } from "next-auth/jwt";
 import { handleI18n } from "@/lib/i18n/middleware";
 import { maintenanceResponse } from "@/lib/maintenance/proxyGate";
 import { pathForLocale, pathWithoutLocale } from "@/lib/i18n/pathForLocale";
 import { DEFAULT_LOCALE, hasLocale } from "@/lib/i18n/config";
 import {
   COOKIE_MAX_AGE,
+  FIRST_COOKIE_MAX_AGE,
   GRT_TRIPPER_COOKIE,
+  GRT_TRIPPER_FIRST_COOKIE,
   GRT_TRIPPER_LAST_SEEN_COOKIE,
   LAST_SEEN_COOKIE_MAX_AGE,
   attributionCookieOptions,
+  firstCookieOptions,
   getAttributionSecret,
   isAttributionEnabled,
   isValidTripperSlug,
   lastSeenCookieOptions,
   resolveAttribution,
+  shouldWriteFirstTripper,
   signAttribution,
   verifyAttribution,
-  type AttributionClaim,
 } from "@/lib/tripper/attribution";
 
 // Variantes -> canónico (solo para path sin locale o con locale)
@@ -87,10 +85,19 @@ export function extractParamSlug(req: NextRequest): string | null {
 
 /**
  * Applies the `grt_tripper` cookie decision (design "Layer split") to the
- * outgoing response. Edge-only: `getToken()` for the JWT claim, the inbound
- * param/path slug, and the existing (already-verified) cookie feed the pure
- * `resolveAttribution()` resolver — never a DB call, never a liveness
- * check (that happens at Node read sites via `attribution-server.ts`).
+ * outgoing response. Edge-only: the inbound param/path slug and the existing
+ * (already-verified) cookie feed the pure `resolveAttribution()` resolver —
+ * never a DB call, never a liveness check (that happens at Node read sites
+ * via `attribution-server.ts`). The session is deliberately NOT consulted:
+ * the cookie is the only source of the landing, so the traveler's permanent
+ * referrer can neither force nor clear it.
+ *
+ * Same-request visibility: `res.cookies.set` also writes Next's internal
+ * `x-middleware-set-cookie` header, which the app router merges into
+ * `cookies()` for the render of THIS request (see Next's
+ * `mergeMiddlewareCookies`). So a Server Component reading
+ * `readAttributionSlug()` sees the landing on the very request that carries
+ * the link, signed in or not.
  * Gated under `ATTRIBUTION_ENABLED` — off means this is a complete no-op.
  */
 export async function applyAttribution(
@@ -100,25 +107,32 @@ export async function applyAttribution(
   if (!isAttributionEnabled()) return;
 
   const secret = getAttributionSecret();
-  const token = await getToken({
-    req,
-    secret,
-    ...(!isProductionDeployment()
-      ? { secureCookie: getNonproductionOrigin()?.startsWith("https://") ?? true }
-      : {}),
-  });
-  // No `?? undefined` here: optional chaining already yields `undefined`
-  // when `token` itself is absent, and preserves an explicit `null` when
-  // the token exists with no referrer — `resolveAttribution()` requires
-  // that exact `null` (not `undefined`) to clear a signed-in user's stale
-  // cookie. Coercing it to `undefined` would silently keep refreshing it.
-  const claimSlug = token?.referredByTripperSlug as AttributionClaim;
-
   const paramSlug = extractParamSlug(req);
   const rawCookie = req.cookies.get(GRT_TRIPPER_COOKIE)?.value;
   const cookieSlug = await verifyAttribution(rawCookie, secret);
 
-  const action = resolveAttribution({ claimSlug, paramSlug, cookieSlug });
+  // The first Tripper is remembered once: written only by a link, only when
+  // no valid first cookie exists, and never refreshed by browsing.
+  if (paramSlug) {
+    const firstSlug = await verifyAttribution(
+      req.cookies.get(GRT_TRIPPER_FIRST_COOKIE)?.value,
+      secret,
+    );
+    if (shouldWriteFirstTripper({ paramSlug, firstSlug })) {
+      const firstSigned = await signAttribution(
+        paramSlug,
+        secret,
+        FIRST_COOKIE_MAX_AGE,
+      );
+      res.cookies.set(
+        GRT_TRIPPER_FIRST_COOKIE,
+        firstSigned,
+        firstCookieOptions(),
+      );
+    }
+  }
+
+  const action = resolveAttribution({ paramSlug, cookieSlug });
 
   if (action.kind === "clear") {
     res.cookies.delete(GRT_TRIPPER_COOKIE);

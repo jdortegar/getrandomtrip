@@ -9,6 +9,7 @@ import {
 import { withDocumentCascadeCleanup } from "@/lib/db/withDocumentCascadeCleanup";
 import { prisma } from "@/lib/prisma";
 import { generateUniqueTripperSlug } from "@/lib/db/tripper-queries";
+import { checkDirectUpgrade } from "@/lib/tripper/proposals.server";
 import {
   commissionPercentToFraction,
   isValidCommissionPercent,
@@ -116,6 +117,7 @@ export async function PATCH(
       role?: unknown;
       roles?: unknown;
       commission?: unknown;
+      referralCommission?: unknown;
       priceOverrides?: unknown;
     };
     let nextRoles: UserRole[] | null = parseUserRolesPayload(body.roles);
@@ -139,6 +141,20 @@ export async function PATCH(
     if (hasCommission && !isValidCommissionPercent(body.commission)) {
       return NextResponse.json(
         { error: "Invalid commission" },
+        { status: 400 },
+      );
+    }
+
+    // Referral commission (what this Tripper earns as a referrer) follows the
+    // same rules: admin-only, whole percent 0-100, validated before any write.
+    const hasReferralCommission =
+      body.referralCommission !== undefined && body.referralCommission !== null;
+    if (
+      hasReferralCommission &&
+      !isValidCommissionPercent(body.referralCommission)
+    ) {
+      return NextResponse.json(
+        { error: "Invalid referral commission" },
         { status: 400 },
       );
     }
@@ -188,6 +204,16 @@ export async function PATCH(
 
       isNewTripper = !target.roles.includes("TRIPPER");
 
+      // Only the user's referrer starts the upgrade: with an active referring
+      // Tripper, a direct upgrade needs an approved proposal. Editing or
+      // demoting an existing Tripper never reaches this check.
+      if (isNewTripper) {
+        const upgrade = await checkDirectUpgrade(params.id);
+        if (!upgrade.allowed) {
+          return NextResponse.json({ error: upgrade.reason }, { status: 409 });
+        }
+      }
+
       if (!target.tripperSlug) {
         tripperSlug = await generateUniqueTripperSlug(target.name, params.id);
       }
@@ -205,6 +231,13 @@ export async function PATCH(
               ),
             }
           : {}),
+        ...(hasReferralCommission
+          ? {
+              referralCommission: commissionPercentToFraction(
+                body.referralCommission as number,
+              ),
+            }
+          : {}),
         ...(parsedOverrides?.ok
           ? {
               tripperPriceOverrides:
@@ -217,6 +250,7 @@ export async function PATCH(
         roles: true,
         tripperSlug: true,
         commission: true,
+        referralCommission: true,
         tripperPriceOverrides: true,
       },
       where: { id: params.id },

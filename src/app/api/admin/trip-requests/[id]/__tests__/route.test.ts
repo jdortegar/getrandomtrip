@@ -17,6 +17,7 @@ vi.mock("@/lib/prisma", () => ({
     tripRequest: { findUnique: vi.fn(), update: vi.fn(), delete: vi.fn() },
     experience: { findUnique: vi.fn(), findFirst: vi.fn() },
     payment: { findUnique: vi.fn() },
+    bookingCommissionSnapshot: { findUnique: vi.fn() },
     tripDocument: { findMany: vi.fn() },
     tripTraveler: { findMany: vi.fn() },
   },
@@ -163,6 +164,70 @@ describe("GET /api/admin/trip-requests/[id]", () => {
     expect(body.documents).toHaveLength(1);
     expect(body.documents[0].href).toBe("/api/trips/trip-1/documents/doc-1");
     expect(JSON.stringify(body)).not.toContain("storageKey");
+  });
+
+  describe("frozen commission record", () => {
+    const asAdmin = () => {
+      (getServerSession as ReturnType<typeof vi.fn>).mockResolvedValue(mockSession("admin-1"));
+      (prisma.user.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue(mockAdminUser("admin-1"));
+      (prisma.tripRequest.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
+        id: "trip-1", userId: "user-1", experienceId: null, status: "CONFIRMED",
+      });
+      (prisma.payment.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue(null);
+      (prisma.tripDocument.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([]);
+    };
+    const get = async () => {
+      const mod = (await import("../route")) as RouteModule;
+      return mod.GET(makeGetRequest("trip-1"), { params: Promise.resolve({ id: "trip-1" }) });
+    };
+
+    it("returns the frozen Trippers, rates and fee next to the trip, for admins", async () => {
+      asAdmin();
+      (prisma.bookingCommissionSnapshot.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
+        frozenAt: new Date("2026-12-15T10:00:00.000Z"),
+        landingTripperId: "pedro", landingTripperName: "Pedro", landingTripperSlug: "pedro", landingRate: 0.15,
+        linkedTripperId: null, linkedTripperName: null, linkedTripperSlug: null, linkedRate: null,
+        referrerTripperId: "rosa", referrerTripperName: "Rosa", referrerTripperSlug: "rosa", referrerRate: 0.05,
+        stripeFeeUsd: null, stripeFeeStatus: "PENDING",
+        manualSetAt: null, manualSetByName: null, refundsConfirmedAt: null,
+      });
+      const body = await (await get()).json();
+      expect(prisma.bookingCommissionSnapshot.findUnique).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { tripRequestId: "trip-1" } }),
+      );
+      expect(body.commissionFreeze).toEqual({
+        frozenAt: "2026-12-15T10:00:00.000Z",
+        landing: { id: "pedro", name: "Pedro", slug: "pedro", rate: 0.15 },
+        linked: null,
+        referrer: { id: "rosa", name: "Rosa", slug: "rosa", rate: 0.05 },
+        stripeFee: { status: "PENDING", amountUsd: null },
+        manual: null,
+        refundsUnconfirmed: false,
+      });
+    });
+
+    it("selects the referrer columns of the frozen record", async () => {
+      asAdmin();
+      (prisma.bookingCommissionSnapshot.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue(null);
+      await get();
+      const { select } = (prisma.bookingCommissionSnapshot.findUnique as ReturnType<typeof vi.fn>).mock.calls[0][0];
+      expect(select).toMatchObject({
+        referrerTripperId: true, referrerTripperName: true, referrerTripperSlug: true, referrerRate: true,
+      });
+    });
+
+    it("returns null for a booking paid before the new system", async () => {
+      asAdmin();
+      (prisma.bookingCommissionSnapshot.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue(null);
+      expect((await (await get()).json()).commissionFreeze).toBeNull();
+    });
+
+    it("never reads the record for a non-admin", async () => {
+      (getServerSession as ReturnType<typeof vi.fn>).mockResolvedValue(mockSession("u1"));
+      (prisma.user.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue(mockTravelerUser("u1"));
+      expect((await get()).status).toBe(403);
+      expect(prisma.bookingCommissionSnapshot.findUnique).not.toHaveBeenCalled();
+    });
   });
 });
 

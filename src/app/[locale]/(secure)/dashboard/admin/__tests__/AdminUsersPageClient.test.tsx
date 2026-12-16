@@ -113,3 +113,26 @@ describe("AdminUsersPageClient — refetch error keeps chrome mounted", () => {
     vi.useRealTimers();
   });
 });
+
+describe("AdminUsersPageClient: refused Tripper invitation", () => {
+  it.each([
+    ["referrer_required", esCopy.tripperProposals.admin.errors.referrer_required],
+    ["anything else", esCopy.tripperProposals.admin.errors.generic],
+  ])("explains a %s refusal instead of failing silently", async (error, message) => {
+    render();
+    await flush();
+    fetchMock().mockResolvedValue({ ok: false, json: async () => ({ error }) });
+
+    const invite = Array.from(container.querySelectorAll("button")).find(
+      (button) =>
+        (button.getAttribute("aria-label") ?? button.textContent ?? "").includes(
+          copy.invite.inviteTripper,
+        ),
+    );
+    expect(invite).toBeDefined();
+    act(() => invite!.click());
+    await flush();
+
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(message);
+  });
+});

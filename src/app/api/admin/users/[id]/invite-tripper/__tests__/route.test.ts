@@ -18,6 +18,10 @@ vi.mock("@/lib/auth/accessInviteTokens", () => ({
   issueAccessInvite: vi.fn().mockResolvedValue("plaintext-token"),
 }));
 
+vi.mock("@/lib/tripper/proposals.server", () => ({
+  checkDirectUpgrade: vi.fn().mockResolvedValue({ allowed: true }),
+}));
+
 vi.mock("@/lib/email", () => ({
   sendAccessInviteEmail: vi.fn(),
 }));

@@ -7,13 +7,14 @@ import Section from "@/components/layout/Section";
 import { DashboardRoleToast } from "@/components/common/DashboardRoleToast";
 import { TripperDashboardSkeleton } from "@/components/app/dashboard/tripper/TripperDashboardSkeleton";
 import { TripperStatsGrid } from "@/components/app/dashboard/tripper/TripperStatsGrid";
+import { ReferredTravelersSection } from "@/components/app/tripper/proposals/ReferredTravelersSection";
 import { RecentBookingsList } from "@/components/app/dashboard/tripper/RecentBookingsList";
 import type { TripperDashboardStats, RecentBooking } from "@/types/tripper";
 import { useDictionary, useLocale } from "@/hooks/useDictionary";
 
 const EMPTY_STATS: TripperDashboardStats = {
   totalBookings: 0,
-  monthlyRevenue: 0,
+  payableCommissionUsd: 0,
   averageRating: 0,
   activeExperiences: 0,
   totalClients: 0,
@@ -97,6 +98,7 @@ export default function TripperDashboardPageClient({
               localizedExcuses={journey.excuses}
               localizedRefineOptions={journey.refineDetailOptions}
             />
+            <ReferredTravelersSection />
           </div>
         )}
       </div>

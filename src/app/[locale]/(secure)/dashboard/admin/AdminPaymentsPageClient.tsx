@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import LoadingSpinner from "@/components/layout/LoadingSpinner";
 import { Pagination } from "@/components/ui/Pagination";
@@ -8,6 +9,8 @@ import { TableLoadingOverlay } from "@/components/ui/TableLoadingOverlay";
 import type { AdminPayment } from "@/lib/admin/types";
 import { useDictionary, useLocale } from "@/hooks/useDictionary";
 import { useHasLoadedOnce } from "@/hooks/useHasLoadedOnce";
+import { hasLocale } from "@/lib/i18n/config";
+import { pathForLocale } from "@/lib/i18n/pathForLocale";
 
 const PAGE_SIZE = 20;
 
@@ -72,7 +75,16 @@ export function AdminPaymentsPageClient() {
         </h2>
       </div>
 
-      <div className="flex items-center justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          className="text-[13px] font-semibold uppercase tracking-[0.04em] text-primary hover:text-primary/80"
+          href={pathForLocale(
+            hasLocale(locale) ? locale : "es",
+            "/dashboard/admin/payments/tripper-payouts",
+          )}
+        >
+          {copy.payoutsLink} →
+        </Link>
         <span className="text-[13px] text-neutral-400">
           {copy.count.replace("{n}", String(total))}
         </span>

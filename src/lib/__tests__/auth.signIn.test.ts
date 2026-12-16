@@ -38,8 +38,8 @@ vi.mock("@/lib/travelers/travelerInviteTokens", () => ({
 }));
 
 vi.mock("@/lib/tripper/attribution-server", () => ({
-  readAttributionSlug: vi.fn(),
-  resolveReferrerId: vi.fn(),
+  consumeReferralChoice: vi.fn(),
+  resolveSignupReferrerId: vi.fn(),
   stampReferral: vi.fn(),
 }));
 
@@ -51,15 +51,17 @@ import {
   resolveOAuthInviteGrant,
 } from "@/lib/auth/accessInviteTokens";
 import {
-  readAttributionSlug,
-  resolveReferrerId,
+  consumeReferralChoice,
+  resolveSignupReferrerId,
   stampReferral,
 } from "@/lib/tripper/attribution-server";
 
-const readAttributionSlugMock = readAttributionSlug as ReturnType<
+const consumeReferralChoiceMock = consumeReferralChoice as ReturnType<
   typeof vi.fn
 >;
-const resolveReferrerIdMock = resolveReferrerId as ReturnType<typeof vi.fn>;
+const resolveSignupReferrerIdMock = resolveSignupReferrerId as ReturnType<
+  typeof vi.fn
+>;
 const stampReferralMock = stampReferral as ReturnType<typeof vi.fn>;
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -195,12 +197,12 @@ describe("signIn() callback — OAuth create branch grantAccess/grantTripper spl
   });
 });
 
-describe("signIn() callback — Google new-user creation stamps referral from the grt_tripper cookie (finding #4)", () => {
+describe("signIn() callback — Google new-user creation stamps referral: explicit choice, then first Tripper", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("a valid grt_tripper cookie at Google new-user creation results in referredByTripperId being stamped", async () => {
+  it("with no explicit choice, Google new-user creation falls back to the first Tripper and stamps referredByTripperId being stamped", async () => {
     (cookies as ReturnType<typeof vi.fn>).mockResolvedValue(
       makeCookieStore(undefined),
     );
@@ -214,8 +216,8 @@ describe("signIn() callback — Google new-user creation stamps referral from th
       id: "user-6",
       email: "gina@example.com",
     });
-    readAttributionSlugMock.mockResolvedValue("carla");
-    resolveReferrerIdMock.mockResolvedValue("tripper-carla-id");
+    consumeReferralChoiceMock.mockResolvedValue(undefined);
+    resolveSignupReferrerIdMock.mockResolvedValue("tripper-carla-id");
 
     const signIn = await getSignInCallback();
     const result = await signIn({
@@ -224,15 +226,15 @@ describe("signIn() callback — Google new-user creation stamps referral from th
     } as unknown as Parameters<typeof signIn>[0]);
 
     expect(result).toBe(true);
-    expect(readAttributionSlugMock).toHaveBeenCalled();
-    expect(resolveReferrerIdMock).toHaveBeenCalledWith("carla");
+    expect(consumeReferralChoiceMock).toHaveBeenCalled();
+    expect(resolveSignupReferrerIdMock).toHaveBeenCalledWith(undefined);
     expect(stampReferralMock).toHaveBeenCalledWith(
       "user-6",
       "tripper-carla-id",
     );
   });
 
-  it("no grt_tripper cookie at Google new-user creation stamps no referral", async () => {
+  it("no choice and no live first Tripper at Google new-user creation stamps no referral", async () => {
     (cookies as ReturnType<typeof vi.fn>).mockResolvedValue(
       makeCookieStore(undefined),
     );
@@ -246,8 +248,8 @@ describe("signIn() callback — Google new-user creation stamps referral from th
       id: "user-7",
       email: "hank@example.com",
     });
-    readAttributionSlugMock.mockResolvedValue(null);
-    resolveReferrerIdMock.mockResolvedValue(null);
+    consumeReferralChoiceMock.mockResolvedValue(undefined);
+    resolveSignupReferrerIdMock.mockResolvedValue(null);
 
     const signIn = await getSignInCallback();
     const result = await signIn({
@@ -257,6 +259,64 @@ describe("signIn() callback — Google new-user creation stamps referral from th
 
     expect(result).toBe(true);
     expect(stampReferralMock).toHaveBeenCalledWith("user-7", null);
+  });
+});
+
+describe("signIn() callback — Google signup honors the carried picker choice", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    (cookies as ReturnType<typeof vi.fn>).mockResolvedValue(
+      makeCookieStore(undefined),
+    );
+    (resolveOAuthInviteGrant as ReturnType<typeof vi.fn>).mockReturnValue(false);
+  });
+
+  async function googleSignIn(email: string) {
+    const signIn = await getSignInCallback();
+    return signIn({
+      user: { email, name: "Ana", image: null },
+      account: { provider: "google" },
+    } as unknown as Parameters<typeof signIn>[0]);
+  }
+
+  it("an explicit slug choice is resolved instead of the first Tripper", async () => {
+    (prisma.user.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue(null);
+    (prisma.user.create as ReturnType<typeof vi.fn>).mockResolvedValue({ id: "u-1", email: "a@x.com" });
+    consumeReferralChoiceMock.mockResolvedValue("pedro");
+    resolveSignupReferrerIdMock.mockResolvedValue("tripper-pedro-id");
+
+    await googleSignIn("a@x.com");
+
+    expect(resolveSignupReferrerIdMock).toHaveBeenCalledWith("pedro");
+    expect(stampReferralMock).toHaveBeenCalledWith("u-1", "tripper-pedro-id");
+  });
+
+  it("an explicit none (carried as null) is passed through so no fallback happens", async () => {
+    (prisma.user.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue(null);
+    (prisma.user.create as ReturnType<typeof vi.fn>).mockResolvedValue({ id: "u-2", email: "b@x.com" });
+    consumeReferralChoiceMock.mockResolvedValue(null);
+    resolveSignupReferrerIdMock.mockResolvedValue(null);
+
+    await googleSignIn("b@x.com");
+
+    expect(resolveSignupReferrerIdMock).toHaveBeenCalledWith(null);
+    expect(stampReferralMock).toHaveBeenCalledWith("u-2", null);
+  });
+
+  it("signing in to an EXISTING account never stamps a referrer and leaves the choice alone", async () => {
+    (prisma.user.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
+      id: "u-3",
+      email: "c@x.com",
+      emailVerified: new Date(),
+      deactivatedAt: null,
+    });
+    consumeReferralChoiceMock.mockResolvedValue("pedro");
+
+    await googleSignIn("c@x.com");
+
+    expect(stampReferralMock).not.toHaveBeenCalled();
+    expect(resolveSignupReferrerIdMock).not.toHaveBeenCalled();
+    expect(consumeReferralChoiceMock).not.toHaveBeenCalled();
   });
 });
 
@@ -307,8 +367,8 @@ describe("signIn() callback — Google verifies the email (T12)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     (cookies as ReturnType<typeof vi.fn>).mockResolvedValue(makeCookieStore(undefined));
-    (readAttributionSlugMock).mockResolvedValue(null);
-    (resolveReferrerIdMock).mockResolvedValue(null);
+    consumeReferralChoiceMock.mockResolvedValue(undefined);
+    resolveSignupReferrerIdMock.mockResolvedValue(null);
   });
 
   async function googleSignIn() {

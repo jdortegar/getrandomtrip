@@ -1,17 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { Mail, Megaphone, ToggleLeft, Users } from "lucide-react";
+import { Mail, Megaphone, ToggleLeft, UserCheck, Users } from "lucide-react";
 import { TabSelector } from "@/components/ui/TabSelector";
 import { useDictionary } from "@/hooks/useDictionary";
 import type { MarketingDictionary } from "@/lib/types/dictionary";
 import { AdminFeaturesPageClient } from "./AdminFeaturesPageClient";
+import { AdminTripperProposalsPageClient } from "./AdminTripperProposalsPageClient";
 import { AdminUsersPageClient } from "./AdminUsersPageClient";
 import { AdminWaitlistPageClient } from "./AdminWaitlistPageClient";
 import { AdminXsedNotificationsPageClient } from "./AdminXsedNotificationsPageClient";
 
 type SettingsTabId =
   | "users"
+  | "tripperProposals"
   | "waitlist"
   | "xsedNotifications"
   | "features";
@@ -24,10 +26,18 @@ export function AdminSettingsPageClient({
   copy,
 }: AdminSettingsPageClientProps) {
   const pageCopy = useDictionary((d) => d.adminPages.settings);
+  const proposalsTabLabel = useDictionary(
+    (d) => d.tripperProposals.admin.tab,
+  );
   const [activeTab, setActiveTab] = useState<SettingsTabId>("users");
 
   const tabs = [
     { icon: Users, id: "users" as const, label: pageCopy.tabs.users },
+    {
+      icon: UserCheck,
+      id: "tripperProposals" as const,
+      label: proposalsTabLabel,
+    },
     { icon: Mail, id: "waitlist" as const, label: pageCopy.tabs.waitlist },
     {
       icon: Megaphone,
@@ -61,6 +71,7 @@ export function AdminSettingsPageClient({
       />
 
       {activeTab === "users" && <AdminUsersPageClient copy={copy} />}
+      {activeTab === "tripperProposals" && <AdminTripperProposalsPageClient />}
       {activeTab === "waitlist" && <AdminWaitlistPageClient />}
       {activeTab === "xsedNotifications" && (
         <AdminXsedNotificationsPageClient />

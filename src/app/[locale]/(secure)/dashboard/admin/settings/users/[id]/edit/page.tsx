@@ -35,6 +35,7 @@ export default async function AdminUserEditPage(props: {
   const target = await prisma.user.findUnique({
     select: {
       commission: true,
+      referralCommission: true,
       email: true,
       id: true,
       name: true,
@@ -56,6 +57,7 @@ export default async function AdminUserEditPage(props: {
           locale={locale}
           user={{
             commission: target.commission,
+            referralCommission: target.referralCommission,
             id: target.id,
             name: target.name,
             roles: target.roles,

@@ -28,6 +28,13 @@ const mocks = vi.hoisted(() => ({
   adminEmail: vi.fn(),
   topUpEmail: vi.fn(),
   topUpDeliver: vi.fn(),
+  freeze: vi.fn(),
+  fillFee: vi.fn(),
+}));
+vi.mock("@/lib/tripper/booking-freeze.server", () => ({ freezeBookingCommission: mocks.freeze }));
+vi.mock("@/lib/payments/stripe-fee.server", () => ({
+  fillStripeFee: mocks.fillFee,
+  runStripeFeePass: vi.fn(),
 }));
 vi.mock("@/lib/db/paymentShare", () => ({ settleShareFromStripe: mocks.settle }));
 vi.mock("@/lib/payments/trip-totals.server", () => ({ loadTripTotalsAt: mocks.totals }));
@@ -97,6 +104,33 @@ describe("confirmCollectedTrip", () => {
         : { id, status: "requires_payment_method", created: 1 });
     stripeMock.paymentIntents.cancel.mockResolvedValue({});
     mocks.sale.mockResolvedValue({});
+    mocks.freeze.mockResolvedValue(true);
+    mocks.fillFee.mockResolvedValue(undefined);
+  });
+
+  it("freezes the commission in the confirming transaction, once all shares are counted", async () => {
+    db.tripRequest.findUnique.mockResolvedValue(trip([organizer, bo()]));
+    db.paymentShare.count.mockResolvedValue(1);
+    await confirmCollectedTrip("trip-1", NOW);
+    expect(mocks.freeze).toHaveBeenCalledOnce();
+    expect(mocks.freeze).toHaveBeenCalledWith(db, "trip-1");
+    expect(db.tripRequest.updateMany.mock.invocationCallOrder[0]).toBeLessThan(mocks.freeze.mock.invocationCallOrder[0]);
+    expect(db.paymentShare.count.mock.invocationCallOrder[0]).toBeLessThan(mocks.freeze.mock.invocationCallOrder[0]);
+  });
+
+  it("does not freeze when another run already confirmed the trip or shares changed", async () => {
+    db.tripRequest.findUnique.mockResolvedValue(trip([organizer, bo()]));
+    db.tripRequest.updateMany.mockResolvedValue({ count: 0 });
+    await confirmCollectedTrip("trip-1", NOW);
+    expect(mocks.freeze).not.toHaveBeenCalled();
+  });
+
+  it("saves the Stripe fee after commit and a failure there leaves the booking confirmed", async () => {
+    db.tripRequest.findUnique.mockResolvedValue(trip([organizer, bo()]));
+    db.paymentShare.count.mockResolvedValue(1);
+    mocks.fillFee.mockRejectedValueOnce(new Error("stripe down"));
+    await expect(confirmCollectedTrip("trip-1", NOW)).resolves.toBe(true);
+    expect(mocks.fillFee).toHaveBeenCalledWith("trip-1");
   });
 
   it("confirms the trip for those who paid and re-splits per-trip costs into top-ups (4 → 2)", async () => {
@@ -234,6 +268,8 @@ describe("confirmCollectedTrip corrections", () => {
     db.paymentShare.create.mockImplementation(async () => ({ id: `topup-${db.paymentShare.create.mock.calls.length}` }));
     stripeMock.paymentIntents.cancel.mockResolvedValue({});
     mocks.sale.mockResolvedValue({});
+    mocks.freeze.mockResolvedValue(true);
+    mocks.fillFee.mockResolvedValue(undefined);
     stripeMock.paymentIntents.retrieve.mockImplementation(async (id: string) =>
       id === "pi_org"
         ? { id: "pi_org", status: "succeeded", created: 1, livemode: true }

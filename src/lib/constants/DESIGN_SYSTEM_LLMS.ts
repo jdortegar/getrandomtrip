@@ -63,7 +63,7 @@ Before inventing a field, copy the pattern on /design-system/components
   label while saving; disabled alone is not enough. Allow retry after failure
 - Do not use raw \`<a>\` styled as a button
 - Editorial surfaces styled after the reveal prototype (the revealed trip
-  page) use ButtonV2 instead: square corners, sentence case, regular weight,
+  page) use ButtonV2 instead: near-square corners (rounded-sm), sentence case, regular weight,
   icon pushed to the end, 2px lift on hover. Variants: primary (Deep Teal),
   light (Off White, Ochre on hover — on photos and teal bands), outline
 
