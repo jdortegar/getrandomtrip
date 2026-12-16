@@ -1139,11 +1139,11 @@
     }
   },
   "analyticsConsent": {
-    "title": "Preferencias de Analytics",
-    "description": "Con tu permiso, usamos cookies de Analytics para entender cómo se usan nuestras páginas públicas. La publicidad permanece desactivada. Puedes cambiar tu elección en cualquier momento.",
-    "accept": "Aceptar Analytics",
-    "reject": "Rechazar Analytics",
-    "preferences": "Preferencias de Analytics",
+    "title": "Preferencias de cookies",
+    "description": "Con tu permiso, usamos cookies de analítica y publicidad (Google Analytics y el píxel de Meta) para entender cómo se usan nuestras páginas y medir nuestros anuncios. Puedes cambiar tu elección en cualquier momento.",
+    "accept": "Aceptar",
+    "reject": "Rechazar",
+    "preferences": "Preferencias de cookies",
     "close": "Cerrar"
   },
   "xsedRoadmapPdf": {
@@ -5117,6 +5117,7 @@
           "Cookies estrictamente necesarias: seguridad, autenticación, continuidad de sesión, balanceo de carga y prevención de fraude (por ejemplo mantener tu sesión o recordar tu idioma).",
           "Cookies funcionales: recuerdan elecciones como idioma, avance del journey cuando el producto lo contempla y preferencias de interfaz.",
           "Cookies de analítica: nos ayudan a entender uso agregado (páginas vistas, embudos, errores) para mejorar rendimiento y contenido. Donde la ley lo exija, solo las activamos con tu consentimiento.",
+          "Cookies de publicidad: con tu consentimiento, el píxel de Meta (Facebook e Instagram) registra visitas y compras confirmadas para medir y mejorar nuestros anuncios. No compartimos tu nombre, email ni datos de tu viaje.",
           "Cookies o almacenamiento de pagos: nuestro proveedor de pago (Stripe) puede establecer cookies o tokens propios al pagar; se rigen por sus políticas."
         ]
       },

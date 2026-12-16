@@ -1139,11 +1139,11 @@
     }
   },
   "analyticsConsent": {
-    "title": "Analytics preferences",
-    "description": "With your permission, we use analytics cookies to understand how our public pages are used. Advertising remains disabled. You can change your choice at any time.",
-    "accept": "Accept analytics",
-    "reject": "Reject analytics",
-    "preferences": "Analytics preferences",
+    "title": "Cookie preferences",
+    "description": "With your permission, we use analytics and advertising cookies (Google Analytics and the Meta Pixel) to understand how our pages are used and to measure our ads. You can change your choice at any time.",
+    "accept": "Accept",
+    "reject": "Reject",
+    "preferences": "Cookie preferences",
     "close": "Close"
   },
   "xsedRoadmapPdf": {
@@ -5117,6 +5117,7 @@
           "Strictly necessary cookies: required for security, authentication, session continuity, load balancing, and fraud prevention (for example keeping you signed in or remembering your locale).",
           "Functional cookies: remember choices such as language, journey progress where designed into the product, and UI preferences.",
           "Analytics cookies: help us understand aggregate usage (pages viewed, funnels, errors) so we can improve performance and content. Where required by law, we only enable these with your consent.",
+          "Advertising cookies: with your consent, the Meta Pixel (Facebook and Instagram) records visits and confirmed purchases to measure and improve our ads. We do not share your name, email or trip details.",
           "Payment-related cookies or storage: our payment provider (Stripe) may set their own cookies or tokens when you pay; those are governed by their policies."
         ]
       },
