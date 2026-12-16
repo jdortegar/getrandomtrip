@@ -26,6 +26,7 @@ const commission: AdminBookingCommission = {
   },
   amountChargedUsd: 1100, refundsUsd: 0, refundNotRecorded: false, netSalesUsd: 1000, marginUsd: 250,
   stripeFee: { status: "SETTLED", amountUsd: 20, manualUsd: null },
+  commissionPaid: false,
   beneficiaries: [
     { role: "LANDING", tripperName: "Pedro", rate: 0.15, baseKind: "MARGIN", baseUsd: 250, amountUsd: 37.5, state: "CALCULATED", reason: null },
     { role: "LINKED", tripperName: "Juana", rate: 0.02, baseKind: "NET_SALES", baseUsd: 1000, amountUsd: 20, state: "CALCULATED", reason: null },

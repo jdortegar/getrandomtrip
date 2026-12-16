@@ -14,7 +14,7 @@ interface TripperOption {
   rate: number;
 }
 interface LandingState {
-  state: "can_set" | "can_correct" | "locked" | "frozen_at_payment" | "not_eligible";
+  state: "can_set" | "can_correct" | "locked" | "frozen_at_payment" | "commission_paid" | "not_eligible";
   trippers: TripperOption[];
 }
 
@@ -23,6 +23,7 @@ const ERRORS: Record<string, keyof AdminManualLandingDict["errors"]> = {
   collecting: "collecting",
   frozen_at_payment: "frozenAtPayment",
   costs_final: "costsFinal",
+  commission_paid: "commissionPaid",
   tripper_not_found: "tripperNotFound",
   conflict: "conflict",
   forbidden: "forbidden",
@@ -155,6 +156,7 @@ export function ManualLandingTripper({ copy, freeze, locale, onChanged, tripId }
       ) : null}
       {data?.state === "not_eligible" ? <p className="mt-2 text-neutral-700 text-sm">{copy.notEligible}</p> : null}
       {data?.state === "locked" ? <p className="mt-2 text-neutral-700 text-sm">{copy.lockedHint}</p> : null}
+      {data?.state === "commission_paid" ? <p className="mt-2 text-neutral-700 text-sm" role="note">{copy.paidHint}</p> : null}
 
       {editable && !chosen && !picking ? (
         <div className="flex sm:flex-row flex-col gap-3 mt-3">

@@ -80,7 +80,9 @@ export function BookingCostsSection({ copy, locale, tripId }: BookingCostsSectio
   // No commission record: the panel's own "paid before the system" message covers it.
   if (!commission || !form) return null;
 
-  const locked = commission.costs.final;
+  // Paid out: the payout was computed from these costs, so they are frozen for good.
+  const paid = commission.commissionPaid;
+  const locked = commission.costs.final || paid;
   const feeEditable = commission.stripeFee.status === "UNSUPPORTED_CURRENCY";
   const busy = pending !== null;
   const labelOf = (key: string) => {
@@ -93,6 +95,8 @@ export function BookingCostsSection({ copy, locale, tripId }: BookingCostsSectio
         return interpolateTemplate(t.errors.missingCosts, { fields: (Array.isArray(fields) ? fields : []).map(labelOf).join(", ") });
       case "costs_final":
         return t.errors.costsFinal;
+      case "commission_paid":
+        return t.errors.commissionPaid;
       case "fee_not_editable":
         return t.errors.feeNotEditable;
       case "conflict":
@@ -186,7 +190,10 @@ export function BookingCostsSection({ copy, locale, tripId }: BookingCostsSectio
           <p className="mt-1 text-neutral-500 text-xs">{t.internalNotesHint}</p>
         </div>
 
-        {locked ? (
+        {paid ? (
+          <p className="mt-4 text-amber-800 text-sm" role="note">{t.paidHint}</p>
+        ) : null}
+        {commission.costs.final ? (
           <p className="mt-4 text-neutral-700 text-sm">
             {commission.costs.finalizedByName
               ? interpolateTemplate(t.finalizedBy, { date: finalizedOn, name: commission.costs.finalizedByName })
@@ -196,7 +203,7 @@ export function BookingCostsSection({ copy, locale, tripId }: BookingCostsSectio
         ) : null}
 
         <div className="flex sm:flex-row flex-col flex-wrap gap-3 mt-4">
-          {locked ? (
+          {locked && paid ? null : locked ? (
             <Button aria-busy={pending === "reopen"} className="w-full sm:w-auto" disabled={busy} onClick={() => run("reopen")} type="button" variant="secondary">
               {pending === "reopen" ? t.reopening : t.reopen}
             </Button>

@@ -31,6 +31,7 @@ const commission = (over: Partial<AdminBookingCommission> = {}): AdminBookingCom
   },
   amountChargedUsd: 1100, refundsUsd: 0, refundNotRecorded: false, netSalesUsd: null, marginUsd: null,
   stripeFee: { status: "SETTLED", amountUsd: 20, manualUsd: null },
+  commissionPaid: false,
   beneficiaries: [
     { role: "LANDING", tripperName: "Pedro", rate: 0.15, baseKind: "MARGIN", baseUsd: null, amountUsd: null, state: "PENDING_CALCULATION", reason: null },
     { role: "LINKED", tripperName: "Juana", rate: 0.02, baseKind: "NET_SALES", baseUsd: null, amountUsd: null, state: "PENDING_CALCULATION", reason: null },
@@ -182,4 +183,25 @@ it("renders in Spanish", async () => {
   expect(host.textContent).toContain("Costos de la reserva");
   expect(host.textContent).toContain("Ventas netas");
   expect(host.textContent).toContain("Calculada");
+});
+
+it("once a commission was paid, it cannot be reopened and the screen says why", async () => {
+  await render("en", ok({ commission: { ...finalCommission(), commissionPaid: true } }));
+  expect(button(/Reopen costs/)).toBeUndefined();
+  expect(host.textContent).toContain(en.adminTripFulfillment.commission.costs.paidHint);
+  expect(input(/^Hotel/).disabled).toBe(true);
+});
+
+it("a booking with no paid commission still offers to reopen", async () => {
+  await render("en", ok({ commission: finalCommission() }));
+  expect(button(/Reopen costs/)).toBeDefined();
+  expect(host.textContent).not.toContain(en.adminTripFulfillment.commission.costs.paidHint);
+});
+
+it("explains a refusal by the server when a payout landed meanwhile", async () => {
+  await render("es", ok({ commission: finalCommission() }));
+  fetchMock.mockResolvedValueOnce(fail(409, { error: "commission_paid" }));
+  await click(button(/Reabrir/));
+  await flush();
+  expect(host.textContent).toContain(es.adminTripFulfillment.commission.costs.errors.commissionPaid);
 });

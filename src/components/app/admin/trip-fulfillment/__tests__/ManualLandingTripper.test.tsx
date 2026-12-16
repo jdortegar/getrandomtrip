@@ -180,6 +180,15 @@ it("locked costs say to reopen them first", async () => {
   expect(host.textContent).not.toContain(copy.manual.changeButton);
 });
 
+it("a paid commission says the Landing Tripper can no longer change, and offers no buttons", async () => {
+  fetchMock.mockImplementation(async (url: string) =>
+    url.endsWith("/landing-tripper") ? json({ state: "commission_paid", trippers: [] }) : json({ commission: null }));
+  await render(freeze());
+  expect(host.textContent).toContain(copy.manual.paidHint);
+  expect(host.textContent).not.toContain(copy.manual.changeButton);
+  expect(host.textContent).not.toContain(copy.manual.removeButton);
+});
+
 it("has the same copy keys in Spanish", async () => {
   expect(Object.keys(es.adminTripFulfillment.commission.manual).sort()).toEqual(Object.keys(copy.manual).sort());
   expect(Object.keys(es.adminTripFulfillment.commission.manual.errors).sort()).toEqual(Object.keys(copy.manual.errors).sort());
