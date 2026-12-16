@@ -6309,6 +6309,7 @@
         "already_decided": "Otra persona ya resolvió esta propuesta.",
         "already_tripper": "Esta persona ya es Tripper.",
         "not_found": "La propuesta ya no existe.",
+        "referrer_required": "Esta persona fue referida por un Tripper activo. Ese Tripper tiene que proponerla primero.",
         "not_approved": "Esta propuesta no está aprobada.",
         "email_failed": "La propuesta quedó aprobada, pero no pudimos enviar la invitación. Usa Reenviar invitación.",
         "generic": "No pudimos completar la acción. Inténtalo de nuevo."

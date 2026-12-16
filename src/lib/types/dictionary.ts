@@ -4247,6 +4247,7 @@ export interface TripperProposalsDict {
       | "already_tripper"
       | "not_found"
       | "not_approved"
+      | "referrer_required"
       | "email_failed"
       | "generic",
       string

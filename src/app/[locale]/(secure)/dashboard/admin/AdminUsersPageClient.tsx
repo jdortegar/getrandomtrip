@@ -29,6 +29,7 @@ export function AdminUsersPageClient({ copy }: AdminUsersPageClientProps) {
   const locale = useLocale();
   const filterCopy = useDictionary((d) => d.common.tableFilters);
   const paginationCopy = useDictionary((d) => d.common.pagination);
+  const proposalErrors = useDictionary((d) => d.tripperProposals.admin.errors);
   const { data: session } = useSession();
   const currentUserId = session?.user?.id ?? null;
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -39,6 +40,7 @@ export function AdminUsersPageClient({ copy }: AdminUsersPageClientProps) {
   const [error, setError] = useState<string | null>(null);
   const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
   const [invitingId, setInvitingId] = useState<string | null>(null);
+  const [inviteError, setInviteError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [bulkSelectedIds, setBulkSelectedIds] = useState<Set<string>>(
@@ -121,15 +123,26 @@ export function AdminUsersPageClient({ copy }: AdminUsersPageClientProps) {
 
   async function inviteAsTripper(id: string) {
     setInvitingId(id);
+    setInviteError(null);
     try {
       const res = await fetch(`/api/admin/users/${id}/invite-tripper`, {
         method: "POST",
       });
-      if (!res.ok) return;
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        setInviteError(
+          data.error === "referrer_required"
+            ? proposalErrors.referrer_required
+            : proposalErrors.generic,
+        );
+        return;
+      }
       setUsers((prev) =>
         prev.map((u) => (u.id === id ? { ...u, inviteStatus: "invited" } : u)),
       );
       await refreshCurrentQuery();
+    } catch {
+      setInviteError(proposalErrors.generic);
     } finally {
       setInvitingId(null);
     }
@@ -262,6 +275,12 @@ export function AdminUsersPageClient({ copy }: AdminUsersPageClientProps) {
 
       {bulkFailureMessage && (
         <p className="text-xs text-red-600">{bulkFailureMessage}</p>
+      )}
+
+      {inviteError && (
+        <p className="text-sm text-red-600" role="alert">
+          {inviteError}
+        </p>
       )}
 
       <TableQueryBoundary

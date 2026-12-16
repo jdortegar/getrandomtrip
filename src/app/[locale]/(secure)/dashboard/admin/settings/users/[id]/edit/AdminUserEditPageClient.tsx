@@ -16,6 +16,7 @@ import type { TripperPriceOverrides } from "@/lib/pricing/tripper-price-override
 import type { AdminUserEditPageDict } from "@/lib/types/dictionary";
 import type { PriceLevelId, TravelerTypeSlug } from "@/lib/data/traveler-types";
 import type { UserRole } from "@prisma/client";
+import { useDictionary } from "@/hooks/useDictionary";
 import styles from "@/components/app/admin/user-edit/userEdit.module.css";
 
 interface EditableUser {
@@ -57,6 +58,9 @@ export function AdminUserEditPageClient({
   user,
 }: AdminUserEditPageClientProps) {
   const router = useRouter();
+  const referrerRequired = useDictionary(
+    (d) => d.tripperProposals.admin.errors.referrer_required,
+  );
   const initialRoles = useMemo(() => sortRoles(user.roles), [user.roles]);
   const initialCommissionPct = useMemo(
     () => String(toCommissionPercent(user.commission)),
@@ -140,7 +144,11 @@ export function AdminUserEditPageClient({
         return;
       }
       const data = (await res.json()) as { error?: string };
-      setError(data.error ?? copy.errorFallback);
+      setError(
+        data.error === "referrer_required"
+          ? referrerRequired
+          : (data.error ?? copy.errorFallback),
+      );
     } catch {
       setError(copy.errorFallback);
     } finally {
