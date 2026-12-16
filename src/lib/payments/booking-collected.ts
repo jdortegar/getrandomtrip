@@ -5,10 +5,11 @@
  * the payment's amount; INDIVIDUAL mode is the sum of the settled shares,
  * top-ups and organizer remainders (unpaid, failed or cancelled ones add 0).
  *
- * Refunds come from `Payment.refundedAmount`, the only refund amount the
- * schema holds (shares have none). Nothing in the app writes it today, so a
- * refund is counted only if something recorded it; a refunded status with no
- * recorded amount is reported through `refundNotRecorded`, never guessed.
+ * Refunds come from `Payment.refundedAmount`: the refunded total of the whole
+ * booking, written by the Stripe webhook (refund-sync.server.ts). For a split
+ * payment it is the sum of every share's own `refundedAmount`. A refunded
+ * status with no recorded amount is reported through `refundNotRecorded`,
+ * never guessed.
  */
 
 /** Statuses of a charge that really moved money (refunded ones did, before the refund). */

@@ -553,8 +553,12 @@ model Payment {
   taxAmount Float? // Tax amount
 
   // Refund & Chargeback
+  // Total refunded, in `currency` major units. Set from Stripe's own charge total, never summed from events.
+  // A split payment holds the sum of its shares' refundedAmount.
   refundedAmount   Float     @default(0)
   refundedAt       DateTime?
+  // When Stripe was last read for this charge's refunds (TOTAL mode); an older read never overwrites a newer one.
+  refundSyncedAt   DateTime?
   chargebackAmount Float     @default(0)
   chargebackAt     DateTime?
 
@@ -603,6 +607,9 @@ model PaymentShare {
   failureReason         String?
   paidAt                DateTime?
   reminderSentAt        DateTime? // TOP_UP reminder before the grace period ends: provider accepted
+  // Refunded total of this share's charge (Stripe's amount_refunded), and the read that set it.
+  refundedAmount        Float         @default(0)
+  refundSyncedAt        DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

@@ -456,3 +456,43 @@ export async function inviteSplitCompanions(tripRequestId: string) {
     }
   }
 }
+
+/** A write from a read taken at `readAt` never replaces a newer read. */
+const notNewerThan = (readAt: Date) => [{ refundSyncedAt: null }, { refundSyncedAt: { lte: readAt } }];
+
+/**
+ * What a refunded Stripe intent belongs to: a split share (share intents) or
+ * the trip payment. Null when we hold neither.
+ */
+export async function findRefundTarget(
+  intentId: string,
+): Promise<{ kind: "share"; shareId: string; paymentId: string } | { kind: "payment"; paymentId: string } | null> {
+  const share = await prisma.paymentShare.findUnique({
+    where: { stripePaymentIntentId: intentId },
+    select: { id: true, paymentId: true },
+  });
+  if (share) return { kind: "share", shareId: share.id, paymentId: share.paymentId };
+  const payment =
+    (await prisma.payment.findUnique({ where: { stripePaymentIntentId: intentId }, select: { id: true } })) ??
+    (await prisma.payment.findFirst({ where: { providerPaymentId: intentId }, select: { id: true } }));
+  return payment ? { kind: "payment", paymentId: payment.id } : null;
+}
+
+/**
+ * Stores the refunded total of a TOTAL-mode booking exactly as Stripe reported
+ * it (major units), so repeats converge and a lower total undoes a refund that
+ * failed. Returns false when a newer read is already stored. Touches no status.
+ */
+export async function recordPaymentRefundTotal(paymentId: string, total: number, readAt: Date): Promise<boolean> {
+  const current = await prisma.payment.findUnique({ where: { id: paymentId }, select: { refundedAmount: true } });
+  const changed = current?.refundedAmount !== total;
+  const { count } = await prisma.payment.updateMany({
+    where: { id: paymentId, OR: notNewerThan(readAt) },
+    data: {
+      refundedAmount: total,
+      ...(changed ? { refundedAt: total > 0 ? readAt : null } : {}),
+      refundSyncedAt: readAt,
+    },
+  });
+  return count > 0;
+}
