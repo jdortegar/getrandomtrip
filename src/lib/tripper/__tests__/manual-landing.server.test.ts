@@ -8,7 +8,10 @@ const state = vi.hoisted(() => ({
   inTx: false,
   syncedInTx: false,
 }));
+const calls = vi.hoisted(() => [] as string[]);
 const db = vi.hoisted(() => ({
+  $queryRaw: vi.fn(),
+  commissionPayoutItem: { count: vi.fn() },
   tripRequest: { findUnique: vi.fn() },
   user: { findFirst: vi.fn(), findUnique: vi.fn(), findMany: vi.fn() },
   bookingCommissionSnapshot: { createMany: vi.fn(), updateMany: vi.fn() },
@@ -47,7 +50,16 @@ beforeEach(() => {
   vi.resetAllMocks();
   state.inTx = false;
   state.syncedInTx = false;
+  calls.length = 0;
   state.trip = paidTrip();
+  db.$queryRaw.mockImplementation(async (_s: unknown, id: string) => {
+    calls.push(`lock:${id}`);
+    return [{ id }];
+  });
+  db.commissionPayoutItem.count.mockImplementation(async () => {
+    calls.push("count");
+    return 0;
+  });
   db.tripRequest.findUnique.mockImplementation(async () => state.trip);
   db.user.findFirst.mockResolvedValue(juana);
   db.user.findUnique.mockResolvedValue({ name: "Admin Ana" });
@@ -242,6 +254,33 @@ describe("setManualLandingTripper: correcting and removing", () => {
       .mockResolvedValueOnce(state.trip)
       .mockResolvedValueOnce(paidTrip({ commissionSnapshot: manualSnapshot({ costs: { finalizedAt: new Date() } }) }));
     expect(await setManualLandingTripper("trip", "juana", admin)).toEqual({ ok: false, status: 409, error: "costs_final" });
+  });
+});
+
+describe("once a commission of the booking was paid out", () => {
+  const paidSnapshot = () => manualSnapshot({ payoutItems: [{ role: "LANDING" }], landingTripperId: "pedro", linkedTripperId: "ana" });
+
+  it.each([["a Landing Tripper", "juana"], ["removal", null]])("refuses %s, with nothing written", async (_n, tripperId) => {
+    state.trip = paidTrip({ commissionSnapshot: paidSnapshot() });
+    expect(await setManualLandingTripper("trip", tripperId, admin)).toEqual({ ok: false, status: 409, error: "commission_paid" });
+    expect(db.bookingCommissionSnapshot.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("refuses even when the payout lands between the read and the write: lock first, then check, then write", async () => {
+    state.trip = paidTrip({ commissionSnapshot: manualSnapshot({ landingTripperId: "pedro", linkedTripperId: "ana" }) });
+    db.commissionPayoutItem.count.mockImplementation(async () => {
+      calls.push("count");
+      return 1;
+    });
+    expect(await setManualLandingTripper("trip", "juana", admin)).toEqual({ ok: false, status: 409, error: "commission_paid" });
+    expect(calls).toEqual(["lock:ana", "lock:juana", "lock:pedro", "count"]);
+    expect(db.commissionPayoutItem.count).toHaveBeenCalledWith({ where: { snapshotId: "snap" } });
+    expect(db.bookingCommissionSnapshot.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("explains it to the admin instead of offering the Tripper list", async () => {
+    state.trip = paidTrip({ commissionSnapshot: paidSnapshot() });
+    expect(await loadManualLandingState("trip")).toEqual({ state: "commission_paid", trippers: [] });
   });
 });
 

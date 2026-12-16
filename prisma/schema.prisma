@@ -114,6 +114,7 @@ model User {
   landingSnapshots        BookingCommissionSnapshot[] @relation("SnapshotLandingTripper")
   linkedSnapshots         BookingCommissionSnapshot[] @relation("SnapshotLinkedTripper")
   referrerSnapshots       BookingCommissionSnapshot[] @relation("SnapshotReferrerTripper")
+  commissionPayouts       CommissionPayout[]   @relation("PayoutTripper")
   ownedExperiences        Experience[]         @relation("OwnedExperiences")
   payments                Payment[]
   paymentShares           PaymentShare[]
@@ -1377,8 +1378,9 @@ model BookingCommissionSnapshot {
   stripeFeeStatus    String    @default("PENDING")
   stripeFeeCheckedAt DateTime?
 
-  fees  BookingStripeFee[]
-  costs BookingCost?
+  fees         BookingStripeFee[]
+  costs        BookingCost?
+  payoutItems  CommissionPayoutItem[]
 
   @@index([stripeFeeStatus, stripeFeeCheckedAt])
   @@index([landingTripperId])
@@ -1430,4 +1432,71 @@ model BookingCost {
   updatedAt DateTime @updatedAt
 
   @@map("booking_costs")
+}
+
+enum CommissionPayoutMethod {
+  STRIPE
+  MERCURY
+}
+
+enum CommissionPayoutRole {
+  LANDING
+  LINKED
+  REFERRER
+}
+
+/// A payout an admin recorded after paying a Tripper outside the app (Stripe or Mercury).
+/// The app never moves money. History is never erased: deleting the Tripper only clears
+/// `tripperId` (the name is copied), and payouts are never deleted with their items.
+model CommissionPayout {
+  id         String  @id @default(cuid())
+  tripperId  String?
+  tripper    User?   @relation("PayoutTripper", fields: [tripperId], references: [id], onDelete: SetNull)
+  /// Copied so the record stays readable if the Tripper's account is deleted.
+  tripperName String?
+
+  /// 1, 2, 3... per Tripper. Unique per Tripper, so two payouts racing for the same slot cannot both commit.
+  sequence   Int
+  /// The day the admin paid the Tripper (UTC midnight).
+  payoutDate DateTime
+  method     CommissionPayoutMethod
+  /// The Stripe or Mercury reference of the transfer.
+  reference  String
+  /// Sum of the items, in USD cents. Always above 0.
+  totalCents Int
+
+  /// Plain ids, not relations: the admin may be deleted later.
+  recordedById   String?
+  /// Copied so the record stays readable if the admin's account is deleted.
+  recordedByName String?
+  createdAt      DateTime @default(now())
+
+  items CommissionPayoutItem[]
+
+  @@unique([tripperId, sequence])
+  @@index([tripperId, payoutDate])
+  @@map("commission_payouts")
+}
+
+/// One commission (a booking snapshot and a role) inside a payout, with its signed amount in USD cents:
+/// positive when paid, negative for a deduction (a refund after an earlier payout).
+model CommissionPayoutItem {
+  id       String           @id @default(cuid())
+  payoutId String
+  payout   CommissionPayout @relation(fields: [payoutId], references: [id], onDelete: Restrict)
+
+  /// Null only after the booking was deleted; `tripRequestId` keeps pointing at what it was.
+  snapshotId    String?
+  snapshot      BookingCommissionSnapshot? @relation(fields: [snapshotId], references: [id], onDelete: SetNull)
+  tripRequestId String
+  role          CommissionPayoutRole
+  /// Signed USD cents, never 0.
+  amountCents   Int
+  /// True on the item that paid this commission for the first time. A partial unique index
+  /// (see the migration) allows one such item per snapshot and role: a commission is never paid twice.
+  isInitial     Boolean @default(false)
+
+  @@unique([payoutId, tripRequestId, role])
+  @@index([snapshotId])
+  @@map("commission_payout_items")
 }

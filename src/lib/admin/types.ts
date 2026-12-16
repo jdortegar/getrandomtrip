@@ -315,4 +315,73 @@ export interface AdminBookingCommission {
     manualUsd: number | null;
   };
   beneficiaries: AdminCommissionBeneficiary[];
+  /** At least one commission of this booking was paid out: its costs and hand-set Landing Tripper can no longer change. */
+  commissionPaid: boolean;
+}
+
+// Commission payouts (admin only). Money is whole USD cents; a payout only records a transfer made outside the app.
+
+export type AdminPayoutRole = "LANDING" | "LINKED" | "REFERRER";
+export type AdminPayoutMethod = "STRIPE" | "MERCURY";
+/** FIRST: never paid, payable now. ADJUSTMENT: paid before and now worth more. DEDUCTION: paid before and now worth less. */
+export type AdminPayoutLineKind = "FIRST" | "ADJUSTMENT" | "DEDUCTION";
+
+export interface AdminPayoutTripperRow {
+  tripperId: string;
+  name: string;
+  /** Payable commissions plus adjustments in the Tripper's favor. */
+  payableCents: number;
+  /** Outstanding deductions, as a positive number. */
+  deductionsCents: number;
+  /** payable - deductions. Only above 0 can be paid. */
+  balanceCents: number;
+  /** Net of every payout recorded so far. */
+  paidCents: number;
+  payoutCount: number;
+  lastPayoutDate: string | null;
+}
+
+export interface AdminPayoutsOverview {
+  trippers: AdminPayoutTripperRow[];
+  /** Payable commissions whose Tripper account was deleted: there is nobody to pay. */
+  noAccount: { count: number; totalCents: number };
+}
+
+export interface AdminPayoutLine {
+  tripRequestId: string;
+  role: AdminPayoutRole;
+  kind: AdminPayoutLineKind;
+  /** TripRequest status now. */
+  tripStatus: string;
+  /** Fraction (0.15 = 15%). */
+  rate: number;
+  /** The commission today. */
+  commissionCents: number;
+  /** Net of what earlier payouts recorded for it. */
+  paidCents: number;
+  /** Signed: what this payout adds (negative for a deduction). */
+  owedCents: number;
+  /** Deductions cannot be left out. */
+  required: boolean;
+}
+
+export interface AdminPayoutRecord {
+  id: string;
+  sequence: number;
+  payoutDate: string;
+  method: AdminPayoutMethod;
+  reference: string;
+  totalCents: number;
+  recordedByName: string | null;
+  createdAt: string;
+  items: { tripRequestId: string; role: AdminPayoutRole; amountCents: number }[];
+}
+
+export interface AdminTripperPayouts {
+  tripper: { id: string; name: string; email: string };
+  payableCents: number;
+  deductionsCents: number;
+  balanceCents: number;
+  lines: AdminPayoutLine[];
+  payouts: AdminPayoutRecord[];
 }

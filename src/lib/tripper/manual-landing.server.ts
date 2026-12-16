@@ -5,6 +5,7 @@ import { syncRefundsForIntent } from "@/lib/payments/refund-sync.server";
 import { fillStripeFee } from "@/lib/payments/stripe-fee.server";
 import { effectiveCommission } from "@/lib/tripper/commission";
 import { assessManualLanding, type ManualLandingFacts } from "./manual-landing";
+import { hasPayoutItems, lockTrippers } from "./payout-lock.server";
 
 /**
  * A booking paid before the commission system has no BookingCommissionSnapshot.
@@ -30,7 +31,18 @@ const TRIP_SELECT = {
       shares: { select: { amount: true, status: true, kind: true, stripePaymentIntentId: true } },
     },
   },
-  commissionSnapshot: { select: { id: true, manualSetAt: true, refundsConfirmedAt: true, costs: { select: { finalizedAt: true } } } },
+  commissionSnapshot: {
+    select: {
+      id: true,
+      manualSetAt: true,
+      refundsConfirmedAt: true,
+      landingTripperId: true,
+      linkedTripperId: true,
+      referrerTripperId: true,
+      costs: { select: { finalizedAt: true } },
+      payoutItems: { select: { role: true }, take: 1 },
+    },
+  },
 } satisfies Prisma.TripRequestSelect;
 
 type TripRow = Prisma.TripRequestGetPayload<{ select: typeof TRIP_SELECT }>;
@@ -51,6 +63,7 @@ export type ManualLandingError =
   | "tripper_required"
   | "frozen_at_payment"
   | "costs_final"
+  | "commission_paid"
   | "no_commission_record"
   | "conflict";
 
@@ -64,8 +77,12 @@ const readTrip = (client: Prisma.TransactionClient | typeof prisma, tripId: stri
   client.tripRequest.findUnique({ where: { id: tripId }, select: TRIP_SELECT });
 
 /** Why a booking's record cannot be changed by hand, or null when it can. */
-function lockedReason(snapshot: NonNullable<TripRow["commissionSnapshot"]>): "frozen_at_payment" | "costs_final" | null {
+function lockedReason(
+  snapshot: NonNullable<TripRow["commissionSnapshot"]>,
+): "frozen_at_payment" | "commission_paid" | "costs_final" | null {
   if (snapshot.manualSetAt === null) return "frozen_at_payment";
+  // A payout was computed from this Landing Tripper: it can never change or go away.
+  if ((snapshot.payoutItems ?? []).length > 0) return "commission_paid";
   return snapshot.costs?.finalizedAt ? "costs_final" : null;
 }
 
@@ -142,12 +159,19 @@ export async function setManualLandingTripper(
 
   if (existing) {
     // The guards live in the write: a record frozen at payment, or costs
-    // finalized after the read above, match no row.
-    const { count } = await prisma.bookingCommissionSnapshot.updateMany({
-      where: { id: existing.id, manualSetAt: { not: null }, ...COSTS_OPEN },
-      data: { ...landing, ...manual },
+    // finalized after the read above, match no row. A payout is checked after
+    // taking the same Tripper locks the payout takes, so the two cannot race.
+    const written = await prisma.$transaction(async (tx) => {
+      await lockTrippers(tx, [existing.landingTripperId, existing.linkedTripperId, existing.referrerTripperId, tripperId]);
+      if (await hasPayoutItems(tx, existing.id)) return "commission_paid" as const;
+      const { count } = await tx.bookingCommissionSnapshot.updateMany({
+        where: { id: existing.id, manualSetAt: { not: null }, ...COSTS_OPEN },
+        data: { ...landing, ...manual },
+      });
+      return count;
     });
-    if (count === 1) return { ok: true, refundsConfirmed: existing.refundsConfirmedAt !== null };
+    if (written === "commission_paid") return fail(409, "commission_paid");
+    if (written === 1) return { ok: true, refundsConfirmed: existing.refundsConfirmedAt !== null };
     const now = (await readTrip(prisma, tripId))?.commissionSnapshot;
     return fail(409, (now && lockedReason(now)) ?? "conflict");
   }
@@ -211,17 +235,17 @@ export interface ManualLandingTripperOption {
 
 export type ManualLandingState =
   | { state: "can_set" | "can_correct"; trippers: ManualLandingTripperOption[] }
-  | { state: "locked" | "frozen_at_payment" | "not_eligible"; trippers: [] };
+  | { state: "locked" | "frozen_at_payment" | "commission_paid" | "not_eligible"; trippers: [] };
 
 /** What an admin may do on this booking, plus the active Trippers to pick from when they may set one. */
 export async function loadManualLandingState(tripId: string): Promise<ManualLandingState | null> {
   const trip = await readTrip(prisma, tripId);
   if (!trip) return null;
   const snapshot = trip.commissionSnapshot;
-  let state: "can_set" | "can_correct" | "locked" | "frozen_at_payment" | "not_eligible";
+  let state: "can_set" | "can_correct" | "locked" | "frozen_at_payment" | "commission_paid" | "not_eligible";
   if (snapshot) {
     const locked = lockedReason(snapshot);
-    state = locked === "frozen_at_payment" ? "frozen_at_payment" : locked ? "locked" : "can_correct";
+    state = locked === "frozen_at_payment" || locked === "commission_paid" ? locked : locked ? "locked" : "can_correct";
   } else {
     state = assessManualLanding(trip as ManualLandingFacts).eligible ? "can_set" : "not_eligible";
   }

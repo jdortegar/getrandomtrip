@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+const calls = vi.hoisted(() => [] as string[]);
 const db = vi.hoisted(() => ({
+  $queryRaw: vi.fn(),
+  $transaction: vi.fn(),
+  commissionPayoutItem: { count: vi.fn() },
   tripRequest: { findUnique: vi.fn() },
   bookingCost: { create: vi.fn(), updateMany: vi.fn() },
   user: { findUnique: vi.fn() },
@@ -30,7 +34,17 @@ const admin = { id: "admin1" };
 
 beforeEach(() => {
   vi.resetAllMocks();
+  calls.length = 0;
   db.user.findUnique.mockResolvedValue({ name: "Ana" });
+  db.$transaction.mockImplementation(async (fn: (tx: typeof db) => unknown) => fn(db));
+  db.$queryRaw.mockImplementation(async (_s: unknown, id: string) => {
+    calls.push(`lock:${id}`);
+    return [{ id }];
+  });
+  db.commissionPayoutItem.count.mockImplementation(async () => {
+    calls.push("count");
+    return 0;
+  });
 });
 
 describe("loadAdminBookingCommission", () => {
@@ -52,6 +66,13 @@ describe("loadAdminBookingCommission", () => {
       ["LINKED", "Juana", "NET_SALES", 20],
       ["REFERRER", "Rosa", "MARGIN", 12.5],
     ]);
+  });
+
+  it("tells the admin when a commission of the booking was paid out", async () => {
+    db.tripRequest.findUnique.mockResolvedValue(trip());
+    expect((await loadAdminBookingCommission("t1"))?.commissionPaid).toBe(false);
+    db.tripRequest.findUnique.mockResolvedValue(trip({}, { payoutItems: [{ role: "LANDING", amountCents: 3750, isInitial: true, payout: {} }] }));
+    expect((await loadAdminBookingCommission("t1"))?.commissionPaid).toBe(true);
   });
 
   it("returns null for a booking with no snapshot (paid before the system)", async () => {
@@ -176,5 +197,29 @@ describe("saveBookingCosts", () => {
     db.tripRequest.findUnique.mockResolvedValue(trip({}, { costs: costsRow() }));
     db.bookingCost.updateMany.mockResolvedValue({ count: 0 });
     expect(await saveBookingCosts("t1", parsed({ hotelUsd: 5 }), admin)).toMatchObject({ ok: false, status: 409, error: "costs_final" });
+  });
+
+  describe("once a commission of the booking was paid out", () => {
+    it.each([
+      ["reopen", { action: "reopen" }],
+      ["edit", { hotelUsd: 5 }],
+      ["finalize", { action: "finalize" }],
+    ])("refuses to %s, inside the write, and changes nothing", async (_name, body) => {
+      db.tripRequest.findUnique.mockResolvedValue(trip());
+      db.commissionPayoutItem.count.mockResolvedValue(1);
+      const r = await saveBookingCosts("t1", parsed(body), admin);
+      expect(r).toMatchObject({ ok: false, status: 409, error: "commission_paid" });
+      expect(db.bookingCost.updateMany).not.toHaveBeenCalled();
+      expect(db.bookingCost.create).not.toHaveBeenCalled();
+    });
+
+    it("locks every Tripper of the booking, in id order, before checking and writing (the payout lock order)", async () => {
+      db.tripRequest.findUnique.mockResolvedValue(trip({}, { referrerTripperId: "ana", costs: costsRow() }));
+      db.bookingCost.updateMany.mockResolvedValue({ count: 1 });
+      await saveBookingCosts("t1", parsed({ hotelUsd: 5 }), admin);
+      expect(calls).toEqual(["lock:ana", "lock:juana", "lock:pedro", "count"]);
+      expect(db.commissionPayoutItem.count).toHaveBeenCalledWith({ where: { snapshotId: "s1" } });
+      expect(db.$queryRaw.mock.calls[0][0].join("?")).toMatch(/FOR UPDATE/);
+    });
   });
 });

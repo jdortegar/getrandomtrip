@@ -44,6 +44,14 @@ export const TRIP_SELECT = {
       stripeFeeStatus: true,
       stripeFeeUsd: true,
       costs: true,
+      payoutItems: {
+        select: {
+          role: true,
+          amountCents: true,
+          isInitial: true,
+          payout: { select: { tripperId: true, payoutDate: true, reference: true, method: true } },
+        },
+      },
     },
   },
 } satisfies Prisma.TripRequestSelect;
