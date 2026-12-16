@@ -5,7 +5,9 @@ import { retryManualRefundSync } from "@/lib/tripper/manual-landing.server";
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "private, no-store" };
 
-type Context = { params: Promise<{ id: string }> };
+interface Context {
+  params: Promise<{ id: string }>;
+}
 
 /** Reads the Stripe refunds of a hand-made commission record again, after a failed first sync. */
 export async function POST(_request: NextRequest, { params }: Context) {

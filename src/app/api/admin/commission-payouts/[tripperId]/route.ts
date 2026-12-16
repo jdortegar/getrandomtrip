@@ -6,7 +6,9 @@ import { loadAdminTripperPayouts, recordCommissionPayout } from "@/lib/tripper/c
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "private, no-store" };
 
-type Context = { params: Promise<{ tripperId: string }> };
+interface Context {
+  params: Promise<{ tripperId: string }>;
+}
 
 /** One Tripper's payable lines, deductions and past payouts. Admin only. */
 export async function GET(_request: NextRequest, { params }: Context) {

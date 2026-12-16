@@ -7,7 +7,9 @@ export const dynamic = "force-dynamic";
 // Costs and internal notes are private to admins.
 const headers = { "Cache-Control": "private, no-store" };
 
-type Context = { params: Promise<{ id: string }> };
+interface Context {
+  params: Promise<{ id: string }>;
+}
 
 /** Costs and computed commissions of a booking. `commission` is null for a booking paid before the system. */
 export async function GET(_request: NextRequest, { params }: Context) {

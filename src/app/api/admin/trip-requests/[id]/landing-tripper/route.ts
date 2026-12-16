@@ -5,7 +5,9 @@ import { loadManualLandingState, setManualLandingTripper } from "@/lib/tripper/m
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "private, no-store" };
 
-type Context = { params: Promise<{ id: string }> };
+interface Context {
+  params: Promise<{ id: string }>;
+}
 
 /** What an admin may do about the Landing Tripper of a booking, and the active Trippers to pick from. */
 export async function GET(_request: NextRequest, { params }: Context) {

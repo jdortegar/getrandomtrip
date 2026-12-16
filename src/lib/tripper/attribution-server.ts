@@ -102,13 +102,13 @@ export async function consumeReferralChoice(): Promise<
   return choice;
 }
 
-export type ResolvedFirstTripper = {
+export interface ResolvedFirstTripper {
   slug: string;
   id: string;
   name: string;
   /** `first` = the remembered first Tripper; `last-seen` = fallback to the newest live link. */
   source: "first" | "last-seen";
-};
+}
 
 async function findLiveTripper(
   slug: string | null,
