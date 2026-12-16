@@ -93,10 +93,10 @@ function excuseError(errorCode: string) {
 }
 
 /**
- * The journey's Pagar sends `tripper` as the CURRENT landing: the Tripper's
+ * The journey's and XSED's Pagar send `tripper` as the CURRENT landing: the Tripper's
  * slug, or explicit `null` for "no landing now". Returns `undefined` when the
  * key is absent — every other caller of this endpoint (checkout, dashboard
- * edits, XSED) omits it and must never touch the stored Landing Tripper. A
+ * edits) omits it and must never touch the stored Landing Tripper. A
  * slug that no longer resolves to a live Tripper counts as no landing.
  */
 async function resolveLandingTripperId(

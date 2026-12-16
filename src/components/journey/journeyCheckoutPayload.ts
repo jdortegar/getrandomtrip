@@ -6,7 +6,8 @@ import { buildTripRequestPayloadFromSearchParams } from "@/lib/helpers/journey";
  * `tripper` is always present: the current landing's slug, or explicit `null`
  * for "no landing now" so the server clears the draft's Landing Tripper.
  * Omitting the key would mean "do not touch the Tripper", which is what
- * every other caller of the endpoint (checkout, dashboard edits, XSED) does.
+ * the other callers of the endpoint (checkout, dashboard edits) do. XSED sends
+ * its own `tripper` the same way.
  */
 export function buildJourneyCheckoutPayload(
   searchParams: URLSearchParams,

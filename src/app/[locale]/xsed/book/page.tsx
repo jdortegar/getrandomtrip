@@ -10,6 +10,10 @@ import { getCurrentXsedDrop } from "@/lib/data/xsed";
 import { isXsedWindowEnforcementEnabled } from "@/lib/siteSettings";
 import { XsedUnavailablePage } from "@/components/app/xsed/XsedUnavailablePage";
 import { XsedBookClient } from "@/components/app/xsed/XsedBookClient";
+import {
+  readAttributionSlug,
+  resolveLiveAttribution,
+} from "@/lib/tripper/attribution-server";
 import { staticPageMetadata } from "@/lib/seo/pageMetadata";
 
 export const generateMetadata = staticPageMetadata("xsedBook");
@@ -45,7 +49,11 @@ export default async function XsedBookPage({ params }: Props) {
     return <XsedUnavailablePage />;
   }
 
-  const currentDrop = await getCurrentXsedDrop();
+  const [currentDrop, landingSlug] = await Promise.all([
+    getCurrentXsedDrop(),
+    readAttributionSlug(),
+  ]);
+  const landing = await resolveLiveAttribution(landingSlug);
 
   return (
     <XsedBookClient
@@ -57,6 +65,7 @@ export default async function XsedBookPage({ params }: Props) {
       localizedExcuses={dict.journey.excuses}
       localizedRefineOptions={dict.journey.refineDetailOptions}
       locale={normalizedLocale}
+      tripperSlug={landing && landingSlug ? landingSlug : undefined}
       userBadgeLabels={dict.journey.userBadge}
     />
   );
