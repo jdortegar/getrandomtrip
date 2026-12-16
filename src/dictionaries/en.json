@@ -791,6 +791,14 @@
         "ARCHIVED": "Archived"
       },
       "travelerStatusHint": "Traveler trip badges use brand tones: they live on brand-palette pages.",
+      "commissionStatusHint": "Tripper commission badges use the same status badge as the earnings page.",
+      "commissionStatuses": {
+        "CALCULATED": "Calculated",
+        "PAID": "Paid",
+        "PAYABLE": "Payable",
+        "PENDING_CALCULATION": "Pending calculation",
+        "PRIOR_SYSTEM": "Prior to the new system"
+      },
       "travelerStatuses": {
         "CONFIRMED": "Confirmed",
         "REVEALED": "Revealed",
@@ -8039,7 +8047,8 @@
     "bannerRandomtripModeMessage": "You're viewing general Randomtrip experiences.",
     "bannerSwitchToRandomtrip": "View general Randomtrip experiences",
     "bannerSwitchToTripper": "Switch back to {name}'s experiences",
-    "bannerClose": "Close banner"
+    "bannerClose": "Close banner",
+    "bannerSwitching": "Switching…"
   },
   "documentPreview": {
     "loading": "Loading PDF…",

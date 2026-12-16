@@ -791,6 +791,14 @@
         "ARCHIVED": "Archivado"
       },
       "travelerStatusHint": "Las insignias de viajes del viajero usan los tonos de marca: viven en páginas con la paleta de marca.",
+      "commissionStatusHint": "Las insignias de comisión del Tripper usan la misma insignia de estado que la página de ganancias.",
+      "commissionStatuses": {
+        "CALCULATED": "Calculada",
+        "PAID": "Pagada",
+        "PAYABLE": "A pagar",
+        "PENDING_CALCULATION": "Pendiente de cálculo",
+        "PRIOR_SYSTEM": "Anterior al nuevo sistema"
+      },
       "travelerStatuses": {
         "CONFIRMED": "Confirmado",
         "REVEALED": "Revelado",
@@ -8039,7 +8047,8 @@
     "bannerRandomtripModeMessage": "Estás viendo experiencias generales de Randomtrip.",
     "bannerSwitchToRandomtrip": "Ver experiencias generales de Randomtrip",
     "bannerSwitchToTripper": "Volver a experiencias de {name}",
-    "bannerClose": "Cerrar aviso"
+    "bannerClose": "Cerrar aviso",
+    "bannerSwitching": "Cambiando…"
   },
   "documentPreview": {
     "loading": "Cargando PDF…",

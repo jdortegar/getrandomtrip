@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useState, useSyncExternalStore } from "react";
-import { X } from "lucide-react";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
+import { Loader2, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/Button";
+import { cn } from "@/lib/utils";
 import type { TripperAttributionDict } from "@/lib/types/dictionary";
 
 type DisplayMode = "tripper" | "randomtrip";
@@ -72,6 +73,7 @@ export function AttributionModeBannerToggle({
   const searchParams = useSearchParams();
   const [mode, setMode] = useState<DisplayMode>(initialMode);
   const [isPending, setIsPending] = useState(false);
+  const pendingRef = useRef(false);
   const storedClosed = useSyncExternalStore(
     subscribeClosed,
     () => readClosed(tripperSlug),
@@ -87,6 +89,8 @@ export function AttributionModeBannerToggle({
   }, [tripperSlug]);
 
   const handleToggle = async () => {
+    if (pendingRef.current) return;
+    pendingRef.current = true;
     const nextMode: DisplayMode = mode === "tripper" ? "randomtrip" : "tripper";
     setIsPending(true);
     try {
@@ -109,6 +113,7 @@ export function AttributionModeBannerToggle({
         router.refresh();
       }
     } finally {
+      pendingRef.current = false;
       setIsPending(false);
     }
   };
@@ -130,8 +135,8 @@ export function AttributionModeBannerToggle({
 
   if (catalogOptOut) {
     return (
-      <div className="w-full bg-primary text-white" data-component="AttributionModeBannerToggle">
-        <div className="rt-container flex flex-wrap items-center justify-center gap-2 px-4 py-2 text-center text-sm">
+      <div className={cn("bg-primary text-white w-full")} data-component="AttributionModeBannerToggle">
+        <div className={cn("flex flex-wrap gap-2 items-center justify-center px-4 py-2 rt-container text-center text-sm")}>
           <span>{copy.bannerRandomtripModeMessage}</span>
         </div>
       </div>
@@ -155,26 +160,35 @@ export function AttributionModeBannerToggle({
         />
       ) : null}
       <div
-        className="relative w-full bg-primary text-white"
+        className={cn("bg-primary relative text-white w-full")}
         data-component="AttributionModeBannerToggle"
         suppressHydrationWarning
       >
-        <div className="rt-container flex flex-wrap items-center justify-center gap-2 px-10 py-2 text-center text-sm">
+        <div className={cn("flex flex-wrap gap-2 items-center justify-center px-10 py-2 rt-container text-center text-sm")}>
           <span>{message}</span>
           <Button
-            className="min-h-0 gap-0 p-0 normal-case leading-normal tracking-normal text-ground underline underline-offset-2 hover:text-feature"
+            aria-busy={isPending}
+            className={cn(
+              "gap-1 leading-normal min-h-0 normal-case p-0 text-ground tracking-normal underline underline-offset-2",
+              "hover:text-feature",
+            )}
             disabled={isPending}
             onClick={handleToggle}
             type="button"
             variant="link"
           >
-            {actionLabel}
+            {isPending ? <Loader2 aria-hidden className="animate-spin h-4 w-4" /> : null}
+            {isPending ? copy.bannerSwitching : actionLabel}
           </Button>
         </div>
         {mode === "tripper" ? (
           <Button
             aria-label={copy.bannerClose}
-            className="absolute right-2 top-1/2 min-h-0 -translate-y-1/2 gap-0 p-1 normal-case leading-normal tracking-normal text-ground hover:text-feature"
+            className={cn(
+              "absolute gap-0 leading-normal min-h-0 normal-case p-1 right-2 text-ground top-1/2 tracking-normal",
+              "-translate-y-1/2",
+              "hover:text-feature",
+            )}
             onClick={handleClose}
             type="button"
             variant="link"

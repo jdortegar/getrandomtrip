@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin/requireAdmin";
-import { listAdminProposals } from "@/lib/tripper/proposals.server";
+import { listAdminProposals } from "@/lib/tripper/proposal-decisions.server";
 
 export const dynamic = "force-dynamic";
 

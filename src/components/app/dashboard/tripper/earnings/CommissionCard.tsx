@@ -1,10 +1,7 @@
 import type { TripperEarningsDict } from "@/lib/types/dictionary";
-import { BADGE_TONES } from "@/components/ui/badgeTones";
+import { StatusIndicatorBadge } from "@/components/common/StatusIndicatorBadge";
 import { cn } from "@/lib/utils";
-import type {
-  TripperCommissionEntry,
-  TripperCommissionState,
-} from "@/types/tripper";
+import type { TripperCommissionEntry } from "@/types/tripper";
 import { formatDate, formatRate, formatUsd } from "./formatEarnings";
 
 interface CommissionCardProps {
@@ -12,14 +9,6 @@ interface CommissionCardProps {
   entry: TripperCommissionEntry;
   locale: string;
 }
-
-const STATE_TONE: Record<TripperCommissionState, keyof typeof BADGE_TONES> = {
-  CALCULATED: "sage",
-  PAID: "teal",
-  PAYABLE: "success",
-  PENDING_CALCULATION: "ochre",
-  PRIOR_SYSTEM: "ground",
-};
 
 const money = (value: number | null) =>
   value === null ? "—" : formatUsd(value);
@@ -88,7 +77,6 @@ function noteFor(
 }
 
 export function CommissionCard({ copy, entry, locale }: CommissionCardProps) {
-  const tone = BADGE_TONES[STATE_TONE[entry.state]];
   const hasAmounts =
     entry.view !== "PRIOR_SYSTEM" && entry.state !== "PENDING_CALCULATION";
   const rows = hasAmounts ? detailRows(entry, copy.fields) : [];
@@ -119,18 +107,11 @@ export function CommissionCard({ copy, entry, locale }: CommissionCardProps) {
             {copy.list.paidOn} {formatDate(entry.paidAt, locale)}
           </p>
         </div>
-        <span
-          className={cn(
-            "border font-semibold gap-1.5 inline-flex items-center px-2.5 py-1 rounded-full text-xs",
-            tone.badge,
-          )}
-        >
-          <span
-            aria-hidden
-            className={cn("h-1.5 rounded-full w-1.5", tone.dot)}
-          />
-          {copy.state[entry.state]}
-        </span>
+        <StatusIndicatorBadge
+          family="commission"
+          label={copy.state[entry.state]}
+          status={entry.state}
+        />
       </div>
 
       {entry.view !== "PRIOR_SYSTEM" && (

@@ -474,6 +474,14 @@ export interface DesignSystemDict {
       ARCHIVED: string;
     };
     travelerStatusHint: string;
+    commissionStatusHint: string;
+    commissionStatuses: {
+      CALCULATED: string;
+      PAID: string;
+      PAYABLE: string;
+      PENDING_CALCULATION: string;
+      PRIOR_SYSTEM: string;
+    };
     travelerStatuses: {
       CONFIRMED: string;
       REVEALED: string;
@@ -4094,6 +4102,8 @@ export interface TripperAttributionDict {
   bannerSwitchToTripper: string;
   /** Accessible label of the banner's close (dismiss) button. */
   bannerClose: string;
+  /** Shown on the toggle while the mode change is in flight. */
+  bannerSwitching: string;
 }
 
 /**

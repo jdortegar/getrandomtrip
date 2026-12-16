@@ -2,14 +2,6 @@ import { prisma } from "@/lib/prisma";
 import type { ReferredTraveler, ReferredTravelerState } from "@/types/tripper";
 import type { TripperProposalStatus } from "@prisma/client";
 
-export {
-  approveProposal,
-  listAdminProposals,
-  rejectProposal,
-  resendProposalInvite,
-  type DecisionResult,
-} from "./proposal-decisions.server";
-
 interface TripperStanding {
   roles: string[];
   isActive: boolean;

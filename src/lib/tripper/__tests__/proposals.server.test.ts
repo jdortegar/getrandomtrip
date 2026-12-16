@@ -23,13 +23,15 @@ vi.mock("@/lib/tripper/proposal-invite.server", () => ({
 
 import {
   approveProposal,
-  checkDirectUpgrade,
-  getActiveReferrerId,
   listAdminProposals,
-  listReferredTravelers,
-  proposeTraveler,
   rejectProposal,
   resendProposalInvite,
+} from "../proposal-decisions.server";
+import {
+  checkDirectUpgrade,
+  getActiveReferrerId,
+  listReferredTravelers,
+  proposeTraveler,
 } from "../proposals.server";
 
 const activeTripper = {

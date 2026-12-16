@@ -257,6 +257,7 @@ describe("EarningsPageClient", () => {
     expect(html).toContain(dict.role.LINKED);
     expect(html).toContain(dict.role.REFERRER);
     expect(html.match(/data-component="CommissionCard"/g)).toHaveLength(2);
+    expect(html.match(/data-component="StatusIndicatorBadge"/g)).toHaveLength(2);
     // Net sales appear once: only in the Linked entry.
     expect(html.match(new RegExp(dict.fields.netSales, "g"))).toHaveLength(1);
   });

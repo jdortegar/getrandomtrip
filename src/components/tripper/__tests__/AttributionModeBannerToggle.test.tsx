@@ -25,6 +25,7 @@ const COPY = {
   bannerSwitchToRandomtrip: "Ver experiencias generales",
   bannerSwitchToTripper: "Volver a {name}",
   bannerClose: "Cerrar aviso",
+  bannerSwitching: "Cambiando…",
 };
 
 let container: HTMLDivElement;
@@ -80,6 +81,38 @@ describe("AttributionModeBannerToggle — initialMode (review finding #4)", () =
     );
     expect(container.textContent).toContain("experiencias generales de Randomtrip");
     expect(container.textContent).toContain("Volver a Maria");
+  });
+});
+
+describe("AttributionModeBannerToggle — pending toggle", () => {
+  it("shows a spinner and a pending label, and a second click sends nothing", async () => {
+    let resolveFetch: (value: { ok: boolean }) => void = () => {};
+    fetchMock.mockImplementation(
+      () => new Promise((resolve) => (resolveFetch = resolve)),
+    );
+    render(
+      <AttributionModeBannerToggle
+        copy={COPY}
+        initialMode="tripper"
+        tripperName="Maria"
+        tripperSlug="maria"
+      />,
+    );
+    const button = container.querySelector("button")!;
+    await act(async () => {
+      button.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      button.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      await Promise.resolve();
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    expect(button.querySelector(".animate-spin")).not.toBeNull();
+    expect(container.textContent).toContain("Cambiando…");
+    await act(async () => {
+      resolveFetch({ ok: true });
+      await Promise.resolve();
+    });
+    expect(button.getAttribute("aria-busy")).toBe("false");
   });
 });
 
