@@ -6264,6 +6264,57 @@
       "loadError": "Could not load this post for preview."
     }
   },
+  "tripperProposals": {
+    "tripper": {
+      "title": "Travelers you referred",
+      "description": "You can propose a traveler you referred to join as a Tripper. An admin reviews every proposal.",
+      "loading": "Loading travelers...",
+      "empty": "You have no referred travelers yet. When someone signs up from your link, they will show up here.",
+      "error": "We couldn't load your referred travelers.",
+      "retry": "Retry",
+      "propose": "Propose as Tripper",
+      "proposing": "Sending...",
+      "unnamed": "Unnamed traveler",
+      "states": {
+        "available": "Not proposed",
+        "pending": "Pending review",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "refusals": {
+        "not_tripper": "Your Tripper account is not active.",
+        "not_referred": "You can only propose travelers you referred.",
+        "already_tripper": "This person is already a Tripper.",
+        "already_pending": "This person already has a pending proposal.",
+        "generic": "We couldn't send the proposal. Please try again."
+      }
+    },
+    "admin": {
+      "tab": "Tripper proposals",
+      "title": "Tripper proposals",
+      "description": "Trippers proposing a traveler they referred as a new Tripper. Approving sends the invitation; the role is granted when the person accepts it.",
+      "loading": "Loading proposals...",
+      "empty": "There are no pending proposals.",
+      "error": "We couldn't load the proposals.",
+      "retry": "Retry",
+      "proposedBy": "Proposed by {name}",
+      "unknownProposer": "a Tripper who is no longer available",
+      "unnamed": "Unnamed",
+      "approve": "Approve",
+      "reject": "Reject",
+      "resend": "Resend invitation",
+      "working": "Working...",
+      "inviteFailed": "Approved, but the invitation was not sent.",
+      "errors": {
+        "already_decided": "Someone else already decided this proposal.",
+        "already_tripper": "This person is already a Tripper.",
+        "not_found": "This proposal no longer exists.",
+        "not_approved": "This proposal is not approved.",
+        "email_failed": "The proposal is approved, but we couldn't send the invitation. Use Resend invitation.",
+        "generic": "We couldn't complete the action. Please try again."
+      }
+    }
+  },
   "tripperDashboard": {
     "header": {
       "title": "Tripper OS",

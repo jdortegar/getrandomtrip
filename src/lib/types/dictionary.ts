@@ -4204,6 +4204,56 @@ export interface StructuredDataDict {
   breadcrumbHome: string;
 }
 
+export interface TripperProposalsDict {
+  tripper: {
+    title: string;
+    description: string;
+    loading: string;
+    empty: string;
+    error: string;
+    retry: string;
+    propose: string;
+    proposing: string;
+    unnamed: string;
+    states: Record<"available" | "pending" | "approved" | "rejected", string>;
+    refusals: Record<
+      | "not_tripper"
+      | "not_referred"
+      | "already_tripper"
+      | "already_pending"
+      | "generic",
+      string
+    >;
+  };
+  admin: {
+    tab: string;
+    title: string;
+    description: string;
+    loading: string;
+    empty: string;
+    error: string;
+    retry: string;
+    /** Contains the `{name}` placeholder. */
+    proposedBy: string;
+    unknownProposer: string;
+    unnamed: string;
+    approve: string;
+    reject: string;
+    resend: string;
+    working: string;
+    inviteFailed: string;
+    errors: Record<
+      | "already_decided"
+      | "already_tripper"
+      | "not_found"
+      | "not_approved"
+      | "email_failed"
+      | "generic",
+      string
+    >;
+  };
+}
+
 export interface MarketingDictionary {
   pageMeta: Record<PageMetaKey, PageMetaCopy>;
   structuredData: StructuredDataDict;
@@ -5797,6 +5847,7 @@ export interface MarketingDictionary {
   dashboard: DashboardDict;
   adminDashboard: AdminDashboardDict;
   travelerDashboard: TravelerDashboardDict;
+  tripperProposals: TripperProposalsDict;
   tripperDashboard: TripperDashboardDict;
   tripperProfilePage: TripperProfilePageDict;
   tripperProfileEditor: TripperProfileEditorDict;
