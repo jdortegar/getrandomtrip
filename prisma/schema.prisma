@@ -35,6 +35,8 @@ model User {
   // Tripper-specific fields
   tripperSlug    String?  @unique // For trippers: 'dawson', 'alma', etc.
   commission     Float? // Tripper's commission rate (0.12 = 12%)
+  /// Fraction this Tripper earns, on margin, as the referrer of a Landing Tripper (0.05 = 5%). Null = the default; an explicit 0 stays 0. Admin-owned.
+  referralCommission Float?
   availableTypes String[] @default([]) // ['solo', 'couple', 'group']
   /**
    * Admin-set per-tripper price overrides. Shape:
@@ -111,6 +113,7 @@ model User {
   tripperProposalsDecided  TripperProposal[]   @relation("ProposalDecider")
   landingSnapshots        BookingCommissionSnapshot[] @relation("SnapshotLandingTripper")
   linkedSnapshots         BookingCommissionSnapshot[] @relation("SnapshotLinkedTripper")
+  referrerSnapshots       BookingCommissionSnapshot[] @relation("SnapshotReferrerTripper")
   ownedExperiences        Experience[]         @relation("OwnedExperiences")
   payments                Payment[]
   paymentShares           PaymentShare[]
@@ -1350,6 +1353,14 @@ model BookingCommissionSnapshot {
   /// Fraction (0.02 = 2%) in force when frozen. Null when there is no Linked Tripper.
   linkedRate        Float?
 
+  /// The Landing Tripper's referrer (their `referredByTripperId`). All null on snapshots frozen before this existed.
+  referrerTripperId   String?
+  referrerTripper     User?   @relation("SnapshotReferrerTripper", fields: [referrerTripperId], references: [id], onDelete: SetNull)
+  referrerTripperName String?
+  referrerTripperSlug String?
+  /// Fraction (0.05 = 5%) of margin in force when frozen. Null when there is no referrer.
+  referrerRate        Float?
+
   frozenAt DateTime @default(now())
 
   /// Sum of the Stripe fees of every charge, in USD. Null until all are known.
@@ -1364,6 +1375,7 @@ model BookingCommissionSnapshot {
   @@index([stripeFeeStatus, stripeFeeCheckedAt])
   @@index([landingTripperId])
   @@index([linkedTripperId])
+  @@index([referrerTripperId])
   @@map("booking_commission_snapshots")
 }
 

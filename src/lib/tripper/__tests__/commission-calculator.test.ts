@@ -156,4 +156,57 @@ describe("calculateBookingCommission", () => {
     );
     expect(r.beneficiaries.map((b) => b.role)).toEqual(["LINKED"]);
   });
+
+  describe("referrer (the Landing Tripper's referrer)", () => {
+    const withReferrer = (over: Partial<CommissionInput["snapshot"]> = {}, rest: Partial<CommissionInput> = {}) =>
+      input({
+        snapshot: {
+          landingTripperId: "pedro", landingRate: 0.15,
+          linkedTripperId: "juana", linkedRate: 0.02,
+          referrerTripperId: "rosa", referrerRate: 0.05,
+          ...over,
+        },
+        ...rest,
+      });
+
+    it("pays its rate on margin and never lowers the Landing Tripper's 15%", () => {
+      const r = calculateBookingCommission(withReferrer());
+      expect(byRole(r, "REFERRER")).toMatchObject({ tripperId: "rosa", baseKind: "MARGIN", baseCents: usd(250), rate: 0.05, amountCents: 1250 });
+      expect(byRole(r, "LANDING")?.amountCents).toBe(3750);
+      expect(byRole(r, "LINKED")?.amountCents).toBe(2000);
+    });
+
+    it("pays an explicit 0% rate as 0, not as missing", () => {
+      const r = calculateBookingCommission(withReferrer({ referrerRate: 0 }));
+      expect(byRole(r, "REFERRER")).toMatchObject({ rate: 0, amountCents: 0 });
+    });
+
+    it("pays the referrer even when the Landing Tripper is the buyer", () => {
+      const r = calculateBookingCommission(withReferrer({}, { buyerId: "pedro" }));
+      expect(byRole(r, "LANDING")).toMatchObject({ amountCents: 0, reason: "BUYER" });
+      expect(byRole(r, "REFERRER")).toMatchObject({ amountCents: 1250, reason: null });
+    });
+
+    it("pays the referrer nothing when they are the buyer", () => {
+      const r = calculateBookingCommission(withReferrer({}, { buyerId: "rosa" }));
+      expect(byRole(r, "REFERRER")).toMatchObject({ amountCents: 0, reason: "BUYER" });
+    });
+
+    it("lets one person be the Linked Tripper and the referrer: both are paid", () => {
+      const r = calculateBookingCommission(withReferrer({ linkedTripperId: "rosa" }));
+      expect(byRole(r, "LINKED")).toMatchObject({ tripperId: "rosa", amountCents: 2000 });
+      expect(byRole(r, "REFERRER")).toMatchObject({ tripperId: "rosa", amountCents: 1250 });
+    });
+
+    it("has no referrer for a snapshot frozen before referrers existed", () => {
+      const r = calculateBookingCommission(input());
+      expect(byRole(r, "REFERRER")).toBeUndefined();
+      expect(r.beneficiaries).toHaveLength(2);
+    });
+
+    it("stays pending, with no amount, while the margin is unknown", () => {
+      const r = calculateBookingCommission(withReferrer({}, { costs: null }));
+      expect(byRole(r, "REFERRER")).toMatchObject({ state: "PENDING_CALCULATION", baseCents: null, amountCents: null });
+    });
+  });
 });

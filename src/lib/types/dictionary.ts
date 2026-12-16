@@ -1503,6 +1503,7 @@ export interface TripperEarningsDict {
   role: {
     LANDING: string;
     LINKED: string;
+    REFERRER: string;
     PRIOR_SYSTEM: string;
   };
   list: {
@@ -1530,6 +1531,7 @@ export interface TripperEarningsDict {
     calculated: string;
     pending: string;
     prior: string;
+    referrer: string;
   };
   reasons: {
     ALSO_LINKED: string;
@@ -3310,6 +3312,8 @@ export interface AdminUserEditPageDict {
     commissionLabel: string;
     commissionPlaceholder: string;
     commissionError: string;
+    referralCommissionLabel: string;
+    referralCommissionHint: string;
   };
   pricingPanel: {
     number: string;
@@ -3409,6 +3413,7 @@ export interface AdminTripFulfillmentDict {
     frozenAt: string;
     landingTripper: string;
     linkedTripper: string;
+    referrerTripper: string;
     none: string;
     rate: string;
     deletedAccount: string;

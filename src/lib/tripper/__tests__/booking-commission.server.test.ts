@@ -42,6 +42,18 @@ describe("loadAdminBookingCommission", () => {
     expect(r?.costs).toMatchObject({ final: true, finalizedByName: "Ana", internalNotes: "secret note" });
   });
 
+  it("lists the referrer as a third beneficiary, with their name, on margin", async () => {
+    db.tripRequest.findUnique.mockResolvedValue(
+      trip({}, { referrerTripperId: "rosa", referrerTripperName: "Rosa", referrerRate: 0.05 }),
+    );
+    const r = await loadAdminBookingCommission("t1");
+    expect(r?.beneficiaries.map((b) => [b.role, b.tripperName, b.baseKind, b.amountUsd])).toEqual([
+      ["LANDING", "Pedro", "MARGIN", 37.5],
+      ["LINKED", "Juana", "NET_SALES", 20],
+      ["REFERRER", "Rosa", "MARGIN", 12.5],
+    ]);
+  });
+
   it("returns null for a booking with no snapshot (paid before the system)", async () => {
     db.tripRequest.findUnique.mockResolvedValue(trip({}, { id: undefined }) && { ...trip(), commissionSnapshot: null });
     expect(await loadAdminBookingCommission("t1")).toBeNull();

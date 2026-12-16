@@ -5,7 +5,7 @@ import type {
   TripperCommissions,
 } from "@/types/tripper";
 import { TRIP_SELECT } from "./commission-facts.server";
-import { toTripperCommissionEntry } from "./tripper-commission-view";
+import { toTripperCommissionEntries } from "./tripper-commission-view";
 
 /** Payment statuses the old (experience-owner) rule counted as earning. */
 const PRIOR_SYSTEM_PAYMENT_STATUSES: PaymentStatus[] = [
@@ -27,7 +27,7 @@ const SELECT = {
 /**
  * A Tripper's commissions under the new rules, in a single query.
  *
- * Bookings come from the frozen snapshot (Landing or Linked Tripper). Owning the
+ * Bookings come from the frozen snapshot (Landing, Linked or referrer Tripper). Owning the
  * assigned experience earns nothing now; bookings paid before the new system
  * (no snapshot) that the owner saw under the old rule stay listed, with no amount.
  * Amounts come from `calculateBookingCommission` via the shared facts, so they
@@ -44,6 +44,7 @@ export async function loadTripperCommissions(
             OR: [
               { landingTripperId: tripperId },
               { linkedTripperId: tripperId },
+              { referrerTripperId: tripperId },
             ],
           },
         },
@@ -64,13 +65,14 @@ export async function loadTripperCommissions(
       trip.commissionSnapshot?.frozenAt ??
       trip.payment?.createdAt ??
       new Date(0);
-    const entry = toTripperCommissionEntry({
+    for (const entry of toTripperCommissionEntries({
       tripperId,
       bookingId: trip.id,
       paidAt,
       trip,
-    });
-    if (entry) dated.push({ paidAt, entry });
+    })) {
+      dated.push({ paidAt, entry });
+    }
   }
   dated.sort((a, b) => b.paidAt.getTime() - a.paidAt.getTime());
   const entries = dated.map((d) => d.entry);

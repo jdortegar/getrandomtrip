@@ -23,6 +23,7 @@ const freeze = (over: Partial<AdminCommissionFreeze> = {}): AdminCommissionFreez
   frozenAt: "2026-12-15T10:00:00.000Z",
   landing: { id: "p", name: "Pedro", slug: "pedro", rate: 0.15 },
   linked: { id: "j", name: "Juana", slug: "juana", rate: 0.02 },
+  referrer: { id: "r", name: "Rosa", slug: "rosa", rate: 0.05 },
   stripeFee: { status: "SETTLED", amountUsd: 12.34 },
   ...over,
 });
@@ -51,8 +52,8 @@ it("shows them in Spanish", () => {
 });
 
 it("says no Tripper for a role that was none, and shows a fee of 0 for a free booking", () => {
-  const text = render("en", freeze({ landing: null, linked: null, stripeFee: { status: "SETTLED", amountUsd: 0 } }));
-  expect(text.match(/No Tripper/g)).toHaveLength(2);
+  const text = render("en", freeze({ landing: null, linked: null, referrer: null, stripeFee: { status: "SETTLED", amountUsd: 0 } }));
+  expect(text.match(/No Tripper/g)).toHaveLength(3);
   expect(text).toContain("$0.00");
 });
 
@@ -92,4 +93,17 @@ it("shows the costs section only for a frozen booking, and keeps the old message
   await act(async () => root.render(<TripCommissionPanel copy={copy} freeze={freeze()} locale="en" paid tripId="t1" />));
   expect(fetchMock).toHaveBeenCalledWith("/api/admin/trip-requests/t1/costs", expect.anything());
   vi.unstubAllGlobals();
+});
+
+it("shows the referrer with their frozen rate, in both languages", () => {
+  const en_ = render("en", freeze());
+  expect(en_).toContain(en.adminTripFulfillment.commission.referrerTripper);
+  expect(en_).toContain("Rosa");
+  expect(en_).toContain("5%");
+  expect(render("es", freeze())).toContain(es.adminTripFulfillment.commission.referrerTripper);
+});
+
+it("shows an explicit 0% referrer rate, and no Tripper for a booking frozen before referrers existed", () => {
+  expect(render("en", freeze({ referrer: { id: "r", name: "Rosa", slug: "rosa", rate: 0 } }))).toContain("0%");
+  expect(render("en", freeze({ referrer: null })).match(/No Tripper/g)).toHaveLength(1);
 });

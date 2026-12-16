@@ -51,6 +51,21 @@ const linked = (
     ...overrides,
   }) as TripperCommissionEntry;
 
+const referrer = (
+  overrides: Record<string, unknown> = {},
+): TripperCommissionEntry =>
+  ({
+    view: "REFERRER",
+    bookingId: "booking-referrer-1",
+    paidAt: "2026-03-08T12:00:00.000Z",
+    state: "PAYABLE",
+    rate: 0.05,
+    reason: null,
+    marginUsd: 700,
+    commissionUsd: 35,
+    ...overrides,
+  }) as TripperCommissionEntry;
+
 const prior: TripperCommissionEntry = {
   view: "PRIOR_SYSTEM",
   bookingId: "booking-old-1",
@@ -179,5 +194,56 @@ describe("EarningsPageClient", () => {
     expect(keys(enCopy.tripperEarnings).sort()).toEqual(
       keys(esCopy.tripperEarnings).sort(),
     );
+  });
+
+  it("shows the referrer only the margin, the rate and their commission", () => {
+    const html = render([referrer()], { payableUsd: 35, calculatedUsd: 0 });
+    expect(html).toContain(dict.role.REFERRER);
+    expect(html).toContain(dict.fields.margin);
+    expect(html).toContain(dict.notes.referrer);
+    expect(html).toMatch(/\$35/);
+    for (const label of [
+      dict.fields.netSales,
+      dict.fields.amountCharged,
+      dict.fields.refunds,
+      dict.fields.passedOnTaxes,
+      dict.fields.transportation,
+      dict.fields.hotel,
+      dict.fields.activities,
+      dict.fields.extras,
+      dict.fields.stripeFee,
+    ]) {
+      expect(html).not.toContain(label);
+    }
+  });
+
+  it("lists two cards for the same booking when one person is Linked and the referrer", () => {
+    const html = render(
+      [
+        linked({ bookingId: "booking-both-1" }),
+        referrer({ bookingId: "booking-both-1" }),
+      ],
+      { payableUsd: 35, calculatedUsd: 26 },
+    );
+    expect(html).toContain(dict.role.LINKED);
+    expect(html).toContain(dict.role.REFERRER);
+    expect(html.match(/data-component="CommissionCard"/g)).toHaveLength(2);
+    // Net sales appear once: only in the Linked entry.
+    expect(html.match(new RegExp(dict.fields.netSales, "g"))).toHaveLength(1);
+  });
+
+  it("explains a zero commission when the referrer is the buyer, in both languages", () => {
+    const html = render([referrer({ reason: "BUYER", commissionUsd: 0 })], {
+      payableUsd: 0,
+      calculatedUsd: 0,
+    });
+    expect(html).toContain(dict.reasons.BUYER);
+  });
+
+  it("never writes a rate as a fixed number in the referrer copy", () => {
+    for (const d of [esCopy.tripperEarnings, enCopy.tripperEarnings]) {
+      expect(d.role.REFERRER).not.toMatch(/\d/);
+      expect(d.notes.referrer).not.toMatch(/\d/);
+    }
   });
 });

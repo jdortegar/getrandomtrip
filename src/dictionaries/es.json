@@ -5838,6 +5838,7 @@
       "frozenAt": "Congelado el",
       "landingTripper": "Tripper de landing",
       "linkedTripper": "Tripper vinculado",
+      "referrerTripper": "Referente del Tripper de landing",
       "none": "Sin Tripper",
       "rate": "Tarifa",
       "deletedAccount": "Cuenta eliminada",
@@ -6816,6 +6817,7 @@
     "role": {
       "LANDING": "Tu landing",
       "LINKED": "Viajero vinculado",
+      "REFERRER": "Tripper que referiste",
       "PRIOR_SYSTEM": "Experiencia asignada"
     },
     "list": {
@@ -6842,7 +6844,8 @@
     "notes": {
       "pending": "Pendiente de cálculo: no se muestra ningún monto hasta que los costos sean finales.",
       "prior": "Reserva pagada antes del nuevo sistema de comisiones. No se muestra ningún monto.",
-      "calculated": "Calculada. Pasará a «A pagar» cuando el viaje se complete."
+      "calculated": "Calculada. Pasará a «A pagar» cuando el viaje se complete.",
+      "referrer": "Ganas esta comisión sobre el margen porque el Tripper de esta reserva fue referido por ti. No reduce la comisión de ese Tripper."
     },
     "reasons": {
       "BUYER": "Tu comisión es 0 porque fuiste quien compró este viaje.",
@@ -7310,7 +7313,9 @@
         "admin": "Admin",
         "commissionLabel": "Porcentaje de Ganancia",
         "commissionPlaceholder": "15",
-        "commissionError": "Ingresa un número entero entre 0 y 100"
+        "commissionError": "Ingresa un número entero entre 0 y 100",
+        "referralCommissionLabel": "Porcentaje de ganancia por referidos",
+        "referralCommissionHint": "Lo que gana este Tripper, sobre el margen, en las reservas de los Trippers que refirió."
       },
       "pricingPanel": {
         "number": "02",

@@ -187,6 +187,7 @@ describe("GET /api/admin/trip-requests/[id]", () => {
         frozenAt: new Date("2026-12-15T10:00:00.000Z"),
         landingTripperId: "pedro", landingTripperName: "Pedro", landingTripperSlug: "pedro", landingRate: 0.15,
         linkedTripperId: null, linkedTripperName: null, linkedTripperSlug: null, linkedRate: null,
+        referrerTripperId: "rosa", referrerTripperName: "Rosa", referrerTripperSlug: "rosa", referrerRate: 0.05,
         stripeFeeUsd: null, stripeFeeStatus: "PENDING",
       });
       const body = await (await get()).json();
@@ -197,7 +198,18 @@ describe("GET /api/admin/trip-requests/[id]", () => {
         frozenAt: "2026-12-15T10:00:00.000Z",
         landing: { id: "pedro", name: "Pedro", slug: "pedro", rate: 0.15 },
         linked: null,
+        referrer: { id: "rosa", name: "Rosa", slug: "rosa", rate: 0.05 },
         stripeFee: { status: "PENDING", amountUsd: null },
+      });
+    });
+
+    it("selects the referrer columns of the frozen record", async () => {
+      asAdmin();
+      (prisma.bookingCommissionSnapshot.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue(null);
+      await get();
+      const { select } = (prisma.bookingCommissionSnapshot.findUnique as ReturnType<typeof vi.fn>).mock.calls[0][0];
+      expect(select).toMatchObject({
+        referrerTripperId: true, referrerTripperName: true, referrerTripperSlug: true, referrerRate: true,
       });
     });
 

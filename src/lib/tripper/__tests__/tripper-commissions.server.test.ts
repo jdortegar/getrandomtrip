@@ -49,6 +49,9 @@ function row(id: string, overrides: Record<string, unknown> = {}) {
       linkedTripperId: "other",
       linkedTripperName: "Other",
       linkedRate: 0.02,
+      referrerTripperId: null,
+      referrerTripperName: null,
+      referrerRate: null,
       stripeFeeStatus: "SETTLED",
       stripeFeeUsd: 30,
       costs: costs(),
@@ -68,7 +71,11 @@ describe("loadTripperCommissions", () => {
       OR: [
         {
           commissionSnapshot: {
-            OR: [{ landingTripperId: "me" }, { linkedTripperId: "me" }],
+            OR: [
+              { landingTripperId: "me" },
+              { linkedTripperId: "me" },
+              { referrerTripperId: "me" },
+            ],
           },
         },
         {
@@ -135,5 +142,49 @@ describe("loadTripperCommissions", () => {
     expect(JSON.stringify(result)).not.toMatch(
       /SECRET NOTE|Ada Admin|Other|buyer/,
     );
+  });
+
+  it("lists the referrer's bookings with the margin view only, and counts them in the totals", async () => {
+    const snap = {
+      ...row("x").commissionSnapshot,
+      landingTripperId: "pedro",
+      linkedTripperId: "other",
+      referrerTripperId: "me",
+      referrerTripperName: "Me",
+      referrerRate: 0.05,
+    };
+    findMany.mockResolvedValue([row("a", { commissionSnapshot: snap })]);
+    const result = await loadTripperCommissions("me");
+    expect(result.entries).toEqual([
+      {
+        view: "REFERRER",
+        bookingId: "a",
+        paidAt: "2026-03-10T12:00:00.000Z",
+        state: "PAYABLE",
+        rate: 0.05,
+        reason: null,
+        marginUsd: 800,
+        commissionUsd: 40,
+      },
+    ]);
+    expect(result.totals).toEqual({ payableUsd: 40, calculatedUsd: 0 });
+  });
+
+  it("lists two entries for one booking when the same Tripper is Linked and the referrer, and totals both", async () => {
+    const snap = {
+      ...row("x").commissionSnapshot,
+      landingTripperId: "pedro",
+      linkedTripperId: "me",
+      referrerTripperId: "me",
+      referrerRate: 0.05,
+    };
+    findMany.mockResolvedValue([row("a", { commissionSnapshot: snap })]);
+    const result = await loadTripperCommissions("me");
+    expect(result.entries.map((e) => [e.bookingId, e.view])).toEqual([
+      ["a", "LINKED"],
+      ["a", "REFERRER"],
+    ]);
+    // net sales 1400 * 2% = 28, margin 800 * 5% = 40
+    expect(result.totals.payableUsd).toBe(68);
   });
 });

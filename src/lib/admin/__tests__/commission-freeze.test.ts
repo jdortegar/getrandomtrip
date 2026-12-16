@@ -5,6 +5,7 @@ const base = {
   frozenAt: new Date("2026-12-15T10:00:00.000Z"),
   landingTripperId: "pedro", landingTripperName: "Pedro", landingTripperSlug: "pedro", landingRate: 0.15,
   linkedTripperId: "juana", linkedTripperName: "Juana", linkedTripperSlug: "juana", linkedRate: 0.02,
+  referrerTripperId: "rosa", referrerTripperName: "Rosa", referrerTripperSlug: "rosa", referrerRate: 0.05,
   stripeFeeUsd: 12.34, stripeFeeStatus: "SETTLED",
 };
 
@@ -14,6 +15,7 @@ describe("toAdminCommissionFreeze", () => {
       frozenAt: "2026-12-15T10:00:00.000Z",
       landing: { id: "pedro", name: "Pedro", slug: "pedro", rate: 0.15 },
       linked: { id: "juana", name: "Juana", slug: "juana", rate: 0.02 },
+      referrer: { id: "rosa", name: "Rosa", slug: "rosa", rate: 0.05 },
       stripeFee: { status: "SETTLED", amountUsd: 12.34 },
     });
   });
@@ -48,5 +50,20 @@ describe("toAdminCommissionFreeze", () => {
 
   it("a free booking shows a fee of 0", () => {
     expect(toAdminCommissionFreeze({ ...base, stripeFeeUsd: 0 }).stripeFee).toEqual({ status: "SETTLED", amountUsd: 0 });
+  });
+
+  it("shows the referrer, keeps an explicit 0% and survives the account being deleted", () => {
+    expect(toAdminCommissionFreeze({ ...base, referrerRate: 0 }).referrer?.rate).toBe(0);
+    expect(toAdminCommissionFreeze({ ...base, referrerTripperId: null }).referrer).toEqual({
+      id: null, name: "Rosa", slug: "rosa", rate: 0.05,
+    });
+  });
+
+  it("shows no referrer when the booking had none, or was frozen before referrers existed", () => {
+    const none = { ...base, referrerTripperId: null, referrerTripperName: null, referrerTripperSlug: null, referrerRate: null };
+    expect(toAdminCommissionFreeze(none).referrer).toBeNull();
+    const legacy = { ...base } as Record<string, unknown>;
+    for (const key of ["referrerTripperId", "referrerTripperName", "referrerTripperSlug", "referrerRate"]) delete legacy[key];
+    expect(toAdminCommissionFreeze(legacy as unknown as typeof base).referrer).toBeNull();
   });
 });

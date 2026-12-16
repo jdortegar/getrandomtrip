@@ -256,6 +256,8 @@ export interface AdminCommissionFreeze {
   frozenAt: string;
   landing: AdminFrozenTripper | null;
   linked: AdminFrozenTripper | null;
+  /** The Landing Tripper's referrer. Null when none, and on snapshots frozen before referrers existed. */
+  referrer: AdminFrozenTripper | null;
   stripeFee: {
     status: AdminStripeFeeStatus;
     /** USD. Null until known, or when Stripe settled in another currency. */
@@ -277,7 +279,7 @@ export interface AdminBookingCosts {
 }
 
 export interface AdminCommissionBeneficiary {
-  role: "LANDING" | "LINKED";
+  role: "LANDING" | "LINKED" | "REFERRER";
   tripperName: string | null;
   /** Fraction (0.15 = 15%). */
   rate: number;

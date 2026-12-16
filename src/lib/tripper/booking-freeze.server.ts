@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { effectiveCommission, LINKED_TRIPPER_RATE } from "@/lib/tripper/commission";
+import { effectiveCommission, effectiveReferralCommission, LINKED_TRIPPER_RATE } from "@/lib/tripper/commission";
 
 /**
  * Freezes who earns on a booking and at what rate. Call it inside the same
@@ -27,11 +27,21 @@ export async function freezeBookingCommission(
   const trippers = ids.length
     ? await tx.user.findMany({
         where: { id: { in: ids } },
-        select: { id: true, name: true, tripperSlug: true, commission: true },
+        select: { id: true, name: true, tripperSlug: true, commission: true, referredByTripperId: true },
       })
     : [];
   const landing = trippers.find((t) => t.id === trip.tripperId);
   const linked = trippers.find((t) => t.id === trip.user.referredByTripperId);
+
+  // Third role: the Landing Tripper's referrer, one level, no time limit. Their rate is their own.
+  const referrerId = landing?.referredByTripperId ?? null;
+  const referrer =
+    referrerId && referrerId !== landing?.id
+      ? await tx.user.findUnique({
+          where: { id: referrerId },
+          select: { id: true, name: true, tripperSlug: true, referralCommission: true },
+        })
+      : null;
 
   const { count } = await tx.bookingCommissionSnapshot.createMany({
     data: [
@@ -45,6 +55,10 @@ export async function freezeBookingCommission(
         linkedTripperName: linked?.name ?? null,
         linkedTripperSlug: linked?.tripperSlug ?? null,
         linkedRate: linked ? LINKED_TRIPPER_RATE : null,
+        referrerTripperId: referrer?.id ?? null,
+        referrerTripperName: referrer?.name ?? null,
+        referrerTripperSlug: referrer?.tripperSlug ?? null,
+        referrerRate: referrer ? effectiveReferralCommission(referrer.referralCommission) : null,
         // A free booking has no Stripe charge, so its fee is known to be 0.
         ...(options.free
           ? { stripeFeeUsd: 0, stripeFeeStatus: "SETTLED", stripeFeeCheckedAt: new Date() }

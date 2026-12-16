@@ -2,6 +2,7 @@ import type {
   LandingCommissionEntry,
   LinkedCommissionEntry,
   PriorSystemEntry,
+  ReferrerCommissionEntry,
   TripperCommissionEntry,
   TripperCommissionReason,
 } from "@/types/tripper";
@@ -18,8 +19,9 @@ import {
  * the admin result here. Nothing is calculated in this file; amounts come from
  * `calculateBookingCommission` through `computeBookingFacts`.
  *
- * To add the Tripper's referrer (#355), add a view type and one branch in
- * `toTripperCommissionEntry`.
+ * A booking gives a Tripper one entry per role they hold, except a Landing
+ * Tripper who is also Linked (one Landing entry). The referrer is separate:
+ * the same person may be Linked (net sales) and the referrer (margin).
  */
 
 interface EntryInput {
@@ -44,23 +46,25 @@ export function priorSystemEntry(
   };
 }
 
-/** Null when the booking does not name this Tripper. */
-export function toTripperCommissionEntry({
+/** Empty when the booking does not name this Tripper. */
+export function toTripperCommissionEntries({
   tripperId,
   bookingId,
   paidAt,
   trip,
-}: EntryInput): TripperCommissionEntry | null {
+}: EntryInput): TripperCommissionEntry[] {
   const snapshot = trip.commissionSnapshot;
-  if (!snapshot) return priorSystemEntry(bookingId, paidAt);
+  if (!snapshot) return [priorSystemEntry(bookingId, paidAt)];
 
   const { costs, collected, fee, result } = computeBookingFacts(trip, snapshot);
   const mine = result.beneficiaries.filter((b) => b.tripperId === tripperId);
   // One entry per booking: a Landing Tripper who is also Linked sees only the Landing one.
   const landing = mine.find((b) => b.role === "LANDING");
   const linked = mine.find((b) => b.role === "LINKED");
+  const referrer = mine.find((b) => b.role === "REFERRER");
   const common = { bookingId, paidAt: paidAt.toISOString() };
 
+  const out: TripperCommissionEntry[] = [];
   if (landing) {
     const known = landing.state !== "PENDING_CALCULATION";
     const entry: LandingCommissionEntry = {
@@ -83,10 +87,8 @@ export function toTripperCommissionEntry({
       marginUsd: toUsd(result.marginCents),
       commissionUsd: toUsd(landing.amountCents),
     };
-    return entry;
-  }
-
-  if (linked) {
+    out.push(entry);
+  } else if (linked) {
     const known = linked.state !== "PENDING_CALCULATION";
     const entry: LinkedCommissionEntry = {
       view: "LINKED",
@@ -97,7 +99,20 @@ export function toTripperCommissionEntry({
       netSalesUsd: known ? toUsd(result.netSalesCents) : null,
       commissionUsd: toUsd(linked.amountCents),
     };
-    return entry;
+    out.push(entry);
   }
-  return null;
+
+  if (referrer) {
+    const entry: ReferrerCommissionEntry = {
+      view: "REFERRER",
+      ...common,
+      state: referrer.state as ReferrerCommissionEntry["state"],
+      rate: referrer.rate,
+      reason: reasonOf(referrer),
+      marginUsd: toUsd(result.marginCents),
+      commissionUsd: toUsd(referrer.amountCents),
+    };
+    out.push(entry);
+  }
+  return out;
 }

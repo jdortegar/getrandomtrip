@@ -92,7 +92,7 @@ export interface Earning {
   payoutDate?: string;
 }
 
-// Tripper commissions (new rules: Landing 15% of margin, Linked 2% of net sales)
+// Tripper commissions (new rules: Landing, Linked and the Landing Tripper's referrer)
 
 /** `PRIOR_SYSTEM`: paid before commissions were frozen; listed with no amount. */
 export type TripperCommissionState = "PENDING_CALCULATION" | "CALCULATED" | "PAYABLE" | "PRIOR_SYSTEM";
@@ -140,13 +140,31 @@ export interface LinkedCommissionEntry extends TripperCommissionEntryBase {
   commissionUsd: number | null;
 }
 
+/**
+ * What the Landing Tripper's referrer sees: the margin, the rate and their commission.
+ * No costs, no net sales, no amount charged, no other names.
+ */
+export interface ReferrerCommissionEntry extends TripperCommissionEntryBase {
+  view: "REFERRER";
+  state: Exclude<TripperCommissionState, "PRIOR_SYSTEM">;
+  /** Fraction of margin, frozen when the booking was paid. */
+  rate: number;
+  reason: TripperCommissionReason | null;
+  marginUsd: number | null;
+  commissionUsd: number | null;
+}
+
 /** A booking paid before the new system: no amount, no snapshot. */
 export interface PriorSystemEntry extends TripperCommissionEntryBase {
   view: "PRIOR_SYSTEM";
   state: "PRIOR_SYSTEM";
 }
 
-export type TripperCommissionEntry = LandingCommissionEntry | LinkedCommissionEntry | PriorSystemEntry;
+export type TripperCommissionEntry =
+  | LandingCommissionEntry
+  | LinkedCommissionEntry
+  | ReferrerCommissionEntry
+  | PriorSystemEntry;
 
 /** Sum of known commissions per state, USD. Add a `PAID` key here when payouts exist. */
 export interface TripperCommissionTotals {

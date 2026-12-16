@@ -5,6 +5,9 @@ import {
   effectiveCommission,
   isValidCommissionPercent,
   toCommissionPercent,
+  DEFAULT_REFERRAL_COMMISSION,
+  effectiveReferralCommission,
+  toReferralCommissionPercent,
 } from "../commission";
 
 describe("effectiveCommission", () => {
@@ -82,5 +85,24 @@ describe("commissionPercentToFraction", () => {
 describe("DEFAULT_COMMISSION", () => {
   it("is 0.15", () => {
     expect(DEFAULT_COMMISSION).toBe(0.15);
+  });
+});
+
+describe("referral commission (the Tripper's referrer)", () => {
+  it("has one named default of 5%", () => {
+    expect(DEFAULT_REFERRAL_COMMISSION).toBe(0.05);
+  });
+
+  it("defaults null and undefined to the default, and keeps an explicit 0", () => {
+    expect(effectiveReferralCommission(null)).toBe(0.05);
+    expect(effectiveReferralCommission(undefined)).toBe(0.05);
+    expect(effectiveReferralCommission(0)).toBe(0);
+    expect(effectiveReferralCommission(0.1)).toBe(0.1);
+  });
+
+  it("converts to a whole percent for the admin input", () => {
+    expect(toReferralCommissionPercent(null)).toBe(5);
+    expect(toReferralCommissionPercent(0)).toBe(0);
+    expect(toReferralCommissionPercent(0.1)).toBe(10);
   });
 });

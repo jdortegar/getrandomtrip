@@ -5838,6 +5838,7 @@
       "frozenAt": "Frozen on",
       "landingTripper": "Landing Tripper",
       "linkedTripper": "Linked Tripper",
+      "referrerTripper": "Landing Tripper's referrer",
       "none": "No Tripper",
       "rate": "Rate",
       "deletedAccount": "Account deleted",
@@ -6816,6 +6817,7 @@
     "role": {
       "LANDING": "Your landing",
       "LINKED": "Linked traveler",
+      "REFERRER": "Tripper you referred",
       "PRIOR_SYSTEM": "Assigned experience"
     },
     "list": {
@@ -6842,7 +6844,8 @@
     "notes": {
       "pending": "Pending calculation: no amount is shown until the costs are final.",
       "prior": "This booking was paid before the new commission system. No amount is shown.",
-      "calculated": "Calculated. It becomes \"Payable\" once the trip is completed."
+      "calculated": "Calculated. It becomes \"Payable\" once the trip is completed.",
+      "referrer": "You earn this commission on the margin because the Tripper this booking came from was referred by you. It does not reduce their commission."
     },
     "reasons": {
       "BUYER": "Your commission is 0 because you bought this trip yourself.",
@@ -7310,7 +7313,9 @@
         "admin": "Admin",
         "commissionLabel": "Earning Percentage",
         "commissionPlaceholder": "15",
-        "commissionError": "Enter a whole number between 0 and 100"
+        "commissionError": "Enter a whole number between 0 and 100",
+        "referralCommissionLabel": "Referral earning percentage",
+        "referralCommissionHint": "What this Tripper earns, on margin, from bookings of the Trippers they referred."
       },
       "pricingPanel": {
         "number": "02",

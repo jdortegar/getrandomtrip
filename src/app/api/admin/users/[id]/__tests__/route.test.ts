@@ -119,6 +119,70 @@ describe("PATCH /api/admin/users/[id] — commission", () => {
     expect("commission" in updateArgs.data).toBe(false);
   });
 
+  it("converts a valid whole-percent referral commission to a fraction before writing", async () => {
+    const res = await PATCH(
+      makeRequest({ roles: ["TRAVELER", "TRIPPER"], referralCommission: 8 }),
+      makeProps(),
+    );
+    expect(res.status).toBe(200);
+    const updateArgs = (prisma.user.update as ReturnType<typeof vi.fn>).mock
+      .calls[0][0];
+    expect(updateArgs.data.referralCommission).toBe(0.08);
+    expect("commission" in updateArgs.data).toBe(false);
+  });
+
+  it("keeps an explicit 0% referral commission as 0, not as the default", async () => {
+    await PATCH(
+      makeRequest({ roles: ["TRAVELER", "TRIPPER"], referralCommission: 0 }),
+      makeProps(),
+    );
+    const updateArgs = (prisma.user.update as ReturnType<typeof vi.fn>).mock
+      .calls[0][0];
+    expect(updateArgs.data.referralCommission).toBe(0);
+  });
+
+  it.each([150, -1, 12.5, "5"])(
+    "rejects an invalid referral commission (%s) with 400 and never calls update",
+    async (value) => {
+      const res = await PATCH(
+        makeRequest({ roles: ["TRAVELER", "TRIPPER"], referralCommission: value }),
+        makeProps(),
+      );
+      expect(res.status).toBe(400);
+      expect(prisma.user.update).not.toHaveBeenCalled();
+    },
+  );
+
+  it("an invalid referral commission rejects the whole request, roles included", async () => {
+    const res = await PATCH(
+      makeRequest({ roles: ["TRAVELER", "TRIPPER"], commission: 20, referralCommission: 101 }),
+      makeProps(),
+    );
+    expect(res.status).toBe(400);
+    expect(prisma.user.update).not.toHaveBeenCalled();
+  });
+
+  it("omits the referral commission from the update data when absent or null", async () => {
+    await PATCH(makeRequest({ roles: ["TRAVELER", "TRIPPER"] }), makeProps());
+    await PATCH(
+      makeRequest({ roles: ["TRAVELER", "TRIPPER"], referralCommission: null }),
+      makeProps(),
+    );
+    for (const call of (prisma.user.update as ReturnType<typeof vi.fn>).mock.calls) {
+      expect("referralCommission" in call[0].data).toBe(false);
+    }
+  });
+
+  it("returns the stored referral commission so the form can show it", async () => {
+    await PATCH(
+      makeRequest({ roles: ["TRAVELER", "TRIPPER"], referralCommission: 8 }),
+      makeProps(),
+    );
+    const updateArgs = (prisma.user.update as ReturnType<typeof vi.fn>).mock
+      .calls[0][0];
+    expect(updateArgs.select.referralCommission).toBe(true);
+  });
+
   it("still returns 401 when session is missing", async () => {
     (getServerSession as ReturnType<typeof vi.fn>).mockResolvedValue(null);
     const res = await PATCH(

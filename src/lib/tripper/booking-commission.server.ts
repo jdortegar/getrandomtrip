@@ -14,7 +14,11 @@ function toAdminCommission(trip: TripFacts): AdminBookingCommission | null {
   const snapshot = trip.commissionSnapshot;
   if (!snapshot) return null;
   const { costs, collected, fee, result } = computeBookingFacts(trip, snapshot);
-  const names = { LANDING: snapshot.landingTripperName, LINKED: snapshot.linkedTripperName };
+  const names = {
+    LANDING: snapshot.landingTripperName,
+    LINKED: snapshot.linkedTripperName,
+    REFERRER: snapshot.referrerTripperName,
+  };
   return {
     state: result.state,
     costs: {

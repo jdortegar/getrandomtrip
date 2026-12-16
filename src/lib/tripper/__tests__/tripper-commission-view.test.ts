@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TripFacts } from "../commission-facts.server";
-import { toTripperCommissionEntry } from "../tripper-commission-view";
+import { toTripperCommissionEntries } from "../tripper-commission-view";
 
 const PAID_AT = new Date("2026-03-10T12:00:00.000Z");
 
@@ -24,6 +24,9 @@ function trip(
           linkedTripperId: "linked",
           linkedTripperName: "Lino Linked",
           linkedRate: 0.02,
+          referrerTripperId: "referrer",
+          referrerTripperName: "Rosa Referrer",
+          referrerRate: 0.05,
           stripeFeeStatus: "SETTLED",
           stripeFeeUsd: 30,
           costs: {
@@ -56,15 +59,21 @@ function trip(
   } as unknown as TripFacts;
 }
 
-const entry = (tripperId: string, t: TripFacts) =>
-  toTripperCommissionEntry({
+const entries = (tripperId: string, t: TripFacts) =>
+  toTripperCommissionEntries({
     tripperId,
     bookingId: "b1",
     paidAt: PAID_AT,
     trip: t,
   });
+/** The only entry of the booking for this Tripper; null when there is none. */
+const entry = (tripperId: string, t: TripFacts) => {
+  const all = entries(tripperId, t);
+  expect(all.length).toBeLessThanOrEqual(1);
+  return all[0] ?? null;
+};
 
-describe("toTripperCommissionEntry", () => {
+describe("toTripperCommissionEntries", () => {
   it("gives the Landing Tripper exactly the margin view", () => {
     // charged 1500 - refunds 100 - taxes 100 = net 1300; margin = 1300 - 570 - 30 = 700; 15% = 105
     const result = entry("landing", trip());
@@ -128,6 +137,7 @@ describe("toTripperCommissionEntry", () => {
     const text = JSON.stringify([
       entry("landing", trip()),
       entry("linked", trip()),
+      entry("referrer", trip()),
     ]);
     for (const secret of [
       "SECRET NOTE",
@@ -135,6 +145,7 @@ describe("toTripperCommissionEntry", () => {
       "admin1",
       "Lino Linked",
       "Lola Landing",
+      "Rosa Referrer",
       'linked"',
       "buyer",
     ]) {
@@ -218,6 +229,93 @@ describe("toTripperCommissionEntry", () => {
       bookingId: "b1",
       paidAt: "2026-03-10T12:00:00.000Z",
       state: "PRIOR_SYSTEM",
+    });
+  });
+
+  describe("the Landing Tripper's referrer", () => {
+    it("sees exactly the margin, the rate and their commission", () => {
+      // margin 700 * 5% = 35
+      const result = entry("referrer", trip());
+      expect(result).toEqual({
+        view: "REFERRER",
+        bookingId: "b1",
+        paidAt: "2026-03-10T12:00:00.000Z",
+        state: "PAYABLE",
+        rate: 0.05,
+        reason: null,
+        marginUsd: 700,
+        commissionUsd: 35,
+      });
+      expect(Object.keys(result as object).sort()).toEqual(
+        ["bookingId", "commissionUsd", "marginUsd", "paidAt", "rate", "reason", "state", "view"],
+      );
+    });
+
+    it("never sees costs, net sales, the amount charged, refunds, taxes, the fee or any other name", () => {
+      const text = JSON.stringify(entries("referrer", trip()));
+      expect(text).not.toMatch(
+        /costs|netSales|amountCharged|refunds|passedOnTaxes|stripeFee|transportation|hotel|activities|extras|alsoLinked/,
+      );
+      for (const other of ["Lola Landing", "Lino Linked", "landing", "linked", "buyer", "SECRET NOTE"]) {
+        expect(text).not.toContain(other);
+      }
+    });
+
+    it("earns even when the Landing Tripper is the buyer", () => {
+      const result = entry("referrer", trip({ userId: "landing" }));
+      expect(result).toMatchObject({ view: "REFERRER", reason: null, commissionUsd: 35 });
+      expect(entry("landing", trip({ userId: "landing" }))).toMatchObject({ reason: "BUYER", commissionUsd: 0 });
+    });
+
+    it("earns nothing, with the reason, when they are the buyer", () => {
+      expect(entry("referrer", trip({ userId: "referrer" }))).toMatchObject({
+        view: "REFERRER",
+        reason: "BUYER",
+        commissionUsd: 0,
+      });
+    });
+
+    it("shows an explicit 0% rate as 0, not as missing", () => {
+      expect(entry("referrer", trip({ snapshot: { referrerRate: 0 } }))).toMatchObject({ rate: 0, commissionUsd: 0 });
+    });
+
+    it("shows no amount while the calculation is pending", () => {
+      const pending = trip({ snapshot: { costs: { passedOnTaxesUsd: 100, finalizedAt: null } as never } });
+      expect(entry("referrer", pending)).toEqual({
+        view: "REFERRER",
+        bookingId: "b1",
+        paidAt: "2026-03-10T12:00:00.000Z",
+        state: "PENDING_CALCULATION",
+        rate: 0.05,
+        reason: null,
+        marginUsd: null,
+        commissionUsd: null,
+      });
+    });
+
+    it("is CALCULATED, not payable, until the trip is completed", () => {
+      expect(entry("referrer", trip({ status: "REVEALED" }))).toMatchObject({ state: "CALCULATED", commissionUsd: 35 });
+    });
+
+    it("a person who is both Linked and the referrer gets both entries; net sales only in the Linked one", () => {
+      const both = trip({ snapshot: { linkedTripperId: "referrer", referrerTripperId: "referrer" } });
+      const [linked, referrer, ...rest] = entries("referrer", both);
+      expect(rest).toEqual([]);
+      expect(linked).toMatchObject({ view: "LINKED", netSalesUsd: 1300, commissionUsd: 26 });
+      expect(referrer).toMatchObject({ view: "REFERRER", marginUsd: 700, commissionUsd: 35 });
+      expect(JSON.stringify(referrer)).not.toMatch(/netSales/);
+      expect(Object.keys(referrer as object)).not.toContain("netSalesUsd");
+    });
+
+    it("a Landing Tripper who is also Linked still sees one entry", () => {
+      const same = trip({ snapshot: { linkedTripperId: "landing" } });
+      expect(entries("landing", same)).toHaveLength(1);
+    });
+
+    it("a snapshot frozen before referrers existed has no referrer entry", () => {
+      const legacy = trip({ snapshot: { referrerTripperId: undefined, referrerTripperName: undefined, referrerRate: undefined } as never });
+      expect(entries("referrer", legacy)).toEqual([]);
+      expect(entry("landing", legacy)).toMatchObject({ view: "LANDING", commissionUsd: 105 });
     });
   });
 });

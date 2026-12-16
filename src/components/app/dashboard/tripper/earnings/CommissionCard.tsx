@@ -52,6 +52,8 @@ function detailRows(
   }
   if (entry.view === "LINKED")
     return [[copy.netSales, entry.netSalesUsd]] as const;
+  if (entry.view === "REFERRER")
+    return [[copy.margin, entry.marginUsd]] as const;
   return [];
 }
 
@@ -64,6 +66,7 @@ function noteFor(
   if (entry.reason) return copy.reasons[entry.reason];
   if (entry.view === "LANDING" && entry.alsoLinked)
     return copy.reasons.ALSO_LINKED;
+  if (entry.view === "REFERRER") return copy.notes.referrer;
   if (entry.state === "CALCULATED") return copy.notes.calculated;
   return null;
 }

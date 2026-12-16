@@ -63,9 +63,10 @@ export function TripCommissionPanel({ copy, freeze, locale, paid, tripId }: Trip
         </h2>
         <p className={styles.panelDesc}>{copy.description}</p>
         {freeze ? (
-          <dl className="gap-4 grid min-w-0 mt-4 sm:grid-cols-2 xl:grid-cols-4">
+          <dl className="gap-4 grid min-w-0 mt-4 sm:grid-cols-2 xl:grid-cols-5">
             {tripper(copy.landingTripper, freeze.landing)}
             {tripper(copy.linkedTripper, freeze.linked)}
+            {tripper(copy.referrerTripper, freeze.referrer)}
             <div className="min-w-0">
               <dt className="font-medium text-neutral-500 text-sm">{copy.stripeFee}</dt>
               <dd className="mt-1 text-ink text-sm">{fee}</dd>

@@ -117,6 +117,7 @@ export async function PATCH(
       role?: unknown;
       roles?: unknown;
       commission?: unknown;
+      referralCommission?: unknown;
       priceOverrides?: unknown;
     };
     let nextRoles: UserRole[] | null = parseUserRolesPayload(body.roles);
@@ -140,6 +141,20 @@ export async function PATCH(
     if (hasCommission && !isValidCommissionPercent(body.commission)) {
       return NextResponse.json(
         { error: "Invalid commission" },
+        { status: 400 },
+      );
+    }
+
+    // Referral commission (what this Tripper earns as a referrer) follows the
+    // same rules: admin-only, whole percent 0-100, validated before any write.
+    const hasReferralCommission =
+      body.referralCommission !== undefined && body.referralCommission !== null;
+    if (
+      hasReferralCommission &&
+      !isValidCommissionPercent(body.referralCommission)
+    ) {
+      return NextResponse.json(
+        { error: "Invalid referral commission" },
         { status: 400 },
       );
     }
@@ -216,6 +231,13 @@ export async function PATCH(
               ),
             }
           : {}),
+        ...(hasReferralCommission
+          ? {
+              referralCommission: commissionPercentToFraction(
+                body.referralCommission as number,
+              ),
+            }
+          : {}),
         ...(parsedOverrides?.ok
           ? {
               tripperPriceOverrides:
@@ -228,6 +250,7 @@ export async function PATCH(
         roles: true,
         tripperSlug: true,
         commission: true,
+        referralCommission: true,
         tripperPriceOverrides: true,
       },
       where: { id: params.id },
