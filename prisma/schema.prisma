@@ -1351,7 +1351,8 @@ model BookingCommissionSnapshot {
   stripeFeeStatus    String    @default("PENDING")
   stripeFeeCheckedAt DateTime?
 
-  fees BookingStripeFee[]
+  fees  BookingStripeFee[]
+  costs BookingCost?
 
   @@index([stripeFeeStatus, stripeFeeCheckedAt])
   @@index([landingTripperId])
@@ -1373,4 +1374,33 @@ model BookingStripeFee {
 
   @@index([snapshotId])
   @@map("booking_stripe_fees")
+}
+
+/// Admin-only costs of one paid booking, never shown to travelers or Trippers.
+/// A null amount is "not entered yet", which is different from an explicit 0.
+model BookingCost {
+  id         String                    @id @default(cuid())
+  snapshotId String                    @unique
+  snapshot   BookingCommissionSnapshot @relation(fields: [snapshotId], references: [id], onDelete: Cascade)
+
+  /// All amounts in USD.
+  passedOnTaxesUsd  Float?
+  transportationUsd Float?
+  hotelUsd          Float?
+  activitiesUsd     Float?
+  extrasUsd         Float?
+  /// Typed by an admin when Stripe settled in another currency (stripeFeeStatus UNSUPPORTED_CURRENCY).
+  stripeFeeManualUsd Float?
+  internalNotes     String?
+
+  /// Set while the costs are final; cleared when an admin reopens them.
+  finalizedAt     DateTime?
+  finalizedById   String?
+  /// Copied so the record stays readable if the admin's account is deleted.
+  finalizedByName String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("booking_costs")
 }

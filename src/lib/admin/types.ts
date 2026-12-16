@@ -262,3 +262,51 @@ export interface AdminCommissionFreeze {
     amountUsd: number | null;
   };
 }
+
+/** Admin-entered costs of a paid booking. A null amount is "not entered", which is not 0. All USD. */
+export interface AdminBookingCosts {
+  passedOnTaxesUsd: number | null;
+  transportationUsd: number | null;
+  hotelUsd: number | null;
+  activitiesUsd: number | null;
+  extrasUsd: number | null;
+  internalNotes: string | null;
+  final: boolean;
+  finalizedAt: string | null;
+  finalizedByName: string | null;
+}
+
+export interface AdminCommissionBeneficiary {
+  role: "LANDING" | "LINKED";
+  tripperName: string | null;
+  /** Fraction (0.15 = 15%). */
+  rate: number;
+  baseKind: "MARGIN" | "NET_SALES";
+  /** USD. Null while pending calculation. */
+  baseUsd: number | null;
+  /** USD. Null while pending calculation. */
+  amountUsd: number | null;
+  state: "PENDING_CALCULATION" | "CALCULATED" | "PAYABLE";
+  reason: "BUYER" | "SAME_AS_LANDING" | "NO_BASE" | null;
+}
+
+/** Costs and computed commissions of a booking. Admin-only: never sent to travelers or Trippers. */
+export interface AdminBookingCommission {
+  costs: AdminBookingCosts;
+  state: "PENDING_CALCULATION" | "CALCULATED" | "PAYABLE";
+  /** USD actually collected (for split payments: shares, top-ups and remainders). */
+  amountChargedUsd: number;
+  refundsUsd: number;
+  /** A payment is marked refunded but no refunded amount was recorded. */
+  refundNotRecorded: boolean;
+  netSalesUsd: number | null;
+  marginUsd: number | null;
+  stripeFee: {
+    status: AdminStripeFeeStatus;
+    /** USD from Stripe. Null until known or when Stripe settled in another currency. */
+    amountUsd: number | null;
+    /** USD typed by an admin; only meaningful when Stripe settled in another currency. */
+    manualUsd: number | null;
+  };
+  beneficiaries: AdminCommissionBeneficiary[];
+}

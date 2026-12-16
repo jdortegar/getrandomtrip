@@ -3302,6 +3302,68 @@ export interface AdminUserEditPageDict {
   };
 }
 
+export interface AdminBookingCostsDict {
+  title: string;
+  description: string;
+  loading: string;
+  loadFailed: string;
+  retry: string;
+  fields: {
+    passedOnTaxes: string;
+    transportation: string;
+    hotel: string;
+    activities: string;
+    extras: string;
+  };
+  amountHint: string;
+  internalNotes: string;
+  internalNotesHint: string;
+  manualFee: string;
+  manualFeeHint: string;
+  save: string;
+  saving: string;
+  saved: string;
+  finalize: string;
+  finalizing: string;
+  finalizedBy: string;
+  finalizedNoName: string;
+  finalizedHint: string;
+  reopen: string;
+  reopening: string;
+  reopened: string;
+  errors: {
+    invalidAmount: string;
+    saveFailed: string;
+    costsFinal: string;
+    missingCosts: string;
+    feeNotEditable: string;
+    conflict: string;
+    forbidden: string;
+  };
+}
+
+export interface AdminBookingResultsDict {
+  title: string;
+  amountCharged: string;
+  refunds: string;
+  refundNotRecorded: string;
+  netSales: string;
+  margin: string;
+  notAvailable: string;
+  commission: string;
+  baseMargin: string;
+  baseNetSales: string;
+  reasonBuyer: string;
+  reasonSameAsLanding: string;
+  reasonNoBase: string;
+  pendingHint: string;
+  states: {
+    PENDING_CALCULATION: string;
+    CALCULATED: string;
+    PAYABLE: string;
+  };
+}
+
 export interface AdminTripFulfillmentDict {
   commission: {
     eyebrow: string;
@@ -3317,6 +3379,8 @@ export interface AdminTripFulfillmentDict {
     feePending: string;
     feeUnsupportedCurrency: string;
     notFrozen: string;
+    costs: AdminBookingCostsDict;
+    results: AdminBookingResultsDict;
   };
   travelers: {
     eyebrow: string;

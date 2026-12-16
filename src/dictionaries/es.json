@@ -5844,7 +5844,67 @@
       "stripeFee": "Comisión de Stripe",
       "feePending": "Pendiente: Stripe aún no informa la comisión. Se completa automáticamente.",
       "feeUnsupportedCurrency": "Stripe liquidó en otra moneda que USD, por lo que no se guardó un valor.",
-      "notFrozen": "Reserva pagada antes del sistema de comisiones: no tiene Tripper ni tarifas congelados."
+      "notFrozen": "Reserva pagada antes del sistema de comisiones: no tiene Tripper ni tarifas congelados.",
+      "costs": {
+        "title": "Costos de la reserva",
+        "description": "Solo para administradores. Guarda montos parciales a medida que los tengas; un campo vacío no es lo mismo que 0. Las comisiones quedan pendientes hasta que los costos se marquen como finales y se conozca la comisión de Stripe.",
+        "loading": "Cargando costos…",
+        "loadFailed": "No se pudieron cargar los costos.",
+        "retry": "Reintentar",
+        "fields": {
+          "passedOnTaxes": "Impuestos trasladados",
+          "transportation": "Transporte",
+          "hotel": "Hotel",
+          "activities": "Actividades",
+          "extras": "Extras"
+        },
+        "amountHint": "USD, hasta 2 decimales. Ingresa 0 si no hay costo.",
+        "internalNotes": "Notas internas",
+        "internalNotesHint": "Visibles solo para administradores, nunca para viajeros ni Trippers.",
+        "manualFee": "Comisión de Stripe (USD)",
+        "manualFeeHint": "Stripe liquidó esta reserva en otra moneda. Ingresa la comisión en USD para continuar.",
+        "save": "Guardar costos",
+        "saving": "Guardando…",
+        "saved": "Costos guardados.",
+        "finalize": "Marcar costos como finales",
+        "finalizing": "Finalizando…",
+        "finalizedBy": "Costos finales el {{date}} por {{name}}.",
+        "finalizedNoName": "Costos finales el {{date}}.",
+        "finalizedHint": "Los costos finales están bloqueados. Reábrelos para corregir un monto.",
+        "reopen": "Reabrir costos",
+        "reopening": "Reabriendo…",
+        "reopened": "Costos reabiertos. Las comisiones vuelven a quedar pendientes.",
+        "errors": {
+          "invalidAmount": "Ingresa un número de 0 o más, con hasta 2 decimales.",
+          "saveFailed": "No se pudo guardar. Tus cambios siguen aquí; inténtalo de nuevo.",
+          "costsFinal": "Estos costos son finales. Reábrelos para editarlos.",
+          "missingCosts": "Ingresa todos los montos antes de marcar los costos como finales (0 cuenta): {{fields}}.",
+          "feeNotEditable": "La comisión de Stripe solo se puede ingresar cuando Stripe liquidó en otra moneda.",
+          "conflict": "Los costos cambiaron mientras tanto. Recarga e inténtalo de nuevo.",
+          "forbidden": "Solo los administradores pueden editar los costos."
+        }
+      },
+      "results": {
+        "title": "Ventas netas y comisiones",
+        "amountCharged": "Monto cobrado",
+        "refunds": "Reembolsos",
+        "refundNotRecorded": "Este pago figura como reembolsado, pero no se registró el monto reembolsado, por lo que los reembolsos cuentan como 0.",
+        "netSales": "Ventas netas",
+        "margin": "Margen",
+        "notAvailable": "Aún no disponible",
+        "commission": "Comisión",
+        "baseMargin": "del margen",
+        "baseNetSales": "de las ventas netas",
+        "reasonBuyer": "No gana comisión: este Tripper es quien compró.",
+        "reasonSameAsLanding": "No gana comisión: ya es el Tripper de landing de esta reserva.",
+        "reasonNoBase": "No gana comisión: no hay un monto positivo al que aplicar la tarifa.",
+        "pendingHint": "Pendiente de cálculo: los costos deben ser finales y la comisión de Stripe conocida.",
+        "states": {
+          "PENDING_CALCULATION": "Pendiente de cálculo",
+          "CALCULATED": "Calculada",
+          "PAYABLE": "A pagar"
+        }
+      }
     },
     "travelers": {
       "eyebrow": "Datos para reservas",

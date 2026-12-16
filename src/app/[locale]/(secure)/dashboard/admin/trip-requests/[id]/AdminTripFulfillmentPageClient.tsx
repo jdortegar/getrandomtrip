@@ -248,6 +248,7 @@ export function AdminTripFulfillmentPageClient({
           freeze={commissionFreeze}
           locale={locale}
           paid={["CONFIRMED", "REVEALED", "COMPLETED"].includes(trip.status)}
+          tripId={trip.id}
         />
 
         <TripTravelersPanel

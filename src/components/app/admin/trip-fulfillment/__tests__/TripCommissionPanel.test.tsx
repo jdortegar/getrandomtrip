@@ -80,3 +80,16 @@ it("marks a paid booking with no record as paid before the commission system", (
 it("renders nothing for a booking that is not paid", () => {
   expect(render("en", null, false)).toBe("");
 });
+
+it("shows the costs section only for a frozen booking, and keeps the old message otherwise", async () => {
+  const { vi } = await import("vitest");
+  const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ commission: null }) });
+  vi.stubGlobal("fetch", fetchMock);
+  const copy = en.adminTripFulfillment.commission;
+  await act(async () => root.render(<TripCommissionPanel copy={copy} freeze={null} locale="en" paid tripId="t1" />));
+  expect(fetchMock).not.toHaveBeenCalled();
+  expect(host.textContent).toContain("paid before the commission system");
+  await act(async () => root.render(<TripCommissionPanel copy={copy} freeze={freeze()} locale="en" paid tripId="t1" />));
+  expect(fetchMock).toHaveBeenCalledWith("/api/admin/trip-requests/t1/costs", expect.anything());
+  vi.unstubAllGlobals();
+});

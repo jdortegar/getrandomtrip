@@ -5844,7 +5844,67 @@
       "stripeFee": "Stripe fee",
       "feePending": "Pending: Stripe has not reported the fee yet. It fills in automatically.",
       "feeUnsupportedCurrency": "Stripe settled in a currency other than USD, so no value was saved.",
-      "notFrozen": "Booking paid before the commission system: it has no frozen Trippers or rates."
+      "notFrozen": "Booking paid before the commission system: it has no frozen Trippers or rates.",
+      "costs": {
+        "title": "Booking costs",
+        "description": "Admin only. Save partial amounts as you go; an empty field is not the same as 0. Commissions stay pending until the costs are marked final and the Stripe fee is known.",
+        "loading": "Loading costs…",
+        "loadFailed": "Could not load the costs.",
+        "retry": "Try again",
+        "fields": {
+          "passedOnTaxes": "Passed-on taxes",
+          "transportation": "Transportation",
+          "hotel": "Hotel",
+          "activities": "Activities",
+          "extras": "Extras"
+        },
+        "amountHint": "USD, up to 2 decimals. Enter 0 if there is no cost.",
+        "internalNotes": "Internal notes",
+        "internalNotesHint": "Visible to admins only, never to travelers or Trippers.",
+        "manualFee": "Stripe fee (USD)",
+        "manualFeeHint": "Stripe settled this booking in another currency. Type the fee in USD to continue.",
+        "save": "Save costs",
+        "saving": "Saving…",
+        "saved": "Costs saved.",
+        "finalize": "Mark costs as final",
+        "finalizing": "Finalizing…",
+        "finalizedBy": "Costs final on {{date}} by {{name}}.",
+        "finalizedNoName": "Costs final on {{date}}.",
+        "finalizedHint": "Final costs are locked. Reopen them to correct an amount.",
+        "reopen": "Reopen costs",
+        "reopening": "Reopening…",
+        "reopened": "Costs reopened. Commissions are pending again.",
+        "errors": {
+          "invalidAmount": "Enter a number of 0 or more, with up to 2 decimals.",
+          "saveFailed": "Could not save. Your changes are still here; try again.",
+          "costsFinal": "These costs are final. Reopen them to edit.",
+          "missingCosts": "Enter every amount before marking the costs final (0 counts): {{fields}}.",
+          "feeNotEditable": "The Stripe fee can only be typed when Stripe settled in another currency.",
+          "conflict": "The costs changed in the meantime. Reload and try again.",
+          "forbidden": "Only admins can edit costs."
+        }
+      },
+      "results": {
+        "title": "Net sales and commissions",
+        "amountCharged": "Amount charged",
+        "refunds": "Refunds",
+        "refundNotRecorded": "This payment is marked as refunded but no refunded amount was recorded, so refunds count as 0.",
+        "netSales": "Net sales",
+        "margin": "Margin",
+        "notAvailable": "Not available yet",
+        "commission": "Commission",
+        "baseMargin": "of margin",
+        "baseNetSales": "of net sales",
+        "reasonBuyer": "Earns nothing: this Tripper is the buyer.",
+        "reasonSameAsLanding": "Earns nothing: already the Landing Tripper of this booking.",
+        "reasonNoBase": "Earns nothing: no positive amount to apply the rate to.",
+        "pendingHint": "Pending calculation: costs must be final and the Stripe fee known.",
+        "states": {
+          "PENDING_CALCULATION": "Pending calculation",
+          "CALCULATED": "Calculated",
+          "PAYABLE": "Payable"
+        }
+      }
     },
     "travelers": {
       "eyebrow": "Reservation details",
