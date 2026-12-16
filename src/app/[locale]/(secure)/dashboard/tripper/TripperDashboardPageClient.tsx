@@ -14,7 +14,7 @@ import { useDictionary, useLocale } from "@/hooks/useDictionary";
 
 const EMPTY_STATS: TripperDashboardStats = {
   totalBookings: 0,
-  monthlyRevenue: 0,
+  payableCommissionUsd: 0,
   averageRating: 0,
   activeExperiences: 0,
   totalClients: 0,

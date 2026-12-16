@@ -1,165 +1,97 @@
-"use client";
-
-import { useMemo } from "react";
 import {
   BadgeDollarSign,
   CalendarClock,
-  Download,
-  ShieldCheck,
-  Wallet,
+  Hourglass,
+  History,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { EarningStatusBadge } from "@/components/common/EarningStatusBadge";
-import { Button } from "@/components/ui/Button";
 import type { TripperEarningsDict } from "@/lib/types/dictionary";
-import type { Earning } from "@/types/tripper";
+import type { TripperCommissions } from "@/types/tripper";
 import { cn } from "@/lib/utils";
+import { CommissionCard } from "./CommissionCard";
+import { formatUsd } from "./formatEarnings";
 
 interface EarningsPageClientProps {
+  commissions: TripperCommissions;
   dict: TripperEarningsDict;
-  earnings: Earning[];
   locale: string;
 }
 
 interface KpiCard {
   gold?: boolean;
+  hint: string;
   icon: LucideIcon;
   key: string;
   label: string;
   value: string | number;
 }
 
-function formatUSD(amount: number): string {
-  return `$${amount.toLocaleString("en-US", {
-    maximumFractionDigits: 0,
-    minimumFractionDigits: 0,
-  })}`;
-}
-
+/**
+ * Presentation only: every figure arrives calculated and role-filtered from the
+ * server. Payable and merely calculated amounts are separate figures and are
+ * never added together; a new state (e.g. paid) is one more KPI.
+ */
 export function EarningsPageClient({
+  commissions,
   dict: copy,
-  earnings,
   locale,
 }: EarningsPageClientProps) {
-  const dateLocale = locale.startsWith("en") ? "en-US" : "es-ES";
-  const current = earnings[0];
-
-  const totalEarned = useMemo(
-    () => earnings.reduce((sum, e) => sum + e.totalUSD, 0),
-    [earnings],
-  );
-  const pendingPayout = useMemo(
-    () =>
-      earnings
-        .filter((e) => e.status !== "paid")
-        .reduce((sum, e) => sum + e.totalUSD, 0),
-    [earnings],
-  );
-  const totalBookings = useMemo(
-    () => earnings.reduce((sum, e) => sum + e.bookings, 0),
-    [earnings],
-  );
-
-  const csv = useMemo(() => {
-    const header = [
-      "month",
-      "bookings",
-      "baseCommissionUSD",
-      "bonusUSD",
-      "totalUSD",
-      "status",
-      "payoutDate",
-    ];
-    const rows = earnings.map((e) =>
-      [
-        e.month,
-        e.bookings,
-        e.baseCommissionUSD,
-        e.bonusUSD,
-        e.totalUSD,
-        e.status,
-        e.payoutDate ?? "",
-      ]
-        .map(String)
-        .join(","),
-    );
-    return [header.join(","), ...rows].join("\n");
-  }, [earnings]);
-
-  function handleExportCsv() {
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "earnings.csv";
-    link.click();
-    URL.revokeObjectURL(url);
-  }
-
-  function statusLabel(status: Earning["status"]): string {
-    return copy.status[status as keyof typeof copy.status] ?? status;
-  }
+  const { counts, entries, totals } = commissions;
 
   const kpis: KpiCard[] = [
     {
-      icon: BadgeDollarSign,
-      key: "current-cycle",
-      label: copy.kpis.currentCycle,
-      value: current ? formatUSD(current.totalUSD) : "—",
-    },
-    {
       gold: true,
-      icon: Wallet,
-      key: "total-earned",
-      label: copy.kpis.totalEarned,
-      value: formatUSD(totalEarned),
+      hint: copy.kpiHints.payable,
+      icon: BadgeDollarSign,
+      key: "payable",
+      label: copy.kpis.payable,
+      value: formatUsd(totals.payableUsd),
     },
     {
+      hint: copy.kpiHints.calculated,
       icon: CalendarClock,
-      key: "pending-payout",
-      label: copy.kpis.pendingPayout,
-      value: formatUSD(pendingPayout),
+      key: "calculated",
+      label: copy.kpis.calculated,
+      value: formatUsd(totals.calculatedUsd),
     },
     {
-      icon: ShieldCheck,
-      key: "bookings",
-      label: copy.kpis.bookings,
-      value: totalBookings,
+      hint: copy.kpiHints.pendingCalculation,
+      icon: Hourglass,
+      key: "pending-calculation",
+      label: copy.kpis.pendingCalculation,
+      value: counts.pendingCalculation,
+    },
+    {
+      hint: copy.kpiHints.priorSystem,
+      icon: History,
+      key: "prior-system",
+      label: copy.kpis.priorSystem,
+      value: counts.priorSystem,
     },
   ];
 
   return (
     <div className="space-y-6 text-left" data-component="EarningsPageClient">
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-            {copy.eyebrow}
-          </p>
-          <h2 className="mt-1.5 font-barlow-condensed text-3xl font-bold uppercase leading-none text-ink">
-            {copy.title}
-          </h2>
-        </div>
-        {earnings.length > 0 && (
-          <Button
-            className="h-11 shrink-0 rounded-sm border-2 border-primary bg-primary px-6 text-sm font-semibold uppercase tracking-[1.5px] text-white hover:bg-primary-800"
-            onClick={handleExportCsv}
-          >
-            <Download className="mr-2 h-4 w-4" />
-            {copy.exportCsv}
-          </Button>
-        )}
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+          {copy.eyebrow}
+        </p>
+        <h2 className="mt-1.5 font-barlow-condensed text-3xl font-bold uppercase leading-none text-ink">
+          {copy.title}
+        </h2>
+        <p className="mt-2 text-sm text-neutral-700">{copy.description}</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {kpis.map((card) => {
           const Icon = card.icon;
           return (
             <div
-              className="flex flex-col gap-5 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-gray-200"
+              className="flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-200"
               key={card.key}
             >
               <div className="flex items-center justify-between gap-3">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink">
+                <p className="min-w-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink">
                   {card.label}
                 </p>
                 <span
@@ -179,106 +111,42 @@ export function EarningsPageClient({
               </div>
               <div className="flex items-stretch gap-3.5">
                 <span className="w-1 rounded-full bg-feature" />
-                <p className="font-barlow-condensed text-5xl font-bold leading-[0.9] text-ink">
+                <p className="font-barlow-condensed text-4xl font-bold leading-[0.9] text-ink">
                   {card.value}
                 </p>
               </div>
+              <p className="text-xs text-neutral-700">{card.hint}</p>
             </div>
           );
         })}
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-        <div className="border-b border-gray-200 px-5 py-4">
-          <h3 className="text-xl font-semibold text-ink">
-            {copy.table.title}
-          </h3>
-        </div>
-        {earnings.length === 0 ? (
-          <div className="py-16 text-center">
+      <section>
+        <h3 className="mb-3 text-xl font-semibold text-ink">
+          {copy.list.title}
+        </h3>
+        {entries.length === 0 ? (
+          <div className="rounded-xl border border-gray-200 bg-white py-16 text-center shadow-sm">
             <p className="mb-2 text-sm font-semibold text-neutral-700">
               {copy.emptyState.title}
             </p>
-            <p className="text-sm text-ink">
+            <p className="px-4 text-sm text-ink">
               {copy.emptyState.description}
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full">
-              <thead>
-                <tr className="border-b border-gray-200 bg-gray-50">
-                  <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-ink">
-                    {copy.table.month}
-                  </th>
-                  <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-ink">
-                    {copy.table.bookings}
-                  </th>
-                  <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-ink">
-                    {copy.table.base}
-                  </th>
-                  <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-ink">
-                    {copy.table.bonus}
-                  </th>
-                  <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-ink">
-                    {copy.table.total}
-                  </th>
-                  <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-ink">
-                    {copy.table.status}
-                  </th>
-                  <th className="px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-ink">
-                    {copy.table.payout}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-50">
-                {earnings.map((earning) => (
-                  <tr
-                    className="transition-colors hover:bg-gray-50"
-                    key={earning.id}
-                  >
-                    <td className="px-5 py-4 text-sm font-semibold capitalize text-ink">
-                      {earning.month}
-                    </td>
-                    <td className="px-5 py-4 text-sm text-neutral-700">
-                      {earning.bookings}
-                    </td>
-                    <td className="px-5 py-4 text-sm text-neutral-700">
-                      {formatUSD(earning.baseCommissionUSD)}
-                    </td>
-                    <td className="px-5 py-4 text-sm text-neutral-700">
-                      {formatUSD(earning.bonusUSD)}
-                    </td>
-                    <td className="px-5 py-4">
-                      <span className="font-barlow-condensed text-lg font-bold leading-none text-ink">
-                        {formatUSD(earning.totalUSD)}
-                      </span>
-                    </td>
-                    <td className="px-5 py-4">
-                      <EarningStatusBadge
-                        label={statusLabel(earning.status)}
-                        status={earning.status}
-                      />
-                    </td>
-                    <td className="px-5 py-4 text-sm text-ink">
-                      {earning.payoutDate
-                        ? new Date(earning.payoutDate).toLocaleDateString(
-                            dateLocale,
-                            {
-                              day: "numeric",
-                              month: "short",
-                              year: "numeric",
-                            },
-                          )
-                        : "—"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="space-y-3">
+            {entries.map((entry) => (
+              <CommissionCard
+                copy={copy}
+                entry={entry}
+                key={`${entry.view}-${entry.bookingId}`}
+                locale={locale}
+              />
+            ))}
+          </ul>
         )}
-      </div>
+      </section>
     </div>
   );
 }

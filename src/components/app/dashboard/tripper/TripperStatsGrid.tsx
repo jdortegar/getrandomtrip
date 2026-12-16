@@ -38,9 +38,9 @@ export function TripperStatsGrid({ stats, copy, metricsCopy }: TripperStatsGridP
     },
     {
       icon: BadgeDollarSign,
-      key: "monthly-revenue",
-      label: copy.monthlyRevenue,
-      value: `$${stats.monthlyRevenue.toLocaleString("es-AR")}`,
+      key: "payable-commission",
+      label: copy.payableCommission,
+      value: `$${stats.payableCommissionUsd.toLocaleString("en-US", { maximumFractionDigits: 2, minimumFractionDigits: 2 })}`,
     },
     {
       icon: Star,

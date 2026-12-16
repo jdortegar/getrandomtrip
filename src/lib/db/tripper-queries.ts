@@ -18,6 +18,7 @@ import {
 } from "@/lib/reviews/sort";
 import type { BlogTeaserPost } from "@/lib/types/BlogIndexPost";
 import { effectiveCommission } from "@/lib/tripper/commission";
+import { loadTripperCommissions } from "@/lib/tripper/tripper-commissions.server";
 import type {
   ActivityEntry,
   FeaturedTrip,
@@ -606,15 +607,6 @@ export async function getTripperDashboardStats(tripperId: string) {
         experience: {
           select: { id: true, title: true, basePrice: true },
         },
-        payment: {
-          select: {
-            id: true,
-            amount: true,
-            status: true,
-            createdAt: true,
-            paidAt: true,
-          },
-        },
       },
     });
 
@@ -626,26 +618,8 @@ export async function getTripperDashboardStats(tripperId: string) {
         tr.status === "COMPLETED",
     ).length;
 
-    // Monthly revenue (from completed payments in current month)
-    const currentMonth = new Date();
-    currentMonth.setDate(1);
-    currentMonth.setHours(0, 0, 0, 0);
-
-    const monthlyPayments = tripRequests.filter((tr) => {
-      if (!tr.payment) return false;
-      const paymentDate =
-        tr.payment.paidAt || new Date(tr.payment.createdAt || Date.now());
-      return (
-        (tr.payment.status === "APPROVED" ||
-          tr.payment.status === "COMPLETED") &&
-        paymentDate >= currentMonth
-      );
-    });
-
-    const monthlyRevenue = monthlyPayments.reduce(
-      (sum, tr) => sum + (tr.payment?.amount || 0),
-      0,
-    );
+    // Payable commissions under the new rules (never gross payments of owned experiences)
+    const { totals } = await loadTripperCommissions(tripperId);
 
     // Average rating from completed trips
     const completedTrips = tripRequests.filter(
@@ -679,7 +653,7 @@ export async function getTripperDashboardStats(tripperId: string) {
 
     return {
       totalBookings,
-      monthlyRevenue,
+      payableCommissionUsd: totals.payableUsd,
       averageRating: Math.round(averageRating * 10) / 10, // Round to 1 decimal
       activeExperiences,
       totalClients: uniqueClients,
@@ -690,7 +664,7 @@ export async function getTripperDashboardStats(tripperId: string) {
     console.error("Error fetching tripper dashboard stats:", error);
     return {
       totalBookings: 0,
-      monthlyRevenue: 0,
+      payableCommissionUsd: 0,
       averageRating: 0,
       activeExperiences: 0,
       totalClients: 0,
@@ -748,126 +722,6 @@ export async function getTripperRecentBookings(
     }));
   } catch (error) {
     console.error("Error fetching recent bookings:", error);
-    return [];
-  }
-}
-
-/**
- * Get tripper earnings by month
- */
-export async function getTripperEarnings(
-  tripperId: string,
-  months: number = 6,
-) {
-  try {
-    // Get all trip requests with payments for this tripper's packages
-    const tripRequests = await prisma.tripRequest.findMany({
-      where: {
-        experience: {
-          ownerId: tripperId,
-        },
-        payment: {
-          status: {
-            in: ["APPROVED", "COMPLETED"],
-          },
-        },
-      },
-      include: {
-        payment: {
-          select: {
-            id: true,
-            amount: true,
-            status: true,
-            createdAt: true,
-            paidAt: true,
-          },
-        },
-        experience: {
-          select: {
-            id: true,
-            basePrice: true,
-            owner: {
-              select: {
-                commission: true,
-              },
-            },
-          },
-        },
-      },
-    });
-
-    // Calculate cutoff date
-    const cutoffDate = new Date();
-    cutoffDate.setMonth(cutoffDate.getMonth() - months);
-    cutoffDate.setDate(1);
-    cutoffDate.setHours(0, 0, 0, 0);
-
-    // Group by month
-    const earningsByMonth: Record<
-      string,
-      {
-        bookings: number;
-        baseCommissionUSD: number;
-        bonusUSD: number;
-        totalUSD: number;
-        payments: any[];
-      }
-    > = {};
-
-    tripRequests.forEach((tr) => {
-      if (!tr.payment || !tr.experience) return;
-
-      const paymentDate =
-        tr.payment.paidAt || new Date(tr.payment.createdAt || Date.now());
-      if (paymentDate < cutoffDate) return;
-
-      const monthKey = `${paymentDate.getFullYear()}-${String(
-        paymentDate.getMonth() + 1,
-      ).padStart(2, "0")}`;
-      if (!earningsByMonth[monthKey]) {
-        earningsByMonth[monthKey] = {
-          bookings: 0,
-          baseCommissionUSD: 0,
-          bonusUSD: 0,
-          totalUSD: 0,
-          payments: [],
-        };
-      }
-
-      const commission = effectiveCommission(tr.experience.owner.commission);
-      const baseCommission = tr.payment.amount * commission;
-      // Bonus calculation could be added based on tier level or performance
-      const bonus = 0;
-
-      earningsByMonth[monthKey].bookings += 1;
-      earningsByMonth[monthKey].baseCommissionUSD += baseCommission;
-      earningsByMonth[monthKey].bonusUSD += bonus;
-      earningsByMonth[monthKey].totalUSD += baseCommission + bonus;
-      earningsByMonth[monthKey].payments.push({
-        id: tr.id,
-        amount: tr.payment.amount,
-        date: paymentDate,
-      });
-    });
-
-    // Convert to array and sort by month (descending)
-    return Object.entries(earningsByMonth)
-      .map(([monthKey, data]) => ({
-        id: monthKey,
-        month: new Date(monthKey + "-01").toLocaleDateString("es-ES", {
-          month: "long",
-          year: "numeric",
-        }),
-        bookings: data.bookings,
-        baseCommissionUSD: data.baseCommissionUSD,
-        bonusUSD: data.bonusUSD,
-        totalUSD: data.totalUSD,
-        status: "pending" as const, // TODO: Calculate actual payout status
-        payoutDate: undefined, // TODO: Add payout tracking
-      }))
-      .sort((a, b) => b.id.localeCompare(a.id));
-  } catch (error) {
-    console.error("Error fetching tripper earnings:", error);
     return [];
   }
 }

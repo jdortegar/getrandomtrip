@@ -6430,7 +6430,7 @@
     },
     "stats": {
       "totalBookings": "Total Bookings",
-      "monthlyRevenue": "Monthly Revenue",
+      "payableCommission": "Payable commissions",
       "averageRating": "Average Rating",
       "activeExperiences": "Active Packages"
     },
@@ -6793,33 +6793,70 @@
   },
   "tripperEarnings": {
     "title": "MY EARNINGS",
-    "eyebrow": "Your income",
-    "description": "Review your commissions, bonuses, and payouts by month.",
-    "exportCsv": "Export CSV",
+    "eyebrow": "Your commissions",
+    "description": "Each commission shows its state and only the figures it is based on.",
     "kpis": {
-      "currentCycle": "Current cycle",
-      "totalEarned": "Total earned (6m)",
-      "pendingPayout": "Pending payout",
-      "bookings": "Bookings (6m)"
+      "payable": "Payable",
+      "calculated": "Calculated, not payable yet",
+      "pendingCalculation": "Pending calculation",
+      "priorSystem": "Prior to the new system"
     },
-    "status": {
-      "paid": "Paid",
-      "pending": "Pending",
-      "processing": "Processing"
+    "kpiHints": {
+      "payable": "Final costs and trip completed.",
+      "calculated": "Final costs; the trip is not completed yet.",
+      "pendingCalculation": "Bookings with no amount until costs are final.",
+      "priorSystem": "Bookings with no amount."
     },
-    "table": {
-      "title": "History (6 months)",
-      "month": "Month",
-      "bookings": "Bookings",
-      "base": "Base",
-      "bonus": "Bonus",
-      "total": "Total",
-      "status": "Status",
-      "payout": "Payout"
+    "state": {
+      "PENDING_CALCULATION": "Pending calculation",
+      "CALCULATED": "Calculated",
+      "PAYABLE": "Payable",
+      "PRIOR_SYSTEM": "Prior to the new system"
+    },
+    "role": {
+      "LANDING": "Your landing",
+      "LINKED": "Linked traveler",
+      "PRIOR_SYSTEM": "Assigned experience"
+    },
+    "list": {
+      "title": "Bookings",
+      "booking": "Booking",
+      "paidOn": "Paid on",
+      "rate": "Rate",
+      "commission": "Your commission",
+      "showDetails": "Show details",
+      "hideDetails": "Hide details"
+    },
+    "fields": {
+      "amountCharged": "Amount charged",
+      "refunds": "Refunds",
+      "passedOnTaxes": "Passed-on taxes",
+      "transportation": "Transportation",
+      "hotel": "Hotel",
+      "activities": "Activities",
+      "extras": "Extras",
+      "stripeFee": "Stripe fee",
+      "margin": "Margin",
+      "netSales": "Net sales"
+    },
+    "notes": {
+      "pending": "Pending calculation: no amount is shown until the costs are final.",
+      "prior": "This booking was paid before the new commission system. No amount is shown.",
+      "calculated": "Calculated. It becomes \"Payable\" once the trip is completed."
+    },
+    "reasons": {
+      "BUYER": "Your commission is 0 because you bought this trip yourself.",
+      "NO_BASE": "Your commission is 0 because there was no margin or net sales to calculate it on.",
+      "ALSO_LINKED": "This traveler is also linked to you. Your landing already earned the 15%, so the 2% is not added."
     },
     "emptyState": {
-      "title": "No earnings yet",
-      "description": "Once you complete bookings, your commissions will show up here."
+      "title": "No commissions yet",
+      "description": "When a booking attributed to you is confirmed, it will show up here."
+    },
+    "error": {
+      "title": "We could not load your earnings",
+      "description": "Please try again in a few minutes.",
+      "retry": "Try again"
     }
   },
   "tripperExperiences": {

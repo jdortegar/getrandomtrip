@@ -1,6 +1,5 @@
 import { Prisma } from "@prisma/client";
 import type { AdminBookingCommission } from "@/lib/admin/types";
-import { bookingCollected } from "@/lib/payments/booking-collected";
 import { prisma } from "@/lib/prisma";
 import {
   COST_FIELDS,
@@ -9,78 +8,12 @@ import {
   type CostsPatch,
   type ParsedCostsRequest,
 } from "./booking-costs";
-import { calculateBookingCommission, type CommissionStripeFee } from "./commission-calculator";
-
-const toCents = (usd: number | null) => (usd === null ? null : Math.round(usd * 100));
-const toUsd = (cents: number | null) => (cents === null ? null : cents / 100);
-
-const TRIP_SELECT = {
-  userId: true,
-  status: true,
-  paymentMode: true,
-  payment: {
-    select: {
-      amount: true,
-      status: true,
-      refundedAmount: true,
-      shares: { select: { amount: true, status: true, kind: true } },
-    },
-  },
-  commissionSnapshot: {
-    select: {
-      id: true,
-      landingTripperId: true,
-      landingTripperName: true,
-      landingRate: true,
-      linkedTripperId: true,
-      linkedTripperName: true,
-      linkedRate: true,
-      stripeFeeStatus: true,
-      stripeFeeUsd: true,
-      costs: true,
-    },
-  },
-} satisfies Prisma.TripRequestSelect;
-
-type TripFacts = Prisma.TripRequestGetPayload<{ select: typeof TRIP_SELECT }>;
-
-function feeFor(snapshot: NonNullable<TripFacts["commissionSnapshot"]>): CommissionStripeFee {
-  if (snapshot.stripeFeeStatus === "SETTLED" && snapshot.stripeFeeUsd !== null) {
-    return { status: "SETTLED", amountCents: toCents(snapshot.stripeFeeUsd) as number };
-  }
-  // Stripe settled in another currency: the admin may type the fee in USD.
-  const manual = snapshot.costs?.stripeFeeManualUsd ?? null;
-  if (snapshot.stripeFeeStatus === "UNSUPPORTED_CURRENCY" && manual !== null) {
-    return { status: "SETTLED", amountCents: toCents(manual) as number };
-  }
-  return {
-    status: snapshot.stripeFeeStatus === "UNSUPPORTED_CURRENCY" ? "UNSUPPORTED_CURRENCY" : "PENDING",
-    amountCents: null,
-  };
-}
+import { computeBookingFacts, toUsd, TRIP_SELECT, type TripFacts } from "./commission-facts.server";
 
 function toAdminCommission(trip: TripFacts): AdminBookingCommission | null {
   const snapshot = trip.commissionSnapshot;
   if (!snapshot) return null;
-  const costs = snapshot.costs;
-  const collected = bookingCollected({ paymentMode: trip.paymentMode, payment: trip.payment });
-  const fee = feeFor(snapshot);
-  const result = calculateBookingCommission({
-    snapshot,
-    buyerId: trip.userId,
-    tripStatus: trip.status,
-    amountChargedCents: collected.chargedCents,
-    refundsCents: collected.refundsCents,
-    costs: {
-      passedOnTaxesCents: toCents(costs?.passedOnTaxesUsd ?? null),
-      transportationCents: toCents(costs?.transportationUsd ?? null),
-      hotelCents: toCents(costs?.hotelUsd ?? null),
-      activitiesCents: toCents(costs?.activitiesUsd ?? null),
-      extrasCents: toCents(costs?.extrasUsd ?? null),
-      final: costs?.finalizedAt != null,
-    },
-    stripeFee: fee,
-  });
+  const { costs, collected, fee, result } = computeBookingFacts(trip, snapshot);
   const names = { LANDING: snapshot.landingTripperName, LINKED: snapshot.linkedTripperName };
   return {
     state: result.state,

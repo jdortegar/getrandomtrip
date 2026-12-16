@@ -1,0 +1,96 @@
+import type { PaymentStatus, Prisma } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import type {
+  TripperCommissionEntry,
+  TripperCommissions,
+} from "@/types/tripper";
+import { TRIP_SELECT } from "./commission-facts.server";
+import { toTripperCommissionEntry } from "./tripper-commission-view";
+
+/** Payment statuses the old (experience-owner) rule counted as earning. */
+const PRIOR_SYSTEM_PAYMENT_STATUSES: PaymentStatus[] = [
+  "APPROVED",
+  "COMPLETED",
+];
+
+const SELECT = {
+  ...TRIP_SELECT,
+  id: true,
+  payment: {
+    select: { ...TRIP_SELECT.payment.select, paidAt: true, createdAt: true },
+  },
+  commissionSnapshot: {
+    select: { ...TRIP_SELECT.commissionSnapshot.select, frozenAt: true },
+  },
+} satisfies Prisma.TripRequestSelect;
+
+/**
+ * A Tripper's commissions under the new rules, in a single query.
+ *
+ * Bookings come from the frozen snapshot (Landing or Linked Tripper). Owning the
+ * assigned experience earns nothing now; bookings paid before the new system
+ * (no snapshot) that the owner saw under the old rule stay listed, with no amount.
+ * Amounts come from `calculateBookingCommission` via the shared facts, so they
+ * match the admin page.
+ */
+export async function loadTripperCommissions(
+  tripperId: string,
+): Promise<TripperCommissions> {
+  const trips = await prisma.tripRequest.findMany({
+    where: {
+      OR: [
+        {
+          commissionSnapshot: {
+            OR: [
+              { landingTripperId: tripperId },
+              { linkedTripperId: tripperId },
+            ],
+          },
+        },
+        {
+          commissionSnapshot: null,
+          experience: { ownerId: tripperId },
+          payment: { status: { in: PRIOR_SYSTEM_PAYMENT_STATUSES } },
+        },
+      ],
+    },
+    select: SELECT,
+  });
+
+  const dated: { paidAt: Date; entry: TripperCommissionEntry }[] = [];
+  for (const trip of trips) {
+    const paidAt =
+      trip.payment?.paidAt ??
+      trip.commissionSnapshot?.frozenAt ??
+      trip.payment?.createdAt ??
+      new Date(0);
+    const entry = toTripperCommissionEntry({
+      tripperId,
+      bookingId: trip.id,
+      paidAt,
+      trip,
+    });
+    if (entry) dated.push({ paidAt, entry });
+  }
+  dated.sort((a, b) => b.paidAt.getTime() - a.paidAt.getTime());
+  const entries = dated.map((d) => d.entry);
+
+  const cents = { calculated: 0, payable: 0 };
+  const counts = { pendingCalculation: 0, priorSystem: 0 };
+  for (const entry of entries) {
+    if (entry.state === "PENDING_CALCULATION") counts.pendingCalculation += 1;
+    if (entry.state === "PRIOR_SYSTEM") counts.priorSystem += 1;
+    if (entry.view === "PRIOR_SYSTEM" || entry.commissionUsd === null) continue;
+    const amount = Math.round(entry.commissionUsd * 100);
+    if (entry.state === "PAYABLE") cents.payable += amount;
+    else if (entry.state === "CALCULATED") cents.calculated += amount;
+  }
+  return {
+    entries,
+    counts,
+    totals: {
+      calculatedUsd: cents.calculated / 100,
+      payableUsd: cents.payable / 100,
+    },
+  };
+}

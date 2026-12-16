@@ -1140,7 +1140,7 @@ export interface TripperDashboardDict {
   };
   stats: {
     totalBookings: string;
-    monthlyRevenue: string;
+    payableCommission: string;
     averageRating: string;
     activeExperiences: string;
   };
@@ -1482,30 +1482,67 @@ export interface TripperEarningsDict {
   title: string;
   eyebrow: string;
   description: string;
-  exportCsv: string;
   kpis: {
-    bookings: string;
-    currentCycle: string;
-    pendingPayout: string;
-    totalEarned: string;
+    calculated: string;
+    payable: string;
+    pendingCalculation: string;
+    priorSystem: string;
   };
-  status: {
-    paid: string;
-    pending: string;
-    processing: string;
+  kpiHints: {
+    calculated: string;
+    payable: string;
+    pendingCalculation: string;
+    priorSystem: string;
   };
-  table: {
-    base: string;
-    bonus: string;
-    bookings: string;
-    month: string;
-    payout: string;
-    status: string;
+  state: {
+    CALCULATED: string;
+    PAYABLE: string;
+    PENDING_CALCULATION: string;
+    PRIOR_SYSTEM: string;
+  };
+  role: {
+    LANDING: string;
+    LINKED: string;
+    PRIOR_SYSTEM: string;
+  };
+  list: {
+    booking: string;
+    commission: string;
+    hideDetails: string;
+    paidOn: string;
+    rate: string;
+    showDetails: string;
     title: string;
-    total: string;
+  };
+  fields: {
+    activities: string;
+    amountCharged: string;
+    extras: string;
+    hotel: string;
+    margin: string;
+    netSales: string;
+    passedOnTaxes: string;
+    refunds: string;
+    stripeFee: string;
+    transportation: string;
+  };
+  notes: {
+    calculated: string;
+    pending: string;
+    prior: string;
+  };
+  reasons: {
+    ALSO_LINKED: string;
+    BUYER: string;
+    NO_BASE: string;
   };
   emptyState: {
     description: string;
+    title: string;
+  };
+  error: {
+    description: string;
+    retry: string;
     title: string;
   };
 }

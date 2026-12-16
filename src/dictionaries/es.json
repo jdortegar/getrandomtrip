@@ -6430,7 +6430,7 @@
     },
     "stats": {
       "totalBookings": "Reservas Totales",
-      "monthlyRevenue": "Ingresos Mensuales",
+      "payableCommission": "Comisiones a pagar",
       "averageRating": "Rating Promedio",
       "activeExperiences": "Paquetes Activos"
     },
@@ -6793,33 +6793,70 @@
   },
   "tripperEarnings": {
     "title": "MIS GANANCIAS",
-    "eyebrow": "Tus ingresos",
-    "description": "Revisa tus comisiones, bonos y pagos por mes.",
-    "exportCsv": "Exportar CSV",
+    "eyebrow": "Tus comisiones",
+    "description": "Cada comisión muestra su estado y solo las cifras en las que se basa.",
     "kpis": {
-      "currentCycle": "Ciclo actual",
-      "totalEarned": "Total ganado (6m)",
-      "pendingPayout": "Pago pendiente",
-      "bookings": "Reservas (6m)"
+      "payable": "A pagar",
+      "calculated": "Calculadas, aún no a pagar",
+      "pendingCalculation": "Pendientes de cálculo",
+      "priorSystem": "Anteriores al nuevo sistema"
     },
-    "status": {
-      "paid": "Pagado",
-      "pending": "Pendiente",
-      "processing": "Procesando"
+    "kpiHints": {
+      "payable": "Costos finales y viaje completado.",
+      "calculated": "Costos finales; el viaje aún no se completó.",
+      "pendingCalculation": "Reservas sin monto hasta que los costos sean finales.",
+      "priorSystem": "Reservas sin monto."
     },
-    "table": {
-      "title": "Histórico (6 meses)",
-      "month": "Mes",
-      "bookings": "Reservas",
-      "base": "Base",
-      "bonus": "Bonus",
-      "total": "Total",
-      "status": "Estado",
-      "payout": "Pago"
+    "state": {
+      "PENDING_CALCULATION": "Pendiente de cálculo",
+      "CALCULATED": "Calculada",
+      "PAYABLE": "A pagar",
+      "PRIOR_SYSTEM": "Anterior al nuevo sistema"
+    },
+    "role": {
+      "LANDING": "Tu landing",
+      "LINKED": "Viajero vinculado",
+      "PRIOR_SYSTEM": "Experiencia asignada"
+    },
+    "list": {
+      "title": "Reservas",
+      "booking": "Reserva",
+      "paidOn": "Pagada el",
+      "rate": "Tasa",
+      "commission": "Tu comisión",
+      "showDetails": "Ver detalle",
+      "hideDetails": "Ocultar detalle"
+    },
+    "fields": {
+      "amountCharged": "Monto cobrado",
+      "refunds": "Reembolsos",
+      "passedOnTaxes": "Impuestos trasladados",
+      "transportation": "Transporte",
+      "hotel": "Hotel",
+      "activities": "Actividades",
+      "extras": "Extras",
+      "stripeFee": "Comisión de Stripe",
+      "margin": "Margen",
+      "netSales": "Ventas netas"
+    },
+    "notes": {
+      "pending": "Pendiente de cálculo: no se muestra ningún monto hasta que los costos sean finales.",
+      "prior": "Reserva pagada antes del nuevo sistema de comisiones. No se muestra ningún monto.",
+      "calculated": "Calculada. Pasará a «A pagar» cuando el viaje se complete."
+    },
+    "reasons": {
+      "BUYER": "Tu comisión es 0 porque fuiste quien compró este viaje.",
+      "NO_BASE": "Tu comisión es 0 porque no quedó margen o ventas netas sobre las cuales calcularla.",
+      "ALSO_LINKED": "Este viajero también está vinculado a ti. Tu landing ya cobró el 15 %, así que no se suma el 2 %."
     },
     "emptyState": {
-      "title": "Aún no hay ganancias",
-      "description": "Cuando completes reservas, tus comisiones aparecerán aquí."
+      "title": "Aún no hay comisiones",
+      "description": "Cuando una reserva atribuida a ti se confirme, aparecerá aquí."
+    },
+    "error": {
+      "title": "No pudimos cargar tus ganancias",
+      "description": "Intenta de nuevo en unos minutos.",
+      "retry": "Reintentar"
     }
   },
   "tripperExperiences": {
