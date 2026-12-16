@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import type { AdminCommissionFreeze } from "@/lib/admin/types";
+import { formatPercent } from "@/lib/helpers/formatAmounts";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { cn } from "@/lib/utils";
 import type { AdminManualLandingDict } from "@/lib/types/dictionary";
@@ -124,7 +125,6 @@ export function ManualLandingTripper({ copy, freeze, locale, onChanged, tripId }
   const options = (data?.trippers ?? []).filter(
     (t) => !needle || t.name.toLowerCase().includes(needle) || (t.tripperSlug ?? "").toLowerCase().includes(needle),
   );
-  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 });
   const date = manual ? new Date(manual.at).toLocaleDateString(locale, { dateStyle: "medium" }) : "";
   const editable = data?.state === "can_set" || data?.state === "can_correct";
   const unconfirmed = Boolean(freeze?.refundsUnconfirmed);
@@ -217,7 +217,7 @@ export function ManualLandingTripper({ copy, freeze, locale, onChanged, tripId }
             {chosen === "remove" ? copy.confirmRemoveTitle : interpolateTemplate(copy.confirmSetTitle, { name: chosen.name })}
           </p>
           <p className="mt-1 text-neutral-700 text-sm">
-            {chosen === "remove" ? copy.confirmRemoveBody : interpolateTemplate(copy.confirmSetBody, { name: chosen.name, rate: percent.format(chosen.rate) })}
+            {chosen === "remove" ? copy.confirmRemoveBody : interpolateTemplate(copy.confirmSetBody, { name: chosen.name, rate: formatPercent(chosen.rate, locale) })}
           </p>
           <div className="flex sm:flex-row flex-col gap-3 mt-3">
             <Button aria-busy={busy} className={cn("gap-2 w-full", "sm:w-auto")} disabled={busy} onClick={() => save(chosen === "remove" ? null : chosen.id)} size="sm" type="button">

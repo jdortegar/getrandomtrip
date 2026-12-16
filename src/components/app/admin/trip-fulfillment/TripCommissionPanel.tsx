@@ -1,4 +1,5 @@
 import type { AdminCommissionFreeze, AdminFrozenTripper } from "@/lib/admin/types";
+import { formatPercent, formatUsd } from "@/lib/helpers/formatAmounts";
 import type { AdminTripFulfillmentDict } from "@/lib/types/dictionary";
 import { BookingCostsSection } from "./BookingCostsSection";
 import { ManualLandingTripper } from "./ManualLandingTripper";
@@ -20,8 +21,6 @@ interface TripCommissionPanelProps {
 /** Admin-only view of what a booking froze when it was paid. */
 export function TripCommissionPanel({ copy, freeze, locale, onChanged, paid, tripId }: TripCommissionPanelProps) {
   if (!freeze && !paid) return null;
-  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2 });
-  const usd = new Intl.NumberFormat(locale, { style: "currency", currency: "USD" });
 
   const tripper = (label: string, value: AdminFrozenTripper | null) => (
     <div className="min-w-0">
@@ -32,7 +31,7 @@ export function TripCommissionPanel({ copy, freeze, locale, onChanged, paid, tri
             {value.name ?? copy.deletedAccount}
             {value.id === null && value.name ? ` (${copy.deletedAccount})` : ""}
             <span className="block text-neutral-500">
-              {copy.rate}: {percent.format(value.rate)}
+              {copy.rate}: {formatPercent(value.rate, locale)}
             </span>
           </>
         ) : (
@@ -47,7 +46,7 @@ export function TripCommissionPanel({ copy, freeze, locale, onChanged, paid, tri
     const { status, amountUsd } = freeze.stripeFee;
     fee =
       status === "SETTLED" && amountUsd !== null
-        ? usd.format(amountUsd)
+        ? formatUsd(amountUsd, locale)
         : status === "UNSUPPORTED_CURRENCY"
           ? copy.feeUnsupportedCurrency
           : copy.feePending;

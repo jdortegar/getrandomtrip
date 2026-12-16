@@ -1,4 +1,5 @@
 import type { AdminPayoutLine } from "@/lib/admin/types";
+import { formatUsd } from "@/lib/helpers/formatAmounts";
 
 /**
  * Which commissions a payout includes. The admin chooses among payable lines;
@@ -24,9 +25,5 @@ export function selectionFor(lines: AdminPayoutLine[], selected: Set<string>) {
 }
 
 export function formatCents(cents: number, locale: string): string {
-  return new Intl.NumberFormat(locale.startsWith("en") ? "en-US" : "es-ES", {
-    style: "currency",
-    currency: "USD",
-    currencyDisplay: "narrowSymbol",
-  }).format(cents / 100);
+  return formatUsd(cents / 100, locale.startsWith("en") ? "en-US" : "es-ES", { narrowSymbol: true });
 }
