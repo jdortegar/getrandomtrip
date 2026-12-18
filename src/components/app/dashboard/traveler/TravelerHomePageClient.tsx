@@ -118,7 +118,8 @@ export function TravelerHomePageClient({
         method: "DELETE",
       });
       if (!res.ok) {
-        throw new Error("Trip delete failed");
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.error === "trip_paid" ? "trip_paid" : "Trip delete failed");
       }
       setTrips((prev) => {
         const next = prev.filter((t) => t.id !== id);

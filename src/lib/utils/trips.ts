@@ -175,17 +175,27 @@ function isMyTopUp(value: unknown): value is MyTopUp {
     typeof v.currency === "string" && (typeof v.deadline === "string" || v.deadline === null);
 }
 
+/** Payment statuses of a trip whose money was collected, even if it was returned later. */
+const PAID_ONCE_STATUSES = new Set([
+  "APPROVED",
+  "COMPLETED",
+  "REFUNDED",
+  "PARTIALLY_REFUNDED",
+  "CHARGEBACK",
+]);
+
 /**
  * True when the viewer still owes payment for this trip. Companion trips are
  * never awaiting payment: a companion is only linked after the buyer's payment
  * is APPROVED, and the API strips `payment` for them, so a missing payment
- * there does not mean unpaid.
+ * there does not mean unpaid. A refunded or disputed trip was paid: it is not
+ * offered for payment (or deletion) again.
  */
 export function isTripAwaitingPayment(trip: Trip): boolean {
   if (trip.viewerRole === "companion") return false;
   if (trip.status === "CANCELLED") return false;
   const status = trip.payment?.status;
-  return status !== "APPROVED" && status !== "COMPLETED";
+  return !status || !PAID_ONCE_STATUSES.has(status);
 }
 
 /**

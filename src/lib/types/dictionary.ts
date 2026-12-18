@@ -1421,6 +1421,8 @@ export interface DashboardDict {
     deleteCancel: string;
     deleteConfirm: string;
     deleteFailed: string;
+    /** The trip was paid, so it cannot be deleted. */
+    deletePaid: string;
     deleteTitle: string;
     deleting: string;
     editAction: string;

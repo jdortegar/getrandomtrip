@@ -38,6 +38,7 @@ function buildEditUrl(locale: string, trip: Trip): string {
 interface UnpaidTripsAlertProps {
   copy: DashboardCopy;
   locale: string;
+  /** Rejects with the message `trip_paid` when the trip was paid and cannot be deleted. */
   onDelete: (tripId: string) => Promise<void>;
   trips: Trip[];
 }
@@ -74,8 +75,9 @@ export function UnpaidTripsAlert({
     try {
       await onDelete(tripId);
       setSelectedTripId(null);
-    } catch {
-      toast.error(copy.unpaidTrips.deleteFailed);
+    } catch (error) {
+      const isPaid = error instanceof Error && error.message === "trip_paid";
+      toast.error(isPaid ? copy.unpaidTrips.deletePaid : copy.unpaidTrips.deleteFailed);
     } finally {
       deletingRef.current = false;
       setIsDeleting(false);
