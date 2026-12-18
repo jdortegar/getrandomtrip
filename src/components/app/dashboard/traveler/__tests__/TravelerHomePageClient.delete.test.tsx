@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { TravelerHomePageClient } from "../TravelerHomePageClient";
 import { getPayments, getTrips, type Trip } from "@/lib/utils/trips";
 import en from "@/dictionaries/en.json";
+import es from "@/dictionaries/es.json";
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
 vi.mock("@/lib/utils/trips", async (importOriginal) => ({
@@ -54,10 +55,14 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-function confirm() {
+function click(element: Element) {
+  element.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+}
+
+function confirm(label = "Delete") {
   const button = Array.from(
     document.querySelectorAll('[role="dialog"] button'),
-  ).find((element) => element.textContent?.trim() === "Delete");
+  ).find((element) => element.textContent?.trim() === label);
   expect(button).toBeDefined();
   button!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
 }
@@ -114,6 +119,31 @@ it.each(["http", "network"])(
     ).not.toBeNull();
   },
 );
+
+it.each(["en", "es"] as const)("explains in %s that a paid trip cannot be deleted", async (locale) => {
+  const dictionary = locale === "es" ? es : en;
+  fetchMock.mockResolvedValueOnce(Response.json({ error: "trip_paid" }, { status: 409 }));
+  await act(async () =>
+    root.render(
+      <TravelerHomePageClient
+        copy={dictionary.dashboard}
+        currencyCopy={dictionary.currency}
+        eyebrow="Dashboard"
+        heading="Your trips"
+        locale={locale}
+        paymentCopy={dictionary.journey.checkout}
+        roleToast=""
+      />,
+    ),
+  );
+  act(() => click(container.querySelector("tbody button")!));
+  await act(async () => confirm(dictionary.dashboard.unpaidTrips.deleteAction));
+
+  expect(toast.error).toHaveBeenCalledExactlyOnceWith(
+    dictionary.dashboard.unpaidTrips.deletePaid,
+  );
+  expect(container.querySelectorAll("tbody tr")).toHaveLength(2);
+});
 
 it("never lists a companion's paid trip as awaiting payment", async () => {
   // The API strips `payment` for companions, so the trip arrives without one.

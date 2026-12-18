@@ -28,6 +28,15 @@ import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { withDocumentCascadeCleanup } from "@/lib/db/withDocumentCascadeCleanup";
 const transactionDelete = vi.fn();
+const lockedRows = vi.fn();
+
+/** Rows the delete transaction locks, in order: trip, payment, shares. */
+function lockTrip({ status, payment, shares = [] }: { status: string; payment?: string; shares?: string[] }) {
+  lockedRows.mockReset();
+  lockedRows.mockResolvedValueOnce([{ status }]);
+  lockedRows.mockResolvedValueOnce(payment ? [{ id: "pay-1", status: payment }] : []);
+  lockedRows.mockResolvedValueOnce(shares.map((share) => ({ status: share })));
+}
 
 type RouteModule = typeof import("../route");
 
@@ -309,7 +318,8 @@ describe("DELETE /api/trips/[id]", () => {
     vi.resetAllMocks();
     const mod = await import("../route");
     DELETE = mod.DELETE;
-    vi.mocked(withDocumentCascadeCleanup).mockImplementation(async (_db, _scope, work) => work({ tripRequest: { delete: transactionDelete } } as never));
+    vi.mocked(withDocumentCascadeCleanup).mockImplementation(async (_db, _scope, work) => work({ $queryRaw: lockedRows, tripRequest: { delete: transactionDelete } } as never));
+    lockTrip({ status: "SAVED" });
   });
 
   it("stays buyer-only: a companion linked via TripTraveler.userId still gets 403 — NOT routed through the shared read predicate", async () => {
@@ -364,6 +374,51 @@ describe("DELETE /api/trips/[id]", () => {
     expect(prisma.tripRequest.delete).not.toHaveBeenCalled();
     if (stage !== "cascade") expect(transactionDelete).not.toHaveBeenCalled();
   });
+  describe("paid trips", () => {
+    beforeEach(() => {
+      vi.mocked(getServerSession).mockResolvedValue({ user: { email: "test@example.com" } });
+      vi.mocked(prisma.user.findUnique).mockResolvedValue(mockUser as never);
+      vi.mocked(prisma.tripRequest.findUnique).mockResolvedValue(mockTrip as never);
+    });
+
+    it.each([
+      { status: "CONFIRMED", payment: "APPROVED" },
+      { status: "REVEALED", payment: "COMPLETED" },
+      { status: "COMPLETED", payment: "APPROVED" },
+      { status: "COLLECTING", payment: "PENDING" },
+      { status: "CONFIRMED" },
+      { status: "CONFIRMED", payment: "REFUNDED" },
+      { status: "CANCELLED", payment: "REFUNDED" },
+      { status: "CANCELLED", payment: "PARTIALLY_REFUNDED" },
+      { status: "CANCELLED", payment: "CHARGEBACK" },
+      { status: "PENDING_PAYMENT", payment: "APPROVED" },
+      { status: "PENDING_PAYMENT", payment: "PROCESSING" },
+      { status: "PENDING_PAYMENT", payment: "PENDING", shares: ["PENDING", "APPROVED"] },
+    ])("refuses to delete $status with payment $payment and shares $shares", async (facts) => {
+      lockTrip(facts);
+      const response = await DELETE(makeRequest("DELETE"), makeProps("trip-1"));
+      expect(response.status).toBe(409);
+      expect(await response.json()).toEqual({ error: "trip_paid" });
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+      expect(transactionDelete).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      { status: "DRAFT" },
+      { status: "SAVED" },
+      { status: "PENDING_PAYMENT", payment: "PENDING" },
+      { status: "PENDING_PAYMENT", payment: "FAILED" },
+      { status: "PENDING_PAYMENT", payment: "REJECTED" },
+      { status: "PENDING_PAYMENT", payment: "PENDING", shares: ["PENDING", "FAILED"] },
+      { status: "CANCELLED", payment: "CANCELLED" },
+    ])("still deletes $status with payment $payment and shares $shares", async (facts) => {
+      lockTrip(facts);
+      const response = await DELETE(makeRequest("DELETE"), makeProps("trip-1"));
+      expect(response.status).toBe(200);
+      expect(transactionDelete).toHaveBeenCalledWith({ where: { id: "trip-1" } });
+    });
+  });
+
   it.each(["session", "user", "trip"])("does not enter cleanup for missing %s", async stage => {
     vi.mocked(getServerSession).mockResolvedValue(stage === "session" ? null : { user: { email: "test@example.com" } });
     vi.mocked(prisma.user.findUnique).mockResolvedValue(stage === "user" ? null : mockUser as never);

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { assertTripUnpaid, TRIP_PAID_ERROR } from "@/lib/db/assertTripUnpaid";
 import { withDocumentCascadeCleanup } from "@/lib/db/withDocumentCascadeCleanup";
 import { prisma } from "@/lib/prisma";
 import { getRosterForTrip } from "@/lib/travelers/travelerRoster";
@@ -109,7 +110,7 @@ export async function GET(
   }
 }
 
-// DELETE /api/trips/[id] - Delete a trip
+// DELETE /api/trips/[id] - Delete a trip that was never paid
 export async function DELETE(
   request: NextRequest,
   props: { params: Promise<{ id: string }> },
@@ -149,7 +150,10 @@ export async function DELETE(
     await withDocumentCascadeCleanup(
       prisma,
       { kind: "trip", ownerId: trip.userId, tripRequestId: trip.id },
-      (tx) => tx.tripRequest.delete({ where: { id: trip.id } }),
+      async (tx) => {
+        await assertTripUnpaid(tx, trip.id);
+        return tx.tripRequest.delete({ where: { id: trip.id } });
+      },
     );
 
     return NextResponse.json(
@@ -157,6 +161,9 @@ export async function DELETE(
       { status: 200, headers },
     );
   } catch (error) {
+    if (error instanceof Error && error.message === TRIP_PAID_ERROR) {
+      return NextResponse.json({ error: TRIP_PAID_ERROR }, { status: 409, headers });
+    }
     const conflict = error instanceof Error && error.message === "DOCUMENT_LOCK_SCOPE_MISMATCH";
     return NextResponse.json(
       { error: conflict ? "trip_conflict" : "delete_unavailable" },

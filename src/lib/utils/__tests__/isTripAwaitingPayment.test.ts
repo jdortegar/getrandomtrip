@@ -54,4 +54,14 @@ describe("isTripAwaitingPayment", () => {
       isTripAwaitingPayment(mapTripFromApi({ ...baseRaw, role: "buyer", status: "CANCELLED" })),
     ).toBe(false);
   });
+
+  it("does not flag a buyer trip that was paid and then refunded or disputed", () => {
+    for (const status of ["REFUNDED", "PARTIALLY_REFUNDED", "CHARGEBACK"]) {
+      expect(
+        isTripAwaitingPayment(
+          mapTripFromApi({ ...baseRaw, role: "buyer", payment: { status, amount: 10 } }),
+        ),
+      ).toBe(false);
+    }
+  });
 });
