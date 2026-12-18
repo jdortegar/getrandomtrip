@@ -6881,6 +6881,7 @@
       "deleteCancel": "Cancelar",
       "deleteConfirm": "¿Seguro que quieres eliminar este viaje? Esta acción no se puede deshacer.",
       "deleteFailed": "No se pudo eliminar el viaje. Intenta de nuevo.",
+      "deletePaid": "Este viaje ya tiene un pago, así que no se puede eliminar. Escríbenos si necesitas cancelarlo.",
       "deleteTitle": "¿Eliminar viaje?",
       "deleting": "Eliminando…",
       "editAction": "Editar",

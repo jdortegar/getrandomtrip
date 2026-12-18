@@ -6881,6 +6881,7 @@
       "deleteCancel": "Cancel",
       "deleteConfirm": "Are you sure you want to delete this trip? This action cannot be undone.",
       "deleteFailed": "Could not delete the trip. Please try again.",
+      "deletePaid": "This trip already has a payment, so it can't be deleted. Contact us if you need to cancel it.",
       "deleteTitle": "Delete trip?",
       "deleting": "Deleting…",
       "editAction": "Edit",
