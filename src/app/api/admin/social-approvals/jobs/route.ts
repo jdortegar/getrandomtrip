@@ -4,6 +4,8 @@ import { authOptions } from "@/lib/auth";
 import { hasRoleAccess } from "@/lib/auth/roleAccess";
 import { prisma } from "@/lib/prisma";
 import { dispatchSocialWorker } from "@/lib/social-approvals/dispatchSocialWorker";
+import { resumeTranslationSlackDelivery } from "@/lib/social-approvals/resumeSlackDelivery";
+import { slackRecoveryOrigin } from "@/lib/social-approvals/slackRecoveryOrigin";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -48,6 +50,39 @@ export async function POST(request: NextRequest) {
     request.headers.get("origin") !== request.nextUrl.origin
   )
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  const body = (await request.json().catch(() => null)) as {
+    action?: string;
+    jobId?: string;
+    confirmNoExistingSlackReview?: boolean;
+    confirmPossibleAdditionalCharge?: boolean;
+  } | null;
+  if (body?.action === "resume_slack_delivery") {
+    if (slackRecoveryOrigin() !== request.nextUrl.origin)
+      return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
+    if (
+      typeof body.jobId !== "string" ||
+      !/^[a-zA-Z0-9_-]{1,100}$/.test(body.jobId) ||
+      body.confirmNoExistingSlackReview !== true
+    )
+      return NextResponse.json({ error: "INVALID_RECOVERY" }, { status: 400 });
+    try {
+      const result = await resumeTranslationSlackDelivery(body.jobId);
+      if (result === "delivered") return NextResponse.json({ delivered: true });
+      if (result === "conflict")
+        return NextResponse.json(
+          { error: "RECOVERY_CONFLICT" },
+          { status: 409 },
+        );
+      if (result === "disabled")
+        return NextResponse.json({ error: "SLACK_DISABLED" }, { status: 503 });
+    } catch {
+      // A database error can leave the reservation or Slack delivery uncertain.
+    }
+    return NextResponse.json(
+      { error: "DELIVERY_UNCONFIRMED" },
+      { status: 502 },
+    );
+  }
   if (
     process.env.SLACK_SOCIAL_AI_ENABLED !== "true" &&
     process.env.SLACK_SOCIAL_PUBLISH_ENABLED !== "true"
@@ -57,10 +92,8 @@ export async function POST(request: NextRequest) {
       { status: 503 },
     );
   try {
-    const body = (await request.json()) as {
-      jobId?: string;
-      confirmPossibleAdditionalCharge?: boolean;
-    };
+    if (!body)
+      return NextResponse.json({ error: "Invalid request" }, { status: 400 });
     if (
       typeof body.jobId !== "string" ||
       body.jobId.length > 100 ||
@@ -121,7 +154,9 @@ export async function POST(request: NextRequest) {
       try {
         await dispatchSocialWorker();
       } catch {
-        console.error("[social-approvals] retry dispatch failed; job stays queued for the next dispatch");
+        console.error(
+          "[social-approvals] retry dispatch failed; job stays queued for the next dispatch",
+        );
       }
     });
     return NextResponse.json({ queued: true, testOnly: true });

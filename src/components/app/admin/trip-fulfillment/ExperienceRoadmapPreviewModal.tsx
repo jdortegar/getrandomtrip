@@ -14,7 +14,6 @@ import { useExperienceRoadmapPreview } from "./useExperienceRoadmapPreview";
 import styles from "./fulfillment.module.css";
 
 interface ExperienceRoadmapPreviewModalProps {
-  countryLabels: Record<string, string>;
   dictionary: Pick<
     MarketingDictionary,
     | "hotelVoucherForm"
@@ -28,7 +27,6 @@ interface ExperienceRoadmapPreviewModalProps {
   tripId: string;
 }
 export function ExperienceRoadmapPreviewModal({
-  countryLabels,
   dictionary,
   initial,
   onClose,
@@ -72,7 +70,6 @@ export function ExperienceRoadmapPreviewModal({
         <ExperienceRoadmapForm
           roadmapCopy={dictionary.experienceRoadmapPdf}
           copy={dictionary.hotelVoucherForm}
-          countryLabels={countryLabels}
           onChange={setDocument}
           onSubmit={() => void preview.preview()}
           pdfCopy={dictionary.hotelVoucherPdf}

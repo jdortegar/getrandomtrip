@@ -3579,6 +3579,8 @@ export interface AdminManualLandingDict {
 }
 
 export interface AdminTripFulfillmentDict {
+  /** Button shown when the trip itself could not be loaded. */
+  retryLoad: string;
   commission: {
     eyebrow: string;
     title: string;
@@ -3694,6 +3696,7 @@ export interface AdminTripFulfillmentDict {
     labelPlaceholder: string;
     country: string;
     countryPlaceholder: string;
+    countryUnresolved: string;
     file: string;
     fileHint: string;
     submit: string;
@@ -3725,6 +3728,7 @@ export interface AdminTripFulfillmentDict {
   };
   errors: {
     invalid_request: string;
+    trip_load_failed: string;
     trip_not_found: string;
     file_too_large: string;
     unsupported_file_type: string;
@@ -4736,14 +4740,6 @@ export interface MarketingDictionary {
       /** Interpolated with {page} and {totalPages}. */
       pageOf: string;
     };
-    /**
-     * Destination-country display labels, keyed by ISO 3166-1 alpha-2 code.
-     * Covers all 24 `AMERICAN_COUNTRIES` catalog codes in both locales.
-     * Index signature (not 24 required literal keys) so the drift-guard
-     * test can assert both directions — no missing key AND no orphan key
-     * (design.md ADR-5).
-     */
-    countries: Record<string, string>;
     backToTop: string;
     imageUpload: ImageUploadDict;
   };

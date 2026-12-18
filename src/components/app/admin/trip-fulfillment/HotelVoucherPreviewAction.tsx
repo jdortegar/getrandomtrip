@@ -8,14 +8,12 @@ import { HotelVoucherPreviewModal } from "./HotelVoucherPreviewModal";
 import styles from "./fulfillment.module.css";
 
 interface HotelVoucherPreviewActionProps {
-  countryLabels: Record<string, string>;
   locale: string;
   trip: Pick<AdminTripRequest, "id" | "startDate" | "endDate"> & {
     user: { name: string; locale: string | null };
   };
 }
 export function HotelVoucherPreviewAction({
-  countryLabels,
   locale,
   trip,
 }: HotelVoucherPreviewActionProps) {
@@ -33,7 +31,6 @@ export function HotelVoucherPreviewAction({
       </button>
       {open && (
         <HotelVoucherPreviewModal
-          countryLabels={countryLabels}
           dictionary={dictionary}
           initial={{
             template: "hotel-voucher",

@@ -66,6 +66,9 @@ it("reloads a rejected Stripe script and keeps a successful instance stable", as
   };
   try {
     await act(async () => testRoot.render(<CheckoutContactCard {...props} />));
+    const countries = container.querySelector("select#country");
+    expect(countries?.querySelector('option[value="AU"]')?.textContent).toBe("Australia");
+    expect(countries?.querySelector('option[value="AR"]')?.textContent).toBe("Argentina");
     await act(async () => {
       reject(new Error("Connection unavailable"));
       await failed.catch(() => null);

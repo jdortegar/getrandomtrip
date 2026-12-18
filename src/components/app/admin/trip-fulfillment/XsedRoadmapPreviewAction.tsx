@@ -8,7 +8,6 @@ import { XsedRoadmapPreviewModal } from "./XsedRoadmapPreviewModal";
 import styles from "./fulfillment.module.css";
 
 interface XsedRoadmapPreviewActionProps {
-  countryLabels: Record<string, string>;
   locale: string;
   trip: Pick<
     AdminTripRequest,
@@ -18,7 +17,6 @@ interface XsedRoadmapPreviewActionProps {
   };
 }
 export function XsedRoadmapPreviewAction({
-  countryLabels,
   locale,
   trip,
 }: XsedRoadmapPreviewActionProps) {
@@ -36,7 +34,6 @@ export function XsedRoadmapPreviewAction({
       </button>
       {open && (
         <XsedRoadmapPreviewModal
-          countryLabels={countryLabels}
           dictionary={dictionary}
           initial={{
             template: "xsed-roadmap",

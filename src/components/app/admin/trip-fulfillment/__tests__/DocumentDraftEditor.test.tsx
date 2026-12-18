@@ -25,7 +25,6 @@ function Harness({
   return (
     <DocumentDraftEditor
       busy={busy}
-      countryLabels={{ AR: "Argentina" }}
       dictionary={dictionary}
       dirty={JSON.stringify(value) !== JSON.stringify(initial)}
       onChange={setValue}
@@ -154,7 +153,7 @@ it.each([
     expect(document.getElementById(errorId)).toBeNull();
     expect(
       host
-        .querySelector('select[name="country"]')
+        .querySelector('[data-component="DestinationCountryField"] input')
         ?.getAttribute("aria-invalid"),
     ).toBe("true");
     expect(preview).not.toHaveBeenCalled();

@@ -13,7 +13,6 @@ import { DocumentActionButton } from "./DocumentActionButton";
 interface Props {
   busy: boolean;
   pending?: "save" | "preview" | null;
-  countryLabels: Record<string, string>;
   dictionary: Pick<
     MarketingDictionary,
     | "hotelVoucherForm"
@@ -37,7 +36,6 @@ interface Props {
 export function DocumentDraftEditor({
   busy,
   pending = null,
-  countryLabels,
   dictionary,
   dirty,
   onChange,
@@ -58,7 +56,6 @@ export function DocumentDraftEditor({
   }, [dirty]);
   const common = {
     copy: dictionary.hotelVoucherForm,
-    countryLabels,
     onChange,
     onSubmit: onPreview ?? (() => undefined),
     pdfCopy: dictionary.hotelVoucherPdf,

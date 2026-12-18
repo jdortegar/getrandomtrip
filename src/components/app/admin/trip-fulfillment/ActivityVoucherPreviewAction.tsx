@@ -8,14 +8,12 @@ import { ActivityVoucherPreviewModal } from "./ActivityVoucherPreviewModal";
 import styles from "./fulfillment.module.css";
 
 interface ActivityVoucherPreviewActionProps {
-  countryLabels: Record<string, string>;
   locale: string;
   trip: Pick<AdminTripRequest, "id" | "startDate" | "endDate"> & {
     user: { name: string; locale: string | null };
   };
 }
 export function ActivityVoucherPreviewAction({
-  countryLabels,
   locale,
   trip,
 }: ActivityVoucherPreviewActionProps) {
@@ -33,7 +31,6 @@ export function ActivityVoucherPreviewAction({
       </button>
       {open && (
         <ActivityVoucherPreviewModal
-          countryLabels={countryLabels}
           dictionary={dictionary}
           initial={{
             template: "activity-voucher",

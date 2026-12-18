@@ -34,7 +34,6 @@ function Harness({ dictionary = en, value = initial, busy = false }) {
     <DinnerVoucherForm
       dinnerCopy={dictionary.dinnerVoucherPdf}
       copy={dictionary.hotelVoucherForm}
-      countryLabels={{ AR: "Argentina" }}
       onChange={setDocument}
       onSubmit={submit}
       pdfCopy={dictionary.hotelVoucherPdf}

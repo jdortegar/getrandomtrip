@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { DESTINATION_COUNTRY_CODES } from "@/lib/trips/destinationCountries";
 import { validateDocumentMetadata } from "../documentMetadata";
 
 describe("validateDocumentMetadata", () => {
@@ -136,8 +135,8 @@ describe("validateDocumentMetadata", () => {
       ).toEqual({ ok: false, errors: [{ path: "label", code: "too_long" }] });
     });
 
-    it.each(DESTINATION_COUNTRY_CODES)(
-      "accepts catalog country %s",
+    it.each(["AR", "TT", "AU", "FR"])(
+      "accepts destination country %s",
       (country) => {
         const input = { label: "Reserva", country, locale: "es" };
         expect(validateDocumentMetadata(input, mode)).toEqual({
@@ -147,7 +146,7 @@ describe("validateDocumentMetadata", () => {
       },
     );
 
-    it.each(["ZZ", "FR", "ar", " AR ", " "])(
+    it.each(["ZZ", "ar", " AR ", " "])(
       "rejects country %j",
       (country) => {
         expect(

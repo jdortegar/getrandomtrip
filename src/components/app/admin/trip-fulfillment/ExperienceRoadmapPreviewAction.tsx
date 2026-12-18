@@ -8,7 +8,6 @@ import { ExperienceRoadmapPreviewModal } from "./ExperienceRoadmapPreviewModal";
 import styles from "./fulfillment.module.css";
 
 interface ExperienceRoadmapPreviewActionProps {
-  countryLabels: Record<string, string>;
   locale: string;
   trip: Pick<
     AdminTripRequest,
@@ -18,7 +17,6 @@ interface ExperienceRoadmapPreviewActionProps {
   };
 }
 export function ExperienceRoadmapPreviewAction({
-  countryLabels,
   locale,
   trip,
 }: ExperienceRoadmapPreviewActionProps) {
@@ -36,7 +34,6 @@ export function ExperienceRoadmapPreviewAction({
       </button>
       {open && (
         <ExperienceRoadmapPreviewModal
-          countryLabels={countryLabels}
           dictionary={dictionary}
           initial={{
             template: "experience-roadmap",

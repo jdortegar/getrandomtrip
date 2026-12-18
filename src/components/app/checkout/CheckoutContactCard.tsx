@@ -9,7 +9,7 @@ import { useParams } from "next/navigation";
 
 import { FormField, FormSelectField } from "@/components/ui/FormField";
 import { Button } from "@/components/ui/Button";
-import { AMERICAN_COUNTRIES } from "@/lib/data/shared/countries";
+import { countryOptions } from "@/lib/geo/countryOptions";
 import type { CheckoutFormFields } from "@/types/Checkout";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { CurrencyDict } from "@/lib/types/dictionary";
@@ -176,9 +176,9 @@ export function CheckoutContactCard({
             value={formData.country}
           >
             <option value="">{checkoutCopy.contactCountryPlaceholder}</option>
-            {AMERICAN_COUNTRIES.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.name}
+            {countryOptions(stripeLocale).map((country) => (
+              <option key={country.value} value={country.value}>
+                {country.label}
               </option>
             ))}
           </FormSelectField>

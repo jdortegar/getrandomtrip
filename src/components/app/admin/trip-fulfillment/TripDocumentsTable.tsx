@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/Badge";
+import { countryLabel } from "@/lib/geo/countryOptions";
 import {
   Eye,
   Download,
@@ -13,7 +14,7 @@ import { DocumentActionButton } from "./DocumentActionButton";
 
 interface TripDocumentsTableProps {
   copy: MarketingDictionary["adminTripFulfillment"];
-  countryLabels: Record<string, string>;
+  locale: string;
   documents: TripDocumentDTO[];
   onRemove: (documentId: string) => void;
   removingId: string | null;
@@ -35,8 +36,8 @@ function FileIcon({ mimeType }: { mimeType: string }) {
 /** Document / Country / Uploaded / Actions — view/download via `doc.href`/`doc.downloadHref`. */
 export function TripDocumentsTable({
   copy,
-  countryLabels,
   documents,
+  locale,
   onRemove,
   removingId,
   busy = false,
@@ -77,7 +78,7 @@ export function TripDocumentsTable({
               <td>
                 <Badge
                   kind="country"
-                  label={countryLabels[doc.country] ?? doc.country}
+                  label={countryLabel(doc.country, locale)}
                 />
               </td>
               <td>{formatUploaded(doc.createdAt)}</td>

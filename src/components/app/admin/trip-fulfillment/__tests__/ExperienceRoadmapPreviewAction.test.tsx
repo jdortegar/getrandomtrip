@@ -36,6 +36,10 @@ function edit(id: string, value: string) {
       }),
     );
   });
+  // Leaving the country autocomplete resolves what was typed.
+  act(() => {
+    field.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+  });
 }
 beforeEach(() => {
   host = document.createElement("div");
@@ -43,7 +47,12 @@ beforeEach(() => {
   root = createRoot(host);
   fetchMock.mockReset();
   revoke.mockReset();
-  vi.stubGlobal("fetch", fetchMock);
+  // The country autocomplete searches on its own; keep it out of the mock.
+  vi.stubGlobal("fetch", (url: string, init?: RequestInit) =>
+    url.startsWith("/api/geo/")
+      ? Promise.resolve(Response.json({ results: [] }))
+      : fetchMock(url, init),
+  );
   vi.stubGlobal(
     "URL",
     class extends URL {
@@ -54,7 +63,6 @@ beforeEach(() => {
   act(() =>
     root.render(
       <ExperienceRoadmapPreviewAction
-        countryLabels={{ AR: "Argentina" }}
         locale="en"
         trip={trip}
       />,

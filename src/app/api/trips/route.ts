@@ -28,7 +28,6 @@ export async function GET(request: NextRequest) {
   try {
     console.log("GET /api/trips called");
     const session = await getServerSession(authOptions);
-    console.log("Session:", session);
 
     if (!session?.user?.email) {
       console.log("No session or email");
@@ -36,11 +35,9 @@ export async function GET(request: NextRequest) {
     }
 
     // Find user by email
-    console.log("Finding user by email:", session.user.email);
     const user = await prisma.user.findUnique({
       where: { email: session.user.email },
     });
-    console.log("User found:", user);
 
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });

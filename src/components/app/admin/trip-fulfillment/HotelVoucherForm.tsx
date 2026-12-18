@@ -11,13 +11,12 @@ import type {
   HotelVoucherFormCopy,
   HotelVoucherPdfCopy,
 } from "@/lib/types/dictionary";
-import { DESTINATION_COUNTRY_CODES } from "@/lib/trips/destinationCountries";
+import { DestinationCountryField } from "./DestinationCountryField";
 import { parseHotelVoucher } from "@/lib/trip-documents/parsers/hotelVoucher";
 import styles from "./fulfillment.module.css";
 
 interface HotelVoucherFormProps {
   copy: HotelVoucherFormCopy;
-  countryLabels: Record<string, string>;
   onChange: (value: HotelVoucherDocument) => void;
   onSubmit: (value: HotelVoucherDocument) => void;
   pdfCopy: HotelVoucherPdfCopy;
@@ -26,7 +25,6 @@ interface HotelVoucherFormProps {
 }
 export function HotelVoucherForm({
   copy,
-  countryLabels,
   onChange,
   onSubmit,
   pdfCopy,
@@ -80,21 +78,13 @@ export function HotelVoucherForm({
             required
             value={value.label}
           />
-          <FormSelectField
+          <DestinationCountryField
             id="hotel-country"
-            name="country"
             label={pdfCopy.country}
-            onChange={(e) => onChange({ ...value, country: e.target.value })}
-            required
+            name="country"
+            onChange={(country) => onChange({ ...value, country })}
             value={value.country}
-          >
-            <option value="">—</option>
-            {DESTINATION_COUNTRY_CODES.map((code) => (
-              <option key={code} value={code}>
-                {countryLabels[code] ?? code}
-              </option>
-            ))}
-          </FormSelectField>
+          />
           <FormSelectField
             id="hotel-locale"
             name="locale"

@@ -47,7 +47,6 @@ interface Draft {
 export interface AdminTripFulfillmentPageClientProps {
   dict: MarketingDictionary["adminTripEditModal"];
   fulfillmentDict: MarketingDictionary["adminTripFulfillment"];
-  countryLabels: Record<string, string>;
   locale: string;
   paymentStatusLabels: Record<string, string>;
   tripId: string;
@@ -56,7 +55,6 @@ export interface AdminTripFulfillmentPageClientProps {
 export function AdminTripFulfillmentPageClient({
   dict,
   fulfillmentDict,
-  countryLabels,
   locale,
   paymentStatusLabels,
   tripId,
@@ -78,7 +76,7 @@ export function AdminTripFulfillmentPageClient({
     AssignableExperience[]
   >([]);
   const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
+  const [loadFailure, setLoadFailure] = useState<"not_found" | "error" | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [confirmDocumentsOpen, setConfirmDocumentsOpen] = useState(false);
@@ -102,14 +100,14 @@ export function AdminTripFulfillmentPageClient({
   if (previousTripId !== tripId) {
     setPreviousTripId(tripId);
     setLoading(true);
-    setNotFound(false);
+    setLoadFailure(null);
   }
   const loadTrip = useCallback(
     (initial = true) => fetch(`/api/admin/trip-requests/${tripId}`)
       .then(async (res) => {
         if (!res.ok) {
           if (!initial) throw new Error("trip_refresh_failed");
-          setNotFound(true);
+          setLoadFailure(res.status === 404 ? "not_found" : "error");
           return;
         }
         const data = (await res.json()) as {
@@ -126,7 +124,7 @@ export function AdminTripFulfillmentPageClient({
       })
       .catch((error: unknown) => {
         if (!initial) throw error;
-        setNotFound(true);
+        setLoadFailure("error");
       })
       .finally(() => setLoading(false)),
     [tripId, setDocuments],
@@ -146,6 +144,12 @@ export function AdminTripFulfillmentPageClient({
       })
       .catch(() => setAssignableExperiences([]));
   }, [trip]);
+
+  function retryLoad() {
+    setLoading(true);
+    setLoadFailure(null);
+    void loadTrip();
+  }
 
   async function refreshBookingTravelers() {
     const response = await fetch(`/api/admin/trip-requests/${tripId}`);
@@ -223,10 +227,20 @@ export function AdminTripFulfillmentPageClient({
   }
 
   if (loading) return <LoadingSpinner />;
-  if (notFound || !trip || !draft) {
+  if (loadFailure === "not_found") {
     return (
       <div className="p-8 text-center text-sm text-ink">
         {fulfillmentDict.errors.trip_not_found}
+      </div>
+    );
+  }
+  if (loadFailure || !trip || !draft) {
+    return (
+      <div className="flex flex-col items-center gap-4 p-8 text-center text-sm text-ink">
+        <p role="alert">{fulfillmentDict.errors.trip_load_failed}</p>
+        <button className={styles.btn} onClick={retryLoad} type="button">
+          {fulfillmentDict.retryLoad}
+        </button>
       </div>
     );
   }
@@ -347,7 +361,7 @@ export function AdminTripFulfillmentPageClient({
                 <TripDocumentsTable
                   busy={attachmentActions.busy}
                   copy={fulfillmentDict}
-                  countryLabels={countryLabels}
+                  locale={locale}
                   documents={documents}
                   onRemove={(id) => void attachmentActions.remove(id)}
                   removingId={
@@ -361,7 +375,6 @@ export function AdminTripFulfillmentPageClient({
             <DocumentDraftPanel
               attachmentVersion={attachmentVersion}
               autoLoad
-              countryLabels={countryLabels}
               key={trip.id}
               locale={locale}
               onAttached={attached.refresh}
@@ -375,7 +388,6 @@ export function AdminTripFulfillmentPageClient({
               </summary>
               <AddTripDocumentForm
                 copy={fulfillmentDict}
-                countryLabels={countryLabels}
                 disabled={attachmentActions.busy}
                 errorMessage={
                   attachmentActions.error?.kind === "upload"

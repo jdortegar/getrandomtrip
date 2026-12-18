@@ -3,6 +3,7 @@ import es from "@/dictionaries/es.json";
 import type { HotelVoucherDocument } from "@/lib/types/HotelVoucher";
 import type { DinnerVoucherDocument } from "@/lib/types/DinnerVoucher";
 import type { ActivityVoucherDocument } from "@/lib/types/ActivityVoucher";
+import { countryLabel } from "@/lib/geo/countryOptions";
 import { icon, type HtmlAssets } from "./htmlAssets";
 import {
   date,
@@ -31,6 +32,7 @@ export function voucherHtml(
   const c = dictionary.pdfLayout;
   const common = dictionary.hotelVoucherPdf;
   const { data, locale } = document;
+  const country = countryLabel(document.country, locale);
   const hotel = document.template === "hotel-voucher";
   const dinner = document.template === "dinner-voucher";
   const activity = document.template === "activity-voucher";
@@ -48,7 +50,7 @@ export function voucherHtml(
     !data.supplierConfirmation ||
     (data.supplierConfirmation.length < 70 &&
       !data.supplierConfirmation.includes("\n"));
-  let body = `<header class="header unit">${imageData(assets.logo, 203.2, 51, "logo")}<div class="header-right">${icon(assets, hotel ? "voucher-hotel-bed" : dinner ? "voucher-dinner-cloche" : "voucher-experience-icon", "header-icon")}<div class="status">${e(shortStatus ? data.supplierConfirmation || c.voucher : c.voucher)}</div>${shortReference && data.reservationReference ? `<p class="reference">${e(c.refShort)} ${e(data.reservationReference)}</p>` : ""}</div><h2 class="eyebrow">${e(hotel ? c.hotelTitle : dinner ? c.dinnerTitle : c.activityTitle)}</h2><h1>${e(provider.name)}</h1><p class="subtitle">${e(provider.locality || document.country)}</p><p class="authored-label">${e(document.label)}</p></header>`;
+  let body = `<header class="header unit">${imageData(assets.logo, 203.2, 51, "logo")}<div class="header-right">${icon(assets, hotel ? "voucher-hotel-bed" : dinner ? "voucher-dinner-cloche" : "voucher-experience-icon", "header-icon")}<div class="status">${e(shortStatus ? data.supplierConfirmation || c.voucher : c.voucher)}</div>${shortReference && data.reservationReference ? `<p class="reference">${e(c.refShort)} ${e(data.reservationReference)}</p>` : ""}</div><h2 class="eyebrow">${e(hotel ? c.hotelTitle : dinner ? c.dinnerTitle : c.activityTitle)}</h2><h1>${e(provider.name)}</h1><p class="subtitle">${e(provider.locality || country)}</p><p class="authored-label">${e(document.label)}</p></header>`;
   if (!shortStatus)
     body += `<section class="unit flow-warning">${e(data.supplierConfirmation)}</section>`;
   if (!shortReference)
@@ -109,7 +111,7 @@ export function voucherHtml(
   contact.push(
     {
       label: provider.region ? c.regionShort : common.country,
-      value: provider.region || document.country,
+      value: provider.region || country,
     },
     { label: dinner ? c.phoneShort : c.contactShort, value: provider.contact },
     { label: common.email, value: provider.email },
@@ -171,7 +173,7 @@ export function voucherHtml(
     body += `<section class="unit card activity-presentation">${icon(assets, "voucher-alert-triangle-circle")}<div><h2>${e(c.presentation)}</h2><p>${e(c.activityGuidance)}</p></div></section>`;
     body += `<div class="unit row activity-bottom" data-columns>${policy(c.information, [data.recommendations || c.activityTerms], "dark", assets, "voucher-information-circle")}${qr}</div>`;
   }
-  const footer = `<span class="footer-label">${e(provider.name)} · ${e(provider.locality || document.country)}</span>${!hotel ? `<div class="farewell">${e(dinner ? c.dinnerFarewell : c.activityFarewell)}</div>` : ""}<span class="pagination">${e(common.preview)} | <span class="page-number"></span></span>`;
+  const footer = `<span class="footer-label">${e(provider.name)} · ${e(provider.locality || country)}</span>${!hotel ? `<div class="farewell">${e(dinner ? c.dinnerFarewell : c.activityFarewell)}</div>` : ""}<span class="pagination">${e(common.preview)} | <span class="page-number"></span></span>`;
   return {
     body,
     footer,

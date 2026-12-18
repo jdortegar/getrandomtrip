@@ -14,7 +14,6 @@ import { useXsedRoadmapPreview } from "./useXsedRoadmapPreview";
 import styles from "./fulfillment.module.css";
 
 interface XsedRoadmapPreviewModalProps {
-  countryLabels: Record<string, string>;
   dictionary: Pick<
     MarketingDictionary,
     | "hotelVoucherForm"
@@ -28,7 +27,6 @@ interface XsedRoadmapPreviewModalProps {
   tripId: string;
 }
 export function XsedRoadmapPreviewModal({
-  countryLabels,
   dictionary,
   initial,
   onClose,
@@ -71,7 +69,6 @@ export function XsedRoadmapPreviewModal({
       <div className="grid gap-6 py-4 lg:grid-cols-2">
         <XsedRoadmapForm
           copy={dictionary.hotelVoucherForm}
-          countryLabels={countryLabels}
           onChange={setDocument}
           onSubmit={() => void preview.preview()}
           pdfCopy={dictionary.hotelVoucherPdf}

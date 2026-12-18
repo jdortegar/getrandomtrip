@@ -1,5 +1,17 @@
 {
   "socialImport": {
+    "slackRecovery": {
+      "title": "Resume Slack delivery",
+      "description": "Send an existing English draft for review. This won’t run AI or publish to Instagram.",
+      "jobs": "Open the job list",
+      "jobId": "Translation job ID",
+      "confirm": "I checked #social-media-translations and the draft isn’t there.",
+      "pending": "Sending the saved draft…",
+      "delivered": "Draft sent to #social-media-translations for review.",
+      "unconfirmed": "Delivery couldn’t be confirmed. Check the Slack channel before taking further action.",
+      "conflict": "This job can’t be resumed. It may already have a review or a previous delivery attempt.",
+      "disabled": "Slack review delivery is unavailable on this deployment."
+    },
     "check": "Check for posts",
     "checking": "Checking Spanish posts…",
     "checked": "Check complete. Open Slack to review the queue. Nothing was translated or published.",
@@ -1435,32 +1447,6 @@
       "previous": "Previous",
       "next": "Next",
       "pageOf": "Page {page} of {totalPages}"
-    },
-    "countries": {
-      "AR": "Argentina",
-      "BR": "Brazil",
-      "CL": "Chile",
-      "CO": "Colombia",
-      "MX": "Mexico",
-      "PE": "Peru",
-      "UY": "Uruguay",
-      "VE": "Venezuela",
-      "EC": "Ecuador",
-      "BO": "Bolivia",
-      "PY": "Paraguay",
-      "US": "United States",
-      "CA": "Canada",
-      "CR": "Costa Rica",
-      "PA": "Panama",
-      "GT": "Guatemala",
-      "HN": "Honduras",
-      "SV": "El Salvador",
-      "NI": "Nicaragua",
-      "CU": "Cuba",
-      "DO": "Dominican Republic",
-      "HT": "Haiti",
-      "JM": "Jamaica",
-      "TT": "Trinidad and Tobago"
     },
     "backToTop": "Back to top",
     "imageUpload": {
@@ -5949,6 +5935,7 @@
     }
   },
   "adminTripFulfillment": {
+    "retryLoad": "Try again",
     "commission": {
       "eyebrow": "Commissions",
       "title": "Frozen Trippers and rates",
@@ -6157,7 +6144,8 @@
       "label": "Label",
       "labelPlaceholder": "E.g. Hotel confirmation",
       "country": "Destination country",
-      "countryPlaceholder": "Select country…",
+      "countryPlaceholder": "Type the destination country",
+      "countryUnresolved": "Choose a country from the list.",
       "file": "File",
       "fileHint": "PDF, JPG or PNG · up to 10 MB",
       "submit": "Upload document",
@@ -6185,6 +6173,7 @@
     },
     "errors": {
       "invalid_request": "Check the document details and try again.",
+      "trip_load_failed": "Could not load the trip. Please try again.",
       "trip_not_found": "Trip not found.",
       "file_too_large": "The file exceeds the 10 MB limit.",
       "unsupported_file_type": "Unsupported file type. Use PDF, JPG, or PNG.",

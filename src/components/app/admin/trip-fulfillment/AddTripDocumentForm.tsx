@@ -2,15 +2,14 @@
 
 import { useRef, useState } from "react";
 import { UploadCloud } from "lucide-react";
-import { FormField, FormSelectField } from "@/components/ui/FormField";
-import { DESTINATION_COUNTRY_CODES } from "@/lib/trips/destinationCountries";
+import { FormField } from "@/components/ui/FormField";
+import { DestinationCountryField } from "./DestinationCountryField";
 import type { MarketingDictionary } from "@/lib/types/dictionary";
 import styles from "./fulfillment.module.css";
 import { DocumentActionButton } from "./DocumentActionButton";
 
 interface AddTripDocumentFormProps {
   copy: MarketingDictionary["adminTripFulfillment"];
-  countryLabels: Record<string, string>;
   errorMessage: string | null;
   onSubmit: (input: {
     label: string;
@@ -21,12 +20,10 @@ interface AddTripDocumentFormProps {
   disabled?: boolean;
 }
 
-/** Label text input, destination-country select from the full 24-country
- * catalog, PDF/JPG/PNG file input capped at 10MB — matches the admin
+/** Label text input, destination-country autocomplete (any country), PDF/JPG/PNG file input capped at 10MB — matches the admin
  * prototype's Add-a-Document form (design.md). */
 export function AddTripDocumentForm({
   copy,
-  countryLabels,
   errorMessage,
   onSubmit,
   submitting,
@@ -89,20 +86,13 @@ export function AddTripDocumentForm({
           value={label}
         />
 
-        <FormSelectField
+        <DestinationCountryField
           disabled={disabled || submitting || pending}
           id="add-document-country"
           label={copy.addDocument.country}
-          onChange={(e) => setCountry(e.target.value)}
+          onChange={setCountry}
           value={country}
-        >
-          <option value="">{copy.addDocument.countryPlaceholder}</option>
-          {DESTINATION_COUNTRY_CODES.map((code) => (
-            <option key={code} value={code}>
-              {countryLabels[code] ?? code}
-            </option>
-          ))}
-        </FormSelectField>
+        />
       </div>
 
       <label className={styles.dropzone} htmlFor="add-document-file">

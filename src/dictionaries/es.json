@@ -1,5 +1,17 @@
 {
   "socialImport": {
+    "slackRecovery": {
+      "title": "Reanudar el envío a Slack",
+      "description": "Envía un borrador en inglés para revisión. No ejecuta IA ni publica en Instagram.",
+      "jobs": "Abrir la lista de tareas",
+      "jobId": "ID de la tarea de traducción",
+      "confirm": "He comprobado que el borrador no está en #social-media-translations.",
+      "pending": "Enviando el borrador guardado…",
+      "delivered": "Se envió el borrador a #social-media-translations para revisión.",
+      "unconfirmed": "No se pudo confirmar el envío. Revisa el canal de Slack antes de volver a actuar.",
+      "conflict": "No se puede reanudar esta tarea. Es posible que ya tenga una revisión o un intento de envío.",
+      "disabled": "El envío de revisiones a Slack no está disponible en este entorno."
+    },
     "check": "Revisar publicaciones",
     "checking": "Revisando publicaciones en español…",
     "checked": "Revisión completa. Abre Slack para ver la cola. No se tradujo ni publicó nada.",
@@ -1435,32 +1447,6 @@
       "previous": "Anterior",
       "next": "Siguiente",
       "pageOf": "Página {page} de {totalPages}"
-    },
-    "countries": {
-      "AR": "Argentina",
-      "BR": "Brasil",
-      "CL": "Chile",
-      "CO": "Colombia",
-      "MX": "México",
-      "PE": "Perú",
-      "UY": "Uruguay",
-      "VE": "Venezuela",
-      "EC": "Ecuador",
-      "BO": "Bolivia",
-      "PY": "Paraguay",
-      "US": "Estados Unidos",
-      "CA": "Canadá",
-      "CR": "Costa Rica",
-      "PA": "Panamá",
-      "GT": "Guatemala",
-      "HN": "Honduras",
-      "SV": "El Salvador",
-      "NI": "Nicaragua",
-      "CU": "Cuba",
-      "DO": "República Dominicana",
-      "HT": "Haití",
-      "JM": "Jamaica",
-      "TT": "Trinidad y Tobago"
     },
     "backToTop": "Volver arriba",
     "imageUpload": {
@@ -5949,6 +5935,7 @@
     }
   },
   "adminTripFulfillment": {
+    "retryLoad": "Reintentar",
     "commission": {
       "eyebrow": "Comisiones",
       "title": "Tripper y tarifas congelados",
@@ -6157,7 +6144,8 @@
       "label": "Etiqueta",
       "labelPlaceholder": "Ej: Confirmación de hotel",
       "country": "País de destino",
-      "countryPlaceholder": "Seleccionar país…",
+      "countryPlaceholder": "Escribe el país de destino",
+      "countryUnresolved": "Elige un país de la lista.",
       "file": "Archivo",
       "fileHint": "PDF, JPG o PNG · hasta 10 MB",
       "submit": "Subir documento",
@@ -6185,6 +6173,7 @@
     },
     "errors": {
       "invalid_request": "Revisa los datos del documento e intenta de nuevo.",
+      "trip_load_failed": "No se pudo cargar el viaje. Inténtalo de nuevo.",
       "trip_not_found": "No se encontró el viaje.",
       "file_too_large": "El archivo supera los 10 MB permitidos.",
       "unsupported_file_type": "Tipo de archivo no soportado. Usa PDF, JPG o PNG.",

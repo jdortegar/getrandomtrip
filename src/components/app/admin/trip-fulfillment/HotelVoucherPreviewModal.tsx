@@ -14,7 +14,6 @@ import { useHotelVoucherPreview } from "./useHotelVoucherPreview";
 import styles from "./fulfillment.module.css";
 
 interface HotelVoucherPreviewModalProps {
-  countryLabels: Record<string, string>;
   dictionary: Pick<
     MarketingDictionary,
     "hotelVoucherForm" | "hotelVoucherPdf" | "hotelVoucherPreview"
@@ -24,7 +23,6 @@ interface HotelVoucherPreviewModalProps {
   tripId: string;
 }
 export function HotelVoucherPreviewModal({
-  countryLabels,
   dictionary,
   initial,
   onClose,
@@ -64,7 +62,6 @@ export function HotelVoucherPreviewModal({
       <div className="grid gap-6 py-4 lg:grid-cols-2">
         <HotelVoucherForm
           copy={dictionary.hotelVoucherForm}
-          countryLabels={countryLabels}
           onChange={setDocument}
           onSubmit={() => void preview.preview()}
           pdfCopy={dictionary.hotelVoucherPdf}
