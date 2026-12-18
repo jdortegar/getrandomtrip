@@ -1,8 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import DestinationCard from "./DestinationCard";
-import { getAvoidCities } from "@/lib/helpers/avoid-cities";
+import { fetchAvoidCities } from "@/lib/api/avoid-cities";
+import { resolveCountryCode } from "@/lib/geo/countryNameToCode";
+import {
+  avoidCityScope,
+  isSameAvoidCity,
+  selectAvoidCities,
+  type AvoidCity,
+} from "@/lib/helpers/avoid-cities";
 import { getCityImage } from "@/lib/api/unsplash";
 import AvoidSearchModal, {
   type AvoidSearchModalLabels,
@@ -31,26 +39,16 @@ export interface AvoidGridProps {
   showImages?: boolean;
 }
 
-function filterOutPackageDestinations<
-  T extends { city: string; country: string },
->(
-  cities: T[],
-  tripperExperienceDestinations?: Array<{ city: string; country: string }>,
-): T[] {
-  return cities.filter((city) => {
-    if (
-      !tripperExperienceDestinations ||
-      tripperExperienceDestinations.length === 0
-    ) {
-      return true;
-    }
-    const isPackageDestination = tripperExperienceDestinations.some(
-      (pkg) =>
-        pkg.city.toLowerCase() === city.city.toLowerCase() &&
-        pkg.country.toLowerCase() === city.country.toLowerCase(),
-    );
-    return !isPackageDestination;
-  });
+function filterOutPackageDestinations(
+  cities: AvoidCity[],
+  tripperExperienceDestinations: Array<{ city: string; country: string }> = [],
+): AvoidCity[] {
+  return cities.filter(
+    (city) =>
+      !tripperExperienceDestinations.some((pkg) =>
+        isSameAvoidCity(city, pkg.city, resolveCountryCode(pkg.country)),
+      ),
+  );
 }
 
 export default function AvoidGrid({
@@ -61,6 +59,8 @@ export default function AvoidGrid({
   showImages = true,
   tripperExperienceDestinations,
 }: AvoidGridProps) {
+  const params = useParams();
+  const locale = (params?.locale as string) ?? "es";
   const [showSearch, setShowSearch] = useState(false);
   const [suggestions, setSuggestions] = useState<
     Array<{
@@ -70,65 +70,64 @@ export default function AvoidGrid({
       image?: string | null;
     }>
   >([]);
-  // Tracks whether getAvoidCities/image-loading has resolved at least once,
-  // so an empty result can be told apart from "still loading" — without this,
-  // a genuinely empty suggestions list renders the loading message forever.
+  // Which query the current suggestions belong to, so a changed origin or level
+  // shows the loading message instead of the previous cities.
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
 
-  const originCountry = originCountryProp ?? "";
   const originCity = originCityProp ?? "";
-  const level = experienceLevel ?? "modo-explora";
+  const originCountryCode = resolveCountryCode(originCountryProp);
+  const scope = avoidCityScope(experienceLevel ?? "modo-explora");
 
-  // Level controls scope: essenza = national; modo-explora = national + neighbors;
-  // explora-plus = region; bivouac/atelier-getaway = all Americas (see getAvoidCities)
-  const avoidCities = useMemo(
-    () => getAvoidCities(originCountry, originCity, level, 12),
-    [originCountry, originCity, level],
-  );
   const queryKey = JSON.stringify([
-    originCountry,
+    originCountryCode,
     originCity,
-    level,
+    scope,
+    locale,
     tripperExperienceDestinations,
   ]);
-  const hasLoaded = avoidCities.length === 0 || loadedKey === queryKey;
-  const visibleSuggestions =
-    avoidCities.length === 0 || loadedKey !== queryKey ? [] : suggestions;
+  const hasLoaded = loadedKey === queryKey;
+  const visibleSuggestions = hasLoaded ? suggestions : [];
 
   useEffect(() => {
     let cancelled = false;
-    if (avoidCities.length === 0) return;
 
-    async function loadCityImages() {
-      const citiesWithImages = await Promise.all(
-        avoidCities.map(async (city) => {
-          const image = await getCityImage(city.name, city.country);
-          return {
-            slug: city.id,
-            city: city.name,
-            country: city.country,
-            image,
-          };
-        }),
-      );
-
+    async function loadCities() {
+      const cities = originCountryCode
+        ? await fetchAvoidCities(originCountryCode, scope)
+        : [];
       if (cancelled) return;
 
-      setSuggestions(
-        filterOutPackageDestinations(
-          citiesWithImages,
-          tripperExperienceDestinations,
-        ),
+      const options = selectAvoidCities(
+        filterOutPackageDestinations(cities, tripperExperienceDestinations),
+        { locale, originCity, originCountryCode },
       );
+      const withImages = await Promise.all(
+        options.map(async ({ city, country, imageCity, imageCountry, slug }) => ({
+          city,
+          country,
+          image: await getCityImage(imageCity, imageCountry),
+          slug,
+        })),
+      );
+      if (cancelled) return;
+
+      setSuggestions(withImages);
       setLoadedKey(queryKey);
     }
 
-    void loadCityImages();
+    void loadCities();
 
     return () => {
       cancelled = true;
     };
-  }, [avoidCities, queryKey, tripperExperienceDestinations]);
+  }, [
+    locale,
+    originCity,
+    originCountryCode,
+    queryKey,
+    scope,
+    tripperExperienceDestinations,
+  ]);
 
   return (
     <div className="space-y-4" data-component="AvoidGrid">

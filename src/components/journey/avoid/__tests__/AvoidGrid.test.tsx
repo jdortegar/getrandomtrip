@@ -1,15 +1,18 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import AvoidGrid from "../AvoidGrid";
 
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
 vi.mock("next/navigation", () => ({
+  useParams: () => ({ locale: "en" }),
   useRouter: () => ({ replace: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
 }));
+
+vi.mock("@/lib/api/unsplash", () => ({ getCityImage: async () => null }));
 
 const labels = {
   loading: "Cargando ciudades...",
@@ -26,30 +29,63 @@ const labels = {
   },
 };
 
+async function renderGrid(props: {
+  experienceLevel: string;
+  originCity?: string;
+  originCountry?: string;
+}) {
+  const container = document.createElement("div");
+  const root = createRoot(container);
+  await act(async () => {
+    root.render(<AvoidGrid labels={labels} showImages={false} {...props} />);
+  });
+  const text = container.textContent ?? "";
+  act(() => root.unmount());
+  return text;
+}
+
 describe("AvoidGrid", () => {
-  it("renders the empty-state message (not the loading message) when getAvoidCities resolves with no results", async () => {
-    const container = document.createElement("div");
-    document.body.appendChild(container);
-    const root = createRoot(container);
+  afterEach(() => vi.unstubAllGlobals());
 
-    await act(async () => {
-      root.render(
-        <AvoidGrid
-          experienceLevel="modo-explora"
-          labels={labels}
-          originCity="Nowhere"
-          originCountry="Nowhereland"
-          showImages={false}
-        />,
-      );
+  it("shows the suggested cities for an origin outside the Americas, without the origin city", async () => {
+    const fetchMock = vi.fn(async (_url: string) =>
+      Response.json({
+        cities: [
+          { countryCode: "AU", en: "Sydney", es: "Sídney" },
+          { countryCode: "AU", en: "Melbourne", es: "Melbourne" },
+        ],
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const text = await renderGrid({
+      experienceLevel: "essenza",
+      originCity: "Sydney",
+      originCountry: "Australia",
     });
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      "/api/geo/avoid-cities?country=AU&scope=national",
+    );
+    expect(text).toContain("Melbourne");
+    expect(text).not.toContain("Sydney");
+  });
 
-    expect(container.textContent).toContain(labels.empty);
-    expect(container.textContent).not.toContain(labels.loading);
-
-    act(() => {
-      root.unmount();
+  it("shows popular cities when the request fails", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+    const text = await renderGrid({
+      experienceLevel: "bivouac",
+      originCity: "Auckland",
+      originCountry: "New Zealand",
     });
-    container.remove();
+    expect(text).toContain("Paris");
+    expect(text).not.toContain(labels.empty);
+  });
+
+  it("shows popular cities without a request when the origin is unknown", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const text = await renderGrid({ experienceLevel: "essenza" });
+    expect(text).toContain("Paris");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

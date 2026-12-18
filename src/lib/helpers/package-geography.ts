@@ -1,5 +1,3 @@
-import { getAvoidCities } from "./avoid-cities";
-
 /**
  * Determine if an experience matches geographic criteria based on level and origin
  * Uses simplified logic for international experiences
@@ -15,9 +13,6 @@ export function isExperienceGeographicallyValid(
 ): boolean {
   const packageCountry = experienceData.destinationCountry;
   const packageCity = experienceData.destinationCity;
-
-  // For now, use a simplified approach since getAvoidCities is designed for American countries only
-  // but our packages include international destinations
 
   switch (level) {
     case "essenza":
