@@ -3579,6 +3579,8 @@ export interface AdminManualLandingDict {
 }
 
 export interface AdminTripFulfillmentDict {
+  /** Button shown when the trip itself could not be loaded. */
+  retryLoad: string;
   commission: {
     eyebrow: string;
     title: string;
@@ -3726,6 +3728,7 @@ export interface AdminTripFulfillmentDict {
   errors: {
     invalid_request: string;
     trip_not_found: string;
+    trip_load_failed: string;
     file_too_large: string;
     unsupported_file_type: string;
     invalid_country: string;

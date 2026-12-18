@@ -5935,6 +5935,7 @@
     "deleteTrip": "Delete trip",
     "deleteConfirm": "Delete this trip?",
     "deleteCancel": "Keep trip",
+    "retryLoad": "Try again",
     "deleteDeleting": "Deleting…",
     "deleteError": "Could not delete this trip. Try again.",
     "cancel": "Cancel",
@@ -6172,6 +6173,7 @@
       "countryPlaceholder": "Select country…",
       "file": "File",
       "fileHint": "PDF, JPG or PNG · up to 10 MB",
+      "trip_load_failed": "Could not load the trip. Please try again.",
       "submit": "Upload document",
       "submitting": "Uploading…"
     },

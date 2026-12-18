@@ -5935,6 +5935,7 @@
     "deleteTrip": "Eliminar viaje",
     "deleteConfirm": "¿Eliminar este viaje?",
     "deleteCancel": "Conservar viaje",
+    "retryLoad": "Reintentar",
     "deleteDeleting": "Eliminando…",
     "deleteError": "No se pudo eliminar el viaje. Inténtalo de nuevo.",
     "cancel": "Cancelar",
@@ -6172,6 +6173,7 @@
       "countryPlaceholder": "Seleccionar país…",
       "file": "Archivo",
       "fileHint": "PDF, JPG o PNG · hasta 10 MB",
+      "trip_load_failed": "No se pudo cargar el viaje. Inténtalo de nuevo.",
       "submit": "Subir documento",
       "submitting": "Subiendo…"
     },

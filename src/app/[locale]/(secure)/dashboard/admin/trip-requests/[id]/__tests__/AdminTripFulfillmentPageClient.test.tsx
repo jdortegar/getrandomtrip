@@ -390,4 +390,33 @@ it("refreshes completed companion details without discarding unsaved status or e
   expect(
     fetchMock.mock.calls.some(([, init]) => init?.method === "PATCH"),
   ).toBe(false);
+
+describe("initial load failures", () => {
+  const { trip_not_found: notFoundCopy, trip_load_failed: loadFailedCopy } =
+    en.adminTripFulfillment.errors;
+
+  it("says the trip was not found only for a 404", async () => {
+    fetchMock.mockImplementation(async () =>
+      response({ error: "trip_not_found" }, 404),
+    );
+    await act(async () => root.render(page("missing")));
+    expect(host.textContent).toBe(notFoundCopy);
+  });
+
+  it.each([
+    ["a server error", async () => response({ error: "Internal server error" }, 500)],
+    ["a network failure", async () => Promise.reject(new Error("offline"))],
+  ])("reports %s as a load failure and recovers on retry", async (_name, fail) => {
+    const healthy = fetchMock.getMockImplementation()!;
+    fetchMock.mockImplementation(fail);
+    await act(async () => root.render(page("broken")));
+    expect(host.querySelector("[role=alert]")?.textContent).toBe(loadFailedCopy);
+    expect(host.textContent).not.toContain(notFoundCopy);
+
+    fetchMock.mockImplementation(healthy);
+    await act(async () => button(en.adminTripFulfillment.retryLoad).click());
+    expect(host.textContent).toContain("BOOKING-ID");
+    expect(host.textContent).not.toContain(loadFailedCopy);
+  });
+});
 });
