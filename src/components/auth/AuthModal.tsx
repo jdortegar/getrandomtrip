@@ -282,9 +282,15 @@ export default function AuthModal({
         // Account creation succeeded even when email verification blocks auto-login.
         trackCustomEvent({ event: "sign_up", method: "email" });
 
-        // Auto-login after successful registration — now gated by the
-        // verification requirement, so this is expected to return
-        // EMAIL_NOT_VERIFIED rather than silently logging in.
+        // The register route already sent the verification email. Signing in
+        // now would be rejected as unverified and send a second one.
+        if (!inviteReturnPath) {
+          setErrorKind("notVerified");
+          return;
+        }
+
+        // Companions holding a live trip invite may take a session while
+        // still unverified (see `authorize()`), so only they auto-login.
         const result = await signIn("credentials", {
           email,
           rememberMe: keepMeLoggedIn ? "true" : "false",

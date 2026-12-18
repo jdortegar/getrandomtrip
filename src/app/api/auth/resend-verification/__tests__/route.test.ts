@@ -5,11 +5,12 @@ vi.mock("@/lib/auth", () => ({ authOptions: {} }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     user: { findUnique: vi.fn() },
-    verificationToken: { findFirst: vi.fn(), deleteMany: vi.fn() },
+    verificationToken: { findFirst: vi.fn() },
   },
 }));
 vi.mock("@/lib/auth/verificationTokens", () => ({
   issueVerificationToken: vi.fn().mockResolvedValue("plaintext-token"),
+  revokeVerificationToken: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock("@/lib/email", () => ({
   deliverVerificationEmail: vi.fn().mockResolvedValue(undefined),
@@ -17,7 +18,10 @@ vi.mock("@/lib/email", () => ({
 
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
-import { issueVerificationToken } from "@/lib/auth/verificationTokens";
+import {
+  issueVerificationToken,
+  revokeVerificationToken,
+} from "@/lib/auth/verificationTokens";
 import { deliverVerificationEmail } from "@/lib/email";
 
 type RouteModule = typeof import("../route");
@@ -46,7 +50,6 @@ describe("POST /api/auth/resend-verification", () => {
       emailVerified: null,
     });
     mocked(prisma.verificationToken.findFirst).mockResolvedValue(null);
-    mocked(prisma.verificationToken.deleteMany).mockResolvedValue({ count: 1 });
     mocked(deliverVerificationEmail).mockResolvedValue(undefined);
   });
   afterEach(() => vi.useRealTimers());
@@ -177,23 +180,23 @@ describe("POST /api/auth/resend-verification", () => {
     expect(deliverVerificationEmail).not.toHaveBeenCalled();
   });
 
-  it("502s send_failed, deletes the just-issued token and logs when delivery rejects", async () => {
+  it("502s send_failed, revokes only the just-issued token and logs when delivery rejects", async () => {
     mocked(deliverVerificationEmail).mockRejectedValueOnce(new Error("smtp"));
     const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     const { POST } = (await import("../route")) as RouteModule;
     const res = await POST(makeRequest({}));
     expect(res.status).toBe(502);
     expect(await res.json()).toEqual({ error: "send_failed" });
-    expect(prisma.verificationToken.deleteMany).toHaveBeenCalledWith({
-      where: { userId: "u1", type: "EMAIL_VERIFY", consumedAt: null },
-    });
+    expect(revokeVerificationToken).toHaveBeenCalledExactlyOnceWith(
+      "plaintext-token",
+    );
     expect(errSpy).toHaveBeenCalled();
   });
 
-  it("does not delete the token when delivery succeeds", async () => {
+  it("does not revoke the token when delivery succeeds", async () => {
     const { POST } = (await import("../route")) as RouteModule;
     expect((await POST(makeRequest({}))).status).toBe(200);
-    expect(prisma.verificationToken.deleteMany).not.toHaveBeenCalled();
+    expect(revokeVerificationToken).not.toHaveBeenCalled();
   });
 
   it("awaits delivery before responding", async () => {
