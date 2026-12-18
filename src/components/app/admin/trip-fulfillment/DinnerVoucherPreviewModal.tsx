@@ -14,7 +14,6 @@ import { useDinnerVoucherPreview } from "./useDinnerVoucherPreview";
 import styles from "./fulfillment.module.css";
 
 interface DinnerVoucherPreviewModalProps {
-  countryLabels: Record<string, string>;
   dictionary: Pick<
     MarketingDictionary,
     | "hotelVoucherForm"
@@ -28,7 +27,6 @@ interface DinnerVoucherPreviewModalProps {
   tripId: string;
 }
 export function DinnerVoucherPreviewModal({
-  countryLabels,
   dictionary,
   initial,
   onClose,
@@ -72,7 +70,6 @@ export function DinnerVoucherPreviewModal({
         <DinnerVoucherForm
           dinnerCopy={dictionary.dinnerVoucherPdf}
           copy={dictionary.hotelVoucherForm}
-          countryLabels={countryLabels}
           onChange={setDocument}
           onSubmit={() => void preview.preview()}
           pdfCopy={dictionary.hotelVoucherPdf}

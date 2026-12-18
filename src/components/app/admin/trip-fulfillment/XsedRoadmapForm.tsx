@@ -10,12 +10,11 @@ import type {
   HotelVoucherFormCopy,
   HotelVoucherPdfCopy,
 } from "@/lib/types/dictionary";
-import { DESTINATION_COUNTRY_CODES } from "@/lib/trips/destinationCountries";
+import { DestinationCountryField } from "./DestinationCountryField";
 import { parseXsedRoadmap } from "@/lib/trip-documents/parsers/xsedRoadmap";
 import { XsedRoadmapStops } from "./XsedRoadmapStops";
 interface XsedRoadmapFormProps {
   copy: HotelVoucherFormCopy;
-  countryLabels: Record<string, string>;
   onChange: (value: XsedRoadmapDocument) => void;
   onSubmit: (value: XsedRoadmapDocument) => void;
   pdfCopy: HotelVoucherPdfCopy;
@@ -25,7 +24,6 @@ interface XsedRoadmapFormProps {
 }
 export function XsedRoadmapForm({
   copy,
-  countryLabels,
   onChange,
   onSubmit,
   pdfCopy,
@@ -64,21 +62,13 @@ export function XsedRoadmapForm({
             required
             value={value.label}
           />
-          <FormSelectField
+          <DestinationCountryField
             id="xsed-country"
-            name="country"
             label={pdfCopy.country}
-            onChange={(e) => onChange({ ...value, country: e.target.value })}
-            required
+            name="country"
+            onChange={(country) => onChange({ ...value, country })}
             value={value.country}
-          >
-            <option value="">—</option>
-            {DESTINATION_COUNTRY_CODES.map((code) => (
-              <option key={code} value={code}>
-                {countryLabels[code] ?? code}
-              </option>
-            ))}
-          </FormSelectField>
+          />
           <FormSelectField
             id="xsed-locale"
             name="locale"

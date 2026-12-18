@@ -10,12 +10,11 @@ import type {
   HotelVoucherFormCopy,
   HotelVoucherPdfCopy,
 } from "@/lib/types/dictionary";
-import { DESTINATION_COUNTRY_CODES } from "@/lib/trips/destinationCountries";
+import { DestinationCountryField } from "./DestinationCountryField";
 import { parseExperienceRoadmap } from "@/lib/trip-documents/parsers/experienceRoadmap";
 import { ExperienceRoadmapActivities } from "./ExperienceRoadmapActivities";
 interface ExperienceRoadmapFormProps {
   copy: HotelVoucherFormCopy;
-  countryLabels: Record<string, string>;
   onChange: (value: ExperienceRoadmapDocument) => void;
   onSubmit: (value: ExperienceRoadmapDocument) => void;
   pdfCopy: HotelVoucherPdfCopy;
@@ -25,7 +24,6 @@ interface ExperienceRoadmapFormProps {
 }
 export function ExperienceRoadmapForm({
   copy,
-  countryLabels,
   onChange,
   onSubmit,
   pdfCopy,
@@ -67,21 +65,13 @@ export function ExperienceRoadmapForm({
             required
             value={value.label}
           />
-          <FormSelectField
+          <DestinationCountryField
             id="experience-country"
-            name="country"
             label={pdfCopy.country}
-            onChange={(e) => onChange({ ...value, country: e.target.value })}
-            required
+            name="country"
+            onChange={(country) => onChange({ ...value, country })}
             value={value.country}
-          >
-            <option value="">—</option>
-            {DESTINATION_COUNTRY_CODES.map((code) => (
-              <option key={code} value={code}>
-                {countryLabels[code] ?? code}
-              </option>
-            ))}
-          </FormSelectField>
+          />
           <FormSelectField
             id="experience-locale"
             name="locale"

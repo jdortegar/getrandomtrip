@@ -25,7 +25,6 @@ function Harness({
   return (
     <DocumentDraftEditor
       busy={busy}
-      countryLabels={{ AR: "Argentina" }}
       dictionary={dictionary}
       dirty={JSON.stringify(value) !== JSON.stringify(initial)}
       onChange={setValue}

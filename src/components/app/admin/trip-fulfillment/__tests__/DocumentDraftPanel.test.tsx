@@ -148,7 +148,6 @@ beforeEach(() => {
   act(() =>
     root.render(
       <DocumentDraftPanel
-        countryLabels={{ AR: "Argentina" }}
         locale="en"
         tripId="trip"
       />,
@@ -312,7 +311,6 @@ function renderSource(
   act(() =>
     root.render(
       <DocumentDraftPanel
-        countryLabels={{ AR: "Argentina" }}
         locale="en"
         tripId="trip"
         source={{
@@ -608,7 +606,6 @@ it("attaches reviewed bytes, reports refresh failure, and prevents republishing 
   act(() =>
     root.render(
       <DocumentDraftPanel
-        countryLabels={{ AR: "Argentina" }}
         locale="en"
         onAttached={attached}
         tripId="trip"
@@ -687,7 +684,6 @@ it("reconciles linked rows when drafts load, without creating a new draft", asyn
     root.render(
       <DocumentDraftPanel
         autoLoad
-        countryLabels={{ AR: "Argentina" }}
         locale="en"
         onEnsureAttached={ensure}
         tripId="trip"
@@ -706,7 +702,6 @@ it.each([en, es])(
       root.render(
         <DocumentDraftPanel
           autoLoad
-          countryLabels={{ AR: "Argentina" }}
           locale={dictionary === en ? "en" : "es"}
           tripId="trip"
         />,

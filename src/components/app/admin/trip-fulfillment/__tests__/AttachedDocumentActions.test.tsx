@@ -38,7 +38,6 @@ function Harness({ tripId = "trip" }) {
     <>
       <AddTripDocumentForm
         copy={en.adminTripFulfillment}
-        countryLabels={{ AR: "Argentina" }}
         disabled={actions.busy}
         errorMessage={actions.error?.message ?? null}
         onSubmit={actions.upload}
@@ -47,7 +46,7 @@ function Harness({ tripId = "trip" }) {
       <TripDocumentsTable
         busy={actions.busy}
         copy={en.adminTripFulfillment}
-        countryLabels={{ AR: "Argentina" }}
+        locale="en"
         documents={documents}
         onRemove={(id) => void actions.remove(id)}
         removingId={
@@ -65,7 +64,12 @@ beforeEach(() => {
   root = createRoot(host);
   fetchMock.mockReset();
   removed.mockReset();
-  vi.stubGlobal("fetch", fetchMock);
+  // The country autocomplete searches on its own; keep it out of the mock.
+  vi.stubGlobal("fetch", (url: string, init?: RequestInit) =>
+    url.startsWith("/api/geo/")
+      ? Promise.resolve(Response.json({ results: [] }))
+      : fetchMock(url, init),
+  );
   act(() => root.render(<Harness />));
 });
 afterEach(() => {
@@ -81,17 +85,25 @@ function fill() {
       "value",
     )!.set!.call(label, "My voucher");
     label.dispatchEvent(new Event("input", { bubbles: true }));
-    const country = host.querySelector<HTMLSelectElement>(
+    const country = host.querySelector<HTMLInputElement>(
       "#add-document-country",
     )!;
-    country.value = "AR";
-    country.dispatchEvent(new Event("change", { bubbles: true }));
+    Object.getOwnPropertyDescriptor(
+      Object.getPrototypeOf(country),
+      "value",
+    )!.set!.call(country, "Argentina");
+    country.dispatchEvent(new Event("input", { bubbles: true }));
     const file = host.querySelector<HTMLInputElement>("#add-document-file")!;
     Object.defineProperty(file, "files", {
       value: [new File(["%PDF"], "voucher.pdf", { type: "application/pdf" })],
       configurable: true,
     });
     file.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  act(() => {
+    host
+      .querySelector("#add-document-country")!
+      .dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
   });
 }
 it.each(["rejection", "response"])(

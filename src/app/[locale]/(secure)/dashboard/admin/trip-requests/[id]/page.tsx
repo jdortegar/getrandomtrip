@@ -17,7 +17,6 @@ export default async function AdminTripFulfillmentPage(props: {
     <Section className="py-10!">
       <div className="rt-container text-left">
         <AdminTripFulfillmentPageClient
-          countryLabels={dict.common.countries}
           dict={dict.adminTripEditModal}
           fulfillmentDict={dict.adminTripFulfillment}
           locale={locale}

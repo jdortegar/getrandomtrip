@@ -1448,32 +1448,6 @@
       "next": "Next",
       "pageOf": "Page {page} of {totalPages}"
     },
-    "countries": {
-      "AR": "Argentina",
-      "BR": "Brazil",
-      "CL": "Chile",
-      "CO": "Colombia",
-      "MX": "Mexico",
-      "PE": "Peru",
-      "UY": "Uruguay",
-      "VE": "Venezuela",
-      "EC": "Ecuador",
-      "BO": "Bolivia",
-      "PY": "Paraguay",
-      "US": "United States",
-      "CA": "Canada",
-      "CR": "Costa Rica",
-      "PA": "Panama",
-      "GT": "Guatemala",
-      "HN": "Honduras",
-      "SV": "El Salvador",
-      "NI": "Nicaragua",
-      "CU": "Cuba",
-      "DO": "Dominican Republic",
-      "HT": "Haiti",
-      "JM": "Jamaica",
-      "TT": "Trinidad and Tobago"
-    },
     "backToTop": "Back to top",
     "imageUpload": {
       "formats": "JPG, PNG or WebP.",
@@ -5935,7 +5909,6 @@
     "deleteTrip": "Delete trip",
     "deleteConfirm": "Delete this trip?",
     "deleteCancel": "Keep trip",
-    "retryLoad": "Try again",
     "deleteDeleting": "Deleting…",
     "deleteError": "Could not delete this trip. Try again.",
     "cancel": "Cancel",
@@ -5962,6 +5935,7 @@
     }
   },
   "adminTripFulfillment": {
+    "retryLoad": "Try again",
     "commission": {
       "eyebrow": "Commissions",
       "title": "Frozen Trippers and rates",
@@ -6170,10 +6144,10 @@
       "label": "Label",
       "labelPlaceholder": "E.g. Hotel confirmation",
       "country": "Destination country",
-      "countryPlaceholder": "Select country…",
+      "countryPlaceholder": "Type the destination country",
+      "countryUnresolved": "Choose a country from the list.",
       "file": "File",
       "fileHint": "PDF, JPG or PNG · up to 10 MB",
-      "trip_load_failed": "Could not load the trip. Please try again.",
       "submit": "Upload document",
       "submitting": "Uploading…"
     },
@@ -6199,6 +6173,7 @@
     },
     "errors": {
       "invalid_request": "Check the document details and try again.",
+      "trip_load_failed": "Could not load the trip. Please try again.",
       "trip_not_found": "Trip not found.",
       "file_too_large": "The file exceeds the 10 MB limit.",
       "unsupported_file_type": "Unsupported file type. Use PDF, JPG, or PNG.",

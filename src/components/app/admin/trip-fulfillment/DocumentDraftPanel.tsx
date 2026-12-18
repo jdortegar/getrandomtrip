@@ -25,7 +25,6 @@ import styles from "./fulfillment.module.css";
 import type { TripDocumentSourceSelection } from "@/lib/types/TripDocumentSource";
 interface Props {
   autoLoad?: boolean;
-  countryLabels: Record<string, string>;
   locale: string;
   tripId: string;
   onAttached?: () => void | Promise<unknown>;
@@ -35,7 +34,6 @@ interface Props {
 }
 export function DocumentDraftPanel({
   autoLoad = false,
-  countryLabels,
   locale,
   tripId,
   onAttached,
@@ -265,7 +263,6 @@ export function DocumentDraftPanel({
                     <DocumentDraftEditor
                       key={`${tripId}/${drafts.selected?.id}`}
                       busy={busy}
-                      countryLabels={countryLabels}
                       dictionary={dictionary}
                       dirty={drafts.dirty}
                       onChange={(value) => {

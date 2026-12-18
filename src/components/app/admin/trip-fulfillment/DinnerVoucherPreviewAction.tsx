@@ -8,14 +8,12 @@ import { DinnerVoucherPreviewModal } from "./DinnerVoucherPreviewModal";
 import styles from "./fulfillment.module.css";
 
 interface DinnerVoucherPreviewActionProps {
-  countryLabels: Record<string, string>;
   locale: string;
   trip: Pick<AdminTripRequest, "id" | "startDate" | "endDate"> & {
     user: { name: string; locale: string | null };
   };
 }
 export function DinnerVoucherPreviewAction({
-  countryLabels,
   locale,
   trip,
 }: DinnerVoucherPreviewActionProps) {
@@ -33,7 +31,6 @@ export function DinnerVoucherPreviewAction({
       </button>
       {open && (
         <DinnerVoucherPreviewModal
-          countryLabels={countryLabels}
           dictionary={dictionary}
           initial={{
             template: "dinner-voucher",

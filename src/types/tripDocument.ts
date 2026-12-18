@@ -7,7 +7,7 @@
 export interface TripDocumentDTO {
   id: string;
   label: string;
-  /** Destination country, ISO 3166-1 alpha-2, guaranteed present in AMERICAN_COUNTRIES. */
+  /** Destination country, ISO 3166-1 alpha-2, any assigned code. */
   country: string;
   mimeType: string;
   originalFilename: string;

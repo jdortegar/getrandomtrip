@@ -11,14 +11,13 @@ import type {
   HotelVoucherPdfCopy,
   ActivityVoucherPdfCopy,
 } from "@/lib/types/dictionary";
-import { DESTINATION_COUNTRY_CODES } from "@/lib/trips/destinationCountries";
+import { DestinationCountryField } from "./DestinationCountryField";
 import { parseActivityVoucher } from "@/lib/trip-documents/parsers/activityVoucher";
 import { ActivityVoucherItems } from "./ActivityVoucherItems";
 
 interface ActivityVoucherFormProps {
   activityCopy: ActivityVoucherPdfCopy;
   copy: HotelVoucherFormCopy;
-  countryLabels: Record<string, string>;
   onChange: (value: ActivityVoucherDocument) => void;
   onSubmit: (value: ActivityVoucherDocument) => void;
   pdfCopy: HotelVoucherPdfCopy;
@@ -28,7 +27,6 @@ interface ActivityVoucherFormProps {
 export function ActivityVoucherForm({
   activityCopy,
   copy,
-  countryLabels,
   onChange,
   onSubmit,
   pdfCopy,
@@ -82,21 +80,13 @@ export function ActivityVoucherForm({
             required
             value={value.label}
           />
-          <FormSelectField
+          <DestinationCountryField
             id="activity-country"
-            name="country"
             label={pdfCopy.country}
-            onChange={(e) => onChange({ ...value, country: e.target.value })}
-            required
+            name="country"
+            onChange={(country) => onChange({ ...value, country })}
             value={value.country}
-          >
-            <option value="">—</option>
-            {DESTINATION_COUNTRY_CODES.map((code) => (
-              <option key={code} value={code}>
-                {countryLabels[code] ?? code}
-              </option>
-            ))}
-          </FormSelectField>
+          />
           <FormSelectField
             id="activity-locale"
             name="locale"

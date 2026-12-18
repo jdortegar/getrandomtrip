@@ -14,7 +14,6 @@ import { useActivityVoucherPreview } from "./useActivityVoucherPreview";
 import styles from "./fulfillment.module.css";
 
 interface ActivityVoucherPreviewModalProps {
-  countryLabels: Record<string, string>;
   dictionary: Pick<
     MarketingDictionary,
     | "hotelVoucherForm"
@@ -28,7 +27,6 @@ interface ActivityVoucherPreviewModalProps {
   tripId: string;
 }
 export function ActivityVoucherPreviewModal({
-  countryLabels,
   dictionary,
   initial,
   onClose,
@@ -72,7 +70,6 @@ export function ActivityVoucherPreviewModal({
         <ActivityVoucherForm
           activityCopy={dictionary.activityVoucherPdf}
           copy={dictionary.hotelVoucherForm}
-          countryLabels={countryLabels}
           onChange={setDocument}
           onSubmit={() => void preview.preview()}
           pdfCopy={dictionary.hotelVoucherPdf}

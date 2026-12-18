@@ -15,6 +15,8 @@ const EMPTY_COPY: Record<"en" | "es", { noResults: string; typeMore: string }> =
 };
 
 interface CountrySelectorProps {
+  "aria-describedby"?: string;
+  "aria-invalid"?: boolean;
   value: string;
   onChange: (name: string, code: string) => void;
   placeholder?: string;
@@ -27,6 +29,8 @@ interface CountrySelectorProps {
 }
 
 export default function CountrySelector({
+  "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalid,
   value,
   onChange,
   placeholder = "País de salida",
@@ -73,13 +77,15 @@ export default function CountrySelector({
   );
 
   // Debounced search — 100ms matches existing UX
+  // A prefilled, closed field shows no suggestions, so it does not search.
   useEffect(() => {
+    if (!open) return;
     const timeoutId = setTimeout(() => {
       fetchCountries(value);
     }, 100);
 
     return () => clearTimeout(timeoutId);
-  }, [value, fetchCountries]);
+  }, [open, value, fetchCountries]);
 
   // Click outside handler
   useEffect(() => {
@@ -112,6 +118,8 @@ export default function CountrySelector({
         <Search className="absolute left-4 top-1/2 z-10 h-5 w-5 -translate-y-1/2 text-gray-600" />
         <Input
           {...combobox.inputProps}
+          aria-describedby={ariaDescribedBy}
+          aria-invalid={ariaInvalid}
           autoComplete="off"
           className={cn(
             "border-transparent bg-gray-100 pl-11 ring-0 focus-visible:ring-0",

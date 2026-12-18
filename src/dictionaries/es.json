@@ -1448,32 +1448,6 @@
       "next": "Siguiente",
       "pageOf": "Página {page} de {totalPages}"
     },
-    "countries": {
-      "AR": "Argentina",
-      "BR": "Brasil",
-      "CL": "Chile",
-      "CO": "Colombia",
-      "MX": "México",
-      "PE": "Perú",
-      "UY": "Uruguay",
-      "VE": "Venezuela",
-      "EC": "Ecuador",
-      "BO": "Bolivia",
-      "PY": "Paraguay",
-      "US": "Estados Unidos",
-      "CA": "Canadá",
-      "CR": "Costa Rica",
-      "PA": "Panamá",
-      "GT": "Guatemala",
-      "HN": "Honduras",
-      "SV": "El Salvador",
-      "NI": "Nicaragua",
-      "CU": "Cuba",
-      "DO": "República Dominicana",
-      "HT": "Haití",
-      "JM": "Jamaica",
-      "TT": "Trinidad y Tobago"
-    },
     "backToTop": "Volver arriba",
     "imageUpload": {
       "formats": "JPG, PNG o WebP.",
@@ -5935,7 +5909,6 @@
     "deleteTrip": "Eliminar viaje",
     "deleteConfirm": "¿Eliminar este viaje?",
     "deleteCancel": "Conservar viaje",
-    "retryLoad": "Reintentar",
     "deleteDeleting": "Eliminando…",
     "deleteError": "No se pudo eliminar el viaje. Inténtalo de nuevo.",
     "cancel": "Cancelar",
@@ -5962,6 +5935,7 @@
     }
   },
   "adminTripFulfillment": {
+    "retryLoad": "Reintentar",
     "commission": {
       "eyebrow": "Comisiones",
       "title": "Tripper y tarifas congelados",
@@ -6170,10 +6144,10 @@
       "label": "Etiqueta",
       "labelPlaceholder": "Ej: Confirmación de hotel",
       "country": "País de destino",
-      "countryPlaceholder": "Seleccionar país…",
+      "countryPlaceholder": "Escribe el país de destino",
+      "countryUnresolved": "Elige un país de la lista.",
       "file": "Archivo",
       "fileHint": "PDF, JPG o PNG · hasta 10 MB",
-      "trip_load_failed": "No se pudo cargar el viaje. Inténtalo de nuevo.",
       "submit": "Subir documento",
       "submitting": "Subiendo…"
     },
@@ -6199,6 +6173,7 @@
     },
     "errors": {
       "invalid_request": "Revisa los datos del documento e intenta de nuevo.",
+      "trip_load_failed": "No se pudo cargar el viaje. Inténtalo de nuevo.",
       "trip_not_found": "No se encontró el viaje.",
       "file_too_large": "El archivo supera los 10 MB permitidos.",
       "unsupported_file_type": "Tipo de archivo no soportado. Usa PDF, JPG o PNG.",

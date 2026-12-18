@@ -47,7 +47,6 @@ interface Draft {
 export interface AdminTripFulfillmentPageClientProps {
   dict: MarketingDictionary["adminTripEditModal"];
   fulfillmentDict: MarketingDictionary["adminTripFulfillment"];
-  countryLabels: Record<string, string>;
   locale: string;
   paymentStatusLabels: Record<string, string>;
   tripId: string;
@@ -56,7 +55,6 @@ export interface AdminTripFulfillmentPageClientProps {
 export function AdminTripFulfillmentPageClient({
   dict,
   fulfillmentDict,
-  countryLabels,
   locale,
   paymentStatusLabels,
   tripId,
@@ -145,13 +143,13 @@ export function AdminTripFulfillmentPageClient({
         setAssignableExperiences(data.experiences ?? []);
       })
       .catch(() => setAssignableExperiences([]));
+  }, [trip]);
+
   function retryLoad() {
     setLoading(true);
     setLoadFailure(null);
     void loadTrip();
   }
-
-  }, [trip]);
 
   async function refreshBookingTravelers() {
     const response = await fetch(`/api/admin/trip-requests/${tripId}`);
@@ -234,6 +232,8 @@ export function AdminTripFulfillmentPageClient({
       <div className="p-8 text-center text-sm text-ink">
         {fulfillmentDict.errors.trip_not_found}
       </div>
+    );
+  }
   if (loadFailure || !trip || !draft) {
     return (
       <div className="flex flex-col items-center gap-4 p-8 text-center text-sm text-ink">
@@ -242,8 +242,6 @@ export function AdminTripFulfillmentPageClient({
           {fulfillmentDict.retryLoad}
         </button>
       </div>
-    );
-  }
     );
   }
 
@@ -363,7 +361,7 @@ export function AdminTripFulfillmentPageClient({
                 <TripDocumentsTable
                   busy={attachmentActions.busy}
                   copy={fulfillmentDict}
-                  countryLabels={countryLabels}
+                  locale={locale}
                   documents={documents}
                   onRemove={(id) => void attachmentActions.remove(id)}
                   removingId={
@@ -377,7 +375,6 @@ export function AdminTripFulfillmentPageClient({
             <DocumentDraftPanel
               attachmentVersion={attachmentVersion}
               autoLoad
-              countryLabels={countryLabels}
               key={trip.id}
               locale={locale}
               onAttached={attached.refresh}
@@ -391,7 +388,6 @@ export function AdminTripFulfillmentPageClient({
               </summary>
               <AddTripDocumentForm
                 copy={fulfillmentDict}
-                countryLabels={countryLabels}
                 disabled={attachmentActions.busy}
                 errorMessage={
                   attachmentActions.error?.kind === "upload"

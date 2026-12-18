@@ -8,22 +8,22 @@ New capability (no prior spec exists). Per-`TripRequest` labeled, country-tagged
 
 ### Requirement: TripDocument Model — Presence Is Confirmation
 
-The system MUST persist documents as a `TripDocument` row per `TripRequest`: a free-text `label`, a `country` value representing the document's destination country — validated server-side against the existing country catalog used elsewhere in the app for destination selection (exact constant/source left to `sdd-design`; NOT a closed traveler-market list) — a stored file reference, MIME type, and a timestamp. The system MUST NOT introduce a separate confirmed/status field — the existence of the `TripDocument` row itself is the confirmation signal.
+The system MUST persist documents as a `TripDocument` row per `TripRequest`: a free-text `label`, a `country` value representing the document's destination country — validated server-side as an assigned ISO 3166-1 alpha-2 code (any country in the world) — a stored file reference, MIME type, and a timestamp. The system MUST NOT introduce a separate confirmed/status field — the existence of the `TripDocument` row itself is the confirmation signal.
 
-(Country scope corrected 2026-08-10: "country" is the destination country of the document, not a closed traveler-market list. The full existing destination country catalog applies, since valid journey/XSED destinations — e.g. Brazil, Colombia — fall outside any narrower market subset.)
+(Country scope corrected 2026-08-10: "country" is the destination country of the document, not a closed traveler-market list. Widened 2026-12-18: any ISO country is accepted, since trips go outside the Americas — e.g. Australia.)
 
 #### Scenario: Uploading a document requires no separate confirm step
 - GIVEN an admin uploads a document for a trip
 - WHEN the `TripDocument` row is created
 - THEN the document is immediately considered confirmed with no additional status field to set
 
-#### Scenario: Country outside the destination country catalog is rejected
-- GIVEN an admin submits a `country` value not present in the app's existing destination country catalog
+#### Scenario: Unassigned country code is rejected
+- GIVEN an admin submits a `country` value that is not an assigned ISO 3166-1 alpha-2 code
 - WHEN the create request is processed
 - THEN the API MUST return `422` and no `TripDocument` row is created
 
-#### Scenario: A destination country outside any narrow market subset is accepted
-- GIVEN an admin submits a `country` value that is a valid destination in the app's country catalog but would not appear on a closed 5-market shortlist (e.g. Brazil or Colombia)
+#### Scenario: A destination outside the Americas is accepted
+- GIVEN an admin submits a valid ISO `country` value outside the Americas (e.g. `AU`)
 - WHEN the create request is processed
 - THEN the API MUST accept it and create the `TripDocument` row
 

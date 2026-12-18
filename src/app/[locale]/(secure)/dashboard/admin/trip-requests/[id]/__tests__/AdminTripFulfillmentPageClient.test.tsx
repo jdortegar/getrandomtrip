@@ -94,7 +94,6 @@ let bookingTravelers: AdminBookingTravelerWithDocuments[];
 function page(tripId = "trip", locale = "en") {
   return (
     <AdminTripFulfillmentPageClient
-      countryLabels={{ AR: "Argentina" }}
       dict={en.adminTripEditModal}
       fulfillmentDict={en.adminTripFulfillment}
       locale={locale}
@@ -390,6 +389,7 @@ it("refreshes completed companion details without discarding unsaved status or e
   expect(
     fetchMock.mock.calls.some(([, init]) => init?.method === "PATCH"),
   ).toBe(false);
+});
 
 describe("initial load failures", () => {
   const { trip_not_found: notFoundCopy, trip_load_failed: loadFailedCopy } =
@@ -418,5 +418,4 @@ describe("initial load failures", () => {
     expect(host.textContent).toContain("BOOKING-ID");
     expect(host.textContent).not.toContain(loadFailedCopy);
   });
-});
 });

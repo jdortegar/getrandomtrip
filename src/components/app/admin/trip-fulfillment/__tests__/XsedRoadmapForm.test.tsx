@@ -33,7 +33,6 @@ function Harness({ dictionary = en, busy = false, value = initial }) {
   return (
     <XsedRoadmapForm
       copy={dictionary.hotelVoucherForm}
-      countryLabels={{ AR: "Argentina" }}
       onChange={setDocument}
       onSubmit={submit}
       pdfCopy={dictionary.hotelVoucherPdf}
