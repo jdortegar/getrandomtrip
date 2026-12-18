@@ -2,7 +2,10 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { issueVerificationToken } from "@/lib/auth/verificationTokens";
+import {
+  issueVerificationToken,
+  revokeVerificationToken,
+} from "@/lib/auth/verificationTokens";
 import { safeInviteReturnPath } from "@/lib/auth/inviteReturnPath";
 import { deliverVerificationEmail } from "@/lib/email";
 
@@ -67,9 +70,7 @@ export async function POST(request: Request) {
       await deliverVerificationEmail(user.id, token, returnPath);
     } catch (sendError) {
       console.error("Resend verification send failed:", sendError);
-      await prisma.verificationToken.deleteMany({
-        where: { userId: user.id, type: "EMAIL_VERIFY", consumedAt: null },
-      });
+      await revokeVerificationToken(token);
       return NextResponse.json({ error: "send_failed" }, { status: 502 });
     }
 

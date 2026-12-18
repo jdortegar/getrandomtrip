@@ -496,8 +496,6 @@ describe("AuthModal not-verified panel — hides Google sign-in", () => {
         ),
       ),
     );
-    signInMock.mockResolvedValueOnce({ error: "EMAIL_NOT_VERIFIED" });
-
     render(<AuthModal defaultMode="register" isOpen onClose={() => {}} />);
     fillRequiredFields();
 
@@ -602,9 +600,8 @@ describe("AuthModal Google callback translation capture", () => {
   );
 });
 
-it("tracks successful email registration even when verification prevents automatic login", async () => {
+it("tracks successful email registration without an automatic login", async () => {
   mockFetchSequence(null);
-  signInMock.mockResolvedValue({ error: "EMAIL_NOT_VERIFIED", ok: false });
   render(
     <AuthModal defaultMode="register" dict={en} isOpen onClose={() => {}} />,
   );
@@ -689,6 +686,11 @@ describe("AuthModal register submit — invite return path (T12)", () => {
     await submitForm();
 
     expect(getRegisterRequestBody(fetchMock).inviteReturnPath).toBe("/en/invite/abc123");
+    // The companion still gets a session through the live-invite exception.
+    expect(signInMock).toHaveBeenCalledExactlyOnceWith(
+      "credentials",
+      expect.objectContaining({ email: "ana@example.com" }),
+    );
   });
 
   it("omits it outside the invite flow", async () => {
@@ -704,5 +706,29 @@ describe("AuthModal register submit — invite return path (T12)", () => {
     await submitForm();
 
     expect(getRegisterRequestBody(fetchMock)).not.toHaveProperty("inviteReturnPath");
+  });
+});
+
+describe("AuthModal register submit — single verification email", () => {
+  it("never signs in after registering, which would send a second email, and shows the inbox panel", async () => {
+    mockFetchSequence(null);
+    render(
+      <AuthModal defaultMode="register" dict={en} isOpen onClose={() => {}} />,
+    );
+    fillRequiredFields();
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    setSelectValue(
+      container.querySelector("#auth-referred-by-tripper") as HTMLSelectElement,
+      "none",
+    );
+
+    await submitForm();
+
+    expect(signInMock).not.toHaveBeenCalled();
+    expect(container.textContent).toContain(en.auth.notVerifiedTitle);
+    expect(container.textContent).toContain("ana@example.com");
   });
 });

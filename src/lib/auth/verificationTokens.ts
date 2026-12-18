@@ -12,7 +12,9 @@ function hashToken(plaintext: string): string {
 }
 
 /**
- * Invalidates prior unconsumed same-type tokens, then issues a new one.
+ * Issues a new token. PASSWORD_RESET invalidates every prior unconsumed token.
+ * EMAIL_VERIFY only clears expired ones: people often open an older email, so
+ * every link sent keeps working until its own expiry.
  * Returns the PLAINTEXT token (only ever exposed here, for the email link) —
  * only the SHA-256 hash is persisted.
  */
@@ -26,7 +28,12 @@ export async function issueVerificationToken(
 
   await prisma.$transaction([
     prisma.verificationToken.deleteMany({
-      where: { userId, type, consumedAt: null },
+      where: {
+        userId,
+        type,
+        consumedAt: null,
+        ...(type === "EMAIL_VERIFY" ? { expiresAt: { lt: new Date() } } : {}),
+      },
     }),
     prisma.verificationToken.create({
       data: { userId, type, tokenHash, expiresAt },
@@ -34,6 +41,15 @@ export async function issueVerificationToken(
   ]);
 
   return plaintext;
+}
+
+/** Deletes one issued token, e.g. when the email carrying it failed to send. */
+export async function revokeVerificationToken(
+  plaintext: string,
+): Promise<void> {
+  await prisma.verificationToken.deleteMany({
+    where: { tokenHash: hashToken(plaintext) },
+  });
 }
 
 export type ConsumeResult =
