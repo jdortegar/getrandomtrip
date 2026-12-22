@@ -15,6 +15,8 @@ import { CHECKOUT_PRICE_SELECT, checkoutPriceInputsChanged } from "@/lib/helpers
 import { RETRYABLE_PAYMENT_STATUSES } from "@/lib/helpers/checkout-trip";
 import { invalidateCheckoutForEdit } from "@/lib/payments/invalidate-checkout";
 import {
+  ANY_TRANSPORT,
+  sanitizeTransportPreferences,
   normalizeJourneyFilterValue,
   normalizeMaxTravelTimeKey,
   normalizeTransportId,
@@ -112,6 +114,22 @@ async function resolveLandingTripperId(
   return tripperUser?.id ?? null;
 }
 
+/**
+ * The ranking and its derived `transport` (first choice, or "any") always
+ * change together. A caller that sends only `transport` replaces the ranking
+ * with that single choice; one that sends neither leaves both untouched.
+ */
+function transportPreferenceFields(
+  body: Record<string, unknown>,
+): { transport?: string; transportPreferences?: string[] } {
+  if (hasBodyKey(body, "transportPreferences")) {
+    const transportPreferences = sanitizeTransportPreferences(body.transportPreferences);
+    return { transport: transportPreferences[0] ?? ANY_TRANSPORT, transportPreferences };
+  }
+  if (!hasBodyKey(body, "transport")) return {};
+  return { transportPreferences: sanitizeTransportPreferences([body.transport]) };
+}
+
 function buildTripRequestPartialUpdate(
   body: Record<string, unknown>,
   paxDetailsPayload:
@@ -161,8 +179,9 @@ function buildTripRequestPartialUpdate(
   }
   if (hasBodyKey(body, "transport")) {
     data.transport =
-      normalizeTransportId(String(body.transport ?? "")) || "plane";
+      normalizeTransportId(String(body.transport ?? "")) || ANY_TRANSPORT;
   }
+  Object.assign(data, transportPreferenceFields(body));
   if (hasBodyKey(body, "accommodationType")) {
     data.accommodationType =
       normalizeJourneyFilterValue(String(body.accommodationType ?? "")) ||
@@ -217,6 +236,7 @@ type TripRequestCreateFields = {
   nights: number;
   pax: number;
   transport: string;
+  transportPreferences: string[];
   accommodationType: string;
   climate: string;
   maxTravelTime: string;
@@ -285,6 +305,7 @@ async function buildTripRequestCreateFields(
   const resolvedLevel = xsedParty
     ? getCheckoutLevel({ type: "xsed", level: String(level), pax: xsedParty.adults + xsedParty.minors })
     : (level as string);
+  const ranking = transportPreferenceFields(body);
   const resolvedStatus = (status as TripRequestStatus) || TripRequestStatus.DRAFT;
   return {
     from: (from as string) || "admin",
@@ -297,7 +318,8 @@ async function buildTripRequestCreateFields(
     endDate: resolvedEndDate,
     nights: (typeof nights === "number" ? nights : Number(nights)) || 1,
     pax: xsedParty ? xsedParty.adults + xsedParty.minors : Number(pax) || 1,
-    transport: resolveTripTransport(String(type), String(transport ?? "")),
+    transport: resolveTripTransport(String(type), ranking.transport ?? String(transport ?? "")),
+    transportPreferences: type === "xsed" ? [] : (ranking.transportPreferences ?? []),
     accommodationType:
       normalizeJourneyFilterValue(String(accommodationType ?? "")) || "any",
     climate: normalizeJourneyFilterValue(String(climate ?? "")) || "any",
@@ -479,6 +501,7 @@ export async function POST(request: NextRequest) {
           updateData.transport = resolveTripTransport(
             nextType, String(updateData.transport ?? (changesFamily ? "" : owned.transport) ?? ""),
           );
+          if (tripFamilyOf(nextType) === "xsed") updateData.transportPreferences = [];
         }
         const dateError = validateTripDates({ ...owned, ...updateData });
         if (dateError) return NextResponse.json({ error: dateError, errorCode: "INVALID_TRIP_DATES" }, { status: 400 });

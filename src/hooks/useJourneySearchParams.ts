@@ -2,11 +2,9 @@
 
 import { useMemo } from "react";
 import type { ReadonlyURLSearchParams } from "next/navigation";
-import { DEFAULT_TRANSPORT_ORDER } from "@/components/journey/TransportSelector";
 import {
-  isCompleteTransportOrderParam,
   normalizeMaxTravelTimeKey,
-  normalizeTransportId,
+  parseTransportOrderParam,
   normalizeJourneyFilterValue,
 } from "@/lib/helpers/transport";
 
@@ -19,9 +17,8 @@ export interface JourneySearchParamsValues {
   originCity: string;
   startDate: string | undefined;
   nights: number;
+  /** Ranked transport ids, favorite first; empty means no preference. */
   transportOrder: string[];
-  /** Primary transport id. Defined only when transportOrder is a complete 4-item param. */
-  transport: string | undefined;
   departPref: string | undefined;
   arrivePref: string | undefined;
   maxTravelTime: string | undefined;
@@ -79,22 +76,11 @@ export function useJourneySearchParams(
     const parsed = raw ? Number(raw) : NaN;
     return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
   }, [searchParams]);
-  const transportOrder = useMemo(() => {
-    const raw = searchParams.get("transportOrder");
-    if (!raw) return DEFAULT_TRANSPORT_ORDER;
-    const ids = raw
-      .split(",")
-      .map((s) => s.trim())
-      .map((id) => normalizeTransportId(id))
-      .filter((id): id is string => Boolean(id));
-    return ids.length === 4 ? ids : DEFAULT_TRANSPORT_ORDER;
-  }, [searchParams]);
-  // transport is derived sequentially — must come after transportOrder
-  const transport = isCompleteTransportOrderParam(
-    searchParams.get("transportOrder"),
-  )
-    ? normalizeTransportId(transportOrder[0])
-    : undefined;
+  const transportOrderRaw = searchParams.get("transportOrder");
+  const transportOrder = useMemo(
+    () => parseTransportOrderParam(transportOrderRaw),
+    [transportOrderRaw],
+  );
   const departPref = useMemo(
     () =>
       normalizeJourneyFilterValue(searchParams.get("departPref")) || undefined,
@@ -151,7 +137,6 @@ export function useJourneySearchParams(
     startDate,
     nights,
     transportOrder,
-    transport,
     departPref,
     arrivePref,
     maxTravelTime,

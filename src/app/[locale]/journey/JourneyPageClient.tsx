@@ -19,7 +19,6 @@ import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { getHasExcuseStep, showsExcuseStepInJourney } from "@/lib/helpers/excuse-helper";
 import { filterContentTabsForUI, getAccordionForStep } from "@/lib/helpers/journey";
 import { isTripStartDateEligible } from "@/lib/helpers/tripCalendarDate";
-import { isCompleteTransportOrderParam } from "@/lib/helpers/transport";
 import type { TripperContextState } from "@/types/tripper";
 import { JOURNEY_ADDONS_ENABLED } from "config/journey-features";
 import type { JourneyDetailsProgress } from "@/hooks/useJourneyDetailsProgress";
@@ -62,7 +61,6 @@ export function getInitialStepFromParams(params: URLSearchParams): {
   const originCity = params.get("originCity");
   const startDate = params.get("startDate");
   const nights = params.get("nights");
-  const transportOrder = params.get("transportOrder");
 
   if (!travelType) return { tabId: "budget", sectionId: "travel-type" };
   if (!experience) return { tabId: "budget", sectionId: "travel-type" };
@@ -72,8 +70,6 @@ export function getInitialStepFromParams(params: URLSearchParams): {
   if (!originCountry || !originCity)
     return { tabId: "details", sectionId: "origin" };
   if (!isTripStartDateEligible(startDate, travelType) || !(Number(nights) > 0)) return { tabId: "details", sectionId: "dates" };
-  if (!isCompleteTransportOrderParam(transportOrder))
-    return { tabId: "details", sectionId: "transport" };
   return { tabId: "preferences", sectionId: "filters" };
 }
 
@@ -316,6 +312,7 @@ function JourneyPageContent({
               hasExcuseStep ? journey.refineDetailOptions : undefined
             }
             summary={journey.summary}
+            transportLabels={journey.detailsStep.transportSelector}
             totalsLabels={{
               addonsPerPersonLabel: journey.checkout.addonsPerPersonLabel,
               filterFeeLabel: journey.checkout.filterFeeLabel,

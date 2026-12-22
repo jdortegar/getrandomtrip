@@ -5229,7 +5229,7 @@ export interface MarketingDictionary {
       viewCheckoutGuest: string;
       viewSummary?: string;
     };
-    detailsStep?: {
+    detailsStep: {
       cityLabel: string;
       cityPlaceholder: string;
       countryLabel: string;
@@ -5269,11 +5269,17 @@ export interface MarketingDictionary {
       };
       transportLabel: string;
       transportPlaceholder: string;
-      transportSelector?: {
-        ariaPreferenceTemplate: string;
+      transportSelector: {
+        anyLabel: string;
+        ariaRankedTemplate: string;
+        ariaUnrankedTemplate: string;
+        help: string;
         hintOrder: string;
         hintTransfers: string;
         optionLabels: Record<string, string>;
+        reset: string;
+        statusDone: string;
+        statusNextTemplate: string;
       };
     };
     preferencesStep: {
@@ -5424,7 +5430,6 @@ export interface MarketingDictionary {
       totalUsd: string;
       travelTypeSection: string;
       transportSection: string;
-      transportOptionalNote: string;
       title: string;
     };
     checkout: {

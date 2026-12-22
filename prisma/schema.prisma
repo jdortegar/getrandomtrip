@@ -165,7 +165,9 @@ model TripRequest {
 
   // Filters
   accommodationType String   @default("indistinto")
-  transport         String   @default("avion")
+  transport         String   @default("avion") // first choice, "any" (no preference) or "own-car" (XSED)
+  /// Traveler's ranked transport ids, first = favorite. Empty = no preference: any transport works.
+  transportPreferences String[] @default([])
   climate           String   @default("indistinto")
   maxTravelTime     String   @default("sin-limite")
   departPref        String   @default("indistinto")

@@ -92,6 +92,7 @@ export async function loadShareCheckout(
       originCity: trip.originCity,
       originCountry: trip.originCountry,
       transport: trip.transport,
+      transportPreferences: trip.transportPreferences,
       departPref: trip.departPref,
       arrivePref: trip.arrivePref,
       maxTravelTime: trip.maxTravelTime,

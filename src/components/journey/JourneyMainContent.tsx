@@ -11,7 +11,7 @@ import BudgetStep from "@/components/journey/BudgetStep";
 import ExcuseStep from "@/components/journey/ExcuseStep";
 import { JourneyDetailsStep } from "@/components/journey/JourneyDetailsStep";
 import type { JourneyDetailsStepLabels } from "@/components/journey/JourneyDetailsStep";
-import { DEFAULT_TRANSPORT_ORDER } from "@/components/journey/TransportSelector";
+import { toTransportOrderParam } from "@/lib/helpers/transport";
 import { JourneyPreferencesStep } from "@/components/journey/JourneyPreferencesStep";
 import type { JourneyPreferencesStepLabels } from "@/components/journey/JourneyPreferencesStep";
 import { JourneyActionBar } from "@/components/journey/JourneyActionBar";
@@ -280,7 +280,6 @@ export default function JourneyMainContent({
     effectiveOriginCity: draftDetails.effectiveOriginCity,
     effectiveStartDate: draftDetails.effectiveStartDate,
     effectiveNights: draftDetails.effectiveNights,
-    transport: url.transport,
   };
 
   // Live, draft-aware "details" tab progress — relayed up to journey/page.tsx
@@ -298,7 +297,10 @@ export default function JourneyMainContent({
       dates: Boolean(
         isTripStartDateEligible(draftDetails.effectiveStartDate, url.travelType) && draftDetails.effectiveNights,
       ),
-      transport: draftDetails.effectiveTransportOrder.length === 4,
+      // Optional: skipping it means any transport, so it is done with the step.
+      transport:
+        draftDetails.effectiveTransportOrder.length > 0 ||
+        isStepComplete("details", stepValues),
       complete: isStepComplete("details", stepValues),
     },
     onDetailsProgressChange,
@@ -436,7 +438,7 @@ export default function JourneyMainContent({
       draftDetails.setDraftOriginCity("");
       draftDetails.setDraftStartDate(undefined);
       draftDetails.setDraftNights(1);
-      draftDetails.setDraftTransportOrder(DEFAULT_TRANSPORT_ORDER);
+      draftDetails.setDraftTransportOrder([]);
       setPartial({ filters: { ...filters, avoidDestinations: [] } });
       updateQuery({ avoidDestinations: undefined });
     } else {
@@ -457,7 +459,7 @@ export default function JourneyMainContent({
       draftDetails.setDraftOriginCity(value);
       draftDetails.setDraftStartDate(undefined);
       draftDetails.setDraftNights(1);
-      draftDetails.setDraftTransportOrder(DEFAULT_TRANSPORT_ORDER);
+      draftDetails.setDraftTransportOrder([]);
       setPartial({ filters: { ...filters, avoidDestinations: [] } });
       updateQuery({ avoidDestinations: undefined });
     } else {
@@ -505,8 +507,7 @@ export default function JourneyMainContent({
       draftDetails.setDraftTransportOrder(orderedIds);
     } else {
       updateQuery({
-        transportOrder:
-          orderedIds.length === 4 ? orderedIds.join(",") : undefined,
+        transportOrder: toTransportOrderParam(orderedIds),
       });
     }
   };
@@ -607,7 +608,6 @@ export default function JourneyMainContent({
     originCity: draftDetails.effectiveOriginCity,
     startDate: draftDetails.effectiveStartDate,
     nights: draftDetails.effectiveNights,
-    transportOrder: draftDetails.effectiveTransportOrder,
   };
 
   const nextTab = getNextTab(activeTab, hasExcuseStep);
@@ -807,7 +807,6 @@ export default function JourneyMainContent({
             openSectionId={accordionValue}
             originCity={url.originCity}
             originCountry={url.originCountry}
-            transport={url.transport}
           />
         );
       case "extras":

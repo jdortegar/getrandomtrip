@@ -149,3 +149,15 @@ it("still flushes later edits after a discard made on another tab", () => {
     expect.objectContaining({ originCity: "Salta" }),
   );
 });
+
+it.each([
+  [["train", "plane"], "train,plane"],
+  [[], undefined],
+])("flushes the transport ranking %j as %s", (ids, expected) => {
+  act(() => root.render(<Drafts tab="details" />));
+  act(() => details().setDraftTransportOrder(ids));
+  act(() => root.render(<Drafts tab="preferences" />));
+  expect(updateQuery).toHaveBeenCalledWith(
+    expect.objectContaining({ transportOrder: expected }),
+  );
+});

@@ -2,9 +2,36 @@ import { describe, expect, it } from "vitest";
 import { calculatePaymentTotals } from "@/lib/helpers/payment-totals";
 import { paymentTotalsInputFromTripRequest } from "@/lib/helpers/trip-request-pricing";
 import {
+  formatTransportPreferences,
+  formatTripTransport,
+  getTripTransportPreferences,
   resolveTripTransport,
-  resolveTripTransportLabel,
 } from "@/lib/helpers/transport";
+
+const labels = {
+  anyLabel: "Any transport",
+  optionLabels: { bus: "Bus", plane: "Plane", ship: "Ship", train: "Train" },
+};
+
+describe("transport ranking", () => {
+  it.each([
+    [[], "Any transport"],
+    [["train"], "Train"],
+    [["train", "plane"], "1. Train · 2. Plane"],
+  ])("formats %j as %s", (ids, expected) => {
+    expect(formatTransportPreferences(ids, labels)).toBe(expected);
+  });
+
+  it.each([
+    ["stored ranking", { transport: "train", transportPreferences: ["train", "bus"] }, ["train", "bus"]],
+    ["trip saved before rankings", { transport: "plane", transportPreferences: [] }, ["plane"]],
+    ["legacy Spanish id", { transport: "avion" }, ["plane"]],
+    ["no preference", { transport: "any", transportPreferences: [] }, []],
+    ["XSED own car", { transport: "own-car" }, []],
+  ])("reads the ranking of a %s", (_name, trip, expected) => {
+    expect(getTripTransportPreferences(trip)).toEqual(expected);
+  });
+});
 
 describe("booking transport policy", () => {
   it.each([undefined, null, "", "plane", "bus", "own-car"])(
@@ -15,8 +42,8 @@ describe("booking transport policy", () => {
   );
 
   it.each([
-    ["couple", undefined, "plane"],
-    ["family", "", "plane"],
+    ["couple", undefined, "any"],
+    ["family", "", "any"],
     ["group", "train", "train"],
     ["solo", "bus", "bus"],
     ["paws", "ship", "ship"],
@@ -28,13 +55,9 @@ describe("booking transport policy", () => {
     "uses localized %s for stale and canonical XSED rows",
     (label) => {
       for (const transport of ["plane", "own-car"]) {
-        expect(resolveTripTransportLabel("xsed", transport, label, "Plane"))
-          .toBe(label);
+        expect(formatTripTransport({ type: "xsed", transport }, labels, label)).toBe(label);
       }
-      expect(resolveTripTransportLabel("couple", "plane", label, "Plane"))
-        .toBe("Plane");
-      expect(resolveTripTransportLabel("group", undefined, label, undefined))
-        .toBeUndefined();
+      expect(formatTripTransport({ type: "couple", transport: "plane" }, labels, label)).toBe("Plane");
     },
   );
 

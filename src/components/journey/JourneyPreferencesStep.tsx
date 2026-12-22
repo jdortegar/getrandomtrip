@@ -79,7 +79,6 @@ interface JourneyPreferencesStepProps {
   openSectionId: string;
   originCity: string;
   originCountry: string;
-  transport: string | undefined;
 }
 
 export function JourneyPreferencesStep({

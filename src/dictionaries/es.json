@@ -3591,7 +3591,7 @@
           {
             "id": "transport",
             "title": "TRANSPORTE",
-            "description": "Define el orden de preferencia de medios de transporte arrastrando."
+            "description": "Toca los medios de transporte en tu orden de preferencia, o sigue sin elegir si te da igual."
           }
         ]
       },
@@ -3696,11 +3696,17 @@
         "petsMany": "{count} mascotas",
         "breakdownSeparator": " · "
       },
-      "transportLabel": "Transporte: Orden de preferencia",
-      "transportPlaceholder": "Define el orden de preferencia arrastrando",
+      "transportLabel": "Transporte (opcional)",
+      "transportPlaceholder": "Cualquier transporte",
       "transportSelector": {
-        "ariaPreferenceTemplate": "{label}, preferencia {position}. Arrastrar para reordenar.",
-        "hintOrder": "No es una sola opción: ordena del 1 al 4 según tu preferencia. Según el destino podríamos usar otra opción de la lista.",
+        "anyLabel": "Cualquier transporte",
+        "ariaRankedTemplate": "{label}, preferencia {position}. Toca para quitar.",
+        "ariaUnrankedTemplate": "{label}, sin elegir. Toca para marcar como preferencia {position}.",
+        "help": "Toca las opciones en tu orden de preferencia. Si te da igual, sigue sin elegir.",
+        "hintOrder": "Según el destino podríamos usar otro medio de transporte.",
+        "reset": "Empezar de nuevo",
+        "statusDone": "Listo, este es tu orden.",
+        "statusNextTemplate": "Toca tu opción {position}",
         "hintTransfers": "Tren y Barco podrían requerir traslados extra.",
         "optionLabels": {
           "bus": "Bus",
@@ -4015,7 +4021,7 @@
         "clearButton": "Borrar",
         "climateLabel": "Clima preferencial",
         "departPrefLabel": "Horarios preferidos de salida (opcional)",
-        "importantNote1": "Transporte es obligatorio y no suma costo.",
+        "importantNote1": "El transporte es opcional y no suma costo.",
         "importantNote2": "El primer filtro opcional es gratis.",
         "importantNote3": "2-3 filtros: USD 18 c/u.",
         "importantNote4": "4+ filtros: USD 25 c/u.",
@@ -4914,7 +4920,7 @@
       "filterRemoveAria": "Quitar filtro",
       "filtersSection": "Filtros",
       "filtersSectionCount": "Filtros ({count})",
-      "importantNote1": "Transporte es obligatorio y no suma costo.",
+      "importantNote1": "El transporte es opcional y no suma costo.",
       "importantNote2": "El primer filtro opcional es gratis.",
       "importantNote3": "2-3 filtros: USD 18 c/u.",
       "importantNote4": "4+ filtros: USD 25 c/u.",
@@ -4946,7 +4952,6 @@
       "totalUsd": "Total",
       "travelTypeSection": "Tipo de viaje",
       "transportSection": "Transporte de preferencia",
-      "transportOptionalNote": "*",
       "title": "Resumen del viaje"
     },
     "checkout": {

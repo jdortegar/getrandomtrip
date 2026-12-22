@@ -63,6 +63,8 @@ export interface AdminTripRequest {
   departureTimeZone?: string | null;
   status: TripRequestStatus;
   transport: string;
+  /** Ranked transport ids, favorite first; empty means no preference. */
+  transportPreferences?: string[];
   tripperId: string | null;
   tripPhotos: unknown;
   type: string;

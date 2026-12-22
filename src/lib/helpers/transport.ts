@@ -7,26 +7,74 @@ export function normalizeTransportId(
 
 export const OWN_CAR_TRANSPORT = "own-car";
 
-/** XSED includes no transport; journey preferences retain their existing default. */
+/** Stored when the traveler has no preference: any transport works. */
+export const ANY_TRANSPORT = "any";
+
+/** Transport modes a traveler can rank, in the order the cards are shown. */
+export const TRANSPORT_IDS = ["bus", "train", "plane", "ship"] as const;
+
+export interface TransportPreferenceLabels {
+  anyLabel: string;
+  optionLabels: Record<string, string>;
+}
+
+/** XSED includes no transport; a journey without a choice accepts any. */
 export function resolveTripTransport(
   type: string | null | undefined,
   transport: string | null | undefined,
 ): string {
   return type === "xsed"
     ? OWN_CAR_TRANSPORT
-    : normalizeTransportId(transport) || "plane";
+    : normalizeTransportId(transport) || ANY_TRANSPORT;
 }
 
-/** Apply the same product policy to legacy rows without changing stored data. */
-export function resolveTripTransportLabel(
-  type: string | null | undefined,
-  transport: string | null | undefined,
+/** Keeps known, non-repeated transport ids in the given order. */
+export function sanitizeTransportPreferences(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const known = raw.filter((id): id is string =>
+    (TRANSPORT_IDS as readonly unknown[]).includes(id),
+  );
+  return [...new Set(known)];
+}
+
+/**
+ * The trip's ranking. Trips saved before rankings were stored only have
+ * `transport`, which counts as a one-item ranking.
+ */
+export function getTripTransportPreferences(trip: {
+  transport?: string | null;
+  transportPreferences?: string[] | null;
+}): string[] {
+  const ranked = sanitizeTransportPreferences(trip.transportPreferences);
+  if (ranked.length > 0) return ranked;
+  const single = trip.transport === "avion" ? "plane" : trip.transport;
+  return sanitizeTransportPreferences([single]);
+}
+
+/** "Any transport", "Train", or "1. Train · 2. Plane". */
+export function formatTransportPreferences(
+  ids: string[],
+  labels: TransportPreferenceLabels,
+): string {
+  const names = ids.map((id) => labels.optionLabels[id] ?? id);
+  if (names.length === 0) return labels.anyLabel;
+  if (names.length === 1) return names[0];
+  return names.map((name, index) => `${index + 1}. ${name}`).join(" · ");
+}
+
+/** Read-only transport text of a saved trip; XSED is always the own car. */
+export function formatTripTransport(
+  trip: {
+    type?: string | null;
+    transport?: string | null;
+    transportPreferences?: string[] | null;
+  },
+  labels: TransportPreferenceLabels,
   ownCarLabel: string,
-  regularLabel: string | undefined,
-): string | undefined {
-  return resolveTripTransport(type, transport) === OWN_CAR_TRANSPORT
+): string {
+  return resolveTripTransport(trip.type, trip.transport) === OWN_CAR_TRANSPORT
     ? ownCarLabel
-    : regularLabel;
+    : formatTransportPreferences(getTripTransportPreferences(trip), labels);
 }
 
 export function normalizeMaxTravelTimeKey(
@@ -43,45 +91,19 @@ export function normalizeJourneyFilterValue(
   return raw;
 }
 
-const TRANSPORT_ORDER_SEGMENT_COUNT = 4;
-
 /**
- * Parses `transportOrder` query value (comma-separated ids, e.g. plane,train,bus,ship).
+ * Parses the `transportOrder` query value (comma-separated ids, favorite
+ * first). Missing or empty means no preference.
  */
 export function parseTransportOrderParam(
   raw: string | null | undefined,
 ): string[] {
-  if (!raw) return [];
-  return raw
-    .split(",")
-    .map((s) => s.trim())
-    .map((id) => normalizeTransportId(id))
-    .filter((id): id is string => Boolean(id));
+  return sanitizeTransportPreferences(
+    (raw ?? "").split(",").map((id) => id.trim()),
+  );
 }
 
-/** Whether the URL has a full preference order (four modes). */
-export function isCompleteTransportOrderParam(
-  raw: string | null | undefined,
-): boolean {
-  return parseTransportOrderParam(raw).length === TRANSPORT_ORDER_SEGMENT_COUNT;
-}
-
-/**
- * Primary transport mode: first id in `transportOrder`.
- * Falls back to `plane` when missing (API / store defaults).
- */
-export function getPrimaryTransportIdFromOrderParam(
-  raw: string | null | undefined,
-): string {
-  const first = parseTransportOrderParam(raw)[0];
-  return normalizeTransportId(first) ?? "plane";
-}
-
-/** Primary mode for display when the URL has a full order; otherwise undefined. */
-export function getOptionalPrimaryTransportFromOrderParam(
-  raw: string | null | undefined,
-): string | undefined {
-  if (!isCompleteTransportOrderParam(raw)) return undefined;
-  const first = parseTransportOrderParam(raw)[0];
-  return normalizeTransportId(first);
+/** `transportOrder` query value for a ranking; undefined removes the param. */
+export function toTransportOrderParam(ids: string[]): string | undefined {
+  return ids.length > 0 ? ids.join(",") : undefined;
 }
