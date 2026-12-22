@@ -1,7 +1,7 @@
 /**
  * Server-side aggregation for the admin overview home page
  * (`/dashboard/admin`). Extracted from the page's server component so the
- * 7-query fan-out can be unit-tested without a live database — see
+ * 8-query fan-out can be unit-tested without a live database — see
  * `__tests__/overview.test.ts`.
  */
 
@@ -34,6 +34,11 @@ export interface AdminOverviewPrismaClient {
       where: Record<string, unknown>;
     }) => Promise<number>;
   };
+  tripperProfileVersion: {
+    count: (args: {
+      where: Record<string, unknown>;
+    }) => Promise<number>;
+  };
 }
 
 export interface AdminOverviewStats {
@@ -59,11 +64,13 @@ export interface AdminOverviewStats {
     tripsDestination: number;
     /** Reviews with `isApproved = false`. */
     reviews: number;
+    /** Tripper Profile versions waiting for review. */
+    tripperProfiles: number;
   };
 }
 
 /**
- * Runs the 7 read-only queries behind the admin overview page in parallel.
+ * Runs the 8 read-only queries behind the admin overview page in parallel.
  * All-time, no time-range filter, per spec `admin-dashboard-overview`.
  */
 export async function computeAdminOverviewStats(
@@ -77,6 +84,7 @@ export async function computeAdminOverviewStats(
     pendingExperiences,
     pendingDestination,
     pendingReviews,
+    pendingTripperProfiles,
   ] = await Promise.all([
     prisma.tripRequest.count({ where: { status: "COMPLETED" } }),
     prisma.payment.aggregate({
@@ -90,6 +98,7 @@ export async function computeAdminOverviewStats(
       where: { status: "CONFIRMED", actualDestination: null },
     }),
     prisma.review.count({ where: { isApproved: false } }),
+    prisma.tripperProfileVersion.count({ where: { status: "PENDING_REVIEW" } }),
   ]);
 
   return {
@@ -103,6 +112,7 @@ export async function computeAdminOverviewStats(
       experiences: pendingExperiences,
       tripsDestination: pendingDestination,
       reviews: pendingReviews,
+      tripperProfiles: pendingTripperProfiles,
     },
   };
 }

@@ -1,5 +1,6 @@
 import type { PromoRejectionReason } from "@/types/payments";
 import type { ProfileEditorCatalogSection } from "@/lib/constants/PROFILE_EDITOR_CATALOG";
+import type { TripperProfileArchetype } from "@/types/tripperProfile";
 import type {
   TripperProfileAffinity,
   TripperProfileMediaProvider,
@@ -1853,6 +1854,61 @@ export interface TripperExperiencesDict {
   };
 }
 
+/** Admin review of submitted Tripper profiles. */
+export interface TripperProfileReviewDict {
+  archetypes: Record<TripperProfileArchetype, string>;
+  actions: {
+    approve: string;
+    approving: string;
+    cancel: string;
+    confirmApproveBody: string;
+    confirmApproveTitle: string;
+    noteLabel: string;
+    notePlaceholder: string;
+    requestChanges: string;
+    requestChangesBody: string;
+    send: string;
+    sending: string;
+  };
+  errors: {
+    failed: string;
+    notWaiting: string;
+  };
+  fields: {
+    affinities: string;
+    archetype: string;
+    bioBody: string;
+    bioLead: string;
+    bioMore: string;
+    bioTitle: string;
+    cover: string;
+    featuredStories: string;
+    gallery: string;
+    headline: string;
+    home: string;
+    links: string;
+    mediaItems: string;
+    places: string;
+    portrait: string;
+    travelTypes: string;
+  };
+  hidden: string;
+  localExpert: string;
+  missingTranslation: string;
+  none: string;
+  queue: {
+    back: string;
+    empty: string;
+    review: string;
+    submittedAt: string;
+  };
+  submittedCopy: string;
+  toasts: {
+    approved: string;
+    changesRequested: string;
+  };
+}
+
 export interface TripperProfilePageDict {
   accessDenied: {
     ctaHome: string;
@@ -2210,6 +2266,7 @@ export interface AdminDashboardDict {
     reviews: { description: string; title: string };
     settings: { description: string; title: string };
     socialApprovals: { description: string; title: string };
+    tripperProfiles: { description: string; title: string };
     tripRequests: { description: string; title: string };
     xsedNew: { description: string; title: string };
   };
@@ -2871,6 +2928,7 @@ export interface AdminPagesDict {
       experiencesReview: string;
       tripsDestination: string;
       reviewsApproval: string;
+      tripperProfilesReview: string;
     };
   };
   payments: {
@@ -4370,6 +4428,7 @@ export interface TripperProfileEditorDict {
     fileTooLarge: string;
     galleryFull: string;
     invalidFileType: string;
+    saveConflict: string;
     saveFailed: string;
     submitFailed: string;
     submitted: string;
@@ -6149,6 +6208,7 @@ export interface MarketingDictionary {
   tripperDashboard: TripperDashboardDict;
   tripperProfilePage: TripperProfilePageDict;
   tripperProfileEditor: TripperProfileEditorDict;
+  tripperProfileReview: TripperProfileReviewDict;
   tripperPublicProfile: TripperPublicProfileDict;
   tripperExperiences: TripperExperiencesDict;
   tripperEarnings: TripperEarningsDict;

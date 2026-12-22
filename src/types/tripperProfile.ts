@@ -120,3 +120,18 @@ export interface TripperProfileDraftResponse {
   savedAt: string | null;
   status: TripperProfileStatus;
 }
+
+/** One submitted profile in the admin queue. */
+export interface WaitingTripperProfile {
+  id: string;
+  /** ISO 8601. */
+  submittedAt: string;
+  tripper: { email: string; name: string };
+}
+
+/** The copy an admin reviews. */
+export interface SubmittedTripperProfile extends WaitingTripperProfile {
+  content: TripperProfileContent;
+  /** False once it was decided or replaced by a newer one. */
+  isWaiting: boolean;
+}

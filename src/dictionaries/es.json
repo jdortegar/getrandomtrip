@@ -1484,6 +1484,10 @@
       "emailCampaigns": "Campañas de email"
     },
     "pageHeadings": {
+      "tripperProfiles": {
+        "title": "Perfiles de Trippers",
+        "description": "Revisa los perfiles antes de publicarlos."
+      },
       "packages": {
         "title": "Paquetes",
         "description": "Los paquetes de viaje de la plataforma."
@@ -1912,6 +1916,7 @@
         "heading": "Acciones pendientes",
         "experiencesReview": "Experiencias pendientes de revisión",
         "tripsDestination": "Viajes que necesitan destino asignado",
+        "tripperProfilesReview": "Perfiles de Trippers por revisar",
         "reviewsApproval": "Reseñas pendientes de aprobación"
       }
     },
@@ -8219,6 +8224,78 @@
     "checkoutDisclaimer": "Los cobros se hacen en dólares (USD). Los montos en otras monedas son aproximados y tu banco define el tipo de cambio final.",
     "cardTaxesNote": "Tu banco o tarjeta puede sumar impuestos y cargos (por ejemplo, percepciones)."
   },
+  "tripperProfileReview": {
+    "archetypes": {
+      "visualChronicler": "Cronista visual",
+      "imageStoryteller": "Narrador de imágenes",
+      "creativeObserver": "Observador creativo",
+      "flavorExplorer": "Explorador de sabores",
+      "foodChronicler": "Cronista gastronómico",
+      "tableTraveler": "Viajero de sobremesa",
+      "natureExplorer": "Explorador naturalista",
+      "trailWalker": "Caminante de senderos",
+      "wildlifeObserver": "Observador silvestre",
+      "culturalExplorer": "Explorador cultural",
+      "urbanChronicler": "Cronista urbano",
+      "storyDiscoverer": "Descubridor de historias",
+      "independentAdventurer": "Aventurero independiente",
+      "intrepidExplorer": "Explorador intrépido",
+      "peakHunter": "Cazador de cumbres",
+      "curiousTraveler": "Viajero curioso",
+      "pathExplorer": "Explorador de caminos",
+      "momentCollector": "Coleccionista de momentos"
+    },
+    "actions": {
+      "approve": "Aprobar y publicar",
+      "approving": "Publicando...",
+      "cancel": "Cancelar",
+      "confirmApproveBody": "Esta versión reemplaza al perfil publicado. El Tripper recibe una notificación y un email.",
+      "confirmApproveTitle": "¿Publicar este perfil?",
+      "noteLabel": "Qué debe cambiar el Tripper",
+      "notePlaceholder": "Ejemplo: la foto de portada se ve borrosa.",
+      "requestChanges": "Pedir cambios",
+      "requestChangesBody": "El Tripper recibe este comentario en una notificación y un email.",
+      "send": "Enviar comentario",
+      "sending": "Enviando..."
+    },
+    "errors": {
+      "failed": "No pudimos guardar la decisión. Intenta de nuevo.",
+      "notWaiting": "Esta versión ya no espera revisión: fue decidida o el Tripper envió una más nueva. Vuelve a la lista."
+    },
+    "fields": {
+      "affinities": "Afinidades",
+      "archetype": "Arquetipo",
+      "bioBody": "Biografía",
+      "bioLead": "En pocas palabras",
+      "bioMore": "Un poco más",
+      "bioTitle": "Título de la biografía",
+      "cover": "Foto de portada",
+      "featuredStories": "Historias destacadas",
+      "gallery": "Galería",
+      "headline": "Frase de presentación",
+      "home": "Vive en",
+      "links": "Enlaces",
+      "mediaItems": "Videos y publicaciones",
+      "places": "Lugares",
+      "portrait": "Retrato",
+      "travelTypes": "Tipos de viaje"
+    },
+    "hidden": "Oculto en el perfil",
+    "localExpert": "conocimiento local",
+    "missingTranslation": "Sin traducción: se muestra el original",
+    "none": "Sin contenido",
+    "queue": {
+      "back": "Volver a la lista",
+      "empty": "No hay perfiles esperando revisión.",
+      "review": "Revisar",
+      "submittedAt": "Enviado el {date}"
+    },
+    "submittedCopy": "Copia enviada el {date}. No cambia aunque el Tripper siga editando.",
+    "toasts": {
+      "approved": "Perfil publicado.",
+      "changesRequested": "Comentario enviado al Tripper."
+    }
+  },
   "tripperProfileEditor": {
     "aside": {
       "reviewNoteBody": "Solo la versión aprobada pasa al perfil público.",
@@ -8575,6 +8652,7 @@
       "title": "Una última mirada. Después, lo vemos juntos."
     },
     "toasts": {
+      "saveConflict": "Alguien guardó una versión más nueva de este perfil. No la reemplazamos. Copia tus cambios y vuelve a cargar la página para verla.",
       "draftSaved": "Borrador guardado.",
       "fileTooLarge": "El archivo supera el tamaño máximo.",
       "galleryFull": "Solo se sumaron los elementos que entraban en tu cuaderno.",
