@@ -72,6 +72,16 @@ describe("resolveTripperNotificationHref", () => {
     );
   });
 
+  it("links a profile review to the profile editor", () => {
+    const notification = makeNotification({
+      type: "TRIPPER_PROFILE_CHANGES_REQUESTED",
+      metadata: { profileVersionId: "v1" },
+    });
+    expect(resolveTripperNotificationHref(notification, "en")).toBe(
+      "/en/dashboard/tripper/profile",
+    );
+  });
+
   it("links a BLOG_APPROVED/BLOG_REJECTED notification to the plain edit page, not review-copy", () => {
     const approved = makeNotification({
       type: "BLOG_APPROVED",
