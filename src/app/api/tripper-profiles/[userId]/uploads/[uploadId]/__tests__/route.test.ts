@@ -43,9 +43,11 @@ async function upload(file: Uint8Array, kind: "image" | "video") {
 
 const photo = (width = 400, height = 300) =>
   sharp({ create: { background: "#0aa", channels: 3, height, width } }).jpeg().toBuffer().then((b) => new Uint8Array(b));
-function mp4(size: number, brand = "isom") {
+/** An MP4 names its brand first, and each track says what it holds in an `hdlr` box. */
+function mp4(size: number, brand = "isom", track = "vide") {
   const bytes = new Uint8Array(size).map((_, i) => i % 251);
   bytes.set([0, 0, 0, 24, ...new TextEncoder().encode(`ftyp${brand}`)]);
+  bytes.set(new TextEncoder().encode(`hdlr${"\0".repeat(8)}${track}`), size - 20);
   return bytes;
 }
 const request = (url: string, range?: string) =>
@@ -134,10 +136,20 @@ describe("profile videos", () => {
 
   it("accepts WebM and refuses other containers", async () => {
     const webm = new Uint8Array(500);
-    webm.set([0x1a, 0x45, 0xdf, 0xa3]);
+    webm.set([0x1a, 0x45, 0xdf, 0xa3, 0x9f, 0x42, 0x82, 0x84, ...new TextEncoder().encode("webm")]);
     expect((await (await upload(webm, "video")).json()).url).toMatch(/\.webm$/);
     expect((await upload(mp4(500, "qt  "), "video")).status).toBe(415);
     expect((await upload(await photo(), "video")).status).toBe(415);
+  });
+
+  it.each([
+    ["an iPhone photo", mp4(500, "heic", "pict")],
+    ["an audio file", mp4(500, "M4A ", "soun")],
+    ["a damaged file", mp4(500, "isom", "    ")],
+    ["a Matroska file", new Uint8Array(500).fill(0x1a, 0, 1).fill(0x45, 1, 2).fill(0xdf, 2, 3).fill(0xa3, 3, 4)],
+  ])("refuses %s sent as a video", async (_what, file) => {
+    expect((await upload(file, "video")).status).toBe(415);
+    expect(blobs.size).toBe(0);
   });
 
   it("refuses a video over 25 MB", async () => {

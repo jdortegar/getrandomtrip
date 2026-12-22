@@ -8,9 +8,11 @@ const db = vi.hoisted(() => ({
   user: { findUnique: vi.fn() },
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: db }));
+const isStored = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/upload/mediaStores", () => ({ mediaBlobExists: isStored }));
 
 import { getServerSession } from "next-auth";
-import { OWNER_ID, completeContent } from "@/lib/tripper-profile/__tests__/fixture";
+import { OWNER_ID, completeContent, image, video } from "@/lib/tripper-profile/__tests__/fixture";
 import { GET, PUT } from "../route";
 
 const props = { params: Promise.resolve({ userId: OWNER_ID }) };
@@ -35,6 +37,7 @@ beforeEach(() => {
     admin: ["TRAVELER", "ADMIN"], [OWNER_ID]: ["TRAVELER", "TRIPPER"], other: ["TRAVELER", "TRIPPER"],
   };
   signIn(OWNER_ID);
+  isStored.mockResolvedValue(true);
   db.user.findUnique.mockImplementation(async ({ select, where }) => {
     if (select.roles) return rolesById[where.id] ? { roles: rolesById[where.id] } : null;
     return where.id === OWNER_ID ? ACCOUNT : null;
@@ -137,10 +140,33 @@ describe("PUT", () => {
     expect(db.tripperProfile.updateMany).not.toHaveBeenCalled();
   });
 
-  it("keeps the photo the account already had", async () => {
+  it("refuses the account photo: changing it later would break a submitted copy", async () => {
     const content = completeContent();
     content.portrait.url = ACCOUNT.avatarUrl;
-    expect((await put({ content, revision: 3 })).status).toBe(200);
+    expect((await put({ content, revision: 3 })).status).toBe(422);
+  });
+
+  it("refuses a photo or video that was never uploaded", async () => {
+    isStored.mockImplementation(async (key: string) => !key.includes("never"));
+    const content = completeContent();
+    content.cover.url = image("never");
+    content.gallery = [{ caption: { en: "", es: "Ruta" }, id: "g", kind: "video", url: video("never") }];
+    const res = await put({ content, revision: 3 });
+    expect(res.status).toBe(422);
+    expect((await res.json()).issues).toEqual([
+      { code: "invalid", path: "cover.url" },
+      { code: "invalid", path: "gallery.0.url" },
+    ]);
+    expect(isStored).toHaveBeenCalledWith(`${OWNER_ID}/tripper-profile/never.webp`, "tripper-profile");
+    expect(db.tripperProfile.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("only looks up files the saved draft did not have", async () => {
+    db.user.findUnique.mockImplementation(async ({ select }) =>
+      select.roles ? { roles: ["TRIPPER"] } : { ...ACCOUNT, tripperProfile: { draft: completeContent() } },
+    );
+    expect((await put({ content: completeContent(), revision: 3 })).status).toBe(200);
+    expect(isStored).not.toHaveBeenCalled();
   });
 
   it.each([{}, { content: completeContent() }, { content: completeContent(), revision: -1 }, { content: completeContent(), revision: "3" }])(

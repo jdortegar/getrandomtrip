@@ -50,10 +50,8 @@ export function getLocalizedText(
 /** Account fields a first draft starts from. */
 export interface ProfileSeedUser {
   availableTypes: string[];
-  avatarUrl: string | null;
   bio: string | null;
   destinations: string[];
-  heroImage: string | null;
   locale: string | null;
   location: string | null;
   name: string;
@@ -75,6 +73,8 @@ function linkedinUrlFrom(socialLinks: unknown): string {
 /**
  * First draft of someone who never saved one, so they do not start from a
  * blank profile. Long texts are kept whole: the limits flag them on save.
+ * Account photos are left out: changing the avatar deletes its file, which
+ * would break a copy already submitted or published.
  */
 export function seedProfileContent(user: ProfileSeedUser): TripperProfileContent {
   const sourceLocale = user.locale && hasLocale(user.locale) ? user.locale : DEFAULT_LOCALE;
@@ -85,7 +85,6 @@ export function seedProfileContent(user: ProfileSeedUser): TripperProfileContent
 
   content.bio.body[sourceLocale] = user.bio ?? "";
   content.city = user.location ?? "";
-  content.cover.url = user.heroImage ?? "";
   content.linkedinUrl = linkedinUrlFrom(user.socialLinks);
   content.name = user.nickname || user.name;
   content.places = [...countryCodes].map(
@@ -97,7 +96,6 @@ export function seedProfileContent(user: ProfileSeedUser): TripperProfileContent
       isLocalExpert: false,
     }),
   );
-  content.portrait.url = user.avatarUrl ?? "";
   for (const card of content.travelTypes) {
     card.isSelected = user.availableTypes.includes(card.type);
   }

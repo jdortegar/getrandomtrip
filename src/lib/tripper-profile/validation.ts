@@ -20,12 +20,6 @@ import { LOCALES } from "@/lib/i18n/config";
 import { isProfileUploadUrl } from "@/lib/tripper-profile/media-urls";
 import type { TripperProfileContent, TripperProfileIssue } from "@/types/tripperProfile";
 
-interface ProfileValidationContext {
-  /** Images this account or its draft already had, such as a Google photo. */
-  knownImageUrls: string[];
-  ownerId: string;
-}
-
 const itemId = z.string().regex(/^[\w-]{1,64}$/);
 const localizedText = (max: number) =>
   z.object({ en: z.string().max(max), es: z.string().max(max) });
@@ -45,15 +39,14 @@ function isHttpsUrl(value: string, isAllowedHost: (host: string) => boolean = ()
 
 const isLinkedinHost = (host: string) => host === "linkedin.com" || host.endsWith(".linkedin.com");
 
-function buildSchema({ knownImageUrls, ownerId }: ProfileValidationContext) {
+function buildSchema(ownerId: string) {
   // Every address may be empty: a draft can be saved half done.
   const url = (isValid: (value: string) => boolean) =>
     z
       .string()
       .max(TRIPPER_PROFILE_MAX_URL_LENGTH)
       .refine((value) => value === "" || isValid(value));
-  const isImage = (value: string) =>
-    knownImageUrls.includes(value) || isProfileUploadUrl(value, ownerId, "image");
+  const isImage = (value: string) => isProfileUploadUrl(value, ownerId, "image");
   const isVideo = (value: string) => isProfileUploadUrl(value, ownerId, "video");
   const countryCode = z.string().refine((code) => ISO_COUNTRY_CODES.includes(code));
   const framedImage = z.object({
@@ -165,22 +158,22 @@ export type ProfileParseResult =
  * video and link points. Required fields are not checked here, because a draft
  * can be saved half done; see `findMissingProfileFields`.
  */
-export function parseProfileContent(
-  value: unknown,
-  context: ProfileValidationContext,
-): ProfileParseResult {
-  const result = buildSchema(context).safeParse(value);
+export function parseProfileContent(value: unknown, ownerId: string): ProfileParseResult {
+  const result = buildSchema(ownerId).safeParse(value);
   if (result.success) return { content: result.data, ok: true };
   return { issues: result.error.issues.map(toIssue), ok: false };
 }
 
-/** Every image a stored draft uses, so saving it again is never refused. */
-export function imageUrlsIn(content: TripperProfileContent): string[] {
+/** Every uploaded photo and video a draft uses, with the field it is in. */
+export function uploadsIn(content: TripperProfileContent): { path: string; url: string }[] {
   return [
-    content.cover.url,
-    content.portrait.url,
-    ...content.gallery.filter((item) => item.kind === "photo").map((item) => item.url),
-    ...content.mediaItems.map((item) => item.posterUrl),
-    ...content.travelTypes.map((card) => card.imageUrl),
-  ].filter(Boolean);
+    { path: "cover.url", url: content.cover.url },
+    { path: "portrait.url", url: content.portrait.url },
+    ...content.gallery.map(({ url }, i) => ({ path: `gallery.${i}.url`, url })),
+    ...content.mediaItems.flatMap(({ posterUrl, provider, url }, i) => [
+      { path: `mediaItems.${i}.posterUrl`, url: posterUrl },
+      { path: `mediaItems.${i}.url`, url: provider === "upload" ? url : "" },
+    ]),
+    ...content.travelTypes.map(({ imageUrl }, i) => ({ path: `travelTypes.${i}.imageUrl`, url: imageUrl })),
+  ].filter(({ url }) => url !== "");
 }

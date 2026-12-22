@@ -45,24 +45,34 @@ export async function storeUploadPart(
   await getMediaWriteStore(PROFILE_PARTS_FEATURE).set(partKey(ownerId, uploadId, index), bytes);
 }
 
-/** The container a file really has, whatever its name or declared type says. */
-function detectVideo(bytes: Uint8Array): { contentType: string; extension: string } | null {
-  const ascii = (from: number, to: number) => String.fromCharCode(...bytes.slice(from, to));
-  // "qt  " is QuickTime (.mov), which most browsers cannot play.
-  if (ascii(4, 8) === "ftyp" && ascii(8, 12) !== "qt  ") {
-    return { contentType: "video/mp4", extension: "mp4" };
+/** An MP4 track that holds video: its `hdlr` box, eight zero bytes, then "vide". */
+const MP4_VIDEO_TRACK = `hdlr${"\0".repeat(8)}vide`;
+
+/**
+ * The container a file really has, whatever its name or declared type says.
+ * Photos (HEIC) and audio (M4A) use the MP4 container too, so a video track is
+ * required. QuickTime ("qt  ") and other Matroska files do not play in most browsers.
+ */
+function detectVideo(file: Buffer): { contentType: string; extension: string } | null {
+  if (file.toString("latin1", 4, 8) === "ftyp") {
+    const isPlayable = file.toString("latin1", 8, 12) !== "qt  " && file.includes(MP4_VIDEO_TRACK);
+    return isPlayable ? { contentType: "video/mp4", extension: "mp4" } : null;
   }
-  if ([0x1a, 0x45, 0xdf, 0xa3].every((byte, i) => bytes[i] === byte)) {
+  const isMatroska = file.subarray(0, 4).toString("hex") === "1a45dfa3";
+  if (isMatroska && file.subarray(0, 64).includes("webm")) {
     return { contentType: "video/webm", extension: "webm" };
   }
   return null;
 }
 
+const joinParts = (parts: ArrayBuffer[]) =>
+  Buffer.concat(parts.map((part) => Buffer.from(part)));
+
 const newKey = (ownerId: string, feature: string, extension: string) =>
   `${ownerId}/${feature}/${withEnvironmentUploadPrefix(`${randomUUID()}.${extension}`)}`;
 
 async function storeImage(ownerId: string, parts: ArrayBuffer[]): Promise<ProfileUploadResult> {
-  const file = Buffer.concat(parts.map((part) => Buffer.from(part)));
+  const file = joinParts(parts);
   const metadata = await sharp(file).metadata().catch(() => null);
   if (!metadata || !IMAGE_FORMATS.has(metadata.format)) {
     return { error: "unsupported_type", ok: false };
@@ -87,7 +97,7 @@ async function storeImage(ownerId: string, parts: ArrayBuffer[]): Promise<Profil
 }
 
 async function storeVideo(ownerId: string, parts: ArrayBuffer[]): Promise<ProfileUploadResult> {
-  const video = detectVideo(new Uint8Array(parts[0]));
+  const video = detectVideo(joinParts(parts));
   if (!video) return { error: "unsupported_type", ok: false };
   const key = newKey(ownerId, PROFILE_VIDEO_FEATURE, video.extension);
   await storeProfileVideo(key, parts, video.contentType);

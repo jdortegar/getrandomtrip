@@ -1,8 +1,9 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { seedProfileContent } from "@/lib/tripper-profile/content";
-import { imageUrlsIn, parseProfileContent } from "@/lib/tripper-profile/validation";
+import { parseProfileContent, uploadsIn } from "@/lib/tripper-profile/validation";
 import { isUniqueConflict } from "@/lib/tripper/slug.server";
+import { mediaBlobExists } from "@/lib/upload/mediaStores";
 import type { TripperProfileStatus } from "@/types/tripper";
 import type {
   TripperProfileContent,
@@ -12,10 +13,8 @@ import type {
 
 const SEED_SELECT = {
   availableTypes: true,
-  avatarUrl: true,
   bio: true,
   destinations: true,
-  heroImage: true,
   locale: true,
   location: true,
   name: true,
@@ -81,6 +80,22 @@ interface SaveDraftInput {
   userId: string;
 }
 
+/** New photos and videos whose address looks right but that nobody uploaded. */
+async function findMissingUploads(
+  content: TripperProfileContent,
+  storedDraft: TripperProfileContent | undefined,
+): Promise<TripperProfileIssue[]> {
+  const checked = new Set(storedDraft ? uploadsIn(storedDraft).map(({ url }) => url) : []);
+  const added = uploadsIn(content).filter(({ url }) => !checked.has(url));
+  const exist = await Promise.all(
+    added.map(({ url }) => {
+      const key = url.replace("/api/upload/", "");
+      return mediaBlobExists(key, key.split("/")[1]);
+    }),
+  );
+  return added.filter((_, i) => !exist[i]).map(({ path }) => ({ code: "invalid", path }));
+}
+
 /**
  * Saves the draft only if nobody saved a newer one meanwhile. The database
  * decides (a conditional update, and one row per user for the first save), so
@@ -93,21 +108,16 @@ export async function saveProfileDraft({
   userId,
 }: SaveDraftInput): Promise<SaveDraftResult> {
   const user = await prisma.user.findUnique({
-    select: { avatarUrl: true, heroImage: true, tripperProfile: { select: { draft: true } } },
+    select: { tripperProfile: { select: { draft: true } } },
     where: { id: userId },
   });
   if (!user) return { ok: false, reason: "not_found" };
 
   const storedDraft = user.tripperProfile?.draft as unknown as TripperProfileContent | undefined;
-  const parsed = parseProfileContent(content, {
-    knownImageUrls: [
-      user.avatarUrl ?? "",
-      user.heroImage ?? "",
-      ...(storedDraft ? imageUrlsIn(storedDraft) : []),
-    ],
-    ownerId: userId,
-  });
+  const parsed = parseProfileContent(content, userId);
   if (!parsed.ok) return { issues: parsed.issues, ok: false, reason: "invalid" };
+  const issues = await findMissingUploads(parsed.content, storedDraft);
+  if (issues.length > 0) return { issues, ok: false, reason: "invalid" };
 
   const savedAt = new Date();
   const draft = parsed.content as unknown as Prisma.InputJsonValue;

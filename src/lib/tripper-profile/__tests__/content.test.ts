@@ -9,8 +9,7 @@ import { parseProfileContent } from "../validation";
 import type { TripperProfileContent } from "@/types/tripperProfile";
 import { OWNER_ID, completeContent, image, video } from "./fixture";
 
-const parse = (content: unknown, knownImageUrls: string[] = []) =>
-  parseProfileContent(content, { knownImageUrls, ownerId: OWNER_ID });
+const parse = (content: unknown) => parseProfileContent(content, OWNER_ID);
 const issuesOf = (change: (content: TripperProfileContent) => void) => {
   const content = completeContent();
   change(content);
@@ -79,6 +78,7 @@ describe("parseProfileContent", () => {
 
   it.each([
     "https://evil.example/x.webp",
+    "https://lh3.googleusercontent.com/a/photo",
     "/api/upload/other_user/tripper-profile/x.webp",
     `/api/upload/${OWNER_ID}/avatar/x.svg`,
     `/api/upload/${OWNER_ID}/tripper-profile/../../x.webp`,
@@ -86,13 +86,6 @@ describe("parseProfileContent", () => {
     "blob:http://localhost/1",
   ])("refuses an image the server did not check: %s", (url) => {
     expect(issuesOf((c) => (c.portrait.url = url))).toEqual([{ code: "invalid", path: "portrait.url" }]);
-  });
-
-  it("accepts an image the account already had", () => {
-    const content = completeContent();
-    content.portrait.url = "https://lh3.googleusercontent.com/a/photo";
-    expect(parse(content).ok).toBe(false);
-    expect(parse(content, [content.portrait.url]).ok).toBe(true);
   });
 
   it("checks each media link against its provider", () => {
@@ -158,15 +151,15 @@ describe("getLocalizedText", () => {
 
 describe("seedProfileContent", () => {
   const user = {
-    availableTypes: ["couple", "paws", "unknown"], avatarUrl: "/a.webp", bio: "My bio", destinations: ["Argentina", "argentina", "Nowhere"],
-    heroImage: "/h.webp", locale: "en", location: "Mendoza", name: "Ana Legal", nickname: "Ana", socialLinks: [{ handle: "ana-p", network: "linkedin" }],
+    availableTypes: ["couple", "paws", "unknown"], bio: "My bio", destinations: ["Argentina", "argentina", "Nowhere"],
+    locale: "en", location: "Mendoza", name: "Ana Legal", nickname: "Ana", socialLinks: [{ handle: "ana-p", network: "linkedin" }],
   };
 
   it("starts from what the account already has, in its own language", () => {
     const content = seedProfileContent(user);
     expect(content).toMatchObject({
-      bio: { body: { en: "My bio", es: "" } }, city: "Mendoza", cover: { url: "/h.webp", x: 50, y: 50 },
-      linkedinUrl: "https://www.linkedin.com/in/ana-p", name: "Ana", portrait: { url: "/a.webp" }, sourceLocale: "en",
+      bio: { body: { en: "My bio", es: "" } }, city: "Mendoza", cover: { url: "", x: 50, y: 50 },
+      linkedinUrl: "https://www.linkedin.com/in/ana-p", name: "Ana", portrait: { url: "" }, sourceLocale: "en",
     });
     expect(content.places.map((place) => place.countryCode)).toEqual(["AR"]);
     expect(content.travelTypes.filter((card) => card.isSelected).map((card) => card.type)).toEqual(["couple", "paws"]);
@@ -174,7 +167,7 @@ describe("seedProfileContent", () => {
 
   it("works for an account with nothing filled in", () => {
     const content = seedProfileContent({
-      availableTypes: [], avatarUrl: null, bio: null, destinations: [], heroImage: null, locale: null, location: null, name: "Ana", nickname: null, socialLinks: null,
+      availableTypes: [], bio: null, destinations: [], locale: null, location: null, name: "Ana", nickname: null, socialLinks: null,
     });
     expect(content.sourceLocale).toBe("es");
     expect(parse(content).ok).toBe(true);
