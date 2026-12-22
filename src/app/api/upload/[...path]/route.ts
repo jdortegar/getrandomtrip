@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { PROFILE_VIDEO_FEATURE, isReservedProfileFeature } from "@/lib/tripper-profile/media-urls";
+import { serveProfileVideo } from "@/lib/tripper-profile/videos.server";
 import {
   IMMUTABLE_CACHE_CONTROL,
   blobEtag,
@@ -41,6 +43,9 @@ export async function GET(
   const feature = path[1];
 
   try {
+    if (feature === PROFILE_VIDEO_FEATURE) {
+      return await serveProfileVideo(key, request.headers.get("range"));
+    }
     const result = await getMediaBlobWithMetadata(key, feature);
     if (!result) return new NextResponse("Not Found", { status: 404 });
 
@@ -78,7 +83,7 @@ export async function DELETE(
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  if (!key.startsWith(`${session.user.id}/`)) {
+  if (!key.startsWith(`${session.user.id}/`) || isReservedProfileFeature(path[1])) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
