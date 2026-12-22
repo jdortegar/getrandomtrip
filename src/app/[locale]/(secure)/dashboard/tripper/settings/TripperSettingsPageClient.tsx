@@ -1,5 +1,6 @@
 "use client";
 
+import { trimSlugInput } from "@/lib/tripper/slug";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
@@ -238,6 +239,10 @@ export default function TripperSettingsPageClient({
 
   async function handleSave() {
     if (!dict) return;
+    const slug = trimSlugInput(formData.tripperSlug);
+    // The admin can change the URL too: send it only when it was edited here,
+    // so saving other fields from a stale page never undoes their change.
+    const slugChanged = slug !== "" && slug !== profile.tripperSlug;
     setIsSaving(true);
     try {
       const response = await fetch("/api/user/tripper", {
@@ -252,7 +257,7 @@ export default function TripperSettingsPageClient({
           socialLinks: formData.socialLinks,
           tierLevel: formData.tierLevel,
           destinations: formData.destinations,
-          tripperSlug: formData.tripperSlug,
+          ...(slugChanged ? { tripperSlug: slug } : {}),
           // commission is admin-owned and read-only here; the server ignores
           // it even if sent, but we don't send it at all — see PATCH
           // /api/admin/users/[id] for the write path.
@@ -268,6 +273,10 @@ export default function TripperSettingsPageClient({
       if (response.ok && responseBody.user) {
         const nextProfile = normalizeExtras(responseBody.user);
         setProfile(nextProfile);
+        setFormData((prev) => ({
+          ...prev,
+          tripperSlug: nextProfile.tripperSlug ?? "",
+        }));
         await updateSession({
           ...session,
           user: {
@@ -288,7 +297,12 @@ export default function TripperSettingsPageClient({
         toast.success(dict.tripperProfilePage.toasts.success);
         setIsEditing(false);
       } else {
-        const detail = responseBody.error;
+        const detail =
+          responseBody.error === "tripper_slug_taken"
+            ? copy.publicUrl.slugTaken
+            : responseBody.error === "tripper_slug_invalid"
+              ? copy.publicUrl.slugInvalid
+              : responseBody.error;
         toast.error(
           detail
             ? `${dict.tripperProfilePage.toasts.error}: ${detail}`
@@ -454,6 +468,7 @@ export default function TripperSettingsPageClient({
                     onSlugChange={(slug) =>
                       setFormData((prev) => ({ ...prev, tripperSlug: slug }))
                     }
+                    savedSlug={profile.tripperSlug ?? ""}
                     slug={formData.tripperSlug}
                   />
                   <TripperSettingsAccountCard

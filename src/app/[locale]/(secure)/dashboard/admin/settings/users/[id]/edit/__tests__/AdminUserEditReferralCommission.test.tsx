@@ -53,7 +53,7 @@ const mount = (referralCommission: number | null) =>
       <AdminUserEditPageClient
         copy={copy}
         locale="es"
-        user={{ commission: null, referralCommission, id: "u1", name: "Rosa", roles: ["TRAVELER", "TRIPPER"], tripperPriceOverrides: null }}
+        user={{ commission: null, referralCommission, id: "u1", name: "Rosa", roles: ["TRAVELER", "TRIPPER"], tripperPriceOverrides: null, tripperSlug: null }}
       />,
     ),
   );
