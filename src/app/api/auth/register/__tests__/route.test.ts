@@ -31,7 +31,12 @@ vi.mock("@/lib/tripper/attribution-server", () => ({
   stampReferral: vi.fn(),
 }));
 
+vi.mock("@/lib/tripper/ensure-slug.server", () => ({
+  ensureTripperSlug: vi.fn(),
+}));
+
 import { prisma } from "@/lib/prisma";
+import { ensureTripperSlug } from "@/lib/tripper/ensure-slug.server";
 import { issueVerificationToken } from "@/lib/auth/verificationTokens";
 import {
   peekAccessInvite,
@@ -205,6 +210,7 @@ describe("POST /api/auth/register", () => {
       expect.arrayContaining(["TRAVELER", "TRIPPER"]),
     );
     expect(createArgs.data.siteAccessGrantedAt).toBeInstanceOf(Date);
+    expect(ensureTripperSlug).toHaveBeenCalledWith("user-2");
     expect(consumeAccessInvite).toHaveBeenCalledWith("good-token");
     expect(prisma.waitlistEntry.deleteMany).toHaveBeenCalledWith({
       where: { email: "bob@example.com" },
@@ -241,6 +247,7 @@ describe("POST /api/auth/register", () => {
     );
     const json = await res.json();
 
+    expect(ensureTripperSlug).not.toHaveBeenCalled();
     expect(res.status).toBe(201);
     const createArgs = (prisma.user.create as ReturnType<typeof vi.fn>).mock
       .calls[0][0];

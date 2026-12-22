@@ -43,7 +43,12 @@ vi.mock("@/lib/tripper/attribution-server", () => ({
   stampReferral: vi.fn(),
 }));
 
+vi.mock("@/lib/tripper/ensure-slug.server", () => ({
+  ensureTripperSlug: vi.fn(),
+}));
+
 import { cookies } from "next/headers";
+import { ensureTripperSlug } from "@/lib/tripper/ensure-slug.server";
 import { prisma } from "@/lib/prisma";
 import {
   peekAccessInvite,
@@ -107,6 +112,7 @@ describe("signIn() callback — OAuth create branch grantAccess/grantTripper spl
       account: { provider: "google" },
     } as unknown as Parameters<typeof signIn>[0]);
 
+    expect(ensureTripperSlug).not.toHaveBeenCalled();
     expect(result).toBe(true);
     const createArgs = (prisma.user.create as ReturnType<typeof vi.fn>).mock
       .calls[0][0];
@@ -148,6 +154,7 @@ describe("signIn() callback — OAuth create branch grantAccess/grantTripper spl
     expect(result).toBe(true);
     const createArgs = (prisma.user.create as ReturnType<typeof vi.fn>).mock
       .calls[0][0];
+    expect(ensureTripperSlug).toHaveBeenCalled();
     expect(createArgs.data.roles).toEqual(["TRAVELER", "TRIPPER"]);
     expect(createArgs.data.tripperSince).toBeInstanceOf(Date);
     expect(createArgs.data.siteAccessGrantedAt).toBeInstanceOf(Date);

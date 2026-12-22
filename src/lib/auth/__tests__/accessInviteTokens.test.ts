@@ -21,7 +21,12 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
+vi.mock("@/lib/tripper/ensure-slug.server", () => ({
+  ensureTripperSlug: vi.fn(),
+}));
+
 import { prisma } from "@/lib/prisma";
+import { ensureTripperSlug } from "@/lib/tripper/ensure-slug.server";
 import {
   issueAccessInvite,
   peekAccessInvite,
@@ -372,6 +377,7 @@ describe("grantAccessAndCleanup", () => {
         tripperSince: expect.any(Date),
       },
     });
+    expect(ensureTripperSlug).toHaveBeenCalledWith("user-1");
     // stampSiteAccess's updateMany, first-grant-wins guard.
     expect(prisma.user.updateMany).toHaveBeenCalledWith({
       where: { id: "user-1", siteAccessGrantedAt: null },
@@ -427,6 +433,7 @@ describe("grantAccessAndCleanup", () => {
     expect(prisma.waitlistEntry.deleteMany).toHaveBeenCalledWith({
       where: { email: "dave@example.com" },
     });
+    expect(ensureTripperSlug).not.toHaveBeenCalled();
   });
 
   it("does not throw when there is no matching waitlist row to clean up", async () => {

@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "crypto";
 import { prisma } from "@/lib/prisma";
+import { ensureTripperSlug } from "@/lib/tripper/ensure-slug.server";
 import type { AccessInviteKind, UserRole } from "@prisma/client";
 import { addMembershipRole, buildUserRoleUpdate } from "./prismaUserRoles";
 
@@ -145,7 +146,7 @@ export async function stampSiteAccess(userId: string): Promise<void> {
 
 /**
  * SITE_ACCESS → stamp only. TRIPPER → stamp + append the TRIPPER role
- * (+ tripperSince on first grant). Both kinds then clear the waitlist row.
+ * (+ tripperSince on first grant) and a public URL if missing. Both kinds then clear the waitlist row.
  */
 export async function grantAccessAndCleanup(
   userId: string,
@@ -171,6 +172,7 @@ export async function grantAccessAndCleanup(
         ...(isNewTripper ? { tripperSince: new Date() } : {}),
       },
     });
+    await ensureTripperSlug(userId);
   }
 
   await stampSiteAccess(userId);
