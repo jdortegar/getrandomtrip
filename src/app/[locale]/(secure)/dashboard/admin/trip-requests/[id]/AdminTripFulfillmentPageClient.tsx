@@ -307,6 +307,7 @@ export function AdminTripFulfillmentPageClient({
                 localizedRefineOptions={dictionary.journey.refineDetailOptions}
                 locale={locale}
                 ownCarLabel={dictionary.tripTransport.ownCar}
+                transportLabels={dictionary.journey.detailsStep.transportSelector}
                 trip={trip}
               />
             </div>

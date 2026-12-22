@@ -87,7 +87,7 @@ export async function createTrip(userId: string, data: CreateTripData) {
       endDate: data.endDate,
       nights: data.nights,
       pax: data.pax,
-      transport: normalizeTransportId(data.transport) || "plane",
+      transport: normalizeTransportId(data.transport) || "any",
       accommodationType:
         normalizeJourneyFilterValue(data.accommodationType) || "any",
       climate: normalizeJourneyFilterValue(data.climate) || "any",

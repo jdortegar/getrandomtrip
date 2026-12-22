@@ -3584,7 +3584,7 @@
           {
             "id": "transport",
             "title": "TRANSPORT",
-            "description": "Set your preferred order of transport options by dragging."
+            "description": "Tap the transport options in your order of preference, or continue without choosing if you don't mind."
           }
         ]
       },
@@ -3689,11 +3689,17 @@
         "petsMany": "{count} pets",
         "breakdownSeparator": " · "
       },
-      "transportLabel": "Transport: Order of preference",
-      "transportPlaceholder": "Set order of preference by dragging",
+      "transportLabel": "Transport (optional)",
+      "transportPlaceholder": "Any transport",
       "transportSelector": {
-        "ariaPreferenceTemplate": "{label}, preference {position}. Drag to reorder.",
-        "hintOrder": "It's not a single option: rank 1 to 4 by preference. Depending on the destination we may use another option from the list.",
+        "anyLabel": "Any transport",
+        "ariaRankedTemplate": "{label}, preference {position}. Tap to remove.",
+        "ariaUnrankedTemplate": "{label}, not chosen. Tap to set as preference {position}.",
+        "help": "Tap the options in your order of preference. If you don't mind, continue without choosing.",
+        "hintOrder": "Depending on the destination we may use another type of transport.",
+        "reset": "Start over",
+        "statusDone": "Done, this is your order.",
+        "statusNextTemplate": "Tap your choice number {position}",
         "hintTransfers": "Train and Ship may require extra transfers.",
         "optionLabels": {
           "bus": "Bus",
@@ -4008,7 +4014,7 @@
         "clearButton": "Clear",
         "climateLabel": "Preferred climate",
         "departPrefLabel": "Preferred departure times (optional)",
-        "importantNote1": "Transport is required and does not add cost.",
+        "importantNote1": "Transport is optional and does not add cost.",
         "importantNote2": "Your first optional filter is free.",
         "importantNote3": "2-3 filters: USD 18 each.",
         "importantNote4": "4+ filters: USD 25 each.",
@@ -4907,7 +4913,7 @@
       "filterRemoveAria": "Remove filter",
       "filtersSection": "Filters",
       "filtersSectionCount": "Filters ({count})",
-      "importantNote1": "Transport is required and does not add cost.",
+      "importantNote1": "Transport is optional and does not add cost.",
       "importantNote2": "Your first optional filter is free.",
       "importantNote3": "2-3 filters: USD 18 each.",
       "importantNote4": "4+ filters: USD 25 each.",
@@ -4939,7 +4945,6 @@
       "totalUsd": "Total",
       "travelTypeSection": "Travel type",
       "transportSection": "Preferred transport",
-      "transportOptionalNote": "*",
       "title": "Trip summary"
     },
     "checkout": {
@@ -6685,7 +6690,10 @@
         "openLink": "Open public profile",
         "visibilityLabel": "Public profile visible",
         "visibilityDisabledHint": "Set up your profile URL first to enable visibility",
-        "visibilityError": "We couldn't update your profile visibility. Please try again."
+        "visibilityError": "We couldn't update your profile visibility. Please try again.",
+        "changeWarning": "Links you already shared will stop working.",
+        "slugInvalid": "the URL can only have lowercase letters, numbers and single dashes",
+        "slugTaken": "that URL is already in use, choose another one"
       },
       "account": {
         "eyebrow": "Read-only",
@@ -7485,6 +7493,15 @@
         "commissionError": "Enter a whole number between 0 and 100",
         "referralCommissionLabel": "Referral earning percentage",
         "referralCommissionHint": "What this Tripper earns, on margin, from bookings of the Trippers they referred."
+      },
+      "tripperUrl": {
+        "label": "Public Tripper URL",
+        "placeholder": "first-last",
+        "hint": "Used in getrandomtrip.com/trippers/… You can set it before inviting the person. If you leave it blank, it is created from their name when they become a Tripper.",
+        "changeWarning": "Links already shared will stop working. Let the Tripper know so they can share the new one.",
+        "invalid": "Use only lowercase letters, numbers and single dashes.",
+        "taken": "This URL is already in use. Choose another one.",
+        "required": "A Tripper can't be left without a URL."
       },
       "pricingPanel": {
         "number": "02",

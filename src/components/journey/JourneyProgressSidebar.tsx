@@ -7,7 +7,6 @@ import { Check } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { getHasExcuseStep } from "@/lib/helpers/excuse-helper";
-import { isCompleteTransportOrderParam } from "@/lib/helpers/transport";
 import { isJourneyStepReachable } from "@/lib/helpers/journey";
 import { JOURNEY_ADDONS_ENABLED } from "config/journey-features";
 
@@ -121,11 +120,9 @@ export default function JourneyProgressSidebar({
       case "excuse":
         return !!(travelType && experience && (excuse || !hasExcuseStep));
       case "details":
-        return !!(originCountry && originCity && isTripStartDateEligible(startDate, travelType ?? undefined) && Number(nights) > 0);
       case "preferences":
-        return isCompleteTransportOrderParam(
-          searchParams.get("transportOrder"),
-        );
+        // Preferences are all optional; reaching them takes complete details.
+        return !!(originCountry && originCity && isTripStartDateEligible(startDate, travelType ?? undefined) && Number(nights) > 0);
       default:
         return false;
     }
@@ -170,7 +167,8 @@ export default function JourneyProgressSidebar({
         return isTripStartDateEligible(startDate, travelType ?? undefined) && Number(nights) > 0;
       }
       if (substepId === "transport") {
-        return !!transportOrder;
+        // Optional: skipping it means any transport.
+        return !!transportOrder || isTabComplete("details");
       }
       if (substepId === "pax") {
         return true;
@@ -179,7 +177,7 @@ export default function JourneyProgressSidebar({
 
     if (tabId === "preferences") {
       if (substepId === "filters") {
-        return isCompleteTransportOrderParam(transportOrder);
+        return isTabComplete("preferences");
       }
       if (substepId === "addons") {
         if (!JOURNEY_ADDONS_ENABLED) return true;

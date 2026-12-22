@@ -6,7 +6,11 @@ import {
   generateUniqueTripperSlug,
   getTripperSettingsExtras,
 } from "@/lib/db/tripper-queries";
-import { isValidTripperSlug } from "@/lib/tripper/attribution";
+import {
+  TRIPPER_SLUG_ISSUE_STATUS,
+  findTripperSlugIssue,
+  isUniqueConflict,
+} from "@/lib/tripper/slug.server";
 
 export const dynamic = "force-dynamic";
 
@@ -48,7 +52,7 @@ export async function PATCH(request: NextRequest) {
     // granted by invitation acceptance, invited sign-up (register / Google) or
     // the admin endpoint, never here.
     const existing = await prisma.user.findUnique({
-      select: { name: true, roles: true },
+      select: { name: true, roles: true, tripperSlug: true },
       where: { id: session.user.id },
     });
 
@@ -88,43 +92,22 @@ export async function PATCH(request: NextRequest) {
       );
     }
 
+    // Without a new URL, keep the stored one (an admin may have changed it
+    // since this page was opened); generate one only when there is none.
     let tripperSlug: string;
     if (requestedSlug) {
-      // Slugs are embedded verbatim into the signed tripper-attribution
-      // cookie (v1.<slug>.<exp>.<sig>) and used as a URL path segment — only
-      // lowercase alphanumeric characters and single dashes are allowed (no
-      // dots, no leading/trailing/double dashes).
-      if (!isValidTripperSlug(requestedSlug)) {
+      const issue = await findTripperSlugIssue(requestedSlug, session.user.id);
+      if (issue) {
         return NextResponse.json(
-          {
-            error:
-              "Tripper slug can only contain lowercase letters, numbers, and single dashes",
-          },
-          { status: 400 },
+          { error: issue },
+          { status: TRIPPER_SLUG_ISSUE_STATUS[issue] },
         );
       }
-
-      // Check if tripperSlug is already taken by another user
-      const existingTripper = await prisma.user.findFirst({
-        where: {
-          tripperSlug: requestedSlug,
-          id: { not: session.user.id },
-        },
-      });
-
-      if (existingTripper) {
-        return NextResponse.json(
-          { error: "Tripper slug already taken" },
-          { status: 400 },
-        );
-      }
-
       tripperSlug = requestedSlug;
     } else {
-      tripperSlug = await generateUniqueTripperSlug(
-        existing.name,
-        session.user.id,
-      );
+      tripperSlug =
+        existing.tripperSlug ??
+        (await generateUniqueTripperSlug(existing.name, session.user.id));
     }
 
     // Update user with tripper data
@@ -176,6 +159,9 @@ export async function PATCH(request: NextRequest) {
       },
     });
   } catch (error) {
+    if (isUniqueConflict(error)) {
+      return NextResponse.json({ error: "tripper_slug_taken" }, { status: 409 });
+    }
     console.error("Error updating tripper profile:", error);
     const detail = error instanceof Error ? error.message : "Unknown error";
     return NextResponse.json(

@@ -1,11 +1,14 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Chip from "@/components/Chip";
 import type { AdminUserEditPageDict } from "@/lib/types/dictionary";
 import styles from "./userEdit.module.css";
 
 interface RoleAccessPanelProps {
   admin: boolean;
+  /** Extra fields shown for every role, e.g. the public URL. */
+  children?: ReactNode;
   commissionError: boolean;
   commissionPct: string;
   copy: AdminUserEditPageDict["rolesPanel"];
@@ -20,6 +23,7 @@ interface RoleAccessPanelProps {
 
 export function RoleAccessPanel({
   admin,
+  children,
   commissionError,
   commissionPct,
   copy,
@@ -111,6 +115,7 @@ export function RoleAccessPanel({
               </div>
             </div>
           )}
+          {children}
         </div>
       </div>
     </div>

@@ -59,6 +59,8 @@ const journeyBody = {
   nights: 3,
   startDate: "2099-01-01",
   endDate: "2099-01-04",
+  transport: "plane",
+  transportPreferences: ["plane"],
   status: "SAVED",
 };
 const request = (body: object) =>

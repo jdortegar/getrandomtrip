@@ -32,7 +32,7 @@ import { TripCostSummary } from "@/components/app/dashboard/traveler/TripCostSum
 import { hasMissingTravelerDetails } from "@/lib/travelers/travelerPolicy";
 import { getLevelName } from "@/lib/utils/levels";
 import { isAwaitingReveal } from "@/lib/utils/trips";
-import { resolveTripTransportLabel } from "@/lib/helpers/transport";
+import { formatTripTransport } from "@/lib/helpers/transport";
 import { resolveExcuseSelectionLabels } from "@/lib/helpers/excuse-helper";
 import { travelerTypeOf } from "@/lib/db/tripRequestFamily";
 import { PanelCard } from "@/components/common/PanelCard";
@@ -72,6 +72,7 @@ interface TripDetails extends BuyerDocumentsSnapshot {
 
   // Filters
   transport: string;
+  transportPreferences?: string[];
   accommodationType?: string;
   climate: string;
   maxTravelTime: string;
@@ -215,12 +216,11 @@ function TripDetailsContent() {
     const regularLabel = selectedOption?.label ?? f.value;
     const valueLabel =
       f.key === "transport"
-        ? (resolveTripTransportLabel(
-            trip.type,
-            trip.transport,
+        ? formatTripTransport(
+            trip,
+            dict.journey.detailsStep.transportSelector,
             dict.tripTransport.ownCar,
-            regularLabel,
-          ) ?? regularLabel)
+          )
         : regularLabel;
     return {
       category: categoryLabel,

@@ -15,6 +15,10 @@ import {
   getTripPriceParts,
   formatTripReferenceTail,
 } from "@/lib/helpers/dashboard-trip-display";
+import {
+  getTripTransportPreferences,
+  toTransportOrderParam,
+} from "@/lib/helpers/transport";
 import type { Trip } from "@/lib/utils/trips";
 import type { DashboardCopy } from "./types";
 
@@ -31,7 +35,8 @@ function buildEditUrl(locale: string, trip: Trip): string {
   if (trip.startDate)
     params.set("startDate", trip.startDate.split("T")[0] ?? trip.startDate);
   if (trip.nights) params.set("nights", String(trip.nights));
-  if (trip.transport) params.set("transportOrder", trip.transport);
+  const transportOrder = toTransportOrderParam(getTripTransportPreferences(trip));
+  if (transportOrder) params.set("transportOrder", transportOrder);
   return `/${locale}/journey?${params.toString()}`;
 }
 

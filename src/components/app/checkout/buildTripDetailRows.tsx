@@ -1,12 +1,17 @@
 import { Calendar, Car, MapPin } from "lucide-react";
 import type { CheckoutIconDetailRow } from "@/components/app/checkout/CheckoutTravelDetailsCard";
-import { TRANSPORT_ICONS, TRANSPORT_OPTIONS } from "@/components/journey/TransportSelector";
+import { TRANSPORT_ICONS } from "@/components/journey/TransportSelector";
 import { XSED_LEVEL_ID } from "@/lib/constants/product-config";
 import { ADDONS } from "@/lib/data/shared/addons-catalog";
 import { travelerTypeOf, tripFamilyOf } from "@/lib/db/tripRequestFamily";
 import { getHasExcuseStep, resolveExcuseSelectionLabels } from "@/lib/helpers/excuse-helper";
 import { formatDatesSummary } from "@/lib/helpers/formatDatesSummary";
-import { OWN_CAR_TRANSPORT, resolveTripTransport, resolveTripTransportLabel } from "@/lib/helpers/transport";
+import {
+  formatTripTransport,
+  getTripTransportPreferences,
+  OWN_CAR_TRANSPORT,
+  resolveTripTransport,
+} from "@/lib/helpers/transport";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import { getLevelById } from "@/lib/utils/experiencesData";
 import { FILTER_OPTIONS } from "@/store/slices/journeyStore";
@@ -86,7 +91,6 @@ export function buildTripDetailRows({
   const refineDetails = trip.refineDetails ?? [];
   const startDateParam = trip.startDate ?? undefined;
   const nightsNum = trip.nights ?? 1;
-  const transport = trip.transport ?? undefined;
   const departPref = trip.departPref ?? undefined;
   const arrivePref = trip.arrivePref ?? undefined;
   const maxTravelTime = trip.maxTravelTime ?? undefined;
@@ -106,19 +110,13 @@ export function buildTripDetailRows({
   const excuseTitleRes = resolvedExcuse?.title;
   const refineDetailEntries = resolvedExcuse?.refineDetails ?? [];
   const filterOpts = journey.preferencesStep?.filterOptions;
-  const regularTransportLabel = (() => {
-    if (!transport) return undefined;
-    return (
-      TRANSPORT_OPTIONS.find((o) => o.id === transport)?.label ??
-      getFilterLabel("transport", transport, filterOpts)
-    );
-  })();
-  const transportLabel = resolveTripTransportLabel(
-    trip.type, transport, copy.tripTransport.ownCar ?? "", regularTransportLabel,
+  const transportLabel = formatTripTransport(
+    trip, journey.detailsStep.transportSelector, copy.tripTransport.ownCar ?? "",
   );
-  const TransportIcon = resolveTripTransport(trip.type, transport) === OWN_CAR_TRANSPORT
+  // No preference has no icon: any single one would read as a choice.
+  const TransportIcon = resolveTripTransport(trip.type, trip.transport) === OWN_CAR_TRANSPORT
     ? Car
-    : TRANSPORT_ICONS[transport ?? "plane"];
+    : TRANSPORT_ICONS[getTripTransportPreferences(trip)[0]];
 
   const activeFilters: { id: string; label: string }[] = [];
   if (departPref && departPref !== "any") {

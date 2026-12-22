@@ -13,6 +13,7 @@
 
 import { cache } from "react";
 import { cookies } from "next/headers";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import {
   GRT_REFERRAL_CHOICE_COOKIE,
@@ -21,10 +22,58 @@ import {
   GRT_TRIPPER_LAST_SEEN_COOKIE,
   REFERRAL_CHOICE_NONE,
   getAttributionSecret,
+  tripperIdFromPointer,
+  tripperIdPointer,
   verifyAttribution,
 } from "@/lib/tripper/attribution";
 import { getTripperJourneyContext } from "@/lib/db/tripper-queries";
 import type { TripperJourneyContext } from "@/types/tripper";
+
+async function readPointer(cookieName: string): Promise<string | null> {
+  const raw = (await cookies()).get(cookieName)?.value;
+  return verifyAttribution(raw, getAttributionSecret());
+}
+
+/**
+ * Turns a cookie pointer into the Tripper's CURRENT slug, so every reader
+ * keeps working with slugs. A database failure reads as "no attribution" for
+ * this request, like the other landing reads.
+ */
+async function currentSlug(pointer: string | null): Promise<string | null> {
+  if (!pointer) return null;
+  const id = tripperIdFromPointer(pointer);
+  if (!id) return pointer;
+  try {
+    const tripper = await prisma.user.findUnique({
+      where: { id, roles: { has: "TRIPPER" } },
+      select: { tripperSlug: true },
+    });
+    return tripper?.tripperSlug ?? null;
+  } catch (error) {
+    console.error("currentSlug: Tripper lookup failed", error);
+    return null;
+  }
+}
+
+/** The `User.id` of the Tripper who owns a slug now, active or not. */
+export async function findTripperIdBySlug(slug: string): Promise<string | null> {
+  const tripper = await prisma.user.findUnique({
+    where: { tripperSlug: slug, roles: { has: "TRIPPER" } },
+    select: { id: true },
+  });
+  return tripper?.id ?? null;
+}
+
+/** The pointer to store for a slug: the Tripper's ID, or the slug itself when it can't be resolved. */
+export async function pointerForSlug(slug: string): Promise<string> {
+  try {
+    const id = await findTripperIdBySlug(slug);
+    return id ? tripperIdPointer(id) : slug;
+  } catch (error) {
+    console.error("pointerForSlug: Tripper lookup failed", error);
+    return slug;
+  }
+}
 
 /**
  * Reads and verifies the `grt_tripper` cookie server-side (Node read sites
@@ -41,8 +90,7 @@ import type { TripperJourneyContext } from "@/types/tripper";
  * straight through every time — no memoization, but no different result.
  */
 export const readAttributionSlug = cache(async (): Promise<string | null> => {
-  const raw = (await cookies()).get(GRT_TRIPPER_COOKIE)?.value;
-  return verifyAttribution(raw, getAttributionSecret());
+  return currentSlug(await readPointer(GRT_TRIPPER_COOKIE));
 });
 
 /**
@@ -54,21 +102,18 @@ export const readAttributionSlug = cache(async (): Promise<string | null> => {
  * pricing/referral decisions — UI-only.
  */
 export const readLastSeenTripperSlug = cache(
-  async (): Promise<string | null> => {
-    const raw = (await cookies()).get(GRT_TRIPPER_LAST_SEEN_COOKIE)?.value;
-    return verifyAttribution(raw, getAttributionSecret());
-  },
+  async (): Promise<string | null> =>
+    currentSlug(await readPointer(GRT_TRIPPER_LAST_SEEN_COOKIE)),
 );
 
 /**
  * Reads and verifies the `grt_tripper_first` cookie: the first Tripper whose
- * link this browser opened (write-once, 90 days). Pointer only — liveness is
- * checked by `resolveFirstTripper`.
+ * link this browser opened (write-once, 90 days). Returns the raw pointer (an
+ * ID or an older slug); `resolveFirstTripper` resolves it and checks liveness.
  */
-export const readFirstTripperSlug = cache(async (): Promise<string | null> => {
-  const raw = (await cookies()).get(GRT_TRIPPER_FIRST_COOKIE)?.value;
-  return verifyAttribution(raw, getAttributionSecret());
-});
+export const readFirstTripperPointer = cache(
+  async (): Promise<string | null> => readPointer(GRT_TRIPPER_FIRST_COOKIE),
+);
 
 /**
  * Reads the signup picker's explicit choice carried across Google OAuth:
@@ -111,14 +156,20 @@ export interface ResolvedFirstTripper {
 }
 
 async function findLiveTripper(
-  slug: string | null,
+  pointer: string | null,
 ): Promise<{ slug: string; id: string; name: string } | null> {
-  if (!slug) return null;
+  if (!pointer) return null;
+  const pointerId = tripperIdFromPointer(pointer);
   const tripper = await prisma.user.findUnique({
-    where: { tripperSlug: slug, roles: { has: "TRIPPER" } },
-    select: { id: true, name: true, isActive: true },
+    where: {
+      ...(pointerId ? { id: pointerId } : { tripperSlug: pointer }),
+      roles: { has: "TRIPPER" },
+    } as Prisma.UserWhereUniqueInput,
+    select: { id: true, name: true, isActive: true, tripperSlug: true },
   });
   if (!tripper || !tripper.isActive) return null;
+  const slug = pointerId ? tripper.tripperSlug : pointer;
+  if (!slug) return null;
   return { slug, id: tripper.id, name: tripper.name ?? slug };
 }
 
@@ -133,13 +184,13 @@ async function findLiveTripper(
  * tells the caller to heal the cookie.
  */
 export async function resolveFirstTripper(): Promise<ResolvedFirstTripper | null> {
-  const firstSlug = await readFirstTripperSlug();
-  const first = await findLiveTripper(firstSlug);
+  const firstPointer = await readFirstTripperPointer();
+  const first = await findLiveTripper(firstPointer);
   if (first) return { ...first, source: "first" };
 
-  const lastSlug = await readLastSeenTripperSlug();
-  if (lastSlug && lastSlug !== firstSlug) {
-    const last = await findLiveTripper(lastSlug);
+  const lastPointer = await readPointer(GRT_TRIPPER_LAST_SEEN_COOKIE);
+  if (lastPointer && lastPointer !== firstPointer) {
+    const last = await findLiveTripper(lastPointer);
     if (last) return { ...last, source: "last-seen" };
   }
   return null;

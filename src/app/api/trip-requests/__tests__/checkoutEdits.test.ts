@@ -84,7 +84,7 @@ describe("checkout-sensitive trip edits", () => {
         expect(response.status).toBe(path === "create" ? 201 : 200);
         const write = path === "create" ? db.tripRequest.create : db.tripRequest.update;
         expect(write).toHaveBeenCalledWith(expect.objectContaining({
-          data: expect.objectContaining({ transport: "own-car" }),
+          data: expect.objectContaining({ transport: "own-car", transportPreferences: [] }),
         }));
         if (path !== "create") {
           expect(stripe.paymentIntents.cancel).toHaveBeenCalledWith("pi_old");
@@ -100,12 +100,12 @@ describe("checkout-sensitive trip edits", () => {
     const response = await POST(request({ id: trip.id, type: "xsed", level: "family" }));
     expect(response.status).toBe(200);
     expect(db.tripRequest.update).toHaveBeenCalledWith(expect.objectContaining({
-      data: expect.objectContaining({ transport: "own-car" }),
+      data: expect.objectContaining({ transport: "own-car", transportPreferences: [] }),
     }));
   });
 
   it.each([
-    [undefined, "plane"],
+    [undefined, "any"],
     ["train", "train"],
     ["bus", "bus"],
   ])("uses ordinary transport %s when an editable XSED becomes a journey", async (transport, expected) => {
@@ -139,7 +139,7 @@ describe("checkout-sensitive trip edits", () => {
     const response = await POST(request({ id: trip.id, transport: "plane" }));
     expect(response.status).toBe(200);
     expect(db.tripRequest.update).toHaveBeenCalledWith(expect.objectContaining({
-      data: expect.objectContaining({ transport: "own-car" }),
+      data: expect.objectContaining({ transport: "own-car", transportPreferences: [] }),
     }));
     expect(stripe.paymentIntents.cancel).not.toHaveBeenCalled();
   });
@@ -177,6 +177,33 @@ describe("checkout-sensitive trip edits", () => {
     expect(write).toHaveBeenCalledWith(expect.objectContaining({
       data: expect.objectContaining({ transport: "train" }),
     }));
+  });
+
+  describe.each(["create", "family", "id"])("transport ranking on %s", (path) => {
+    it.each([
+      [["train", "plane"], "train", ["train", "plane"]],
+      [[], "any", []],
+      [["rocket", "bus", "bus", 7], "bus", ["bus"]],
+      ["train", "any", []],
+    ])("stores %j as an array with its first choice", async (sent, transport, transportPreferences) => {
+      db.tripRequest.findFirst.mockResolvedValue(path === "create" ? null : trip);
+      db.tripRequest.create.mockImplementation(async ({ data }) => ({ id: "new", ...data }));
+      const change = { transport: "ship", transportPreferences: sent };
+      const response = await POST(request(path === "id" ? { id: trip.id, ...change }
+        : { ...trip, id: undefined, status: "SAVED", ...change }));
+      expect(response.status).toBe(path === "create" ? 201 : 200);
+      const write = path === "create" ? db.tripRequest.create : db.tripRequest.update;
+      expect(write).toHaveBeenCalledWith(expect.objectContaining({
+        data: expect.objectContaining({ transport, transportPreferences }),
+      }));
+    });
+  });
+
+  it("leaves the stored ranking alone when an edit does not mention transport", async () => {
+    await POST(request({ id: trip.id, climate: "warm" }));
+    const { data } = db.tripRequest.update.mock.lastCall![0];
+    expect(data).not.toHaveProperty("transport");
+    expect(data).not.toHaveProperty("transportPreferences");
   });
 
   describe.each(["id", "family"])("%s path", (path) => {

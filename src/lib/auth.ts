@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
+import { ensureTripperSlug } from "@/lib/tripper/ensure-slug.server";
 import { hasRoleAccess } from "@/lib/auth/roleAccess";
 import { configureAuthEnvironment } from "@/lib/auth/environment";
 import { getAuthSecret, isProductionDeployment } from "@/lib/deployment";
@@ -206,6 +207,7 @@ export const authOptions: NextAuthOptions = {
         });
         console.log("✅ Created new user from Google OAuth:", dbUser.id);
         sendWelcomeEmail(dbUser.id);
+        if (grantTripper) await ensureTripperSlug(dbUser.id);
 
         // Referral capture at signup, new Google accounts only (referrer is
         // write-once, so signing in to an existing account never reaches

@@ -7,7 +7,10 @@ import {
   type LocalizedExcuseTitle,
   type LocalizedRefineOptions,
 } from "@/lib/helpers/excuse-helper";
-import { resolveTripTransportLabel } from "@/lib/helpers/transport";
+import {
+  formatTripTransport,
+  type TransportPreferenceLabels,
+} from "@/lib/helpers/transport";
 import type { MarketingDictionary } from "@/lib/types/dictionary";
 import styles from "./trip-fulfillment/fulfillment.module.css";
 
@@ -39,6 +42,8 @@ interface TripRequestDetailsProps {
   localizedRefineOptions?: LocalizedRefineOptions;
   locale: string;
   ownCarLabel: string;
+  /** Localized transport names (journey.detailsStep.transportSelector). */
+  transportLabels: TransportPreferenceLabels;
   trip: AdminTripRequest;
 }
 
@@ -48,6 +53,7 @@ export function TripRequestDetails({
   localizedRefineOptions,
   locale,
   ownCarLabel,
+  transportLabels,
   trip,
 }: TripRequestDetailsProps) {
   const excuse = resolveExcuseSelectionLabels({
@@ -74,9 +80,7 @@ export function TripRequestDetails({
       />
       <DetailRow
         label={labels.transport}
-        value={resolveTripTransportLabel(
-          trip.type, trip.transport, ownCarLabel, trip.transport,
-        ) ?? trip.transport}
+        value={formatTripTransport(trip, transportLabels, ownCarLabel)}
       />
       {excuse ? (
         <DetailRow label={labels.excuse} value={excuse.title} />

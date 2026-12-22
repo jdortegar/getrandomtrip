@@ -53,6 +53,7 @@ describe("TripRequestDetails calendar dates", () => {
         labels={en.adminTripEditModal.details}
         locale={locale}
         ownCarLabel="Own car"
+        transportLabels={en.journey.detailsStep.transportSelector}
         trip={trip}
       />,
     );
@@ -65,6 +66,7 @@ describe("TripRequestDetails calendar dates", () => {
         labels={en.adminTripEditModal.details}
         locale="es"
         ownCarLabel="Auto propio"
+        transportLabels={en.journey.detailsStep.transportSelector}
         trip={{ ...trip, startDate: null, endDate: null }}
       />,
     );
@@ -82,6 +84,7 @@ describe("TripRequestDetails transport", () => {
         labels={dictionary.adminTripEditModal.details}
         locale={locale}
         ownCarLabel={dictionary.tripTransport.ownCar}
+        transportLabels={dictionary.journey.detailsStep.transportSelector}
         trip={{ ...trip, level: "family", transport }}
       />);
       expect(html).toContain(expected);
@@ -95,10 +98,27 @@ describe("TripRequestDetails transport", () => {
       labels={en.adminTripEditModal.details}
       locale="en"
       ownCarLabel="Own car"
+      transportLabels={en.journey.detailsStep.transportSelector}
       trip={{ ...trip, type: "couple", level: "essenza", transport: "train" }}
     />);
-    expect(html).toContain(">train<");
+    expect(html).toContain(">Train<");
     expect(html).not.toContain("Own car");
+  });
+});
+
+describe("TripRequestDetails transport ranking", () => {
+  it.each([
+    [["train", "plane"], "train", "1. Tren · 2. Avión"],
+    [[], "any", "Cualquier transporte"],
+  ])("shows planners the ranking %j", (transportPreferences, transport, expected) => {
+    const html = renderToStaticMarkup(<TripRequestDetails
+      labels={es.adminTripEditModal.details}
+      locale="es"
+      ownCarLabel="Auto propio"
+      transportLabels={es.journey.detailsStep.transportSelector}
+      trip={{ ...trip, type: "couple", level: "essenza", transport, transportPreferences }}
+    />);
+    expect(html).toContain(`>${expected}<`);
   });
 });
 
@@ -115,6 +135,7 @@ describe("TripRequestDetails excuse", () => {
         localizedRefineOptions={dictionary.journey.refineDetailOptions}
         locale={locale}
         ownCarLabel={dictionary.tripTransport.ownCar}
+        transportLabels={dictionary.journey.detailsStep.transportSelector}
         trip={{ ...trip, type: "solo", level: "essenza", ...overrides }}
       />,
     );

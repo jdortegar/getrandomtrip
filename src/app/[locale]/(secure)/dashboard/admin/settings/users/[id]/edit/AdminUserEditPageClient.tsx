@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Check } from "lucide-react";
 import { RoleAccessPanel } from "@/components/app/admin/user-edit/RoleAccessPanel";
+import { TripperUrlField } from "@/components/app/admin/user-edit/TripperUrlField";
 import { PriceOverrideGrid } from "@/components/app/admin/user-edit/PriceOverrideGrid";
 import {
   gridStateFromOverrides,
@@ -16,6 +17,8 @@ import {
   toCommissionPercent,
   toReferralCommissionPercent,
 } from "@/lib/tripper/commission";
+import { isValidTripperSlug } from "@/lib/tripper/attribution";
+import { trimSlugInput } from "@/lib/tripper/slug";
 import type { TripperPriceOverrides } from "@/lib/pricing/tripper-price-overrides";
 import type { AdminUserEditPageDict } from "@/lib/types/dictionary";
 import type { PriceLevelId, TravelerTypeSlug } from "@/lib/data/traveler-types";
@@ -30,6 +33,7 @@ interface EditableUser {
   name: string;
   roles: UserRole[];
   tripperPriceOverrides: TripperPriceOverrides | null;
+  tripperSlug: string | null;
 }
 
 interface AdminUserEditPageClientProps {
@@ -84,6 +88,8 @@ export function AdminUserEditPageClient({
   const [commissionPct, setCommissionPct] = useState(initialCommissionPct);
   const [referralPct, setReferralPct] = useState(initialReferralPct);
   const [gridState, setGridState] = useState<PriceGridState>(initialGrid);
+  const [slugInput, setSlugInput] = useState(user.tripperSlug ?? "");
+  const [slugTaken, setSlugTaken] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -100,6 +106,16 @@ export function AdminUserEditPageClient({
     (referralPct.trim() !== "" &&
       isValidCommissionPercent(Number(referralPct)));
 
+  const initialSlug = user.tripperSlug ?? "";
+  const slug = trimSlugInput(slugInput);
+  const slugChanged = slug !== initialSlug;
+  let slugError: string | null = null;
+  if (slugChanged) {
+    if (slug === "") slugError = tripper ? copy.tripperUrl.required : null;
+    else if (!isValidTripperSlug(slug)) slugError = copy.tripperUrl.invalid;
+    else if (slugTaken) slugError = copy.tripperUrl.taken;
+  }
+
   const gridHasInvalidCell = Object.values(gridState).some((levels) =>
     Object.values(levels ?? {}).some((raw) => {
       const trimmed = (raw ?? "").trim();
@@ -113,9 +129,14 @@ export function AdminUserEditPageClient({
   const commissionChanged = tripper && commissionPct !== initialCommissionPct;
   const referralChanged = tripper && referralPct !== initialReferralPct;
   const gridChanged = tripper && isGridStateDirty(initialGrid, gridState);
-  const dirty = rolesChanged || commissionChanged || referralChanged || gridChanged;
+  const dirty =
+    rolesChanged ||
+    commissionChanged ||
+    referralChanged ||
+    gridChanged ||
+    slugChanged;
   const canSave =
-    dirty && !saving && commissionValid && referralValid && !gridHasInvalidCell;
+    dirty && !saving && commissionValid && referralValid && !slugError && !gridHasInvalidCell;
 
   const currentOverridesPayload = overridesPayloadFromGridState(gridState);
 
@@ -154,6 +175,7 @@ export function AdminUserEditPageClient({
           // Only when edited, so an untouched null keeps meaning "the default".
           ...(referralChanged ? { referralCommission: Number(referralPct) } : {}),
           ...(tripper ? { priceOverrides: currentOverridesPayload } : {}),
+          ...(slugChanged ? { tripperSlug: slug || null } : {}),
         }),
         headers: { "Content-Type": "application/json" },
         method: "PATCH",
@@ -163,6 +185,10 @@ export function AdminUserEditPageClient({
         return;
       }
       const data = (await res.json()) as { error?: string };
+      if (data.error === "tripper_slug_taken") {
+        setSlugTaken(true);
+        return;
+      }
       setError(
         data.error === "referrer_required"
           ? referrerRequired
@@ -236,7 +262,18 @@ export function AdminUserEditPageClient({
             setRoles((prev) => withMembershipToggled(prev, "TRIPPER", checked))
           }
           tripper={tripper}
-        />
+        >
+          <TripperUrlField
+            copy={copy.tripperUrl}
+            error={slugError}
+            onChange={(value) => {
+              setSlugInput(value);
+              setSlugTaken(false);
+            }}
+            showWarning={tripper && initialSlug !== "" && slugChanged}
+            value={slugInput}
+          />
+        </RoleAccessPanel>
 
         {tripper ? (
           <PriceOverrideGrid

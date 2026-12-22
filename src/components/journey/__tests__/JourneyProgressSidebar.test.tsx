@@ -164,7 +164,7 @@ describe("JourneyProgressSidebar — accessible completion", () => {
     "resolves tab overrides ahead of completed IDs $completedTabIds and URL fallback",
     ({ completedTabIds }) => {
       mockSearch =
-        "originCountry=Argentina&originCity=Cordoba&startDate=2026-10-01&nights=2&transportOrder=plane,train,bus,ship";
+        "originCountry=Argentina&originCity=Cordoba&startDate=2099-10-01&nights=2";
       const { container } = renderSidebar({
         completedTabIds,
         tabCompletionOverrides: { details: false },

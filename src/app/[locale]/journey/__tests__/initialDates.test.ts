@@ -31,8 +31,22 @@ it.each(["2026-09-01", "2026-10-03", "2026-02-30"])(
         originCity: "Origin",
         nights: 2,
         startDate,
-        transportOrder: [],
       }),
     ).toBe(false);
   },
 );
+
+it("resumes at preferences without a transport ranking, since it is optional", () => {
+  const params = new URLSearchParams({
+    travelType: "couple",
+    experience: "atelier-getaway",
+    originCountry: "AR",
+    originCity: "Origin",
+    nights: "2",
+    startDate: "2027-03-01",
+  });
+  expect(getInitialStepFromParams(params)).toEqual({
+    tabId: "preferences",
+    sectionId: "filters",
+  });
+});

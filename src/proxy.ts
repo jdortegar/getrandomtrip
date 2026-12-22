@@ -20,8 +20,11 @@ import {
   resolveAttribution,
   shouldWriteFirstTripper,
   signAttribution,
+  tripperIdFromPointer,
+  tripperIdPointer,
   verifyAttribution,
 } from "@/lib/tripper/attribution";
+import { lookupTripperId, type TripperIdLookup } from "@/lib/tripper/proxyTripperId";
 
 // Variantes -> canónico (solo para path sin locale o con locale)
 const CANON_MAP = new Map([
@@ -88,7 +91,10 @@ export function extractParamSlug(req: NextRequest): string | null {
  * outgoing response. Edge-only: the inbound param/path slug and the existing
  * (already-verified) cookie feed the pure `resolveAttribution()` resolver —
  * never a DB call, never a liveness check (that happens at Node read sites
- * via `attribution-server.ts`). The session is deliberately NOT consulted:
+ * via `attribution-server.ts`). Cookies store the Tripper's ID, so a later
+ * URL change keeps the credit: `lookup` asks an internal API for it when a
+ * link is opened, and once to upgrade an older cookie that still holds a
+ * slug. If it can't be resolved, the slug is stored. The session is deliberately NOT consulted:
  * the cookie is the only source of the landing, so the traveler's permanent
  * referrer can neither force nor clear it.
  *
@@ -103,6 +109,7 @@ export function extractParamSlug(req: NextRequest): string | null {
 export async function applyAttribution(
   req: NextRequest,
   res: NextResponse,
+  lookup: TripperIdLookup = lookupTripperId,
 ): Promise<void> {
   if (!isAttributionEnabled()) return;
 
@@ -111,16 +118,24 @@ export async function applyAttribution(
   const rawCookie = req.cookies.get(GRT_TRIPPER_COOKIE)?.value;
   const cookieSlug = await verifyAttribution(rawCookie, secret);
 
+  const action = resolveAttribution({ paramSlug, cookieSlug });
+  const current = action.kind === "set" ? action.slug : cookieSlug;
+  let pointer = current;
+  if (secret && current && (paramSlug || !tripperIdFromPointer(current))) {
+    const id = await lookup(current, req.nextUrl.origin);
+    if (id) pointer = tripperIdPointer(id);
+  }
+
   // The first Tripper is remembered once: written only by a link, only when
   // no valid first cookie exists, and never refreshed by browsing.
-  if (paramSlug) {
+  if (paramSlug && pointer) {
     const firstSlug = await verifyAttribution(
       req.cookies.get(GRT_TRIPPER_FIRST_COOKIE)?.value,
       secret,
     );
     if (shouldWriteFirstTripper({ paramSlug, firstSlug })) {
       const firstSigned = await signAttribution(
-        paramSlug,
+        pointer,
         secret,
         FIRST_COOKIE_MAX_AGE,
       );
@@ -132,19 +147,16 @@ export async function applyAttribution(
     }
   }
 
-  const action = resolveAttribution({ paramSlug, cookieSlug });
-
   if (action.kind === "clear") {
     res.cookies.delete(GRT_TRIPPER_COOKIE);
     return;
   }
 
-  // "set" -> the newly-resolved slug; "keep" -> re-sign the same cookieSlug
-  // to refresh its `exp` (design: "caller refreshes exp").
-  const slugToSign = action.kind === "set" ? action.slug : cookieSlug;
-  if (!slugToSign) return;
+  // "set" -> the newly-opened link; "keep" -> re-sign the same Tripper to
+  // refresh its `exp` (design: "caller refreshes exp").
+  if (!pointer) return;
 
-  const signed = await signAttribution(slugToSign, secret, COOKIE_MAX_AGE);
+  const signed = await signAttribution(pointer, secret, COOKIE_MAX_AGE);
   res.cookies.set(GRT_TRIPPER_COOKIE, signed, attributionCookieOptions());
 
   // Only a genuinely NEW referral (`"set"`, not `"keep"`'s exp refresh)
@@ -154,7 +166,7 @@ export async function applyAttribution(
   // gets cleared.
   if (action.kind === "set") {
     const lastSeenSigned = await signAttribution(
-      slugToSign,
+      pointer,
       secret,
       LAST_SEEN_COOKIE_MAX_AGE,
     );

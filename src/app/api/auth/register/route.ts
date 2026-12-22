@@ -14,6 +14,7 @@ import {
   resolveSignupReferrerId,
   stampReferral,
 } from "@/lib/tripper/attribution-server";
+import { ensureTripperSlug } from "@/lib/tripper/ensure-slug.server";
 import type { UserRole } from "@prisma/client";
 
 export async function POST(request: NextRequest) {
@@ -82,7 +83,6 @@ export async function POST(request: NextRequest) {
     }
 
     // Create user (emailVerified stays null until the verification link is consumed)
-    console.log("Creating user:", { name, email });
     const user = await prisma.user.create({
       data: {
         name,
@@ -101,7 +101,9 @@ export async function POST(request: NextRequest) {
         createdAt: true,
       },
     });
-    console.log("User created successfully:", user);
+    console.log("User created successfully:", user.id);
+
+    if (grantTripper) await ensureTripperSlug(user.id);
 
     if (grantAccess) {
       await consumeAccessInvite(inviteToken);

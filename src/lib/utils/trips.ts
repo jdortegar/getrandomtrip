@@ -24,6 +24,8 @@ export interface Trip {
   status: string;
   totalTripUsd: number;
   transport?: string;
+  /** Ranked transport ids, favorite first; empty means no preference. */
+  transportPreferences?: string[];
   type: string;
   payment?: {
     amount: number;
@@ -150,6 +152,7 @@ export function mapTripFromApi(raw: unknown): Trip {
     status: String(trip.status ?? ""),
     totalTripUsd,
     transport: trip.transport ? String(trip.transport) : undefined,
+    transportPreferences: stringArrayFromApi(trip.transportPreferences),
     type: String(trip.type ?? ""),
     payment: payment
       ? {

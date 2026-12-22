@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { DEFAULT_TRANSPORT_ORDER } from "@/components/journey/TransportSelector";
+import { toTransportOrderParam } from "@/lib/helpers/transport";
 
 type UpdateQuery = (
   patch: Record<string, string | string[] | undefined>,
@@ -65,9 +65,7 @@ export function useJourneyDraftDetails(
     undefined,
   );
   const [draftNights, setDraftNights] = useState(1);
-  const [draftTransportOrder, setDraftTransportOrder] = useState<string[]>(
-    DEFAULT_TRANSPORT_ORDER,
-  );
+  const [draftTransportOrder, setDraftTransportOrder] = useState<string[]>([]);
 
   // Stable ref so the flush effect can call updateQuery without it being a dep.
   // useQuerySync returns a new function every render; listing it as a dep would
@@ -118,10 +116,7 @@ export function useJourneyDraftDetails(
         originCity: draftOriginCity || undefined,
         originCountry: draftOriginCountry || undefined,
         startDate: draftStartDate ?? undefined,
-        transportOrder:
-          draftTransportOrder.length === 4
-            ? draftTransportOrder.join(",")
-            : undefined,
+        transportOrder: toTransportOrderParam(draftTransportOrder),
       });
     }
     prevActiveTabRef.current = activeTab;
@@ -161,7 +156,7 @@ export function useJourneyDraftDetails(
     setDraftOriginCity("");
     setDraftStartDate(undefined);
     setDraftNights(1);
-    setDraftTransportOrder(DEFAULT_TRANSPORT_ORDER);
+    setDraftTransportOrder([]);
     // Off the details tab there is no pending flush to skip.
     skipNextFlushRef.current = activeTab === "details";
   };

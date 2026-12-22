@@ -73,7 +73,6 @@ const preferenceProps: ComponentProps<typeof JourneyPreferencesStep> = {
   climate: undefined,
   departPref: undefined,
   maxTravelTime: undefined,
-  transport: undefined,
   labels: copy,
   openSectionId: "",
   originCity: "",
@@ -103,12 +102,13 @@ function preferences(props: Partial<typeof preferenceProps> = {}) {
   render(<JourneyPreferencesStep {...preferenceProps} {...props} />);
   return container.querySelector("button[aria-expanded]")!.textContent;
 }
-function summary(filterOptions = copy.filterOptions) {
+function summary() {
   render(
     <JourneySummary
-      filterOptions={filterOptions}
+      filterOptions={copy.filterOptions}
       summary={en.journey.summary}
       totalsLabels={en.journey.checkout}
+      transportLabels={en.journey.detailsStep.transportSelector}
     />,
   );
   const heading = [...container.querySelectorAll("p")].find(
@@ -187,6 +187,7 @@ describe("Journey display memo approvals", () => {
         onEdit={onEdit}
         summary={en.journey.summary}
         totalsLabels={en.journey.checkout}
+        transportLabels={en.journey.detailsStep.transportSelector}
       />,
     );
     expect(container.textContent).not.toContain(
@@ -208,24 +209,24 @@ describe("Journey display memo approvals", () => {
       <JourneySummary
         summary={en.journey.summary}
         totalsLabels={en.journey.checkout}
+        transportLabels={en.journey.detailsStep.transportSelector}
       />,
     );
     expect(container.textContent).not.toContain(en.journey.summary.importantNote2);
   });
 
-  it("keeps empty/default preferences independent of transport", () => {
+  it("keeps the default summary for empty/default preferences", () => {
     const expected = copy.filtersLabel + copy.filtersSummaryDefault;
     expect(preferences()).toBe(expected);
     expect(
       preferences({
-        transport: "plane",
         departPref: "any",
         maxTravelTime: "no-limit",
       }),
     ).toBe(expected);
   });
 
-  it("preserves ordered preference labels and excludes transport", () => {
+  it("preserves ordered preference labels", () => {
     const values = {
       departPref: "morning",
       arrivePref: "night",
@@ -236,37 +237,27 @@ describe("Journey display memo approvals", () => {
     const expected =
       "FiltersDeparture: Morning, Arrival: Night, Time: Up to 3h, Climate: Cold, Accommodation: Hotel Style";
     expect(preferences(values)).toBe(expected);
-    expect(preferences({ ...values, transport: "ship" })).toBe(expected);
   });
 
-  it("keeps the known English transport label ahead of dictionary text", () => {
-    nav.query = "transportOrder=plane,bus,ship,train";
-    expect(summary().textContent).toContain("Plane");
-    expect(summary().textContent).not.toContain("Flight");
+  it.each([
+    ["plane,bus,ship,train", "1. Plane · 2. Bus · 3. Ship · 4. Train"],
+    ["train,plane", "1. Train · 2. Plane"],
+    ["train", "Train"],
+  ])("shows the transport ranking %s", (order, expected) => {
+    nav.query = `transportOrder=${order}`;
+    const section = summary();
+    expect(section.textContent).toContain(expected);
+    expect(section.querySelector("button")?.textContent).toBe(
+      en.journey.summary.change,
+    );
   });
 
-  it.each(["", "plane,bus,ship", "plane,bus,ship,train,custom"])(
-    "requires exactly four transport entries: %s",
-    (order) => {
-      nav.query = `transportOrder=${order}`;
-      const section = summary();
-      expect(section.querySelector("button")?.textContent).toBe(
-        en.journey.summary.add,
-      );
-      expect(section.textContent).not.toContain("Plane");
-    },
-  );
-
-  it("uses the custom dictionary fallback when all four entries exist", () => {
-    nav.query = "transportOrder=custom,plane,bus,ship";
-    const options = {
-      ...copy.filterOptions,
-      transport: {
-        label: "Transport",
-        options: [{ key: "custom", label: "Private shuttle" }],
-      },
-    };
-    expect(summary(options).textContent).toContain("Private shuttle");
+  it("shows any transport when nothing is ranked", () => {
+    const section = summary();
+    expect(section.textContent).toContain("Any transport");
+    expect(section.querySelector("button")?.textContent).toBe(
+      en.journey.summary.add,
+    );
   });
 
   it("prefers interests, then derives known and unknown type labels on refresh", () => {
@@ -328,23 +319,6 @@ describe("Journey display memo approvals", () => {
     expect(nav.push).toHaveBeenCalledExactlyOnceWith(
       "/en/journey?tripper=ana+%26+friends&originCity=Vi%C3%B1a+del+Mar&originCountry=Chile",
     );
-  });
-  it("refreshes custom transport text on a dictionary-only rerender", () => {
-    nav.query = "transportOrder=custom,plane,bus,ship";
-    const options = (label: string) => ({
-      ...copy.filterOptions,
-      transport: { label: "Transport", options: [{ key: "custom", label }] },
-    });
-    expect(summary(options("Private shuttle")).textContent).toContain(
-      "Private shuttle",
-    );
-    const updated = summary(options("Traslado privado"));
-    expect(updated.textContent).toContain("Traslado privado");
-    expect(updated.textContent).not.toContain("Private shuttle");
-    const fallback = summary();
-    expect(fallback.textContent).toContain("custom");
-    expect(fallback.textContent).not.toContain("Traslado privado");
-    expect(nav.replace).not.toHaveBeenCalled();
   });
 
   it("refreshes preference copy while retaining raw unknown values", () => {

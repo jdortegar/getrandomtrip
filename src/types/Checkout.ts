@@ -26,6 +26,8 @@ export interface CheckoutTripFromApi {
   pax: number;
   paxDetails?: unknown;
   transport: string;
+  /** Ranked transport ids, favorite first; empty means no preference. */
+  transportPreferences?: string[];
   climate: string;
   maxTravelTime: string;
   departPref: string;
@@ -56,6 +58,7 @@ export interface TripDetailRowsTrip {
   originCity?: string | null;
   originCountry?: string | null;
   transport?: string | null;
+  transportPreferences?: string[];
   departPref?: string | null;
   arrivePref?: string | null;
   maxTravelTime?: string | null;

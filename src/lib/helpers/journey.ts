@@ -8,8 +8,8 @@ import {
 import type { PaxDetails } from "@/lib/types/PaxDetails";
 import type { Filters } from "@/store/slices/journeyStore";
 import {
-  getPrimaryTransportIdFromOrderParam,
-  isCompleteTransportOrderParam,
+  ANY_TRANSPORT,
+  parseTransportOrderParam,
   normalizeJourneyFilterValue,
   normalizeMaxTravelTimeKey,
 } from "@/lib/helpers/transport";
@@ -40,7 +40,10 @@ export interface TripRequestPayloadFromJourney {
   refineDetails: string[];
   startDate: string | null;
   status: "DRAFT";
+  /** First choice, or "any" when nothing is ranked. */
   transport: string;
+  /** Ranked transport ids, favorite first; empty means no preference. */
+  transportPreferences: string[];
   type: string;
 }
 
@@ -162,6 +165,10 @@ export function buildTripRequestPayloadFromSearchParams(
     .map((s) => s.trim())
     .filter(Boolean);
 
+  const transportPreferences = parseTransportOrderParam(
+    searchParams.get("transportOrder"),
+  );
+
   const tripRequestIdRaw = searchParams.get("tripRequestId")?.trim();
   const id =
     tripRequestIdRaw && tripRequestIdRaw.length > 0
@@ -182,9 +189,8 @@ export function buildTripRequestPayloadFromSearchParams(
     nights: nightsNum,
     pax,
     paxDetails,
-    transport: getPrimaryTransportIdFromOrderParam(
-      searchParams.get("transportOrder"),
-    ),
+    transport: transportPreferences[0] ?? ANY_TRANSPORT,
+    transportPreferences,
     accommodationType:
       normalizeJourneyFilterValue(searchParams.get("accommodationType")) ??
       "any",
@@ -204,7 +210,7 @@ export function buildTripRequestPayloadFromSearchParams(
 
 /**
  * Count the number of optional filters selected
- * Excludes transport (which is mandatory) and only counts non-default values.
+ * Excludes transport (which never adds cost) and only counts non-default values.
  * avoidCount is from URL (avoidDestinations query param) and is not in store.
  */
 export function countOptionalFilters(f: Filters, avoidCount = 0): number {
@@ -372,7 +378,6 @@ export interface JourneyStepValues {
   effectiveOriginCity: string;
   effectiveStartDate: string | undefined;
   effectiveNights: number;
-  transport: string | undefined;
 }
 
 export function getNextTab(
@@ -417,9 +422,8 @@ export function isStepComplete(
         isTripStartDateEligible(v.effectiveStartDate, v.travelType) &&
         v.effectiveNights,
       );
-    case "preferences":
-      return Boolean(v.transport);
     default:
+      // Preferences are all optional, transport included.
       return true;
   }
 }
@@ -471,7 +475,6 @@ export interface SubstepCompletionContext {
   originCity: string;
   startDate?: string;
   nights: number;
-  transportOrder: string[];
 }
 
 /**
@@ -499,10 +502,15 @@ export function isSubstepValueComplete(
     case "details:dates":
       return isTripStartDateEligible(ctx.startDate, ctx.travelType) && ctx.nights > 0;
     case "details:transport":
-      return isCompleteTransportOrderParam(ctx.transportOrder.join(","));
+      // The ranking is optional, but this is the last details substep and can
+      // be opened directly: origin and dates must be done before moving on.
+      return (
+        isSubstepValueComplete("details", "origin", ctx) &&
+        isSubstepValueComplete("details", "dates", ctx)
+      );
     default:
-      // details:pax, preferences:filters, preferences:addons — always have a
-      // valid default value, never block Next.
+      // details:pax, preferences:filters, preferences:addons — always valid,
+      // never block Next.
       return true;
   }
 }

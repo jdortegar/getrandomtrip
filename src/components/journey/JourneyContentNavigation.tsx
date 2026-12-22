@@ -3,7 +3,6 @@
 import { ArrowLeft, Check } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { isCompleteTransportOrderParam } from "@/lib/helpers/transport";
 import { isJourneyStepReachable } from "@/lib/helpers/journey";
 import {
   JourneyUserBadge,
@@ -60,11 +59,9 @@ export default function JourneyContentNavigation({
       case "excuse":
         return !!(travelType && experience && excuse);
       case "details":
-        return !!(originCountry && originCity && startDate && nights);
       case "preferences":
-        return isCompleteTransportOrderParam(
-          searchParams.get("transportOrder"),
-        );
+        // Preferences are all optional; reaching them takes complete details.
+        return !!(originCountry && originCity && startDate && nights);
       default:
         return false;
     }

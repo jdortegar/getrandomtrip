@@ -250,3 +250,16 @@ describe("UnpaidTripsAlert confirmation", () => {
     expect(dialog()).toBeNull();
   });
 });
+
+describe("UnpaidTripsAlert edit link", () => {
+  it.each([
+    ["restores the full ranking", { transport: "train", transportPreferences: ["train", "plane"] }, "train,plane"],
+    ["keeps the choice of a trip saved before rankings", { transport: "plane" }, "plane"],
+    ["sends nothing without a preference", { transport: "any", transportPreferences: [] }, null],
+  ])("%s", (_name, transport, expected) => {
+    render(undefined, [{ ...trips[0], ...transport }]);
+    const link = container.querySelector<HTMLAnchorElement>('a[href*="/journey?"]')!;
+    const params = new URL(link.href, "http://localhost").searchParams;
+    expect(params.get("transportOrder")).toBe(expected);
+  });
+});

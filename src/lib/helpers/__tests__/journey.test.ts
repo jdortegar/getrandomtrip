@@ -24,7 +24,6 @@ const baseValues: JourneyStepValues = {
   effectiveOriginCity: "Buenos Aires",
   effectiveStartDate: "2099-08-01",
   effectiveNights: 5,
-  transport: "flight",
 };
 
 describe("getNextTab", () => {
@@ -99,11 +98,23 @@ describe("isStepComplete", () => {
     ).toBe(false);
   });
 
-  it("preferences checks the (legacy, url-level) transport field", () => {
+  it("preferences are optional, so they never block", () => {
     expect(isStepComplete("preferences", baseValues)).toBe(true);
-    expect(
-      isStepComplete("preferences", { ...baseValues, transport: undefined }),
-    ).toBe(false);
+  });
+});
+
+describe("buildTripRequestPayloadFromSearchParams — transport", () => {
+  it.each([
+    ["", "any", []],
+    ["train", "train", ["train"]],
+    ["train,plane", "train", ["train", "plane"]],
+    ["ship,bus,plane,train", "ship", ["ship", "bus", "plane", "train"]],
+    ["custom,plane,plane", "plane", ["plane"]],
+  ])("sends ranking %j as first choice %s and the full array", (order, transport, transportPreferences) => {
+    const payload = buildTripRequestPayloadFromSearchParams(
+      new URLSearchParams({ travelType: "couple", transportOrder: order }),
+    );
+    expect(payload).toMatchObject({ transport, transportPreferences });
   });
 });
 
@@ -424,7 +435,6 @@ describe("isSubstepValueComplete", () => {
     originCity: "",
     startDate: undefined,
     nights: 0,
-    transportOrder: [],
   };
 
   it("blocks budget substeps until their own field is set", () => {
@@ -463,7 +473,7 @@ describe("isSubstepValueComplete", () => {
     ).toBe(true);
   });
 
-  it("blocks details:origin/dates/transport until their own fields are set, independent of each other", () => {
+  it("blocks details:origin/dates until their own fields are set, independent of each other", () => {
     expect(isSubstepValueComplete("details", "origin", baseCtx)).toBe(false);
     expect(
       isSubstepValueComplete("details", "origin", {
@@ -482,15 +492,17 @@ describe("isSubstepValueComplete", () => {
       }),
     ).toBe(true);
 
-    expect(isSubstepValueComplete("details", "transport", baseCtx)).toBe(
-      false,
-    );
-    expect(
-      isSubstepValueComplete("details", "transport", {
-        ...baseCtx,
-        transportOrder: ["bus", "train", "plane", "ship"],
-      }),
-    ).toBe(true);
+  });
+
+  it("lets transport be skipped, but only once origin and dates are set", () => {
+    const origin = { originCountry: "Argentina", originCity: "Buenos Aires" };
+    const dates = { startDate: "2099-08-01", nights: 3 };
+    const complete = (values: Partial<SubstepCompletionContext>) =>
+      isSubstepValueComplete("details", "transport", { ...baseCtx, ...values });
+    expect(complete({})).toBe(false);
+    expect(complete(origin)).toBe(false);
+    expect(complete(dates)).toBe(false);
+    expect(complete({ ...origin, ...dates })).toBe(true);
   });
 
   it("never blocks details:pax, preferences:filters, or preferences:addons — they always have a valid default", () => {

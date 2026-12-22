@@ -24,15 +24,15 @@ import {
 } from "@/lib/helpers/pax-details";
 import { FILTER_OPTIONS } from "@/store/slices/journeyStore";
 import { ADDONS } from "@/lib/data/shared/addons-catalog";
-import {
-  TRANSPORT_ICONS,
-  TRANSPORT_OPTIONS,
-} from "@/components/journey/TransportSelector";
+import { TRANSPORT_ICONS } from "@/components/journey/TransportSelector";
 import { cn } from "@/lib/utils";
 import {
-  getOptionalPrimaryTransportFromOrderParam,
+  ANY_TRANSPORT,
+  formatTransportPreferences,
   normalizeJourneyFilterValue,
   normalizeMaxTravelTimeKey,
+  parseTransportOrderParam,
+  type TransportPreferenceLabels,
 } from "@/lib/helpers/transport";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { getFiltersCostBreakdown } from "@/lib/pricing";
@@ -144,6 +144,8 @@ interface JourneySummaryProps {
   summary: JourneySummaryDict;
   /** Checkout-aligned filter breakdown + subtotal/total labels (journey.checkout). */
   totalsLabels: JourneyTotalsLabels;
+  /** Localized transport names (journey.detailsStep.transportSelector). */
+  transportLabels: TransportPreferenceLabels;
   /** Requesting tripper's price overrides, or `null` for no tripper / Randomtrip-owned journeys. */
   tripperPriceOverrides?: TripperPriceOverrides | null;
 }
@@ -159,6 +161,7 @@ export default function JourneySummary({
   refineDetailOptions,
   summary,
   totalsLabels,
+  transportLabels,
   tripperPriceOverrides = null,
 }: JourneySummaryProps) {
   const searchParams = useSearchParams();
@@ -212,13 +215,10 @@ export default function JourneySummary({
     const n = nightsParam ? Number(nightsParam) : NaN;
     return Number.isFinite(n) && n > 0 ? n : 1;
   }, [nightsParam]);
-  const transport = getOptionalPrimaryTransportFromOrderParam(
-    liveDetails
-      ? liveDetails.transportOrder.length === 4
-        ? liveDetails.transportOrder.join(",")
-        : null
-      : searchParams.get("transportOrder"),
-  );
+  const transportOrder = liveDetails
+    ? liveDetails.transportOrder
+    : parseTransportOrderParam(searchParams.get("transportOrder"));
+  const transport = transportOrder[0];
   const accommodationType = searchParams.get("accommodationType") || undefined;
   const departPref = searchParams.get("departPref") || undefined;
   const arrivePref = searchParams.get("arrivePref") || undefined;
@@ -301,17 +301,11 @@ export default function JourneySummary({
     });
   }, [excuse, hasExcuseStep, refineDetails, refineDetailOptions, searchParams]);
 
-  const transportLabel = useMemo(() => {
-    if (!transport) return undefined;
-    return (
-      TRANSPORT_OPTIONS.find((o) => o.id === transport)?.label ??
-      getFilterLabel("transport", transport, filterOptions)
-    );
-  }, [filterOptions, transport]);
-
-  const TransportIcon = transport
-    ? (TRANSPORT_ICONS[transport] ?? TRANSPORT_ICONS.plane)
-    : null;
+  const transportLabel = formatTransportPreferences(
+    transportOrder,
+    transportLabels,
+  );
+  const TransportIcon = transport ? TRANSPORT_ICONS[transport] : null;
 
   type FilterKind =
     | "accommodationType"
@@ -467,7 +461,7 @@ export default function JourneySummary({
       climate: normalizeJourneyFilterValue(climate) ?? "any",
       departPref: normalizeJourneyFilterValue(departPref) ?? "any",
       maxTravelTime: normalizeMaxTravelTimeKey(maxTravelTime) ?? "no-limit",
-      transport: transport ?? "plane",
+      transport: transport ?? ANY_TRANSPORT,
     };
   }, [
     accommodationType,
@@ -826,42 +820,25 @@ export default function JourneySummary({
           </div>
         </div>
 
-        {/* Transporte * */}
+        {/* Transporte (opcional) */}
         <div className="border-b border-gray-200 pb-4">
           <p className={cn("w-full", sectionTitleClass)}>
             {summary.transportSection}
           </p>
           <div className="mt-2 flex items-center justify-between gap-3">
-            {transportLabel && TransportIcon ? (
-              <>
-                <div className="flex min-w-0 flex-1 items-center gap-2">
-                  <TransportIcon className="h-4 w-4 shrink-0 text-ink" />
-                  <p className={detailClass}>
-                    {transportLabel}
-                    <span className="font-normal text-gray-500">
-                      {summary.transportOptionalNote}
-                    </span>
-                  </p>
-                </div>
-                <button
-                  className={actionButtonClass}
-                  onClick={() => onEdit?.("transport")}
-                  type="button"
-                >
-                  {summary.change}
-                </button>
-              </>
-            ) : (
-              <div className="flex w-full justify-end">
-                <button
-                  className={actionButtonClass}
-                  onClick={() => onEdit?.("transport")}
-                  type="button"
-                >
-                  {summary.add}
-                </button>
-              </div>
-            )}
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              {TransportIcon ? (
+                <TransportIcon className="h-4 w-4 shrink-0 text-ink" />
+              ) : null}
+              <p className={detailClass}>{transportLabel}</p>
+            </div>
+            <button
+              className={actionButtonClass}
+              onClick={() => onEdit?.("transport")}
+              type="button"
+            >
+              {transport ? summary.change : summary.add}
+            </button>
           </div>
         </div>
 

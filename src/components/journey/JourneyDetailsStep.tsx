@@ -9,8 +9,9 @@ import { JourneyDatesPicker } from "@/components/journey/JourneyDatesPicker";
 import type { JourneyDatesPickerLabels } from "@/components/journey/JourneyDatesPicker";
 import { JourneyDropdown } from "@/components/journey/JourneyDropdown";
 import TransportSelector, {
-  TRANSPORT_OPTIONS,
+  DEFAULT_TRANSPORT_LABELS,
 } from "@/components/journey/TransportSelector";
+import { formatTransportPreferences } from "@/lib/helpers/transport";
 import type { TransportSelectorLabels } from "@/components/journey/TransportSelector";
 import { getPaxSubstepFields, hasPaxSubstep } from "@/lib/helpers/pax-details";
 import { getLevelById } from "@/lib/utils/experiencesData";
@@ -217,10 +218,10 @@ export function JourneyDetailsStep({
         breakdownSeparator: labelsProp?.pax?.breakdownSeparator ?? " · ",
       },
       transportLabel:
-        labelsProp?.transportLabel ?? "Transporte: Orden de preferencia",
+        labelsProp?.transportLabel ?? "Transporte (opcional)",
       transportPlaceholder:
         labelsProp?.transportPlaceholder ??
-        "Define el orden de preferencia arrastrando",
+        "Cualquier transporte",
     }),
     [labelsProp],
   );
@@ -243,7 +244,10 @@ export function JourneyDetailsStep({
 
   const transportSummary =
     transportOrder.length > 0
-      ? `${labelsProp?.transportSelector?.optionLabels?.[transportOrder[0]] ?? TRANSPORT_OPTIONS.find((o) => o.id === transportOrder[0])?.label ?? transportOrder[0]} *`
+      ? formatTransportPreferences(
+          transportOrder,
+          labelsProp?.transportSelector ?? DEFAULT_TRANSPORT_LABELS,
+        )
       : labels.transportPlaceholder;
 
   const showPaxSubstep = hasPaxSubstep(travelType);

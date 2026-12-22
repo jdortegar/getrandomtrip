@@ -7,6 +7,9 @@ import { TripperSettingsPublicUrlCard } from "@/components/app/dashboard/tripper
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
 const copy = {
+  changeWarning: "Los enlaces que ya compartiste dejarán de funcionar.",
+  slugInvalid: "inválida",
+  slugTaken: "en uso",
   copied: "Copiado",
   copyLink: "Copiar link",
   domainPrefix: "randomtrip.com/trippers/",
@@ -40,6 +43,7 @@ describe("TripperSettingsPublicUrlCard — visibility toggle gating", () => {
         locale="es"
         onIsActiveChange={vi.fn()}
         onSlugChange={vi.fn()}
+        savedSlug=""
         slug=""
       />,
     );
@@ -63,6 +67,7 @@ describe("TripperSettingsPublicUrlCard — visibility toggle gating", () => {
         locale="es"
         onIsActiveChange={vi.fn()}
         onSlugChange={vi.fn()}
+        savedSlug=""
         slug="a-draft-slug-not-saved-yet"
       />,
     );
@@ -81,6 +86,7 @@ describe("TripperSettingsPublicUrlCard — visibility toggle gating", () => {
         locale="es"
         onIsActiveChange={vi.fn()}
         onSlugChange={vi.fn()}
+        savedSlug=""
         slug="florencia-denis"
       />,
     );
@@ -89,5 +95,28 @@ describe("TripperSettingsPublicUrlCard — visibility toggle gating", () => {
     expect(toggle?.getAttribute("disabled")).toBeNull();
     expect(toggle?.getAttribute("aria-checked")).toBe("true");
     expect(container.textContent).not.toContain(copy.visibilityDisabledHint);
+  });
+});
+
+describe("TripperSettingsPublicUrlCard — changing the URL", () => {
+  const mount = (savedSlug: string, slug: string, onSlugChange = vi.fn()) =>
+    render(
+      <TripperSettingsPublicUrlCard
+        canToggleVisibility
+        copy={copy}
+        isActive
+        isEditing
+        locale="es"
+        onIsActiveChange={vi.fn()}
+        onSlugChange={onSlugChange}
+        savedSlug={savedSlug}
+        slug={slug}
+      />,
+    );
+
+  it("warns only when an existing URL is being changed", () => {
+    expect(mount("ana", "ana").textContent).not.toContain(copy.changeWarning);
+    expect(mount("", "ana").textContent).not.toContain(copy.changeWarning);
+    expect(mount("ana", "ana-2").textContent).toContain(copy.changeWarning);
   });
 });

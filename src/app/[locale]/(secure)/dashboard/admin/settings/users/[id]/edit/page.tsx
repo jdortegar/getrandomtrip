@@ -41,6 +41,7 @@ export default async function AdminUserEditPage(props: {
       name: true,
       roles: true,
       tripperPriceOverrides: true,
+      tripperSlug: true,
     },
     where: { id: params.id },
   });
@@ -64,6 +65,7 @@ export default async function AdminUserEditPage(props: {
             tripperPriceOverrides: parseTripperPriceOverrides(
               target.tripperPriceOverrides,
             ),
+            tripperSlug: target.tripperSlug,
           }}
         />
       </div>
