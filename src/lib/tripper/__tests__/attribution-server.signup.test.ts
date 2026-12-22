@@ -31,7 +31,7 @@ import {
 } from "@/lib/tripper/attribution";
 import {
   consumeReferralChoice,
-  readFirstTripperSlug,
+  readFirstTripperPointer,
   readReferralChoice,
   resolveFirstTripper,
   resolveSignupReferrerId,
@@ -61,11 +61,11 @@ describe("first-Tripper cookie reads", () => {
     cookieStore.clear();
   });
 
-  it("readFirstTripperSlug reads only grt_tripper_first", async () => {
+  it("readFirstTripperPointer reads only grt_tripper_first", async () => {
     await setCookie(GRT_TRIPPER_LAST_SEEN_COOKIE, "pedro");
-    expect(await readFirstTripperSlug()).toBeNull();
+    expect(await readFirstTripperPointer()).toBeNull();
     await setCookie(GRT_TRIPPER_FIRST_COOKIE, "juana");
-    expect(await readFirstTripperSlug()).toBe("juana");
+    expect(await readFirstTripperPointer()).toBe("juana");
   });
 });
 

@@ -6690,7 +6690,10 @@
         "openLink": "Open public profile",
         "visibilityLabel": "Public profile visible",
         "visibilityDisabledHint": "Set up your profile URL first to enable visibility",
-        "visibilityError": "We couldn't update your profile visibility. Please try again."
+        "visibilityError": "We couldn't update your profile visibility. Please try again.",
+        "changeWarning": "Links you already shared will stop working.",
+        "slugInvalid": "the URL can only have lowercase letters, numbers and single dashes",
+        "slugTaken": "that URL is already in use, choose another one"
       },
       "account": {
         "eyebrow": "Read-only",
@@ -7490,6 +7493,15 @@
         "commissionError": "Enter a whole number between 0 and 100",
         "referralCommissionLabel": "Referral earning percentage",
         "referralCommissionHint": "What this Tripper earns, on margin, from bookings of the Trippers they referred."
+      },
+      "tripperUrl": {
+        "label": "Public Tripper URL",
+        "placeholder": "first-last",
+        "hint": "Used in getrandomtrip.com/trippers/… You can set it before inviting the person. If you leave it blank, it is created from their name when they become a Tripper.",
+        "changeWarning": "Links already shared will stop working. Let the Tripper know so they can share the new one.",
+        "invalid": "Use only lowercase letters, numbers and single dashes.",
+        "taken": "This URL is already in use. Choose another one.",
+        "required": "A Tripper can't be left without a URL."
       },
       "pricingPanel": {
         "number": "02",

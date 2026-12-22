@@ -55,7 +55,7 @@ it("explains that the referrer must propose the user first", async () => {
           id: "u1",
           name: "Ana",
           roles: ["TRAVELER"],
-          tripperPriceOverrides: null,
+          tripperPriceOverrides: null, tripperSlug: null,
         }}
       />,
     );

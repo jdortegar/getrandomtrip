@@ -254,3 +254,47 @@ describe("PATCH /api/user/tripper — tripperSince", () => {
     expect(updateArgs.data.tripperSince).toBeUndefined();
   });
 });
+
+describe("PATCH /api/user/tripper — keeping the stored URL", () => {
+  let PATCH: RouteModule["PATCH"];
+  const writtenSlug = () =>
+    (prisma.user.update as ReturnType<typeof vi.fn>).mock.calls[0][0].data
+      .tripperSlug;
+
+  beforeEach(async () => {
+    vi.resetAllMocks();
+    (getServerSession as ReturnType<typeof vi.fn>).mockResolvedValue(
+      mockSession("tripper-1"),
+    );
+    (prisma.user.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
+      name: "Some Tripper",
+      roles: ["TRAVELER", "TRIPPER"],
+      tripperSlug: "set-by-admin",
+    });
+    (prisma.user.update as ReturnType<typeof vi.fn>).mockResolvedValue({
+      id: "tripper-1",
+    });
+    PATCH = ((await import("../route")) as RouteModule).PATCH;
+  });
+
+  it("keeps the stored URL when none is sent", async () => {
+    const res = await PATCH(makeRequest({ availableTypes: ["classic"], bio: "x" }));
+    expect(res.status).toBe(200);
+    expect(writtenSlug()).toBe("set-by-admin");
+  });
+
+  it("saves a new URL", async () => {
+    await PATCH(makeRequest({ availableTypes: ["classic"], tripperSlug: "ana" }));
+    expect(writtenSlug()).toBe("ana");
+  });
+
+  it("returns 409 tripper_slug_taken for another user's URL", async () => {
+    (prisma.user.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue({ id: "other" });
+    const res = await PATCH(
+      makeRequest({ availableTypes: ["classic"], tripperSlug: "ana" }),
+    );
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: "tripper_slug_taken" });
+    expect(prisma.user.update).not.toHaveBeenCalled();
+  });
+});

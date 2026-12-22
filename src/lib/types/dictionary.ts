@@ -1251,6 +1251,9 @@ export interface TripperDashboardDict {
       visibilityLabel: string;
       visibilityDisabledHint: string;
       visibilityError: string;
+      changeWarning: string;
+      slugInvalid: string;
+      slugTaken: string;
     };
     account: {
       eyebrow: string;
@@ -3439,6 +3442,15 @@ export interface AdminUserEditPageDict {
     commissionError: string;
     referralCommissionLabel: string;
     referralCommissionHint: string;
+  };
+  tripperUrl: {
+    label: string;
+    placeholder: string;
+    hint: string;
+    changeWarning: string;
+    invalid: string;
+    taken: string;
+    required: string;
   };
   pricingPanel: {
     number: string;

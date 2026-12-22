@@ -9,6 +9,11 @@ import {
 import { withDocumentCascadeCleanup } from "@/lib/db/withDocumentCascadeCleanup";
 import { prisma } from "@/lib/prisma";
 import { generateUniqueTripperSlug } from "@/lib/db/tripper-queries";
+import {
+  TRIPPER_SLUG_ISSUE_STATUS,
+  findTripperSlugIssue,
+  isUniqueConflict,
+} from "@/lib/tripper/slug.server";
 import { checkDirectUpgrade } from "@/lib/tripper/proposals.server";
 import {
   commissionPercentToFraction,
@@ -119,6 +124,7 @@ export async function PATCH(
       commission?: unknown;
       referralCommission?: unknown;
       priceOverrides?: unknown;
+      tripperSlug?: unknown;
     };
     let nextRoles: UserRole[] | null = parseUserRolesPayload(body.roles);
     if (!nextRoles && isValidRoleToken(body.role)) {
@@ -190,7 +196,30 @@ export async function PATCH(
 
     const { roles } = buildUserRoleUpdate(nextRoles);
 
-    let tripperSlug: string | undefined;
+    // Public URL: admins can set it for any user (a preset for someone not yet
+    // a Tripper is inert). Blank clears a preset, but a Tripper always has one.
+    let tripperSlug: string | null | undefined;
+    if (body.tripperSlug !== undefined) {
+      if (body.tripperSlug === null || body.tripperSlug === "") {
+        if (roles.includes("TRIPPER")) {
+          return NextResponse.json(
+            { error: "tripper_slug_required" },
+            { status: 400 },
+          );
+        }
+        tripperSlug = null;
+      } else {
+        const issue = await findTripperSlugIssue(body.tripperSlug, params.id);
+        if (issue) {
+          return NextResponse.json(
+            { error: issue },
+            { status: TRIPPER_SLUG_ISSUE_STATUS[issue] },
+          );
+        }
+        tripperSlug = body.tripperSlug as string;
+      }
+    }
+
     let isNewTripper = false;
     if (roles.includes("TRIPPER")) {
       const target = await prisma.user.findUnique({
@@ -214,7 +243,7 @@ export async function PATCH(
         }
       }
 
-      if (!target.tripperSlug) {
+      if (!target.tripperSlug && !tripperSlug) {
         tripperSlug = await generateUniqueTripperSlug(target.name, params.id);
       }
     }
@@ -222,7 +251,7 @@ export async function PATCH(
     const updated = await prisma.user.update({
       data: {
         roles: { set: roles },
-        ...(tripperSlug ? { tripperSlug } : {}),
+        ...(tripperSlug !== undefined ? { tripperSlug } : {}),
         ...(isNewTripper ? { tripperSince: new Date() } : {}),
         ...(hasCommission
           ? {
@@ -258,6 +287,9 @@ export async function PATCH(
 
     return NextResponse.json({ user: updated });
   } catch (error) {
+    if (isUniqueConflict(error)) {
+      return NextResponse.json({ error: "tripper_slug_taken" }, { status: 409 });
+    }
     console.error("[admin/users/[id]] PATCH", error);
     return NextResponse.json(
       { error: "Internal server error" },

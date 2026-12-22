@@ -6690,7 +6690,10 @@
         "openLink": "Abrir perfil público",
         "visibilityLabel": "Perfil público visible",
         "visibilityDisabledHint": "Configura tu URL de perfil primero para activar la visibilidad",
-        "visibilityError": "No pudimos actualizar la visibilidad de tu perfil. Intenta de nuevo."
+        "visibilityError": "No pudimos actualizar la visibilidad de tu perfil. Intenta de nuevo.",
+        "changeWarning": "Los enlaces que ya compartiste dejarán de funcionar.",
+        "slugInvalid": "la URL solo puede tener letras minúsculas, números y guiones simples",
+        "slugTaken": "esa URL ya está en uso, elige otra"
       },
       "account": {
         "eyebrow": "Solo lectura",
@@ -7490,6 +7493,15 @@
         "commissionError": "Ingresa un número entero entre 0 y 100",
         "referralCommissionLabel": "Porcentaje de ganancia por referidos",
         "referralCommissionHint": "Lo que gana este Tripper, sobre el margen, en las reservas de los Trippers que refirió."
+      },
+      "tripperUrl": {
+        "label": "URL pública de Tripper",
+        "placeholder": "nombre-apellido",
+        "hint": "Se usa en getrandomtrip.com/trippers/… Puedes definirla antes de invitar a la persona. Si la dejas vacía, se crea a partir de su nombre cuando pase a ser Tripper.",
+        "changeWarning": "Los enlaces ya compartidos dejarán de funcionar. Avísale al Tripper para que comparta el nuevo.",
+        "invalid": "Usa solo letras minúsculas, números y guiones simples.",
+        "taken": "Esta URL ya está en uso. Elige otra.",
+        "required": "Un Tripper no puede quedarse sin URL."
       },
       "pricingPanel": {
         "number": "02",

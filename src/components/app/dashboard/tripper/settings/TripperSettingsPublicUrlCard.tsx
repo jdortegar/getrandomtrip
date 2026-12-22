@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Switch } from "@/components/ui/Switch";
 import type { TripperDashboardDict } from "@/lib/types/dictionary";
 import type { Locale } from "@/lib/i18n/config";
+import { normalizeSlugInput, trimSlugInput } from "@/lib/tripper/slug";
 import { pathForLocale } from "@/lib/i18n/pathForLocale";
 
 interface TripperSettingsPublicUrlCardProps {
@@ -18,16 +19,9 @@ interface TripperSettingsPublicUrlCardProps {
   locale: Locale;
   onIsActiveChange: (isActive: boolean) => void;
   onSlugChange: (slug: string) => void;
+  /** The persisted URL; editing away from it shows the broken-links warning. */
+  savedSlug: string;
   slug: string;
-}
-
-function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9-]+/g, "-")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
 }
 
 export function TripperSettingsPublicUrlCard({
@@ -38,9 +32,12 @@ export function TripperSettingsPublicUrlCard({
   locale,
   onIsActiveChange,
   onSlugChange,
+  savedSlug,
   slug,
 }: TripperSettingsPublicUrlCardProps) {
   const [copied, setCopied] = useState(false);
+  const showChangeWarning =
+    isEditing && savedSlug !== "" && trimSlugInput(slug) !== savedSlug;
   const publicPath = pathForLocale(locale, `/trippers/${slug}`);
 
   async function handleCopy() {
@@ -72,7 +69,7 @@ export function TripperSettingsPublicUrlCard({
         {isEditing ? (
           <input
             className="min-w-0 flex-1 bg-transparent text-lg font-bold text-primary outline-none"
-            onChange={(e) => onSlugChange(slugify(e.target.value))}
+            onChange={(e) => onSlugChange(normalizeSlugInput(e.target.value))}
             placeholder={copy.slugPlaceholder}
             type="text"
             value={slug}
@@ -83,6 +80,12 @@ export function TripperSettingsPublicUrlCard({
           </span>
         )}
       </div>
+
+      {showChangeWarning && (
+        <p className="text-sm font-medium text-amber-800" role="status">
+          {copy.changeWarning}
+        </p>
+      )}
 
       <div className="flex gap-2">
         <Button

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getActiveTripperSlugsAndNames } from "@/lib/db/tripper-queries";
 import {
-  readFirstTripperSlug,
+  readFirstTripperPointer,
   resolveFirstTripper,
 } from "@/lib/tripper/attribution-server";
 import {
@@ -10,6 +10,7 @@ import {
   firstCookieOptions,
   getAttributionSecret,
   signAttribution,
+  tripperIdPointer,
 } from "@/lib/tripper/attribution";
 
 export const dynamic = "force-dynamic";
@@ -31,10 +32,10 @@ export const dynamic = "force-dynamic";
  * so the next link becomes the first.
  */
 export async function GET() {
-  const [trippers, first, storedFirstSlug] = await Promise.all([
+  const [trippers, first, storedFirstPointer] = await Promise.all([
     getActiveTripperSlugsAndNames(),
     resolveFirstTripper(),
-    readFirstTripperSlug(),
+    readFirstTripperPointer(),
   ]);
 
   const list = trippers.map((tripper) => ({
@@ -53,12 +54,12 @@ export async function GET() {
 
   if (first?.source === "last-seen") {
     const signed = await signAttribution(
-      first.slug,
+      tripperIdPointer(first.id),
       getAttributionSecret(),
       FIRST_COOKIE_MAX_AGE,
     );
     response.cookies.set(GRT_TRIPPER_FIRST_COOKIE, signed, firstCookieOptions());
-  } else if (!first && storedFirstSlug) {
+  } else if (!first && storedFirstPointer) {
     response.cookies.delete(GRT_TRIPPER_FIRST_COOKIE);
   }
 
