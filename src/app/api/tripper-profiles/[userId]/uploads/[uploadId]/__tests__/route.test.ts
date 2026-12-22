@@ -137,6 +137,8 @@ describe("profile videos", () => {
   it("accepts WebM and refuses other containers", async () => {
     const webm = new Uint8Array(500);
     webm.set([0x1a, 0x45, 0xdf, 0xa3, 0x9f, 0x42, 0x82, 0x84, ...new TextEncoder().encode("webm")]);
+    expect((await upload(webm, "video")).status).toBe(415); // no video track, as in an audio file
+    webm.set(new TextEncoder().encode("V_VP9"), 200);
     expect((await (await upload(webm, "video")).json()).url).toMatch(/\.webm$/);
     expect((await upload(mp4(500, "qt  "), "video")).status).toBe(415);
     expect((await upload(await photo(), "video")).status).toBe(415);

@@ -59,7 +59,9 @@ function detectVideo(file: Buffer): { contentType: string; extension: string } |
     return isPlayable ? { contentType: "video/mp4", extension: "mp4" } : null;
   }
   const isMatroska = file.subarray(0, 4).toString("hex") === "1a45dfa3";
-  if (isMatroska && file.subarray(0, 64).includes("webm")) {
+  // Codec names of video tracks start with "V_": V_VP8, V_VP9, V_AV1.
+  const hasVideoTrack = file.includes("V_VP") || file.includes("V_AV1");
+  if (isMatroska && file.subarray(0, 64).includes("webm") && hasVideoTrack) {
     return { contentType: "video/webm", extension: "webm" };
   }
   return null;
