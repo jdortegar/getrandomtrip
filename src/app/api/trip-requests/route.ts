@@ -326,7 +326,6 @@ export async function GET(request: NextRequest) {
   try {
     console.log("GET /api/trip-requests called");
     const session = await getServerSession(authOptions);
-    console.log("Session:", session);
 
     if (!session?.user?.email) {
       console.log("No session or email");
@@ -334,11 +333,9 @@ export async function GET(request: NextRequest) {
     }
 
     // Find user by email
-    console.log("Finding user by email:", session.user.email);
     const user = await prisma.user.findUnique({
       where: { email: session.user.email },
     });
-    console.log("User found:", user);
 
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
@@ -391,19 +388,17 @@ export async function POST(request: NextRequest) {
     }
 
     // Find user by email
-    console.log("Finding user by email:", session.user.email);
     const user = await prisma.user.findUnique({
       where: { email: session.user.email },
     });
 
     if (!user) {
-      console.error("User not found:", session.user.email);
+      console.error("User not found");
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
     console.log("User found:", user.id);
     const body = (await request.json()) as Record<string, unknown>;
-    console.log("Trip request data received:", body);
     const {
       id, // If provided, update existing trip request
       type,
