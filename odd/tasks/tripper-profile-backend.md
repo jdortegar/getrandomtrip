@@ -22,7 +22,7 @@ Tests: `npx vitest run <paths>`, `npm run typecheck`, `npm run lint`. Never run 
 ## Tasks
 
 - [x] T1 (S1, S3, S13) Tables, stored shape and validation. Inline. High risk: migration.
-- [ ] T2 (S1, S9, S10, S11) Read and save a draft; change the public URL. Inline. High risk: permissions, concurrency.
+- [x] T2 (S1, S9, S10, S11) Read and save a draft; change the public URL. Inline. High risk: permissions, concurrency.
 - [ ] T3 (S2, S11) Media uploads in parts, videos served by range. Inline. High risk: permissions.
 - [ ] T4 (S3-S8) Submit, approve, ask for changes, read the published version, notifications and emails. Inline. High risk: concurrency.
 - [ ] T5 (S6) Admin review pages. Inline.
