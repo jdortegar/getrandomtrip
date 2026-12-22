@@ -1,7 +1,8 @@
 import { getServerSession } from "next-auth";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { TripperProfileEditorShell } from "@/components/app/dashboard/tripper/profile-editor/TripperProfileEditorShell";
 import { authOptions } from "@/lib/auth";
+import { TRIPPER_PROFILE_EDITOR_OPEN } from "@/lib/constants/TRIPPER_PROFILE_EDITOR_OPEN";
 import { dashboardPageMetadata } from "@/lib/dashboard/pageMetadata";
 import { getTripperPublishedBlogs, getTripperSettingsExtras } from "@/lib/db/tripper-queries";
 import { tripperProfileDraftFromExtras } from "@/lib/helpers/tripperProfileDraftFromExtras";
@@ -19,6 +20,8 @@ const STORY_OPTIONS_LIMIT = 60;
 export default async function TripperProfileEditorPage(props: {
   params: Promise<{ locale: string }>;
 }) {
+  if (!TRIPPER_PROFILE_EDITOR_OPEN) notFound();
+
   const params = await props.params;
   const locale = hasLocale(params.locale) ? params.locale : "es";
   const session = await getServerSession(authOptions);

@@ -68,6 +68,10 @@ export function resolveTripperNotificationHref(
     return pathForLocale(locale as Locale, path);
   }
 
+  if ("profileVersionId" in metadata && metadata.profileVersionId) {
+    return pathForLocale(locale as Locale, "/dashboard/tripper/profile");
+  }
+
   if ("tripRequestId" in metadata && metadata.tripRequestId) {
     return pathForLocale(
       locale as Locale,

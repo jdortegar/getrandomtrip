@@ -22,6 +22,7 @@ const headings: AdminDashboardDict["pageHeadings"] = {
   emailCampaignsNew: { title: "New campaign", description: "New campaign desc" },
   emailCampaignDetail: { title: "Campaign", description: "Campaign desc" },
   packages: { title: "Packages", description: "Packages desc" },
+  tripperProfiles: { title: "Tripper profiles", description: "Profiles desc" },
   socialApprovals: { title: "Social posts", description: "Social desc" },
 };
 
@@ -33,6 +34,14 @@ describe("resolveAdminPageHeading", () => {
     expect(
       resolveAdminPageHeading("/dashboard/admin/social-approvals", headings),
     ).toEqual(headings.socialApprovals);
+  });
+
+  it("resolves the Tripper profile queue and one review to the same heading", () => {
+    for (const path of ["", "/version_1"]) {
+      expect(
+        resolveAdminPageHeading(`/dashboard/admin/tripper-profiles${path}`, headings),
+      ).toEqual(headings.tripperProfiles);
+    }
   });
 
   it("resolves the home heading at the root path", () => {

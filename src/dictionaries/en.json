@@ -1484,6 +1484,10 @@
       "emailCampaigns": "Email campaigns"
     },
     "pageHeadings": {
+      "tripperProfiles": {
+        "title": "Tripper profiles",
+        "description": "Review profiles before they are published."
+      },
       "packages": {
         "title": "Packages",
         "description": "The platform's travel packages."
@@ -1912,6 +1916,7 @@
         "heading": "Pending actions",
         "experiencesReview": "Experiences awaiting review",
         "tripsDestination": "Trips needing destination assignment",
+        "tripperProfilesReview": "Tripper profiles awaiting review",
         "reviewsApproval": "Reviews awaiting approval"
       }
     },
@@ -8219,6 +8224,78 @@
     "checkoutDisclaimer": "Charges are made in US dollars (USD). Amounts in other currencies are approximate, and your bank sets the final exchange rate.",
     "cardTaxesNote": "Your card issuer may add taxes and fees (e.g. Argentine percepciones)."
   },
+  "tripperProfileReview": {
+    "archetypes": {
+      "visualChronicler": "Visual chronicler",
+      "imageStoryteller": "Storyteller in images",
+      "creativeObserver": "Creative observer",
+      "flavorExplorer": "Flavor explorer",
+      "foodChronicler": "Food chronicler",
+      "tableTraveler": "Long-table traveler",
+      "natureExplorer": "Nature explorer",
+      "trailWalker": "Trail walker",
+      "wildlifeObserver": "Wildlife observer",
+      "culturalExplorer": "Cultural explorer",
+      "urbanChronicler": "Urban chronicler",
+      "storyDiscoverer": "Story discoverer",
+      "independentAdventurer": "Independent adventurer",
+      "intrepidExplorer": "Intrepid explorer",
+      "peakHunter": "Peak hunter",
+      "curiousTraveler": "Curious traveler",
+      "pathExplorer": "Path explorer",
+      "momentCollector": "Collector of moments"
+    },
+    "actions": {
+      "approve": "Approve and publish",
+      "approving": "Publishing...",
+      "cancel": "Cancel",
+      "confirmApproveBody": "This version replaces the published profile. The Tripper gets a notification and an email.",
+      "confirmApproveTitle": "Publish this profile?",
+      "noteLabel": "What the Tripper should change",
+      "notePlaceholder": "Example: the cover photo looks blurry.",
+      "requestChanges": "Ask for changes",
+      "requestChangesBody": "The Tripper gets this comment in a notification and an email.",
+      "send": "Send comment",
+      "sending": "Sending..."
+    },
+    "errors": {
+      "failed": "We couldn't save the decision. Try again.",
+      "notWaiting": "This version is no longer waiting for review: it was decided, or the Tripper submitted a newer one. Go back to the list."
+    },
+    "fields": {
+      "affinities": "Affinities",
+      "archetype": "Archetype",
+      "bioBody": "Biography",
+      "bioLead": "In a few words",
+      "bioMore": "A bit more",
+      "bioTitle": "Biography title",
+      "cover": "Cover photo",
+      "featuredStories": "Featured stories",
+      "gallery": "Gallery",
+      "headline": "Headline",
+      "home": "Lives in",
+      "links": "Links",
+      "mediaItems": "Videos and posts",
+      "places": "Places",
+      "portrait": "Portrait",
+      "travelTypes": "Travel types"
+    },
+    "hidden": "Hidden on the profile",
+    "localExpert": "local knowledge",
+    "missingTranslation": "No translation: the original is shown",
+    "none": "No content",
+    "queue": {
+      "back": "Back to the list",
+      "empty": "No profiles are waiting for review.",
+      "review": "Review",
+      "submittedAt": "Submitted on {date}"
+    },
+    "submittedCopy": "Copy submitted on {date}. It does not change if the Tripper keeps editing.",
+    "toasts": {
+      "approved": "Profile published.",
+      "changesRequested": "Comment sent to the Tripper."
+    }
+  },
   "tripperProfileEditor": {
     "aside": {
       "reviewNoteBody": "Only the approved version reaches your public profile.",
@@ -8575,6 +8652,7 @@
       "title": "One last look. Then we'll go through it together."
     },
     "toasts": {
+      "saveConflict": "Someone saved a newer version of this profile. We did not replace it. Copy your changes and reload the page to see it.",
       "draftSaved": "Draft saved.",
       "fileTooLarge": "The file is over the size limit.",
       "galleryFull": "Only the items that fit in your notebook were added.",
