@@ -132,6 +132,10 @@ model User {
   tripContactMessagesSent TripContactMessage[] @relation("TripContactMessagesSent")
   contacts                Contact[]
   campaignsCreated        Campaign[]           @relation("CampaignCreatedBy")
+  tripperProfile                  TripperProfile?         @relation("TripperProfileOwner")
+  tripperProfileDraftsEdited      TripperProfile[]        @relation("TripperProfileDraftEditor")
+  tripperProfileVersionsSubmitted TripperProfileVersion[] @relation("TripperProfileVersionSubmitter")
+  tripperProfileVersionsDecided   TripperProfileVersion[] @relation("TripperProfileVersionDecider")
 
   @@map("users")
 }
@@ -943,6 +947,8 @@ enum NotificationType {
   REVIEW_SUBMITTED
   REVIEW_APPROVED
   TRAVELER_SUBMITTED
+  TRIPPER_PROFILE_APPROVED
+  TRIPPER_PROFILE_CHANGES_REQUESTED
 }
 
 enum NotificationAudience {
@@ -1520,4 +1526,62 @@ model AvoidCitySuggestion {
 
   @@id([countryCode, scope])
   @@map("avoid_city_suggestions")
+}
+
+// ============================================================================
+// TRIPPER PROFILES (draft, review and published versions)
+// ============================================================================
+
+enum TripperProfileVersionStatus {
+  PENDING_REVIEW
+  CHANGES_REQUESTED
+  APPROVED
+  /// A newer version was submitted before this one was decided.
+  REPLACED
+}
+
+/// The Profile Draft: the one version still being edited. It can exist before the person is a Tripper.
+model TripperProfile {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  /// `TripperProfileContent` (src/types/tripperProfile.ts), both languages included.
+  draft            Json
+  /// Goes up on every save. A save must name the revision it started from, so nobody overwrites a newer one.
+  draftRevision    Int      @default(1)
+  draftUpdatedAt   DateTime @default(now())
+  draftUpdatedById String?
+  createdAt        DateTime @default(now())
+
+  user           User                    @relation("TripperProfileOwner", fields: [userId], references: [id], onDelete: Cascade)
+  draftUpdatedBy User?                   @relation("TripperProfileDraftEditor", fields: [draftUpdatedById], references: [id], onDelete: SetNull)
+  versions       TripperProfileVersion[]
+
+  @@map("tripper_profiles")
+}
+
+/// A fixed copy of a draft, taken when it was submitted. `content` is never updated.
+/// The Published Profile is the APPROVED version with the latest `decidedAt`.
+/// At most one PENDING_REVIEW per profile: partial unique index in the migration, which Prisma cannot express.
+model TripperProfileVersion {
+  id            String                      @id @default(cuid())
+  profileId     String
+  /// Draft revision this copy was taken from.
+  revision      Int
+  status        TripperProfileVersionStatus @default(PENDING_REVIEW)
+  content       Json
+  submittedAt   DateTime                    @default(now())
+  submittedById String?
+  decidedAt     DateTime?
+  /// Admin who approved it (and so published it) or asked for changes.
+  decidedById   String?
+  /// What the admin asked the Tripper to change.
+  reviewNote    String?
+
+  profile     TripperProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  submittedBy User?          @relation("TripperProfileVersionSubmitter", fields: [submittedById], references: [id], onDelete: SetNull)
+  decidedBy   User?          @relation("TripperProfileVersionDecider", fields: [decidedById], references: [id], onDelete: SetNull)
+
+  @@index([profileId, status, decidedAt])
+  @@index([status, submittedAt])
+  @@map("tripper_profile_versions")
 }

@@ -13,6 +13,7 @@ export const TRIPPER_PROFILE_TEXT_LIMITS = {
   city: 60,
   coverAlt: 180,
   coverCaption: 60,
+  customAffinity: 40,
   galleryCaption: 120,
   headline: 170,
   mediaTitle: 60,
@@ -23,6 +24,18 @@ export const TRIPPER_PROFILE_TEXT_LIMITS = {
 
 /** Minimum biography length before step 02 counts as complete. */
 export const TRIPPER_PROFILE_BIO_MIN_LENGTH = 80;
+
+/** Minimum name and headline length to submit. */
+export const TRIPPER_PROFILE_NAME_MIN_LENGTH = 2;
+export const TRIPPER_PROFILE_HEADLINE_MIN_LENGTH = 15;
+
+/** Maximum length of an admin's comment when asking for changes. */
+export const TRIPPER_PROFILE_MAX_REVIEW_NOTE = 600;
+
+/** Not product limits: they only keep one stored profile to a sane size. */
+export const TRIPPER_PROFILE_MAX_MEDIA_ITEMS = 50;
+export const TRIPPER_PROFILE_MAX_PLACES = 300;
+export const TRIPPER_PROFILE_MAX_URL_LENGTH = 2048;
 
 /** Maximum affinities a Tripper can pick in step 02. */
 export const TRIPPER_PROFILE_MAX_AFFINITIES = 3;
