@@ -19,6 +19,7 @@ import {
   canSubmitTripperProfile,
   getTripperProfileProgress,
 } from "@/lib/helpers/tripperProfileEditor";
+import { TripperProfileConflictError } from "@/lib/tripper-profile/client";
 import { cn } from "@/lib/utils";
 import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
 import type {
@@ -34,7 +35,7 @@ interface TripperProfileEditorShellProps {
   initialDraft: TripperProfileDraft;
   initialStatus: TripperProfileStatus;
   locale: string;
-  /** Persists the draft. Without it, saving only marks the in-memory draft as saved. */
+  /** Persists the draft; throws TripperProfileConflictError over a newer one. Without it, saving only marks the in-memory draft as saved. */
   onSaveDraft?: (draft: TripperProfileDraft) => Promise<void>;
   /** Sends an immutable copy for admin review. Without it, only the local status changes. */
   onSubmitForReview?: (draft: TripperProfileDraft) => Promise<void>;
@@ -129,8 +130,13 @@ export function TripperProfileEditorShell({
       setSavedAt(new Date());
       setSaveState("saved");
       toast.success(copy.toasts.draftSaved);
-    } catch {
+    } catch (error) {
       setSaveState("dirty");
+      if (error instanceof TripperProfileConflictError) {
+        // Stays until closed: it says how to keep the unsaved changes.
+        toast.warning(copy.toasts.saveConflict, { duration: Infinity });
+        return;
+      }
       toast.error(copy.toasts.saveFailed);
     }
   }

@@ -26,7 +26,7 @@ Tests: `npx vitest run <paths>`, `npm run typecheck`, `npm run lint`. Never run 
 - [x] T3 (S2, S11) Media uploads in parts, videos served by range. Inline. High risk: permissions.
 - [x] T4 (S3-S8) Submit, approve, ask for changes, read the published version, notifications and emails. Inline. High risk: concurrency.
 - [x] T5 (S6) Admin review pages. Inline.
-- [ ] T6 (S9, S12) Close the editor page, warn on a save conflict. Inline.
+- [x] T6 (S9, S12) Close the editor page, warn on a save conflict. Inline.
 
 ## Log
 
