@@ -15,7 +15,7 @@ Branch `feat/admin-tripper-url` from `develop`; one PR into `develop`, one commi
 
 - [x] T1 (S1-S4) Admin URL field and tripper settings fixes. Inline.
 - [x] T2 (S5) Automatic URL on invitation. Inline.
-- [ ] T3 (S6) Tripper ID in cookies. Inline. High risk: commission attribution.
+- [x] T3 (S6) Tripper ID in cookies. Inline. High risk: commission attribution.
 
 ## Log
 

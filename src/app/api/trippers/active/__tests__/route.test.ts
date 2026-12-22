@@ -10,19 +10,19 @@ vi.mock("@/lib/db/tripper-queries", () => ({
 }));
 
 vi.mock("@/lib/tripper/attribution-server", () => ({
-  readFirstTripperSlug: vi.fn(),
+  readFirstTripperPointer: vi.fn(),
   resolveFirstTripper: vi.fn(),
 }));
 
 import { GET } from "../route";
 import { getActiveTripperSlugsAndNames } from "@/lib/db/tripper-queries";
 import {
-  readFirstTripperSlug,
+  readFirstTripperPointer,
   resolveFirstTripper,
 } from "@/lib/tripper/attribution-server";
 
 const listMock = getActiveTripperSlugsAndNames as ReturnType<typeof vi.fn>;
-const readFirstMock = readFirstTripperSlug as ReturnType<typeof vi.fn>;
+const readFirstMock = readFirstTripperPointer as ReturnType<typeof vi.fn>;
 const resolveFirstMock = resolveFirstTripper as ReturnType<typeof vi.fn>;
 
 describe("GET /api/trippers/active", () => {
@@ -111,7 +111,7 @@ describe("GET /api/trippers/active", () => {
     const value = header.match(new RegExp(`${GRT_TRIPPER_FIRST_COOKIE}=([^;]*)`))?.[1];
 
     expect(body.current).toBe("pedro");
-    expect(await verifyAttribution(value, getAttributionSecret())).toBe("pedro");
+    expect(await verifyAttribution(value, getAttributionSecret())).toBe("id_u-pedro");
   });
 
   it("when nobody is live, drops a dead first cookie so the next link becomes the first", async () => {

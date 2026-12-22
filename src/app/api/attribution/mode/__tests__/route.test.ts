@@ -4,6 +4,10 @@ import {
   GRT_TRIPPER_LAST_SEEN_COOKIE,
 } from "@/lib/tripper/attribution";
 
+const { pointerForSlug } = vi.hoisted(() => ({ pointerForSlug: vi.fn() }));
+vi.mock("@/lib/tripper/attribution-server", () => ({ pointerForSlug }));
+beforeEach(() => pointerForSlug.mockImplementation(async (slug: string) => slug));
+
 const TRUSTED_ORIGIN = "http://localhost:3010";
 
 function makePostRequest(
@@ -96,6 +100,17 @@ describe("POST /api/attribution/mode", () => {
     const setCookie = res.headers.get("set-cookie") ?? "";
     expect(setCookie).toContain(`${GRT_TRIPPER_LAST_SEEN_COOKIE}=v1.maria.`);
   });
+});
+
+it("mode: tripper stores the Tripper's ID in both cookies when it resolves", async () => {
+  vi.stubEnv("NEXTAUTH_SECRET", "test-secret-for-mode-route");
+  vi.stubEnv("NEXTAUTH_URL", TRUSTED_ORIGIN);
+  pointerForSlug.mockResolvedValue("id_u-maria");
+  const { POST } = await import("../route");
+  const res = await POST(makePostRequest({ mode: "tripper", slug: "maria" }));
+  const setCookie = res.headers.get("set-cookie") ?? "";
+  expect(setCookie).toContain(`${GRT_TRIPPER_COOKIE}=v1.id_u-maria.`);
+  expect(setCookie).toContain(`${GRT_TRIPPER_LAST_SEEN_COOKIE}=v1.id_u-maria.`);
 });
 
 describe("POST /api/attribution/mode — origin/CSRF guard (finding #5)", () => {

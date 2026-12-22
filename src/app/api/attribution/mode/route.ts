@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isProductionDeployment } from "@/lib/deployment";
+import { pointerForSlug } from "@/lib/tripper/attribution-server";
 import { isTrustedOrigin } from "../trustedOrigin";
 import {
   COOKIE_MAX_AGE,
@@ -24,8 +25,8 @@ type ModeRequestBody = {
  * (`AttributionModeBanner` toggle, Phase 3). Rewrites/clears the
  * `grt_tripper` cookie ONLY — this route MUST NEVER touch
  * `referredByTripperId` (that field is write-once at registration, see
- * `attribution-server.ts#stampReferral`; no Prisma import exists here on
- * purpose).
+ * `attribution-server.ts#stampReferral`). Its only database access is the
+ * read-only slug -> Tripper ID lookup in `pointerForSlug`.
  *
  * `mode: "randomtrip"` clears the LIVE cookie unconditionally (base catalog)
  * — it deliberately leaves `GRT_TRIPPER_LAST_SEEN_COOKIE` untouched (review
@@ -66,9 +67,10 @@ export async function POST(request: Request) {
   if (!isProductionDeployment() && !secret) {
     return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
   }
-  const signed = await signAttribution(slug, secret, COOKIE_MAX_AGE);
+  const pointer = await pointerForSlug(slug);
+  const signed = await signAttribution(pointer, secret, COOKIE_MAX_AGE);
   const lastSeenSigned = await signAttribution(
-    slug,
+    pointer,
     secret,
     LAST_SEEN_COOKIE_MAX_AGE,
   );

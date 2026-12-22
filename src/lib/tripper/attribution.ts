@@ -162,6 +162,26 @@ export function isValidTripperSlug(slug: string): boolean {
   return TRIPPER_SLUG_PATTERN.test(slug);
 }
 
+/**
+ * What the attribution cookies carry: a pointer to a Tripper, normally their
+ * ID (`id_<User.id>`), so credit survives a change of public URL and never
+ * moves to whoever takes the old one. A bare slug is the older format, still
+ * read and still written when the ID lookup fails. The underscore keeps the
+ * two apart: it is never valid in a slug.
+ */
+const TRIPPER_ID_PREFIX = "id_";
+
+export function tripperIdPointer(id: string): string {
+  return `${TRIPPER_ID_PREFIX}${id}`;
+}
+
+/** The Tripper ID in a cookie pointer, or `null` when it is a plain slug. */
+export function tripperIdFromPointer(pointer: string): string | null {
+  return pointer.startsWith(TRIPPER_ID_PREFIX)
+    ? pointer.slice(TRIPPER_ID_PREFIX.length) || null
+    : null;
+}
+
 // ─────────────────────────────────────────────────────────────────────────
 // Signing (Web Crypto HMAC-SHA256 only — no node:crypto)
 // ─────────────────────────────────────────────────────────────────────────

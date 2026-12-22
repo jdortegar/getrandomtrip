@@ -7,6 +7,10 @@ import {
   GRT_TRIPPER_LAST_SEEN_COOKIE,
 } from "@/lib/tripper/attribution";
 
+// The ID lookup has its own tests; here it finds nothing, so slugs are stored.
+vi.mock("@/lib/tripper/proxyTripperId", () => ({
+  lookupTripperId: async () => null,
+}));
 // Maintenance is covered by its own tests; keep these from calling /api/site-status.
 vi.mock("@/lib/maintenance/proxyGate", () => ({
   maintenanceResponse: async () => null,
