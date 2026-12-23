@@ -80,7 +80,7 @@ export function TripperPublicProfile({
       {view.places.length > 0 ? (
         <TripperProfileAtlas copy={copy.atlas} firstName={firstName} locale={locale} places={view.places} storyHrefs={storyHrefs} />
       ) : null}
-      <TripperProfileStories copy={copy.stories} firstName={firstName} name={identity.name} source={featured.source} stories={featured.stories} />
+      <TripperProfileStories carouselCopy={copy.carousel} copy={copy.stories} firstName={firstName} name={identity.name} source={featured.source} stories={featured.stories} />
       <TripperProfileFaq copy={copy.faq} />
       <TripperProfileClosing copy={copy.closing} firstName={firstName} />
       <TripperProfileMobileCta copy={copy.mobileCta} firstName={firstName} />

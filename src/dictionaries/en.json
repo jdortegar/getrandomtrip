@@ -8774,12 +8774,7 @@
       "disclaimer": "This map shows {{name}}'s personal travels. It doesn't show availability or hint at the destination of a surprise trip.",
       "empty": "No places in this view yet.",
       "eyebrow": "My map",
-      "filters": {
-        "expert": "Know it up close",
-        "visited": "Been there"
-      },
       "listTitle": "All places",
-      "localExpert": "Know it up close",
       "mapLabel": "Map of {{name}}'s travels",
       "noPins": "Some places don't have a map location yet; you'll find them in the list.",
       "story": "Read the story",
@@ -8789,7 +8784,6 @@
         "list": "List",
         "map": "Map"
       },
-      "visited": "Been there",
       "wholeCountry": "Whole country",
       "allCountries": "See all countries",
       "atlasEyebrow": "My personal atlas",

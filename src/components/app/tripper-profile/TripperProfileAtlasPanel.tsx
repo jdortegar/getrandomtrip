@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowUpRight, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
+import { TripperProfilePlaceStoryLink } from "@/components/app/tripper-profile/TripperProfilePlaceStoryLink";
 import { ButtonV2 } from "@/components/ui/ButtonV2";
 import { countryLabel } from "@/lib/geo/countryOptions";
 import { groupPlacesByCountry } from "@/lib/helpers/tripperPublicProfile";
@@ -71,31 +71,13 @@ export function TripperProfileAtlasPanel({
       <ul className="-mt-2 max-h-48 min-h-0 divide-y divide-gray-100 overflow-y-auto lg:max-h-none lg:flex-1">
         {listed.map((place) => {
           const href = place.storyId ? storyHrefs[place.storyId] : undefined;
-          const meta = `${countryLabel(place.countryCode, locale)} · ${place.isLocalExpert ? copy.localExpert : copy.visited}`;
-          const body = (
-            <>
-              <span className="min-w-0">
-                <span className="block text-sm text-ink">{place.city ?? copy.wholeCountry}</span>
-                <span className="block text-[11px] text-neutral-500" suppressHydrationWarning>
-                  {meta}
-                </span>
-              </span>
-              {href ? <ArrowUpRight aria-hidden className="h-4 w-4 shrink-0 text-primary" /> : null}
-            </>
-          );
           return (
-            <li key={place.id}>
-              {href ? (
-                <Link
-                  aria-label={`${place.city ?? copy.wholeCountry}: ${copy.story}`}
-                  className="flex min-h-14 items-center justify-between gap-3 py-2 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                  href={href}
-                >
-                  {body}
-                </Link>
-              ) : (
-                <div className="flex min-h-14 items-center justify-between gap-3 py-2">{body}</div>
-              )}
+            <li className="flex min-h-14 flex-col items-start justify-center py-2" key={place.id}>
+              <span className="text-sm text-ink">{place.city ?? copy.wholeCountry}</span>
+              <span className="text-[11px] text-neutral-500" suppressHydrationWarning>
+                {countryLabel(place.countryCode, locale)}
+              </span>
+              {href ? <TripperProfilePlaceStoryLink copy={copy} href={href} place={place} /> : null}
             </li>
           );
         })}

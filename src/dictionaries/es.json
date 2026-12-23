@@ -8774,12 +8774,7 @@
       "disclaimer": "Este mapa muestra el recorrido personal de {{name}}. No indica disponibilidad ni anticipa el destino de un viaje sorpresa.",
       "empty": "Todavía no hay lugares en esta vista.",
       "eyebrow": "Mi recorrido",
-      "filters": {
-        "expert": "Conozco de cerca",
-        "visited": "Mi recorrido"
-      },
       "listTitle": "Todos los lugares",
-      "localExpert": "Conozco de cerca",
       "mapLabel": "Mapa del recorrido de {{name}}",
       "noPins": "Algunos lugares todavía no tienen ubicación en el mapa; aparecen en la lista.",
       "story": "Leer la historia",
@@ -8789,7 +8784,6 @@
         "list": "Lista",
         "map": "Mapa"
       },
-      "visited": "Mi recorrido",
       "wholeCountry": "Todo el país",
       "allCountries": "Ver todos los países",
       "atlasEyebrow": "Mi atlas personal",

@@ -1,7 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ArrowUpRight, X } from "lucide-react";
+import { useState } from "react";
 import { TripperProfileAtlasMap } from "@/components/app/tripper-profile/TripperProfileAtlasMap";
 import { TripperProfileAtlasList } from "@/components/app/tripper-profile/TripperProfileAtlasList";
 import { TripperProfileAtlasPanel } from "@/components/app/tripper-profile/TripperProfileAtlasPanel";
@@ -16,7 +15,6 @@ import { cn } from "@/lib/utils";
 import type { TripperPublicProfileDict } from "@/lib/types/dictionary";
 import type { TripperProfilePlace } from "@/types/tripper";
 
-
 interface TripperProfileAtlasProps {
   copy: TripperPublicProfileDict["atlas"];
   firstName: string;
@@ -25,28 +23,16 @@ interface TripperProfileAtlasProps {
   storyHrefs: Record<string, string>;
 }
 
-type AtlasFilter = "visited" | "expert";
 type AtlasView = "map" | "list";
 
-/** "Some places stay with you": been-there / know-it-up-close filter, map or list, with the side panel. */
+/** Places the Tripper has visited: map or list, with the side panel. */
 export function TripperProfileAtlas({ copy, firstName, locale, places, storyHrefs }: TripperProfileAtlasProps) {
-  const [filter, setFilter] = useState<AtlasFilter>("visited");
   const [view, setView] = useState<AtlasView>("map");
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
   const [isInteractive, setIsInteractive] = useState(false);
 
-  const expertCount = places.filter((place) => place.isLocalExpert).length;
-  const filtered = useMemo(
-    () => (filter === "expert" ? places.filter((place) => place.isLocalExpert) : places),
-    [filter, places],
-  );
-  const countries = groupPlacesByCountry(filtered).length;
-  const hasUnlocated = filtered.some((place) => !place.coordinates);
-
-  function handleFilter(next: AtlasFilter) {
-    setFilter(next);
-    setSelectedCountry(null);
-  }
+  const countries = groupPlacesByCountry(places).length;
+  const hasUnlocated = places.some((place) => !place.coordinates);
 
   return (
     <section
@@ -57,40 +43,29 @@ export function TripperProfileAtlas({ copy, firstName, locale, places, storyHref
     >
       <div className="rt-container">
         <TripperProfileSectionHeading aside={copy.aside} eyebrow={copy.eyebrow} id="tripper-atlas-title" title={copy.title} />
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <TripperProfileSegmented<AtlasFilter>
-            label={copy.eyebrow}
-            onChange={handleFilter}
+        <div className="mb-4 flex justify-end">
+          <TripperProfileSegmented<AtlasView>
+            label={copy.views.map}
+            onChange={setView}
             options={[
-              { count: places.length, label: copy.filters.visited, value: "visited" },
-              { count: expertCount, label: copy.filters.expert, value: "expert" },
+              { label: copy.views.map, value: "map" },
+              { label: copy.views.list, value: "list" },
             ]}
-            value={filter}
+            value={view}
           />
-          <div className="ml-auto">
-            <TripperProfileSegmented<AtlasView>
-              label={copy.views.map}
-              onChange={setView}
-              options={[
-                { label: copy.views.map, value: "map" },
-                { label: copy.views.list, value: "list" },
-              ]}
-              value={view}
-            />
-          </div>
         </div>
 
         <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200">
-          {filtered.length === 0 ? (
+          {places.length === 0 ? (
             <p className="p-8 text-sm text-neutral-600">{copy.empty}</p>
           ) : view === "list" ? (
-            <TripperProfileAtlasList copy={copy} locale={locale} places={filtered} storyHrefs={storyHrefs} />
+            <TripperProfileAtlasList copy={copy} locale={locale} places={places} storyHrefs={storyHrefs} />
           ) : (
             <div className={cn("grid grid-cols-1", "lg:grid-cols-[minmax(0,1fr)_300px]")}>
               <div className="relative flex flex-col bg-secondary/20">
                 <div className="flex items-center justify-between gap-3 px-5 pt-3">
                   <p className="text-[9px] uppercase tracking-[0.18em] text-ink">
-                    {interpolateTemplate(copy.summary, { countries: String(countries), places: String(filtered.length) })}
+                    {interpolateTemplate(copy.summary, { countries: String(countries), places: String(places.length) })}
                   </p>
                   <ButtonV2
                     aria-pressed={isInteractive}
@@ -100,7 +75,6 @@ export function TripperProfileAtlas({ copy, firstName, locale, places, storyHref
                     variant="outline"
                   >
                     {isInteractive ? copy.disableMove : copy.enableMove}
-                    {isInteractive ? <X aria-hidden /> : <ArrowUpRight aria-hidden />}
                   </ButtonV2>
                 </div>
                 <div className="relative z-0 h-[264px] lg:h-[435px]">
@@ -110,7 +84,7 @@ export function TripperProfileAtlas({ copy, firstName, locale, places, storyHref
                     isInteractive={isInteractive}
                     label={interpolateTemplate(copy.mapLabel, { name: firstName })}
                     onSelectCountry={setSelectedCountry}
-                    places={filtered}
+                    places={places}
                     selectedCountry={selectedCountry}
                   />
                 </div>
@@ -125,7 +99,7 @@ export function TripperProfileAtlas({ copy, firstName, locale, places, storyHref
                   copy={copy}
                   locale={locale}
                   onSelectCountry={setSelectedCountry}
-                  places={filtered}
+                  places={places}
                   selectedCountry={selectedCountry}
                   storyHrefs={storyHrefs}
                 />

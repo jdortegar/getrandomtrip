@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { ArrowUpRight } from "lucide-react";
 import { ButtonV2 } from "@/components/ui/ButtonV2";
 import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
@@ -46,7 +45,6 @@ export function TripperProfileClosing({ copy, firstName }: TripperProfileClosing
           <ButtonV2 asChild className="mt-8 bg-feature text-ink hover:bg-feature/90" variant="light">
             <a href={`#${TRIPPER_PROFILE_ANCHORS.journeys}`}>
               {interpolateTemplate(copy.cta, { name: firstName })}
-              <ArrowUpRight aria-hidden />
             </a>
           </ButtonV2>
         </div>

@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { ArrowUpRight, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
+import { TripperProfilePlaceStoryLink } from "@/components/app/tripper-profile/TripperProfilePlaceStoryLink";
 import { countryLabel } from "@/lib/geo/countryOptions";
 import { groupPlacesByCountry } from "@/lib/helpers/tripperPublicProfile";
 import { cn } from "@/lib/utils";
@@ -31,15 +31,8 @@ export function TripperProfileAtlasList({ copy, locale, places, storyHrefs }: Tr
                   <MapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-ink">{place.city ?? copy.wholeCountry}</span>
-                    <span className="block text-[11px] text-neutral-500">
-                      {place.isLocalExpert ? copy.localExpert : copy.visited}
-                    </span>
+                    {href ? <TripperProfilePlaceStoryLink copy={copy} href={href} place={place} /> : null}
                   </span>
-                  {href ? (
-                    <Link aria-label={copy.story} className="flex h-8 w-8 items-center justify-center text-primary" href={href}>
-                      <ArrowUpRight aria-hidden className="h-4 w-4" />
-                    </Link>
-                  ) : null}
                 </li>
               );
             })}

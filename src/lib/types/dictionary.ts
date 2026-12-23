@@ -4547,16 +4547,13 @@ export interface TripperPublicProfileDict {
     mapHint: string;
     empty: string;
     eyebrow: string;
-    filters: { expert: string; visited: string };
     listTitle: string;
-    localExpert: string;
     mapLabel: string;
     noPins: string;
     story: string;
     summary: string;
     title: string;
     views: { list: string; map: string };
-    visited: string;
     wholeCountry: string;
     zoomIn: string;
     zoomOut: string;

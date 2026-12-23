@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Play, X } from "lucide-react";
+import { Play, X } from "lucide-react";
 import Img from "@/components/common/Img";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { getMediaEmbedUrl } from "@/lib/helpers/tripperPublicProfile";
@@ -95,7 +95,6 @@ export function TripperProfileMediaCard({ copy, index, isActive, item, onActivat
             {poster}
             <span className={boxClass}>
               {copy.openProfile}
-              <ArrowUpRight aria-hidden className="h-3.5 w-3.5" />
             </span>
           </a>
         )}
@@ -112,7 +111,6 @@ export function TripperProfileMediaCard({ copy, index, isActive, item, onActivat
             target="_blank"
           >
             {interpolateTemplate(copy.original, { provider })}
-            <ArrowUpRight aria-hidden className="h-3 w-3" />
           </a>
         ) : null}
       </div>
