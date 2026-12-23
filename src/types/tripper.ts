@@ -750,14 +750,6 @@ export interface TripperProfileMediaItem {
   url: string;
 }
 
-export interface TripperProfileGalleryItem {
-  /** Caption, also used as the accessible description. */
-  caption: string;
-  id: string;
-  kind: "photo" | "video";
-  url: string;
-}
-
 /** A published blog post the Tripper can feature. */
 export interface TripperProfileStoryOption {
   /** Byline when the story isn't the Tripper's own (editorial fallback). */

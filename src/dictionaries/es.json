@@ -961,7 +961,6 @@
         "publicAtlasList": "TripperProfileAtlasList · vista de lista",
         "publicClosing": "TripperProfileClosing",
         "publicFaq": "TripperProfileFaq",
-        "publicGallery": "TripperProfileGalleryCarousel · fotos ampliables",
         "publicHeroFull": "TripperProfileHero · completo",
         "publicHeroMinimal": "TripperProfileHero · sin retrato ni arquetipo",
         "publicJourneysAll": "TripperProfileJourneyCards · seis tipos",
@@ -8800,14 +8799,6 @@
         }
       ],
       "title": "La sorpresa, con confianza."
-    },
-    "gallery": {
-      "aside": "Un cuaderno de fotos y videos, para recorrer sin apuro.",
-      "close": "Cerrar",
-      "enlarge": "Ampliar foto",
-      "eyebrow": "Mi cuaderno en imágenes",
-      "fallbackCaption": "Del cuaderno de {{name}}",
-      "title": "Pequeñas cosas. Grandes historias."
     },
     "hero": {
       "aboutLink": "Conoce mi forma de viajar",

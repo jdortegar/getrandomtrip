@@ -3,7 +3,6 @@ import { TripperProfileAtlas } from "@/components/app/tripper-profile/TripperPro
 import { TripperProfileClosing } from "@/components/app/tripper-profile/TripperProfileClosing";
 import { TripperProfileExpertiseStrip } from "@/components/app/tripper-profile/TripperProfileExpertiseStrip";
 import { TripperProfileFaq } from "@/components/app/tripper-profile/TripperProfileFaq";
-import { TripperProfileGalleryCarousel } from "@/components/app/tripper-profile/TripperProfileGalleryCarousel";
 import { TripperProfileHero } from "@/components/app/tripper-profile/TripperProfileHero";
 import { TripperProfileJourneyCards } from "@/components/app/tripper-profile/TripperProfileJourneyCards";
 import { TripperProfileMobileCta } from "@/components/app/tripper-profile/TripperProfileMobileCta";
@@ -75,7 +74,6 @@ export function TripperPublicProfile({
         portrait={identity.portrait}
       />
       <TripperProfileMediaCarousel carouselCopy={copy.carousel} copy={copy.media} items={view.mediaItems} name={identity.name} />
-      <TripperProfileGalleryCarousel carouselCopy={copy.carousel} copy={copy.gallery} items={view.gallery} name={firstName} />
       {view.places.length > 0 ? (
         <TripperProfileAtlas copy={copy.atlas} firstName={firstName} locale={locale} places={view.places} stories={stories} />
       ) : null}

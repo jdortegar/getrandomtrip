@@ -330,7 +330,6 @@ export interface ProfileEditorCatalogDict {
     publicAtlasList: string;
     publicClosing: string;
     publicFaq: string;
-    publicGallery: string;
     publicHeroFull: string;
     publicHeroMinimal: string;
     publicJourneysAll: string;
@@ -4545,14 +4544,6 @@ export interface TripperPublicProfileDict {
     aside: string;
     eyebrow: string;
     items: { answer: string; question: string }[];
-    title: string;
-  };
-  gallery: {
-    aside: string;
-    close: string;
-    enlarge: string;
-    eyebrow: string;
-    fallbackCaption: string;
     title: string;
   };
   hero: {

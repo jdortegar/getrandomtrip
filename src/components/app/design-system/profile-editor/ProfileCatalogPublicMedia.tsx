@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { TripperProfileGalleryCarousel } from "@/components/app/tripper-profile/TripperProfileGalleryCarousel";
 import { TripperProfileMediaCard } from "@/components/app/tripper-profile/TripperProfileMediaCard";
 import { TripperProfileMediaCarousel } from "@/components/app/tripper-profile/TripperProfileMediaCarousel";
 import {
@@ -44,12 +43,8 @@ export function ProfileCatalogPublicMedia({ catalog, locale, publicCopy }: Profi
       <GalleryPanel className={PANEL_CLASS} title={catalog.panels.publicMediaCarousel}>
         <TripperProfileMediaCarousel carouselCopy={publicCopy.carousel} copy={publicCopy.media} items={view.mediaItems} name={view.identity.name} />
       </GalleryPanel>
-      <GalleryPanel className={PANEL_CLASS} title={catalog.panels.publicGallery}>
-        <TripperProfileGalleryCarousel carouselCopy={publicCopy.carousel} copy={publicCopy.gallery} items={view.gallery} name="Nico" />
-      </GalleryPanel>
       <UsageExample
-        code={`<TripperProfileMediaCarousel carouselCopy={copy.carousel} copy={copy.media} items={view.mediaItems} name={view.identity.name} />
-<TripperProfileGalleryCarousel carouselCopy={copy.carousel} copy={copy.gallery} items={view.gallery} name={firstName} />`}
+        code={`<TripperProfileMediaCarousel carouselCopy={copy.carousel} copy={copy.media} items={view.mediaItems} name={view.identity.name} />`}
         label={catalog.panels.publicMediaCarousel}
       />
     </div>

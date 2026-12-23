@@ -37,7 +37,6 @@ export function toProfileView(
       title: text(content.bio.title),
     },
     featuredStoryIds: content.featuredStoryIds,
-    gallery: content.gallery.map((item) => ({ ...item, caption: text(item.caption) })),
     identity: {
       archetype: content.archetype ? labels.archetypes[content.archetype] : "",
       city: content.city,

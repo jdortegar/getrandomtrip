@@ -961,7 +961,6 @@
         "publicAtlasList": "TripperProfileAtlasList · list view",
         "publicClosing": "TripperProfileClosing",
         "publicFaq": "TripperProfileFaq",
-        "publicGallery": "TripperProfileGalleryCarousel · photos enlarge",
         "publicHeroFull": "TripperProfileHero · complete",
         "publicHeroMinimal": "TripperProfileHero · no portrait or archetype",
         "publicJourneysAll": "TripperProfileJourneyCards · six types",
@@ -8800,14 +8799,6 @@
         }
       ],
       "title": "Surprise, with confidence."
-    },
-    "gallery": {
-      "aside": "A notebook of photos and videos, to browse without hurry.",
-      "close": "Close",
-      "enlarge": "Enlarge photo",
-      "eyebrow": "My notebook in pictures",
-      "fallbackCaption": "From {{name}}'s notebook",
-      "title": "Small things. Big stories."
     },
     "hero": {
       "aboutLink": "See how I travel",

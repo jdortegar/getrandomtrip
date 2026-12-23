@@ -5,7 +5,6 @@ import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
 import type {
   TripperProfileAffinity,
   TripperProfileBio,
-  TripperProfileGalleryItem,
   TripperProfileMediaItem,
   TripperProfileMediaProvider,
   TripperProfilePlace,
@@ -113,7 +112,6 @@ export interface TripperProfileContent {
 export interface TripperProfileView {
   bio: TripperProfileBio;
   featuredStoryIds: string[];
-  gallery: TripperProfileGalleryItem[];
   identity: {
     /** Empty until the Tripper picks one. */
     archetype: string;
