@@ -12,6 +12,7 @@ const copy = es.tripperProfileEditor as TripperProfileEditorDict;
 let dom: DomHarness;
 let content: TripperProfileContent;
 let onContent: (content: TripperProfileContent) => void;
+const onFile = vi.fn();
 
 function Step({ step, stories }: { step: TripperProfileStepId; stories: TripperProfileStoryOption[] }) {
   const [value, setValue] = useState(content);
@@ -22,7 +23,7 @@ function Step({ step, stories }: { step: TripperProfileStepId; stories: TripperP
       copy={copy}
       locale="es"
       onChange={setValue}
-      onFile={vi.fn()}
+      onFile={onFile}
       onPreview={vi.fn()}
       onSlugSave={vi.fn()}
       slug="ana"
@@ -53,6 +54,7 @@ function type(id: string, value: string) {
 
 beforeEach(() => {
   dom = createDomHarness();
+  onFile.mockReset();
   content = buildEmptyProfileContent("es");
   onContent = (next) => {
     content = next;
@@ -94,10 +96,37 @@ describe("the fields of each step, as in the prototype", () => {
     ]);
   });
 
-  it("media: videos and posts, then the two links #372 keeps", () => {
+  it("media: videos and posts, the photo gallery, then the two links #372 keeps", () => {
     show("media");
     expect(fields()).toEqual(["media-provider", "media-linkedin", "media-website"]);
-    expect(dom.container.textContent).not.toContain(copy.media.gallery.title);
+    const text = dom.container.textContent!;
+    const order = [copy.media.addLabel, copy.media.gallery.title, copy.media.otherTitle].map((part) => text.indexOf(part));
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(order).not.toContain(-1);
+  });
+
+  it("gallery: adds photos and videos with their captions, up to the limit", async () => {
+    const stored = (id: string) => ({ caption: { en: "", es: "" }, id, kind: "photo" as const, url: `/${id}.jpg` });
+    content = { ...content, gallery: ["1", "2", "3", "4", "5", "6"].map(stored) };
+    onFile.mockImplementation(async (file: File) => `/up/${file.name}`);
+    show("media");
+    const input = document.getElementById("gallery-add")!.parentElement!.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const files = [
+      new File(["a"], "a.jpg", { type: "image/jpeg" }),
+      new File(["b"], "b.mp4", { type: "video/mp4" }),
+      new File(["c"], "c.jpg", { type: "image/jpeg" }),
+    ];
+    Object.defineProperty(input, "files", { value: files });
+    await act(async () => {
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+
+    expect(onFile.mock.calls.map(([file, kind]) => [file.name, kind])).toEqual([["a.jpg", "image"], ["b.mp4", "video"]]);
+    expect(content.gallery.slice(6).map(({ kind, url }) => [kind, url])).toEqual([["photo", "/up/a.jpg"], ["video", "/up/b.mp4"]]);
+    expect((document.getElementById("gallery-add") as HTMLButtonElement).disabled).toBe(true);
+
+    type(`gallery-${content.gallery[6].id}-caption`, "Una tarde");
+    expect(content.gallery[6].caption.es).toBe("Una tarde");
   });
 
   it("stories: the chosen ones are ordered in the same card, above the list", () => {

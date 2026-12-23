@@ -58,7 +58,7 @@ export function GalleryEditor({ commonCopy, copy, items, onAddFiles, onChange, s
 
   return (
     <PanelCard meta={meta} title={copy.title}>
-      <p className="-mt-3 text-sm text-neutral-600">{copy.intro}</p>
+      <p className="-mt-3 text-xs text-neutral-600">{copy.intro}</p>
 
       {items.length > 0 ? (
         <ol className="divide-y divide-gray-100" data-component="GalleryEditor">

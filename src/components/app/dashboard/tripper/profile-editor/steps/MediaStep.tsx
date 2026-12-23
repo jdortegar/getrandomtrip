@@ -2,10 +2,14 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { FormField, FormSelectField } from "@/components/ui/FormField";
 import { PanelCard } from "@/components/common/PanelCard";
+import { GalleryEditor } from "@/components/app/dashboard/tripper/profile-editor/steps/GalleryEditor";
 import { MediaItemEditor } from "@/components/app/dashboard/tripper/profile-editor/steps/MediaItemEditor";
+import { profileFileKind } from "@/hooks/useProfileFileIntake";
+import { TRIPPER_PROFILE_MAX_GALLERY_ITEMS } from "@/lib/constants/TRIPPER_PROFILE_LIMITS";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import {
   TRIPPER_PROFILE_MEDIA_PROVIDERS,
@@ -17,12 +21,13 @@ import type { TripperProfileMediaProvider } from "@/types/tripper";
 import type {
   ProfileStepProps,
   TripperProfileContent,
+  TripperProfileStoredGalleryItem,
   TripperProfileStoredMediaItem,
 } from "@/types/tripperProfile";
 
 export function MediaStep({ content, copy: editorCopy, onChange, onFile, textLocale }: ProfileStepProps) {
-  const { mediaItems: items, sourceLocale } = content;
-  const { common, media: copy } = editorCopy;
+  const { gallery, mediaItems: items, sourceLocale } = content;
+  const { common, media: copy, toasts } = editorCopy;
   const [provider, setProvider] = useState<TripperProfileMediaProvider>("youtube");
   const [expandedId, setExpandedId] = useState<string | null>(items[0]?.id ?? null);
 
@@ -46,6 +51,26 @@ export function MediaStep({ content, copy: editorCopy, onChange, onFile, textLoc
   async function handleFile(id: string, file: File, field: "posterUrl" | "url") {
     const url = await onFile(file, field === "url" ? "video" : "image");
     if (url) patchItem(id, { [field]: url });
+  }
+
+  async function handleGalleryFiles(files: File[]) {
+    const slots = Math.max(0, TRIPPER_PROFILE_MAX_GALLERY_ITEMS - gallery.length);
+    if (files.length > slots) toast.info(toasts.galleryFull);
+    for (const file of files.slice(0, slots)) {
+      const kind = profileFileKind(file) ?? "image";
+      const url = await onFile(file, kind);
+      if (!url) continue;
+      const added: TripperProfileStoredGalleryItem = {
+        caption: { en: "", es: "" },
+        id: createProfileItemId("gallery"),
+        kind: kind === "video" ? "video" : "photo",
+        url,
+      };
+      onChange((current) => ({
+        ...current,
+        gallery: [...current.gallery, added].slice(0, TRIPPER_PROFILE_MAX_GALLERY_ITEMS),
+      }));
+    }
   }
 
   return (
@@ -104,6 +129,16 @@ export function MediaStep({ content, copy: editorCopy, onChange, onFile, textLoc
         )}
         <p className="text-xs text-neutral-500">{copy.itemsFootnote}</p>
       </PanelCard>
+
+      <GalleryEditor
+        commonCopy={common}
+        copy={copy.gallery}
+        items={gallery}
+        onAddFiles={handleGalleryFiles}
+        onChange={(next) => patch({ gallery: next })}
+        sourceLocale={sourceLocale}
+        textLocale={textLocale}
+      />
 
       <PanelCard className="gap-5" title={copy.otherTitle}>
         <FormField
