@@ -39,7 +39,7 @@ describe.each(["input", "select", "textarea"] as const)("%s size", (kind) => {
     expect(control).toEqual(expect.arrayContaining([kind === "textarea" ? "min-h-[120px]" : "min-h-11", "rounded-lg", "text-base", "sm:text-[15px]"]));
     expect(control).not.toContain("py-4");
     expect(control).not.toContain("rounded-xl");
-    expect(label).toEqual(expect.arrayContaining(["font-medium", "text-ink", "text-sm"]));
+    expect(label).toEqual(expect.arrayContaining(["font-semibold", "text-ink", "text-sm"]));
     expect(label).not.toContain("text-base");
   });
 });

@@ -1,14 +1,13 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { ChevronDown, EyeOff, Film, Loader2, Upload } from "lucide-react";
+import { ChevronDown, EyeOff, Film } from "lucide-react";
 import Img from "@/components/common/Img";
-import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { TextAreaInput } from "@/components/ui/TextAreaInput";
-import { ProfileImagePicker } from "@/components/app/dashboard/tripper/profile-editor/ProfileImagePicker";
+import { ProfileFileButton } from "@/components/app/dashboard/tripper/profile-editor/ProfileFileButton";
 import { ProfileReorderControls } from "@/components/app/dashboard/tripper/profile-editor/ProfileReorderControls";
 import {
+  TRIPPER_PROFILE_IMAGE_MIME_TYPES,
   TRIPPER_PROFILE_TEXT_LIMITS,
   TRIPPER_PROFILE_VIDEO_MIME_TYPES,
 } from "@/lib/constants/TRIPPER_PROFILE_LIMITS";
@@ -58,20 +57,30 @@ export function MediaItemEditor({
   textLocale,
   total,
 }: MediaItemEditorProps) {
-  const videoInputRef = useRef<HTMLInputElement>(null);
-  const [isUploading, setIsUploading] = useState(false);
   const baseId = `media-${item.id}`;
   const title = (item.title[textLocale] || item.title[sourceLocale]).trim() || copy.untitled;
   const showUrlError = item.provider !== "upload" && item.url.length > 0 && !isValidMediaUrl(item.provider, item.url);
 
-  async function handleVideo(file: File) {
-    setIsUploading(true);
-    try {
-      await onVideoSelect(file);
-    } finally {
-      setIsUploading(false);
-    }
-  }
+  const thumbnail = (className: string) => (
+    <span
+      className={cn(
+        "relative flex shrink-0 items-center justify-center overflow-hidden rounded-md bg-gray-200",
+        className,
+      )}
+    >
+      {item.posterUrl ? (
+        <Img
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover"
+          sizes="144px"
+          src={item.posterUrl}
+          unoptimized={isLocalUrl(item.posterUrl)}
+        />
+      ) : (
+        <Film aria-hidden className="h-5 w-5 text-neutral-400" />
+      )}
+    </span>
+  );
 
   return (
     <li
@@ -88,25 +97,13 @@ export function MediaItemEditor({
         onClick={onToggle}
         type="button"
       >
-        <span className="relative flex h-12 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md bg-gray-200">
-          {item.posterUrl ? (
-            <Img
-              alt=""
-              className="absolute inset-0 h-full w-full object-cover"
-              sizes="80px"
-              src={item.posterUrl}
-              unoptimized={isLocalUrl(item.posterUrl)}
-            />
-          ) : (
-            <Film aria-hidden className="h-5 w-5 text-neutral-400" />
-          )}
-        </span>
+        {thumbnail("h-12 w-20")}
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
             {providerLabel}
             {item.isVisible ? null : <EyeOff aria-hidden className="h-3.5 w-3.5" />}
           </span>
-          <span className="block truncate text-sm text-ink">{title}</span>
+          <span className="block truncate text-xs text-ink">{title}</span>
         </span>
         <span className="sr-only">{isExpanded ? copy.collapse : copy.expand}</span>
         <ChevronDown
@@ -149,32 +146,17 @@ export function MediaItemEditor({
                   src={item.url}
                 />
               ) : null}
-              <div className="flex items-center gap-3">
-                <Button
-                  aria-busy={isUploading || undefined}
-                  disabled={isUploading}
-                  onClick={() => videoInputRef.current?.click()}
-                  size="sm"
-                  type="button"
-                  variant="secondary"
-                >
-                  {isUploading ? commonCopy.uploading : copy.uploadVideo}
-                  {isUploading ? <Loader2 aria-hidden className="animate-spin" /> : <Upload aria-hidden />}
-                </Button>
-                <span className="text-xs text-neutral-500">{copy.urlHints.upload}</span>
-              </div>
-              <input
+              <ProfileFileButton
                 accept={TRIPPER_PROFILE_VIDEO_MIME_TYPES}
-                className="sr-only"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = "";
-                  if (file) void handleVideo(file);
-                }}
-                ref={videoInputRef}
-                tabIndex={-1}
-                type="file"
+                describedBy={`${baseId}-video-hint`}
+                id={`${baseId}-video`}
+                label={item.url ? copy.replaceVideo : copy.uploadVideo}
+                onSelect={onVideoSelect}
+                uploadingLabel={commonCopy.uploading}
               />
+              <p className="text-xs text-neutral-500" id={`${baseId}-video-hint`}>
+                {copy.urlHints.upload}
+              </p>
             </div>
           ) : (
             <FormField
@@ -184,6 +166,7 @@ export function MediaItemEditor({
               inputMode="url"
               label={copy.urlLabels[item.provider]}
               onChange={(e) => onChange({ url: e.target.value })}
+              placeholder="https://…"
               size="sm"
               spellCheck={false}
               type="url"
@@ -202,18 +185,21 @@ export function MediaItemEditor({
             size="sm"
           />
 
-          <div className="w-full max-w-[240px]">
-            <ProfileImagePicker
-              alt=""
-              aspectClassName="aspect-video"
-              changeLabel={copy.posterChange}
-              hint={copy.posterHint}
-              id={`${baseId}-poster`}
-              onSelect={onPosterSelect}
-              uploadLabel={copy.posterChange}
-              uploadingLabel={commonCopy.uploading}
-              value={item.posterUrl}
-            />
+          <div className="flex flex-wrap items-start gap-4">
+            {thumbnail("h-[84px] w-36")}
+            <div className="flex min-w-36 flex-1 flex-col gap-2">
+              <ProfileFileButton
+                accept={TRIPPER_PROFILE_IMAGE_MIME_TYPES}
+                describedBy={`${baseId}-poster-hint`}
+                id={`${baseId}-poster`}
+                label={copy.posterChange}
+                onSelect={onPosterSelect}
+                uploadingLabel={commonCopy.uploading}
+              />
+              <p className="text-xs text-neutral-500" id={`${baseId}-poster-hint`}>
+                {copy.posterHint}
+              </p>
+            </div>
           </div>
         </div>
       ) : null}

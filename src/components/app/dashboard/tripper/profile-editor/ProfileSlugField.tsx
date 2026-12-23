@@ -47,10 +47,6 @@ export function ProfileSlugField({ copy, onSave, savedSlug }: ProfileSlugFieldPr
           aria-invalid={error ? true : undefined}
           hint={
             <>
-              <span className="block break-all font-medium text-ink">
-                {copy.prefix}
-                <span className="text-primary">{trimSlugInput(value)}</span>
-              </span>
               <span className="block">{copy.rules}</span>
               {isChanged && savedSlug ? <span className="block text-amber-800">{copy.warning}</span> : null}
               <span aria-live="polite" className="block text-red-700">
@@ -60,6 +56,7 @@ export function ProfileSlugField({ copy, onSave, savedSlug }: ProfileSlugFieldPr
           }
           id="profile-slug"
           label={copy.label}
+          lead={copy.prefix}
           maxLength={TRIPPER_PROFILE_TEXT_LIMITS.slug}
           onChange={(e) => {
             setValue(normalizeSlugInput(e.target.value));
@@ -76,17 +73,19 @@ export function ProfileSlugField({ copy, onSave, savedSlug }: ProfileSlugFieldPr
           value={value}
         />
       </div>
-      <Button
-        aria-busy={isSaving || undefined}
-        disabled={!isChanged || isSaving}
-        onClick={() => void handleSave()}
-        size="sm"
-        type="button"
-        variant="secondary"
-      >
-        {isSaving ? <Loader2 aria-hidden className="animate-spin" /> : null}
-        {isSaving ? copy.saving : copy.save}
-      </Button>
+      {isChanged || isSaving ? (
+        <Button
+          aria-busy={isSaving || undefined}
+          disabled={isSaving}
+          onClick={() => void handleSave()}
+          size="sm"
+          type="button"
+          variant="secondary"
+        >
+          {isSaving ? <Loader2 aria-hidden className="animate-spin" /> : null}
+          {isSaving ? copy.saving : copy.save}
+        </Button>
+      ) : null}
     </div>
   );
 }

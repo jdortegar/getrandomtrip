@@ -22,6 +22,8 @@ export interface FormFieldProps extends Omit<
   hint?: ReactNode;
   id: string;
   label: ReactNode;
+  /** Fixed text inside the box, above what is typed (e.g. the start of a URL). */
+  lead?: string;
   /** Opt-in "peek at original" toggle. Undefined by default — zero effect on other call sites. */
   peek?: FieldPeek;
   /** Shows a "length / maxLength" counter below the field. Requires `maxLength`. */
@@ -37,6 +39,7 @@ export const FormField = React.forwardRef<HTMLInputElement, FormFieldProps>(
       hint,
       id,
       label,
+      lead,
       peek,
       placeholder,
       showCount = false,
@@ -69,9 +72,15 @@ export const FormField = React.forwardRef<HTMLInputElement, FormFieldProps>(
           {label}
         </label>
         <div className="relative">
+          {lead ? (
+            <span className="absolute left-3.5 right-3.5 top-2 truncate text-xs text-neutral-500" id={`${id}-lead`}>
+              {lead}
+            </span>
+          ) : null}
           <input
             className={cn(
               formControlSizes[size].control,
+              lead && "px-3.5 pb-2 pt-6",
               (isPasswordField || showPeek) && "pr-12",
               peek?.active && !isEmpty && "line-through",
               isEmpty && "italic",
@@ -83,6 +92,7 @@ export const FormField = React.forwardRef<HTMLInputElement, FormFieldProps>(
             type={resolvedType}
             value={displayValue}
             {...inputProps}
+            {...(lead ? { "aria-describedby": `${id}-lead` } : {})}
             {...(validation.error ? validation.attributes : {})}
           />
           {isPasswordField ? (

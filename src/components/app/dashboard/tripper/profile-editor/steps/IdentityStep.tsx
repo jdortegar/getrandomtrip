@@ -83,6 +83,7 @@ export function IdentityStep({
             value={content.city}
           />
         </div>
+        <ProfileSlugField copy={copy.slug} onSave={onSlugSave} savedSlug={slug} />
         <TextAreaInput
           className="min-h-24"
           hint={copy.headline.hint}
@@ -96,7 +97,7 @@ export function IdentityStep({
       </PanelCard>
 
       <PanelCard meta={common.imageFormats}>
-        <p className="text-sm text-neutral-600">{copy.crop.hint}</p>
+        <p className="text-xs text-neutral-600">{copy.crop.hint}</p>
         <div className={cn("grid grid-cols-1 gap-6", "sm:grid-cols-[2fr_3fr]")}>
           {IMAGES.map((image) => {
             const { aspectClassName, field } = image;
@@ -132,10 +133,6 @@ export function IdentityStep({
           locale={locale}
           onChange={(archetype) => patch({ archetype })}
         />
-      </PanelCard>
-
-      <PanelCard>
-        <ProfileSlugField copy={copy.slug} onSave={onSlugSave} savedSlug={slug} />
       </PanelCard>
 
       {framing ? (

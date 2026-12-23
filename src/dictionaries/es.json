@@ -8331,6 +8331,7 @@
     "atlas": {
       "addCta": "Agregar al recorrido",
       "addMeta": "Selección asistida",
+      "added": "Agregado a tu recorrido.",
       "city": {
         "hint": "Puedes registrar solo el país.",
         "label": "Ciudad o pueblo que has visitado",
@@ -8338,18 +8339,17 @@
       },
       "country": {
         "label": "País que has visitado",
-        "placeholder": "Elige un país"
+        "placeholder": "Escribe: México, España…"
       },
+      "countMany": "{{count}} localidades",
+      "countOne": "{{count}} localidad",
       "countryOnly": "Sin localidades detalladas.",
-      "duplicate": "Ese lugar ya está en tu recorrido.",
+      "duplicate": "Esa localidad ya está en tu recorrido.",
+      "duplicateCountry": "Ese país ya está registrado. Puedes sumar una localidad.",
       "eyebrow": "04 / Tu recorrido",
       "lead": "Registra los países y las localidades que visitaste.",
       "listEmpty": "Todavía no agregaste lugares. Tu recorrido es opcional.",
-      "localExpert": {
-        "hint": "Puedo aportar conocimiento local, más allá de haberlo visitado.",
-        "label": "Conozco este lugar de cerca"
-      },
-      "localExpertBadge": "Conozco de cerca",
+      "pickCountry": "Elige un país de la lista antes de agregarlo.",
       "title": "Países y localidades visitadas",
       "total": "{{countries}} países · {{places}} localidades"
     },
@@ -8422,7 +8422,7 @@
       "slug": {
         "failed": "No pudimos guardar tu enlace. Intenta de nuevo.",
         "invalid": "Usa solo letras minúsculas, números y guiones.",
-        "label": "Tu enlace público",
+        "label": "Tu enlace público *",
         "prefix": "getrandomtrip.com/trippers/",
         "rules": "Usa letras minúsculas, números y guiones. El cambio se aplica al instante, sin pasar por la revisión.",
         "save": "Guardar enlace",
@@ -8504,25 +8504,26 @@
         "invalidUrl": "Revisa el enlace: tiene que ser una publicación pública de esta plataforma.",
         "posterChange": "Cambiar portada",
         "posterHint": "Ideal 1.280 × 720 px, 16:9. JPG, PNG o WebP · hasta 8 MB.",
+        "replaceVideo": "Reemplazar video",
         "show": "Mostrar en mi perfil",
         "titleHint": "Breve, para mantener equilibradas las tarjetas del carrusel.",
         "titleLabel": "Título en tu perfil",
-        "untitled": "Sin título",
-        "uploadVideo": "Subir video",
+        "untitled": "Nuevo contenido",
+        "uploadVideo": "Elegir video",
         "urlHints": {
           "instagram": "Pega la URL de un post o Reel público. Los perfiles se muestran como enlace.",
           "tiktok": "Usa la URL completa del video, con su ID. Los enlaces acortados no funcionan.",
-          "upload": "MP4 o WebM · hasta 25 MB.",
+          "upload": "MP4 o WebM · hasta 25 MB. Ideal 1.280 × 720 o 720 × 1.280 px. Recomendamos clips de 15–90 s.",
           "youtube": "Acepta videos, Shorts y enlaces youtu.be."
         },
         "urlLabels": {
-          "instagram": "Enlace del post o Reel",
-          "tiktok": "Enlace del video de TikTok",
+          "instagram": "Enlace público de Instagram",
+          "tiktok": "Enlace público de TikTok",
           "upload": "Video desde tu dispositivo",
           "youtube": "Enlace público de YouTube"
         }
       },
-      "itemsEmpty": "Todavía no agregaste videos ni publicaciones.",
+      "itemsEmpty": "Tu primera pieza puede ser un video, un post o un momento que quieras compartir.",
       "itemsFootnote": "Los perfiles de Instagram se muestran como enlaces; para insertar una pieza, pega la URL de un post o Reel público. Si no puede cargarse, siempre queda un acceso al original.",
       "itemsIntro": "Agrega todo el material que quieras y ordénalo. Los enlaces públicos de YouTube, Instagram y TikTok se abren dentro del perfil cuando la plataforma permite mostrarlos.",
       "itemsMeta": "{{count}} elementos",
@@ -8741,7 +8742,7 @@
           "tagline": "Aventuras para todos"
         },
         "group": {
-          "label": "Entre amigos",
+          "label": "En grupo",
           "product": "CREW",
           "tagline": "Del chat a la ruta"
         },

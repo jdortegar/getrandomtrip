@@ -55,7 +55,12 @@ export function AffinityPicker({ content, copy: editorCopy, onChange, textLocale
 
   return (
     <div className="flex flex-col gap-5" data-component="AffinityPicker">
-      <p className="text-sm text-neutral-600">{copy.hint}</p>
+      <div className="flex flex-col gap-1.5">
+        <p className="text-xs text-neutral-600">{copy.hint}</p>
+        <p aria-live="polite" className="text-xs text-ink">
+          {count}
+        </p>
+      </div>
       <div aria-label={copy.label} className="flex flex-wrap gap-2" role="group">
         {chosen.map((affinity, index) => (
           <Chip
@@ -65,21 +70,18 @@ export function AffinityPicker({ content, copy: editorCopy, onChange, textLocale
             size="touch"
           >
             <Check aria-hidden className="h-4 w-4" />
-            {affinity.kind === "listed" ? affinityOptions[affinity.key] : affinity.label[sourceLocale]}
+            <span className="text-[13px] uppercase">
+              {affinity.kind === "listed" ? affinityOptions[affinity.key] : affinity.label[sourceLocale]}
+            </span>
           </Chip>
         ))}
         {suggested.map((key) => (
           <Chip key={key} onClick={() => handleToggle(key)} size="touch">
-            {affinityOptions[key]}
+            <span className="text-[13px] uppercase">{affinityOptions[key]}</span>
           </Chip>
         ))}
       </div>
-      {chosen.length + suggested.length === 0 ? (
-        <p className="text-sm text-neutral-500">{copy.noSuggestions}</p>
-      ) : null}
-      <p className="text-xs text-neutral-500">
-        <span className="font-medium text-ink">{count}.</span> {copy.onlyChosen}
-      </p>
+      <p className="text-xs text-neutral-500">{suggested.length > 0 ? copy.onlyChosen : copy.noSuggestions}</p>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
         <div className="min-w-0 flex-1">
@@ -97,12 +99,11 @@ export function AffinityPicker({ content, copy: editorCopy, onChange, textLocale
               handleAdd();
             }}
             placeholder={copy.customPlaceholder}
-            showCount
             size="sm"
             value={typed}
           />
         </div>
-        <Button className="sm:mt-[26px]" onClick={handleAdd} size="md" type="button" variant="secondary">
+        <Button className="text-sm sm:mt-[26px]" onClick={handleAdd} size="md" type="button" variant="secondary">
           {copy.add}
           <Plus aria-hidden />
         </Button>

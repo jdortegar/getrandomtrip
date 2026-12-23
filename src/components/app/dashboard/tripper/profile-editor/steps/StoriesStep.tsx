@@ -89,6 +89,33 @@ export function StoriesStep({ content, copy: editorCopy, onChange, onPreview, st
             type="search"
             value={query}
           />
+          {featured.length > 0 ? (
+            <div className="flex flex-col gap-2">
+              <p className="text-xs text-neutral-500">{copy.orderTitle}</p>
+              <ol className="flex flex-col gap-2">
+                {featured.map((story, index) => (
+                  <li
+                    className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 bg-ground pl-3"
+                    key={story.id}
+                  >
+                    <span className="min-w-0 py-1 text-sm text-ink">
+                      {index + 1}. {story.title}
+                    </span>
+                    <ProfileReorderControls
+                      copy={common}
+                      index={index}
+                      itemLabel={story.title}
+                      onMove={(direction) =>
+                        setFeatured(moveListItem(featured, index, direction).map((moved) => moved.id))
+                      }
+                      onRemove={() => handleToggle(story.id)}
+                      total={featured.length}
+                    />
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ) : null}
           {pageItems.length === 0 ? (
             <p className="text-sm text-neutral-500">{copy.noResults}</p>
           ) : (
@@ -161,45 +188,23 @@ export function StoriesStep({ content, copy: editorCopy, onChange, onPreview, st
               </button>
             </div>
           </div>
-          <p aria-live="polite" className="text-xs text-amber-800">
+          <p aria-live="polite" className="text-xs text-amber-800 empty:hidden">
             {isAtMax ? copy.maxReached : null}
           </p>
+          <div className="flex gap-3 rounded-xl bg-secondary/15 px-4 py-3 text-sm text-ink ring-1 ring-secondary/50">
+            <ArrowUpRight aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+            <p>
+              <span className="block font-medium text-primary">{copy.growNoteTitle}</span>
+              {copy.growNoteBody}
+            </p>
+          </div>
         </PanelCard>
       ) : null}
-      {featured.length > 1 ? (
-        <PanelCard title={copy.orderTitle}>
-          <ol className="divide-y divide-gray-100">
-            {featured.map((story, index) => (
-              <li className="flex items-center justify-between gap-3 py-2" key={story.id}>
-                <span className="min-w-0 text-sm text-ink">{story.title}</span>
-                <ProfileReorderControls
-                  copy={common}
-                  index={index}
-                  itemLabel={story.title}
-                  onMove={(direction) =>
-                    setFeatured(moveListItem(featured, index, direction).map((moved) => moved.id))
-                  }
-                  onRemove={() => handleToggle(story.id)}
-                  total={featured.length}
-                />
-              </li>
-            ))}
-          </ol>
-        </PanelCard>
-      ) : null}
-      <div className="flex gap-3 rounded-xl bg-secondary/15 px-4 py-3 text-sm text-ink ring-1 ring-secondary/50">
-        <ArrowUpRight aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-        <p>
-          <span className="block font-medium text-primary">{copy.growNoteTitle}</span>
-          {copy.growNoteBody}
-        </p>
-      </div>
-
       <section className="flex flex-col items-start gap-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-200 sm:p-6">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">{copy.finalEyebrow}</p>
-        <h3 className="font-barlow-condensed text-2xl font-bold leading-tight text-ink">{copy.finalTitle}</h3>
-        <p className="max-w-xl text-sm text-neutral-600">{copy.finalBody}</p>
-        <Button className="mt-2" onClick={onPreview} size="md" type="button" variant="secondary">
+        <h3 className="font-barlow-condensed text-[26px] font-bold leading-tight text-ink">{copy.finalTitle}</h3>
+        <p className="max-w-xl text-[13px] text-neutral-600">{copy.finalBody}</p>
+        <Button className="mt-2 text-sm" onClick={onPreview} size="md" type="button" variant="secondary">
           {copy.finalCta}
           <ArrowUpRight aria-hidden />
         </Button>

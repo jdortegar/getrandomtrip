@@ -29,7 +29,7 @@ export function ArchetypePicker({ content, copy, locale, onChange }: ArchetypePi
       id="profile-archetype"
       tabIndex={-1}
     >
-      <legend className="mb-1 text-sm font-medium text-ink">{copy.label}</legend>
+      <legend className="mb-1 text-base font-bold text-ink">{copy.label}</legend>
       <p className="text-xs text-neutral-500" id="profile-archetype-hint">
         {options.length > 0 ? copy.hint : copy.empty}
       </p>
@@ -37,10 +37,10 @@ export function ArchetypePicker({ content, copy, locale, onChange }: ArchetypePi
         {options.map((option) => (
           <label
             className={cn(
-              "flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm transition-colors",
+              "flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm font-semibold transition-colors",
               "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary",
               option === archetype
-                ? "border-primary bg-primary/5 font-medium text-primary"
+                ? "border-primary bg-primary/5 text-primary"
                 : "border-gray-300 bg-white text-ink hover:border-primary",
             )}
             key={option}

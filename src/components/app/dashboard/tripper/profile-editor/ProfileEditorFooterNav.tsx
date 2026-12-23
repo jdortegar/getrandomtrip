@@ -31,7 +31,7 @@ export function ProfileEditorFooterNav({
   return (
     <div className="flex items-center justify-between gap-4 pt-2" data-component="ProfileEditorFooterNav">
       <Button
-        className="shrink-0 text-ink"
+        className="shrink-0 text-sm text-ink"
         disabled={stepIndex === 0}
         onClick={onPrevious}
         type="button"
@@ -47,7 +47,7 @@ export function ProfileEditorFooterNav({
         })}
       </span>
       <Button
-        className={cn("min-w-0 shrink text-balance", "sm:shrink-0")}
+        className={cn("min-w-0 shrink text-balance text-sm", "sm:shrink-0")}
         disabled={!nextStep && !canSubmit}
         onClick={onNext}
         size="md"

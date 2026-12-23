@@ -16,7 +16,7 @@ const LIMITS = TRIPPER_PROFILE_TEXT_LIMITS;
 
 export function PerspectiveStep({ content, copy: editorCopy, onChange, textLocale }: ProfileStepProps) {
   const { bio, sourceLocale } = content;
-  const { common, perspective: copy } = editorCopy;
+  const { perspective: copy } = editorCopy;
 
   const field = (key: keyof TripperProfileContent["bio"]) => ({
     onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -31,7 +31,7 @@ export function PerspectiveStep({ content, copy: editorCopy, onChange, textLocal
 
   return (
     <div className="flex flex-col gap-6" data-component="PerspectiveStep">
-      <PanelCard className="gap-5" meta={common.requiredHint}>
+      <PanelCard className="gap-5">
         <TextAreaInput
           className="min-h-24"
           hint={copy.bioTitle.hint}
@@ -60,7 +60,7 @@ export function PerspectiveStep({ content, copy: editorCopy, onChange, textLocal
           size="sm"
         />
         <details className="group rounded-xl border border-gray-200" open={bio.more[sourceLocale] ? true : undefined}>
-          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 text-sm font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 text-xs font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-details-marker]:hidden">
             {copy.bioMore.toggle}
             <ChevronDown aria-hidden className="h-5 w-5 text-primary transition-transform group-open:rotate-180" />
           </summary>

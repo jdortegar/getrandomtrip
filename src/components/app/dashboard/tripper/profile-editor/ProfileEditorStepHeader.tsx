@@ -12,7 +12,7 @@ export function ProfileEditorStepHeader({ eyebrow, lead, title }: ProfileEditorS
       <h2 className="font-barlow-condensed text-3xl font-bold uppercase leading-none text-ink sm:text-4xl">
         {title}
       </h2>
-      <p className="max-w-2xl text-base text-neutral-600">{lead}</p>
+      <p className="max-w-2xl text-[15px] text-neutral-600">{lead}</p>
     </header>
   );
 }

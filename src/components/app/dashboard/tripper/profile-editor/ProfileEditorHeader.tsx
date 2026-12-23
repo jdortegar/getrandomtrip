@@ -31,17 +31,17 @@ export function ProfileEditorHeader({ copy, onPreview, onSubmit, submitState }: 
     >
       <div className="max-w-2xl">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">{copy.eyebrow}</p>
-        <h2 className="mt-3 font-barlow-condensed text-4xl font-bold uppercase leading-[0.95] text-ink sm:text-5xl">
+        <h2 className="mt-3 font-barlow-condensed text-4xl font-bold uppercase leading-[0.95] text-ink sm:text-[44px]">
           {copy.title}
         </h2>
-        <p className="mt-3 text-base text-neutral-600">{copy.subtitle}</p>
+        <p className="mt-3 text-[15px] text-neutral-600">{copy.subtitle}</p>
       </div>
       <div className="flex flex-wrap gap-3">
-        <Button onClick={onPreview} size="md" type="button" variant="secondary">
+        <Button className="text-sm" onClick={onPreview} size="md" type="button" variant="secondary">
           {copy.previewCta}
           <ArrowUpRight aria-hidden />
         </Button>
-        <Button disabled={submitState === "waiting" || submitState === "upToDate"} onClick={onSubmit} size="md" type="button">
+        <Button className="text-sm" disabled={submitState === "waiting" || submitState === "upToDate"} onClick={onSubmit} size="md" type="button">
           {submitLabel}
           {submitState === "waiting" ? null : <ArrowUpRight aria-hidden />}
         </Button>

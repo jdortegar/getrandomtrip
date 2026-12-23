@@ -83,7 +83,7 @@ export function ProfileImagePicker({
               aria-busy={isUploading || undefined}
               aria-describedby={hint ? `${id}-hint` : undefined}
               className={cn(
-                "absolute inset-x-3 bottom-3 rounded-md bg-white/90 px-3 py-2 text-sm text-primary shadow-sm backdrop-blur transition-colors",
+                "absolute inset-x-3 bottom-3 rounded-md bg-white/90 px-3 py-2 text-xs text-primary shadow-sm backdrop-blur transition-colors",
                 "hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
               )}
               disabled={isUploading}

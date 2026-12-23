@@ -8331,6 +8331,7 @@
     "atlas": {
       "addCta": "Add to my map",
       "addMeta": "Guided selection",
+      "added": "Added to your map.",
       "city": {
         "hint": "You can add just the country.",
         "label": "City or town you've visited",
@@ -8338,18 +8339,17 @@
       },
       "country": {
         "label": "Country you've visited",
-        "placeholder": "Pick a country"
+        "placeholder": "Type: Mexico, Spain…"
       },
+      "countMany": "{{count}} places",
+      "countOne": "{{count}} place",
       "countryOnly": "No specific places.",
       "duplicate": "That place is already on your map.",
+      "duplicateCountry": "That country is already there. You can add a place in it.",
       "eyebrow": "04 / Your map",
       "lead": "Add the countries and places you've visited.",
       "listEmpty": "No places yet. Your map is optional.",
-      "localExpert": {
-        "hint": "I can share local knowledge, beyond having visited.",
-        "label": "I know this place up close"
-      },
-      "localExpertBadge": "Know it up close",
+      "pickCountry": "Pick a country from the list before adding it.",
       "title": "Countries and places visited",
       "total": "{{countries}} countries · {{places}} places"
     },
@@ -8422,7 +8422,7 @@
       "slug": {
         "failed": "We couldn't save your link. Try again.",
         "invalid": "Use only lowercase letters, numbers and hyphens.",
-        "label": "Your public link",
+        "label": "Your public link *",
         "prefix": "getrandomtrip.com/trippers/",
         "rules": "Use lowercase letters, numbers and hyphens. The change applies right away, without review.",
         "save": "Save link",
@@ -8504,25 +8504,26 @@
         "invalidUrl": "Check the link: it has to be a public post from this platform.",
         "posterChange": "Change cover",
         "posterHint": "Ideal 1,280 × 720 px, 16:9. JPG, PNG or WebP · up to 8 MB.",
+        "replaceVideo": "Replace video",
         "show": "Show on my profile",
         "titleHint": "Keep it short so the carousel cards stay balanced.",
         "titleLabel": "Title on your profile",
-        "untitled": "Untitled",
-        "uploadVideo": "Upload video",
+        "untitled": "New content",
+        "uploadVideo": "Choose video",
         "urlHints": {
           "instagram": "Paste the URL of a public post or Reel. Profiles show as a link.",
           "tiktok": "Use the full video URL, with its ID. Short links don't work.",
-          "upload": "MP4 or WebM · up to 25 MB.",
+          "upload": "MP4 or WebM · up to 25 MB. Ideal 1,280 × 720 or 720 × 1,280 px. We recommend 15–90 s clips.",
           "youtube": "Videos, Shorts and youtu.be links work."
         },
         "urlLabels": {
-          "instagram": "Post or Reel link",
-          "tiktok": "TikTok video link",
+          "instagram": "Public Instagram link",
+          "tiktok": "Public TikTok link",
           "upload": "Video from your device",
           "youtube": "Public YouTube link"
         }
       },
-      "itemsEmpty": "No videos or posts yet.",
+      "itemsEmpty": "Your first piece can be a video, a post or a moment you want to share.",
       "itemsFootnote": "Instagram profiles show as links; to embed a piece, paste the URL of a public post or Reel. If it can't load, a link to the original is always there.",
       "itemsIntro": "Add as much as you like and put it in order. Public YouTube, Instagram and TikTok links play inside your profile when the platform allows it.",
       "itemsMeta": "{{count}} items",
@@ -8741,7 +8742,7 @@
           "tagline": "Adventures for everyone"
         },
         "group": {
-          "label": "With friends",
+          "label": "In a group",
           "product": "CREW",
           "tagline": "From group chat to the road"
         },

@@ -4254,15 +4254,18 @@ export interface TripperProfileEditorDict {
   atlas: {
     addCta: string;
     addMeta: string;
+    added: string;
     city: { hint: string; label: string; placeholder: string };
     country: { label: string; placeholder: string };
+    countMany: string;
+    countOne: string;
     countryOnly: string;
     duplicate: string;
+    duplicateCountry: string;
     eyebrow: string;
     lead: string;
     listEmpty: string;
-    localExpert: { hint: string; label: string };
-    localExpertBadge: string;
+    pickCountry: string;
     title: string;
     total: string;
   };
@@ -4379,6 +4382,7 @@ export interface TripperProfileEditorDict {
       invalidUrl: string;
       posterChange: string;
       posterHint: string;
+      replaceVideo: string;
       show: string;
       titleHint: string;
       titleLabel: string;

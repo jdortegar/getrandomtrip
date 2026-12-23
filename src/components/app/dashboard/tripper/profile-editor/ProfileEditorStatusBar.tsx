@@ -63,7 +63,7 @@ export function ProfileEditorStatusBar({
     >
       <div className="flex flex-wrap items-center gap-3">
         <StatusIndicatorBadge family="tripper-profile" label={copy.labels[status]} status={status} />
-        <p className="text-sm text-neutral-600">{copy.descriptions[status]}</p>
+        <p className="text-[13px] text-neutral-600">{copy.descriptions[status]}</p>
       </div>
       <div className="flex items-center gap-4">
         <p aria-live="polite" className="text-xs text-neutral-500">
@@ -72,7 +72,7 @@ export function ProfileEditorStatusBar({
         <button
           aria-busy={isSaving || undefined}
           className={cn(
-            "flex min-h-11 items-center gap-2 border-b border-primary text-sm text-primary transition-colors",
+            "flex min-h-11 items-center gap-2 border-b border-primary text-[13px] text-primary transition-colors",
             "hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
             "disabled:cursor-not-allowed disabled:opacity-50",
           )}

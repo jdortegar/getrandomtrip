@@ -87,7 +87,7 @@ export function ProfileEditorStepNav({ activeStep, copy, onSelect, progress }: P
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className={cn("block whitespace-nowrap text-sm font-medium lg:whitespace-normal", isActive ? "text-primary" : "text-ink")}>
+                  <span className={cn("block whitespace-nowrap text-sm font-semibold lg:whitespace-normal", isActive ? "text-primary" : "text-ink")}>
                     {stepCopy.title}
                   </span>
                   <span className="hidden text-xs text-neutral-500 lg:block">{stepCopy.subtitle}</span>

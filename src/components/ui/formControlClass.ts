@@ -24,7 +24,7 @@ export const formControlSizes: Record<FormControlSize, FormControlSizeClasses> =
   sm: {
     // 44px tall. The text stays at 16px on phones: iOS zooms into anything smaller.
     control: cn(formControlClass, "min-h-11 px-3.5 py-[9px] rounded-lg", "sm:text-[15px]"),
-    label: "block font-medium text-ink text-sm",
+    label: "block font-semibold text-ink text-sm",
     stack: "gap-1.5",
   },
 };

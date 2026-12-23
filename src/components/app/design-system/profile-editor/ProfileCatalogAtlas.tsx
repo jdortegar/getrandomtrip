@@ -20,11 +20,11 @@ export function ProfileCatalogAtlas({ catalog, copy, locale }: ProfileCatalogExa
         </div>
       </GalleryPanel>
       <GalleryPanel title={catalog.panels.placeListEmpty}>
-        <AtlasPlaceList commonCopy={copy.common} copy={copy.atlas} locale={locale} onRemove={noop} places={[]} />
+        <AtlasPlaceList commonCopy={copy.common} copy={copy.atlas} locale={locale} onRemove={noop} onRemoveCountry={noop} places={[]} />
       </GalleryPanel>
       <UsageExample
         code={`<AtlasStep content={content} copy={copy} locale={locale} onChange={update} onFile={intakeFile} textLocale={textLocale} />
-<AtlasPlaceList commonCopy={copy.common} copy={copy.atlas} locale={locale} onRemove={removePlace} places={places} />`}
+<AtlasPlaceList commonCopy={copy.common} copy={copy.atlas} locale={locale} onRemove={removePlace} onRemoveCountry={removeCountry} places={places} />`}
         label={catalog.panels.stepAtlas}
       />
     </div>

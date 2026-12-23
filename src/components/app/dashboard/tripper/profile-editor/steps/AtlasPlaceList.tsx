@@ -1,8 +1,10 @@
 "use client";
 
-import { X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import { countryLabel } from "@/lib/geo/countryOptions";
+import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { groupPlacesByCountry } from "@/lib/helpers/tripperPublicProfile";
+import { cn } from "@/lib/utils";
 import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
 import type { TripperProfileStoredPlace } from "@/types/tripperProfile";
 
@@ -11,46 +13,107 @@ interface AtlasPlaceListProps {
   copy: TripperProfileEditorDict["atlas"];
   locale: string;
   onRemove: (id: string) => void;
+  onRemoveCountry: (countryCode: string) => void;
+  /** The country that was just added to, shown open. */
+  openCountryCode?: string;
   places: TripperProfileStoredPlace[];
 }
 
-/** The Tripper's map as a list: one block per country with its cities and towns. */
-export function AtlasPlaceList({ commonCopy, copy, locale, onRemove, places }: AtlasPlaceListProps) {
+const REMOVE_CLASS = cn(
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-neutral-500",
+  "hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+);
+
+/** The Tripper's map as a list: the countries as chips, then the cities of each one. */
+export function AtlasPlaceList({
+  commonCopy,
+  copy,
+  locale,
+  onRemove,
+  onRemoveCountry,
+  openCountryCode,
+  places,
+}: AtlasPlaceListProps) {
   if (places.length === 0) return <p className="text-sm text-neutral-500">{copy.listEmpty}</p>;
 
+  const groups = groupPlacesByCountry(places).map(({ countryCode, places: inCountry }) => ({
+    cities: inCountry.filter((place) => place.city),
+    countryCode,
+    name: countryLabel(countryCode, locale),
+  }));
+
   return (
-    <ul className="divide-y divide-gray-100" data-component="AtlasPlaceList">
-      {groupPlacesByCountry(places).map(({ countryCode, places: inCountry }) => {
-        const country = countryLabel(countryCode, locale);
-        return (
-          <li className="py-4 first:pt-0 last:pb-0" key={countryCode}>
-            <p className="font-semibold text-ink">{country}</p>
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {inCountry.map((place) => (
-                <li
-                  className="flex min-h-11 max-w-full items-center gap-2 rounded-lg border border-gray-200 bg-ground pl-3 text-sm text-ink"
-                  key={place.id}
-                >
-                  <span className="min-w-0 py-1">
-                    <span className="block break-words">{place.city || copy.countryOnly}</span>
-                    {place.isLocalExpert ? (
-                      <span className="block text-xs text-primary">{copy.localExpertBadge}</span>
-                    ) : null}
-                  </span>
-                  <button
-                    aria-label={`${commonCopy.remove}: ${place.city ? `${place.city}, ${country}` : country}`}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-neutral-500 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    onClick={() => onRemove(place.id)}
-                    type="button"
-                  >
-                    <X aria-hidden className="h-4 w-4" />
-                  </button>
-                </li>
-              ))}
-            </ul>
+    <div className="flex flex-col gap-5" data-component="AtlasPlaceList">
+      <ul className="flex flex-wrap gap-2">
+        {groups.map(({ countryCode, name }) => (
+          <li
+            className="flex min-h-11 max-w-full items-center gap-2 rounded-full border border-gray-200 bg-ground pl-4 text-xs text-ink"
+            key={countryCode}
+          >
+            <span aria-hidden className="text-xs text-neutral-500">
+              {countryCode}
+            </span>
+            <span className="min-w-0 break-words" suppressHydrationWarning>
+              {name}
+            </span>
+            <button
+              aria-label={`${commonCopy.remove}: ${name}`}
+              className={cn(REMOVE_CLASS, "rounded-full")}
+              onClick={() => onRemoveCountry(countryCode)}
+              suppressHydrationWarning
+              type="button"
+            >
+              <X aria-hidden className="h-4 w-4" />
+            </button>
           </li>
-        );
-      })}
-    </ul>
+        ))}
+      </ul>
+      <div className="flex flex-col gap-3">
+        {groups.map(({ cities, countryCode, name }) => (
+          <details className="group" key={countryCode} open={countryCode === openCountryCode || undefined}>
+            <summary
+              className={cn(
+                "flex min-h-11 cursor-pointer list-none items-center gap-3 rounded border-l-[3px] border-primary/50 bg-primary/10 px-3 py-2",
+                "hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                "[&::-webkit-details-marker]:hidden",
+              )}
+            >
+              <span
+                className="min-w-0 flex-1 break-words font-barlow-condensed text-[22px] font-bold leading-tight text-primary"
+                suppressHydrationWarning
+              >
+                {name}
+              </span>
+              <span className="text-xs text-neutral-600">
+                {interpolateTemplate(cities.length === 1 ? copy.countOne : copy.countMany, {
+                  count: String(cities.length),
+                })}
+              </span>
+              <ChevronDown aria-hidden className="h-5 w-5 text-primary transition-transform group-open:rotate-180" />
+            </summary>
+            {cities.length === 0 ? (
+              <p className="px-3 py-3 text-sm text-neutral-500">{copy.countryOnly}</p>
+            ) : (
+              <ul className="divide-y divide-gray-100 pl-3">
+                {cities.map((place) => (
+                  <li className="flex items-center justify-between gap-3 text-sm text-ink" key={place.id}>
+                    <span className="min-w-0 break-words">{place.city}</span>
+                    <button
+                      aria-label={`${commonCopy.remove}: ${place.city}, ${name}`}
+                      className={REMOVE_CLASS}
+                      onClick={() => onRemove(place.id)}
+                      suppressHydrationWarning
+                      type="button"
+                    >
+                      <X aria-hidden className="h-4 w-4" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </details>
+        ))}
+      </div>
+    </div>
   );
 }
