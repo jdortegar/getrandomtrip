@@ -1,19 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { GalleryEditor } from "@/components/app/dashboard/tripper/profile-editor/steps/GalleryEditor";
 import { MediaItemEditor } from "@/components/app/dashboard/tripper/profile-editor/steps/MediaItemEditor";
 import {
   tripperProfileContentFixture,
-  tripperProfileFullGalleryFixture,
   type ProfileCatalogExampleProps,
 } from "@/components/app/design-system/fixtures/tripperProfileEditorFixture";
 import { GalleryPanel } from "@/components/app/design-system/GalleryPanel";
 import { UsageExample } from "@/components/app/design-system/UsageExample";
-import { profileFileKind, useProfileFileIntake } from "@/hooks/useProfileFileIntake";
-import { TRIPPER_PROFILE_MAX_GALLERY_ITEMS } from "@/lib/constants/TRIPPER_PROFILE_LIMITS";
-import { createProfileItemId } from "@/lib/helpers/tripperProfileEditor";
-import type { TripperProfileStoredGalleryItem, TripperProfileStoredMediaItem } from "@/types/tripperProfile";
+import { useProfileFileIntake } from "@/hooks/useProfileFileIntake";
+import type { TripperProfileStoredMediaItem } from "@/types/tripperProfile";
 
 type MediaCase = "collapsed" | "expanded" | "upload";
 
@@ -38,23 +34,10 @@ export function ProfileCatalogMedia({ catalog, copy, locale }: ProfileCatalogExa
     expanded: true,
     upload: true,
   });
-  const [emptyGallery, setEmptyGallery] = useState<TripperProfileStoredGalleryItem[]>([]);
-  const [filledGallery, setFilledGallery] = useState(() => tripperProfileContentFixture(locale).gallery);
-  const [fullGallery, setFullGallery] = useState(() => tripperProfileFullGalleryFixture());
   const intakeFile = useProfileFileIntake(copy.toasts);
 
   function patchItem(key: MediaCase, patch: Partial<TripperProfileStoredMediaItem>) {
     setItems((current) => ({ ...current, [key]: { ...current[key], ...patch } }));
-  }
-
-  async function addFiles(files: File[], set: (update: (current: TripperProfileStoredGalleryItem[]) => TripperProfileStoredGalleryItem[]) => void) {
-    const added: TripperProfileStoredGalleryItem[] = [];
-    for (const file of files) {
-      const kind = profileFileKind(file) ?? "image";
-      const url = await intakeFile(file, kind);
-      if (url) added.push({ caption: { en: "", es: "" }, id: createProfileItemId("gallery"), kind: kind === "video" ? "video" : "photo", url });
-    }
-    set((current) => [...current, ...added].slice(0, TRIPPER_PROFILE_MAX_GALLERY_ITEMS));
   }
 
   return (
@@ -88,31 +71,9 @@ export function ProfileCatalogMedia({ catalog, copy, locale }: ProfileCatalogExa
           </ul>
         </GalleryPanel>
       ))}
-      {(
-        [
-          ["galleryEmpty", emptyGallery, setEmptyGallery],
-          ["galleryFilled", filledGallery, setFilledGallery],
-          ["galleryFull", fullGallery, setFullGallery],
-        ] as const
-      ).map(([panel, gallery, setGallery]) => (
-        <GalleryPanel className="bg-ground" key={panel} title={catalog.panels[panel]}>
-          <div className="max-w-3xl">
-            <GalleryEditor
-              commonCopy={copy.common}
-              copy={copy.media.gallery}
-              items={gallery}
-              onAddFiles={(files) => addFiles(files, setGallery)}
-              onChange={setGallery}
-              sourceLocale={locale}
-              textLocale={locale}
-            />
-          </div>
-        </GalleryPanel>
-      ))}
       <UsageExample
-        code={`<MediaItemEditor commonCopy={copy.common} copy={copy.media.item} index={i} isExpanded={open} item={item} onChange={patch} onMove={move} onPosterSelect={poster} onRemove={remove} onToggle={toggle} onVideoSelect={video} providerLabel={label} sourceLocale={sourceLocale} textLocale={textLocale} total={items.length} />
-<GalleryEditor commonCopy={copy.common} copy={copy.media.gallery} items={gallery} onAddFiles={addFiles} onChange={setGallery} sourceLocale={sourceLocale} textLocale={textLocale} />`}
-        label={catalog.panels.galleryFilled}
+        code={`<MediaItemEditor commonCopy={copy.common} copy={copy.media.item} index={i} isExpanded={open} item={item} onChange={patch} onMove={move} onPosterSelect={poster} onRemove={remove} onToggle={toggle} onVideoSelect={video} providerLabel={label} sourceLocale={sourceLocale} textLocale={textLocale} total={items.length} />`}
+        label={catalog.panels.mediaItemExpanded}
       />
     </div>
   );

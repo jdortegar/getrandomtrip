@@ -56,18 +56,6 @@ export interface ProfileSeedUser {
   location: string | null;
   name: string;
   nickname: string | null;
-  /** JSON column: [{ network, handle }]. */
-  socialLinks: unknown;
-}
-
-/** Settings accept either a full LinkedIn URL or just the username. */
-function linkedinUrlFrom(socialLinks: unknown): string {
-  const links = Array.isArray(socialLinks) ? socialLinks : [];
-  const handle: unknown = links.find((link) => link?.network === "linkedin")?.handle;
-  if (typeof handle !== "string") return "";
-  if (/^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(handle)) return handle;
-  const username = handle.replace(/^@/, "");
-  return /^[\w-]+$/.test(username) ? `https://www.linkedin.com/in/${username}` : "";
 }
 
 /**
@@ -85,7 +73,6 @@ export function seedProfileContent(user: ProfileSeedUser): TripperProfileContent
 
   content.bio.body[sourceLocale] = user.bio ?? "";
   content.city = user.location ?? "";
-  content.linkedinUrl = linkedinUrlFrom(user.socialLinks);
   content.name = user.nickname || user.name;
   content.places = [...countryCodes].map(
     (countryCode): TripperProfileStoredPlace => ({

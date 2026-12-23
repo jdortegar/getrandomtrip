@@ -60,7 +60,7 @@ function hasContent(step: TripperProfileStepId, content: TripperProfileContent):
     case "atlas":
       return content.places.length > 0;
     case "media":
-      return content.mediaItems.some((item) => item.isVisible) || content.gallery.length > 0;
+      return content.mediaItems.some((item) => item.isVisible);
     case "stories":
       return content.featuredStoryIds.length > 0;
     default:

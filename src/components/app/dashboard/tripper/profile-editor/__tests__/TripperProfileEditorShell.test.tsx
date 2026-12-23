@@ -126,11 +126,11 @@ describe("TripperProfileEditorShell saving", () => {
   });
 
   it("lists the fields the server refused and opens the one that is clicked", async () => {
-    answer(422, { issues: [{ code: "invalid", path: "linkedinUrl" }] });
+    answer(422, { issues: [{ code: "invalid", path: "mediaItems" }] });
     await click(button(copy.status.saveDraft));
     expect(container.textContent).toContain(copy.issues.saveTitle);
-    await click(button(copy.issues.fields.linkedinUrl));
-    expect(document.activeElement?.id).toBe(TRIPPER_PROFILE_FIELD_IDS.linkedinUrl);
+    await click(button(copy.issues.fields.mediaItems));
+    expect(document.activeElement?.id).toBe(TRIPPER_PROFILE_FIELD_IDS.mediaItems);
   });
 });
 
@@ -184,7 +184,7 @@ describe("TripperProfileEditorShell changing step", () => {
     expect(toast.error).toHaveBeenCalledWith(copy.toasts.saveFailed);
     expect(container.textContent).toContain(copy.status.unsaved);
 
-    answer(422, { issues: [{ code: "invalid", path: "linkedinUrl" }] });
+    answer(422, { issues: [{ code: "invalid", path: "mediaItems" }] });
     await click(next());
     expect(fetchMock).toHaveBeenCalledTimes(2);
     await click(next());

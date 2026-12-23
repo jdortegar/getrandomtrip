@@ -314,9 +314,6 @@ export interface ProfileEditorCatalogDict {
     footerFirst: string;
     footerLast: string;
     footerMiddle: string;
-    galleryEmpty: string;
-    galleryFilled: string;
-    galleryFull: string;
     headerBlocked: string;
     headerReady: string;
     imageCover: string;
@@ -4360,23 +4357,6 @@ export interface TripperProfileEditorDict {
     addCta: string;
     addLabel: string;
     eyebrow: string;
-    gallery: {
-      addHint: string;
-      addTitle: string;
-      after: string;
-      before: string;
-      captionLabel: string;
-      captionPlaceholder: string;
-      full: string;
-      intro: string;
-      meta: string;
-      orientationNote: string;
-      photoLabel: string;
-      specsPhotos: string;
-      specsVideos: string;
-      title: string;
-      videoLabel: string;
-    };
     item: {
       collapse: string;
       expand: string;
@@ -4397,11 +4377,8 @@ export interface TripperProfileEditorDict {
     itemsIntro: string;
     itemsMeta: string;
     lead: string;
-    linkedin: { label: string; placeholder: string };
-    otherTitle: string;
     providers: Record<TripperProfileMediaProvider, string>;
     title: string;
-    website: { label: string; placeholder: string };
   };
   nav: {
     completeLabel: string;
@@ -4509,7 +4486,6 @@ export interface TripperProfileEditorDict {
   toasts: {
     draftSaved: string;
     fileTooLarge: string;
-    galleryFull: string;
     invalidFileType: string;
     saveConflict: string;
     saveFailed: string;

@@ -1,6 +1,9 @@
 import type { TripperProfileIssueField } from "@/lib/tripper-profile/progress";
 
-/** Element that gets the focus when the Tripper opens a problem from the list. */
+/**
+ * Element that gets the focus when the Tripper opens a problem from the list.
+ * The gallery, LinkedIn and website are stored but have no field: they open their step.
+ */
 export const TRIPPER_PROFILE_FIELD_IDS: Record<TripperProfileIssueField, string> = {
   affinities: "profile-affinity-custom",
   archetype: "profile-archetype",
@@ -12,13 +15,13 @@ export const TRIPPER_PROFILE_FIELD_IDS: Record<TripperProfileIssueField, string>
   countryCode: "profile-country",
   cover: "profile-cover-button",
   featuredStoryIds: "stories-search",
-  gallery: "gallery-add",
+  gallery: "media-provider",
   headline: "profile-headline",
-  linkedinUrl: "media-linkedin",
+  linkedinUrl: "media-provider",
   mediaItems: "media-provider",
   name: "profile-name",
   places: "atlas-country",
   portrait: "profile-portrait-button",
   travelTypes: "profile-type-solo",
-  websiteUrl: "media-website",
+  websiteUrl: "media-provider",
 };

@@ -178,7 +178,7 @@ export function tripperProfileContentFixture(sourceLocale: Locale): TripperProfi
     countryCode: "AR",
     cover: { url: `${IMG}/van-overlook.jpg`, x: 50, y: 50 },
     featuredStoryIds: ["example-story-1", "example-story-2", "example-story-3"],
-    gallery: tripperProfileFullGalleryFixture().slice(0, 6),
+    gallery: galleryFixture(),
     headline: both((text) => text.headline),
     mediaItems: [
       mediaItem(0, "youtube", "van-overlook.jpg", "https://www.youtube.com/watch?v=LXb3EKWsInQ"),
@@ -220,12 +220,9 @@ const GALLERY_IMAGES = [
   "stone-street.jpg",
   "coastal-town.jpg",
   "alley-sea.jpg",
-  "sunset-swim.jpg",
-  "camera-map.jpg",
 ];
 
-/** Eight photos — the gallery's maximum, for the "full" state. */
-export function tripperProfileFullGalleryFixture(): TripperProfileStoredGalleryItem[] {
+function galleryFixture(): TripperProfileStoredGalleryItem[] {
   const caption = (locale: Locale, index: number) => TEXT[locale].gallery[index % TEXT[locale].gallery.length]!;
   return GALLERY_IMAGES.map((image, index) => ({
     caption: { en: caption("en", index), es: caption("es", index) },

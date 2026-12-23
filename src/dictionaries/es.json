@@ -936,9 +936,6 @@
         "footerFirst": "ProfileEditorFooterNav · primer paso",
         "footerLast": "ProfileEditorFooterNav · último paso",
         "footerMiddle": "ProfileEditorFooterNav · paso intermedio",
-        "galleryEmpty": "GalleryEditor · vacío",
-        "galleryFilled": "GalleryEditor · con fotos",
-        "galleryFull": "GalleryEditor · completo (8 de 8)",
         "headerBlocked": "ProfileEditorHeader · en revisión",
         "headerReady": "ProfileEditorHeader · listo para enviar",
         "imageCover": "ProfileImagePicker · portada 9:5",
@@ -8483,23 +8480,6 @@
       "addCta": "Agregar",
       "addLabel": "¿Qué quieres agregar?",
       "eyebrow": "05 / Fotos y canales",
-      "gallery": {
-        "addHint": "Puedes seleccionar varios archivos",
-        "addTitle": "Suma fotos o videos a tu cuaderno",
-        "after": "Después",
-        "before": "Antes",
-        "captionLabel": "Epígrafe / descripción",
-        "captionPlaceholder": "¿Qué pasa en esta imagen?",
-        "full": "Tu cuaderno está completo. Quita un elemento para sumar otro.",
-        "intro": "Una galería de hasta ocho fotos o videos, en el orden que elijas. En tu perfil se verá como un carrusel.",
-        "meta": "{{count}} / {{max}} elementos",
-        "orientationNote": "Se admiten formatos horizontales y verticales. El epígrafe de cada foto sirve como descripción accesible.",
-        "photoLabel": "Foto",
-        "specsPhotos": "Fotos: JPG, PNG o WebP · hasta 8 MB. Ideal 1.600 × 1.200 px, 4:3.",
-        "specsVideos": "Videos: MP4 o WebM · hasta 25 MB. Ideal 1.280 × 720 px o 720 × 1.280 px; clips de 15–90 s.",
-        "title": "Tu cuaderno en imágenes",
-        "videoLabel": "Video"
-      },
       "item": {
         "collapse": "Contraer",
         "expand": "Editar",
@@ -8530,22 +8510,13 @@
       "itemsIntro": "Agrega todo el material que quieras y ordénalo. Los enlaces públicos de YouTube, Instagram y TikTok se abren dentro del perfil cuando la plataforma permite mostrarlos.",
       "itemsMeta": "{{count}} elementos",
       "lead": "Suma videos, posts y momentos. El visitante los recorre en carruseles dentro de tu perfil.",
-      "linkedin": {
-        "label": "LinkedIn",
-        "placeholder": "https://www.linkedin.com/in/..."
-      },
-      "otherTitle": "Otros espacios tuyos",
       "providers": {
         "instagram": "Post o Reel de Instagram",
         "tiktok": "TikTok",
         "upload": "Video desde tu dispositivo",
         "youtube": "YouTube"
       },
-      "title": "Tu universo audiovisual",
-      "website": {
-        "label": "Web o blog personal",
-        "placeholder": "https://..."
-      }
+      "title": "Tu universo audiovisual"
     },
     "nav": {
       "completeLabel": "Completado",
@@ -8715,7 +8686,6 @@
     "toasts": {
       "draftSaved": "Borrador guardado.",
       "fileTooLarge": "El archivo supera el tamaño máximo.",
-      "galleryFull": "Solo se sumaron los elementos que entraban en tu cuaderno.",
       "invalidFileType": "Ese formato no está admitido.",
       "saveConflict": "Alguien guardó una versión más nueva de este perfil. No la reemplazamos. Copia tus cambios y vuelve a cargar la página para verla.",
       "saveFailed": "No pudimos guardar tu borrador. Intenta de nuevo.",

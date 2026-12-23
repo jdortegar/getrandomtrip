@@ -19,7 +19,6 @@ const SEED_SELECT = {
   location: true,
   name: true,
   nickname: true,
-  socialLinks: true,
 } satisfies Prisma.UserSelect;
 
 /** The draft with its review state, or a first one built from the account; null if there is no such user. */

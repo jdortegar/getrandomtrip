@@ -936,9 +936,6 @@
         "footerFirst": "ProfileEditorFooterNav · first step",
         "footerLast": "ProfileEditorFooterNav · last step",
         "footerMiddle": "ProfileEditorFooterNav · middle step",
-        "galleryEmpty": "GalleryEditor · empty",
-        "galleryFilled": "GalleryEditor · with photos",
-        "galleryFull": "GalleryEditor · full (8 of 8)",
         "headerBlocked": "ProfileEditorHeader · in review",
         "headerReady": "ProfileEditorHeader · ready to submit",
         "imageCover": "ProfileImagePicker · 9:5 cover",
@@ -8483,23 +8480,6 @@
       "addCta": "Add",
       "addLabel": "What do you want to add?",
       "eyebrow": "05 / Photos and channels",
-      "gallery": {
-        "addHint": "You can pick several files",
-        "addTitle": "Add photos or videos to your notebook",
-        "after": "Later",
-        "before": "Earlier",
-        "captionLabel": "Caption / description",
-        "captionPlaceholder": "What's happening in this picture?",
-        "full": "Your notebook is full. Remove an item to add another.",
-        "intro": "A gallery of up to eight photos or videos, in the order you choose. It shows as a carousel on your profile.",
-        "meta": "{{count}} / {{max}} items",
-        "orientationNote": "Landscape and portrait both work. Each photo's caption doubles as its accessible description.",
-        "photoLabel": "Photo",
-        "specsPhotos": "Photos: JPG, PNG or WebP · up to 8 MB. Ideal 1,600 × 1,200 px, 4:3.",
-        "specsVideos": "Videos: MP4 or WebM · up to 25 MB. Ideal 1,280 × 720 px or 720 × 1,280 px; 15–90 s clips.",
-        "title": "Your notebook in pictures",
-        "videoLabel": "Video"
-      },
       "item": {
         "collapse": "Collapse",
         "expand": "Edit",
@@ -8530,22 +8510,13 @@
       "itemsIntro": "Add as much as you like and put it in order. Public YouTube, Instagram and TikTok links play inside your profile when the platform allows it.",
       "itemsMeta": "{{count}} items",
       "lead": "Add videos, posts and moments. Visitors browse them in carousels on your profile.",
-      "linkedin": {
-        "label": "LinkedIn",
-        "placeholder": "https://www.linkedin.com/in/..."
-      },
-      "otherTitle": "Your other spaces",
       "providers": {
         "instagram": "Instagram post or Reel",
         "tiktok": "TikTok",
         "upload": "Video from your device",
         "youtube": "YouTube"
       },
-      "title": "Your audiovisual world",
-      "website": {
-        "label": "Website or personal blog",
-        "placeholder": "https://..."
-      }
+      "title": "Your audiovisual world"
     },
     "nav": {
       "completeLabel": "Complete",
@@ -8715,7 +8686,6 @@
     "toasts": {
       "draftSaved": "Draft saved.",
       "fileTooLarge": "The file is over the size limit.",
-      "galleryFull": "Only the items that fit in your notebook were added.",
       "invalidFileType": "That format isn't supported.",
       "saveConflict": "Someone saved a newer version of this profile. We did not replace it. Copy your changes and reload the page to see it.",
       "saveFailed": "We couldn't save your draft. Please try again.",
