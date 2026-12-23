@@ -2,7 +2,7 @@ interface ProfileLaunchNoticeProps {
   children: string;
 }
 
-/** Until the new public page launches, travelers still see the details from settings. */
+/** Until the new public page launches, travelers still see the current one. */
 export function ProfileLaunchNotice({ children }: ProfileLaunchNoticeProps) {
   return (
     <p
