@@ -40,6 +40,14 @@ export const TRIPPER_PROFILE_AFFINITIES: TripperProfileAffinity[] = [
   "seaCoast",
   "outdoorAdventure",
   "wellnessPause",
+  "travelPhotography",
+  "winesWineries",
+  "localEncounters",
+  "historyTradition",
+  "responsibleTravel",
+  "musicFestivals",
+  "roadTrips",
+  "hikesTrails",
 ];
 
 /** Providers offered in the "what do you want to add?" select, in order. */

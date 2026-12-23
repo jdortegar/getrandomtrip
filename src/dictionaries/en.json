@@ -8572,7 +8572,15 @@
         "cityLife": "City life",
         "seaCoast": "Sea and coast",
         "outdoorAdventure": "Outdoor adventure",
-        "wellnessPause": "Wellness and pause"
+        "wellnessPause": "Wellness and pause",
+        "travelPhotography": "Travel photography",
+        "winesWineries": "Wines and wineries",
+        "localEncounters": "Local encounters",
+        "historyTradition": "History and tradition",
+        "responsibleTravel": "Responsible travel",
+        "musicFestivals": "Music and festivals",
+        "roadTrips": "Road trips",
+        "hikesTrails": "Hikes and trails"
       },
       "bioBody": {
         "hint": "Where you see the world from, what you look for and what you bring as a Tripper.",
@@ -8777,6 +8785,7 @@
       "cta": "Find your starting point",
       "eyebrow": "Tripper",
       "mapLabel": "My spot on the map",
+      "coverAlt": "Landscape {{name}} chose for their profile cover",
       "portraitAlt": "Portrait of {{name}}"
     },
     "journeys": {

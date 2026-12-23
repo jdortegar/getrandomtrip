@@ -8572,7 +8572,15 @@
         "cityLife": "Vida de ciudad",
         "seaCoast": "Mar y costa",
         "outdoorAdventure": "Aventura al aire libre",
-        "wellnessPause": "Bienestar y pausa"
+        "wellnessPause": "Bienestar y pausa",
+        "travelPhotography": "Fotografía de viajes",
+        "winesWineries": "Vinos y bodegas",
+        "localEncounters": "Encuentros locales",
+        "historyTradition": "Historia y tradición",
+        "responsibleTravel": "Viajes responsables",
+        "musicFestivals": "Música y festivales",
+        "roadTrips": "Viajes en ruta",
+        "hikesTrails": "Caminatas y senderos"
       },
       "bioBody": {
         "hint": "Desde dónde miras el mundo, qué buscas y qué aportas como Tripper.",
@@ -8777,6 +8785,7 @@
       "cta": "Encuentra tu punto de partida",
       "eyebrow": "Tripper",
       "mapLabel": "Mi punto en el mapa",
+      "coverAlt": "Paisaje que {{name}} eligió para la portada de su perfil",
       "portraitAlt": "Retrato de {{name}}"
     },
     "journeys": {

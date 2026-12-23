@@ -1,0 +1,37 @@
+# Update the Tripper profile editor to the new design (#372)
+
+Branch `feat/tripper-profile-editor` from `develop`; one PR into `develop`, one commit per task. Delivery: ask-on-risk. Decisions live in #370, terms in `GLOSSARY.md`, stored shape and API in `odd/tasks/tripper-profile-backend.md`.
+Tests: `npx vitest run <paths>`, `npm run typecheck`, `npm run lint`.
+
+## Specs
+
+- S1 "Steps follow the new order: identity, travel types, about you, places, media, stories".
+- S2 "Titles, hints and labels match the prototype", in the neutral Spanish the site already uses.
+- S3 "A live preview shows beside the form on desktop".
+- S4 "Portrait and cover can be framed by dragging or with the keyboard".
+- S5 "The Tripper picks one archetype from three suggested by keywords in the bio"; "The archetype list is fixed and translated". No AI (#370).
+- S6 "The Tripper can add their own affinities, up to three in total".
+- S7 "All six travel types can be selected, each with its own photo".
+- S8 "The travel-type text and the accessible cover description are no longer asked for; the description is generated".
+- S9 "LinkedIn and website links are kept".
+- S10 "The Tripper can translate their text with AI and edit the result".
+- S11 "The layout works from 360px wide".
+- S12 "All text is in Spanish and English".
+- S13 "The existing six-step editor matches the new prototype and works with the saved draft": it loads, saves, uploads, submits and shows the review state through the #371 API. The public URL applies at once, outside the review (#370).
+
+## Tasks
+
+- [x] T1 (S5, S6, S10, S13) Rules without UI: suggestions, progress and problems per step, translation, one-language view. Inline.
+- [ ] T2 (S13) Browser calls to submit, upload in parts and change the public URL. Inline.
+- [ ] T3 (S7, S8) Public profile components read the new view. Inline.
+- [ ] T4 (S1, S2, S4-S9, S12) The six steps edit the stored content. Inline.
+- [ ] T5 (S3, S10, S11, S13) Live preview, translation, saving and submitting; page connected. Inline.
+
+## Log
+
+- L1 2026-12-22, request: "yes" to "Want me to start #372 on a new branch from `develop`, working locally only?"; later "work in the main checkout". Limits from the first request still apply: ask before pushing, opening a PR, merging, deploying or migrating a shared database; report and stop when finished.
+- L2 Design. The editor's state is the stored `TripperProfileContent`. Public components read `TripperProfileView`, the same content in one language, built by one function that the preview uses now and the public page will use in #374.
+- L3 The page stays closed (`TRIPPER_PROFILE_EDITOR_OPEN`) until #374 publishes the profile, as #371 asks.
+- L4 Kept although the prototype's editor lacks them, because #372 does not list them as removed: the photo gallery of the media step and the "I know this place up close" mark.
+- L5 Dropped from the places step: linking a post to a place. #370 makes a post's destinations decide that.
+- L6 Places are stored without coordinates. The existing city search uses Mapbox's temporary geocoding, which is not meant for storing results; the source of the pins is decided with the public map.

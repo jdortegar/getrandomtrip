@@ -706,7 +706,15 @@ export type TripperProfileAffinity =
   | "cityLife"
   | "seaCoast"
   | "outdoorAdventure"
-  | "wellnessPause";
+  | "wellnessPause"
+  | "travelPhotography"
+  | "winesWineries"
+  | "localEncounters"
+  | "historyTradition"
+  | "responsibleTravel"
+  | "musicFestivals"
+  | "roadTrips"
+  | "hikesTrails";
 
 export interface TripperProfileIdentity {
   city: string;

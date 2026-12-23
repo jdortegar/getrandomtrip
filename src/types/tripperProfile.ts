@@ -3,7 +3,11 @@ import type { TravelerTypeSlug } from "@/lib/data/traveler-types";
 import type { Locale } from "@/lib/i18n/config";
 import type {
   TripperProfileAffinity,
+  TripperProfileBio,
+  TripperProfileGalleryItem,
+  TripperProfileMediaItem,
   TripperProfileMediaProvider,
+  TripperProfilePlace,
   TripperProfileStatus,
 } from "@/types/tripper";
 
@@ -95,6 +99,32 @@ export interface TripperProfileContent {
   /** Language the Tripper writes in; required texts are checked in this one. */
   sourceLocale: Locale;
   travelTypes: TripperProfileTravelType[];
+  websiteUrl: string;
+}
+
+/** The profile in one language, with every label written out: what a visitor sees. */
+export interface TripperProfileView {
+  bio: Omit<TripperProfileBio, "affinities"> & { affinities: string[] };
+  featuredStoryIds: string[];
+  gallery: TripperProfileGalleryItem[];
+  identity: {
+    /** Empty until the Tripper picks one. */
+    archetype: string;
+    city: string;
+    /** ISO 3166-1 alpha-2 code. */
+    countryCode: string;
+    cover: TripperProfileFramedImage;
+    /** Generated; nobody writes it. */
+    coverAlt: string;
+    headline: string;
+    name: string;
+    portrait: TripperProfileFramedImage;
+  };
+  linkedinUrl: string;
+  mediaItems: TripperProfileMediaItem[];
+  places: TripperProfilePlace[];
+  /** Only the selected ones. */
+  travelTypes: { imageUrl: string; type: TravelerTypeSlug }[];
   websiteUrl: string;
 }
 

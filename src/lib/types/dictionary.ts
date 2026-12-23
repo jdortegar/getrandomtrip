@@ -4501,6 +4501,8 @@ export interface TripperPublicProfileDict {
   hero: {
     aboutLink: string;
     collection: string;
+    /** Description of the cover photo; takes {{name}}. */
+    coverAlt: string;
     cta: string;
     eyebrow: string;
     mapLabel: string;
