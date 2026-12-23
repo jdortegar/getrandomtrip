@@ -23,6 +23,8 @@ export function ProfileCatalogPublicJourneys({ catalog, copy, locale, publicCopy
           cards={view.travelTypes}
           copy={publicCopy.journeys}
           hrefs={HREFS}
+          name={view.identity.name}
+          portrait={view.identity.portrait}
           typeCopy={copy.travelerTypes.types}
         />
       </GalleryPanel>
@@ -31,6 +33,9 @@ export function ProfileCatalogPublicJourneys({ catalog, copy, locale, publicCopy
           cards={view.travelTypes.slice(0, 2)}
           copy={publicCopy.journeys}
           hrefs={HREFS}
+          name={view.identity.name}
+          portrait={view.identity.portrait}
+          ratings={{ couple: "4.8", solo: "4.7" }}
           typeCopy={copy.travelerTypes.types}
         />
       </GalleryPanel>
@@ -44,7 +49,7 @@ export function ProfileCatalogPublicJourneys({ catalog, copy, locale, publicCopy
         />
       </GalleryPanel>
       <UsageExample
-        code={`<TripperProfileJourneyCards cards={view.travelTypes} copy={copy.journeys} hrefs={journeyHrefs} typeCopy={editorCopy.travelerTypes.types} />
+        code={`<TripperProfileJourneyCards cards={view.travelTypes} copy={copy.journeys} hrefs={journeyHrefs} name={name} portrait={view.identity.portrait} ratings={ratings} typeCopy={editorCopy.travelerTypes.types} />
 <TripperProfileAbout bio={view.bio} collectionNumber="014" copy={copy.about} name={name} portrait={view.identity.portrait} />`}
         label={catalog.panels.publicJourneysAll}
       />

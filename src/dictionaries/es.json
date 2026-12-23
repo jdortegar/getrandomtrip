@@ -8851,7 +8851,8 @@
       "portraitAlt": "Retrato de {{name}}"
     },
     "journeys": {
-      "aside": "La compañía cambia el viaje. Mi forma de curarlo, también.",
+      "aside": "La compañía cambia el viaje.\nMi forma de curarlo, también.",
+      "byTripper": "By Tripper",
       "ctas": {
         "solo": "Empieza tu viaje",
         "couple": "Empiecen su viaje",
@@ -8860,22 +8861,16 @@
         "honeymoon": "Empiecen su viaje",
         "paws": "Empiecen su viaje"
       },
-      "eyebrow": "01 / El viaje empieza contigo",
+      "eyebrow": "TU PRÓXIMO VIAJE by {{name}}",
       "taglines": {
-        "solo": "Tu ritmo. Tu historia.",
-        "couple": "Un secreto para dos.",
-        "group": "Del chat a la ruta.",
-        "family": "Aventuras para todos.",
-        "honeymoon": "El comienzo perfecto.",
-        "paws": "También viaja contigo."
+        "solo": "Un viaje único",
+        "couple": "Escapadas románticas",
+        "group": "Experiencias compartidas",
+        "family": "Aventuras para todos",
+        "honeymoon": "El comienzo perfecto",
+        "paws": "También viaja contigo"
       },
-      "title": "Encuentra el punto de partida perfecto para tu próximo viaje.",
-      "trust": [
-        "Curaduría humana",
-        "Precio claro antes de confirmar",
-        "Destino revelado 48 h antes",
-        "Soporte de Randomtrip"
-      ]
+      "title": "Planifica tu Randomtrip con {{name}}."
     },
     "media": {
       "aside": "Videos y publicaciones para conocer mi forma de viajar.",

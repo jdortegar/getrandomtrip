@@ -8851,7 +8851,8 @@
       "portraitAlt": "Portrait of {{name}}"
     },
     "journeys": {
-      "aside": "Who you travel with changes the trip. So does the way I curate it.",
+      "aside": "Who you travel with changes the trip.\nSo does the way I curate it.",
+      "byTripper": "By Tripper",
       "ctas": {
         "solo": "Start your trip",
         "couple": "Start your trip",
@@ -8860,22 +8861,16 @@
         "honeymoon": "Start your trip",
         "paws": "Start your trip"
       },
-      "eyebrow": "01 / The trip starts with you",
+      "eyebrow": "YOUR NEXT TRIP by {{name}}",
       "taglines": {
-        "solo": "Your pace. Your story.",
-        "couple": "A secret for two.",
-        "group": "From group chat to the road.",
-        "family": "Adventures for everyone.",
-        "honeymoon": "The perfect beginning.",
-        "paws": "They travel too."
+        "solo": "A one-of-a-kind trip",
+        "couple": "Romantic getaways",
+        "group": "Shared experiences",
+        "family": "Adventures for everyone",
+        "honeymoon": "The perfect beginning",
+        "paws": "They travel too"
       },
-      "title": "Find the perfect starting point for your next trip.",
-      "trust": [
-        "Human curation",
-        "Clear price before you confirm",
-        "Destination revealed 48 h before",
-        "Randomtrip support"
-      ]
+      "title": "Plan your Randomtrip with {{name}}."
     },
     "media": {
       "aside": "Videos and posts to get to know how I travel.",

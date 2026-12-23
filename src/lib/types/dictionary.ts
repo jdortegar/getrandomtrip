@@ -4591,11 +4591,13 @@ export interface TripperPublicProfileDict {
   };
   journeys: {
     aside: string;
+    byTripper: string;
     ctas: Record<TripperProfileTravelerType, string>;
+    /** Takes {{name}}, the full name. */
     eyebrow: string;
     taglines: Record<TripperProfileTravelerType, string>;
+    /** Takes {{name}}, the first name. */
     title: string;
-    trust: string[];
   };
   media: {
     aside: string;

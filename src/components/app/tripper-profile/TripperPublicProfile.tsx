@@ -64,6 +64,8 @@ export function TripperPublicProfile({
           cards={travelTypes}
           copy={copy.journeys}
           hrefs={journeyHrefs}
+          name={identity.name}
+          portrait={identity.portrait}
           typeCopy={typeCopy}
         />
       ) : null}
