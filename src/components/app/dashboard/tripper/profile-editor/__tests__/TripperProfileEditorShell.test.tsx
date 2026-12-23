@@ -66,6 +66,9 @@ afterEach(async () => {
 const field = (id: string) => document.getElementById(id) as HTMLInputElement;
 const button = (label: string) =>
   [...document.querySelectorAll("button")].find((item) => item.textContent?.trim().startsWith(label))!;
+/** The page and the dialog both have a "submit" button. */
+const dialogButton = (label: string) =>
+  [...document.querySelectorAll<HTMLButtonElement>("[role=dialog] button")].find((item) => item.textContent?.trim() === label)!;
 const click = (element: HTMLElement) => act(async () => element.click());
 async function type(id: string, value: string) {
   const input = field(id);
@@ -218,7 +221,7 @@ describe("TripperProfileEditorShell submitting", () => {
     await click(field("profile-submit-rights"));
     answer(200, { revision: 9 });
     answer(200, {});
-    await click(button(copy.submitModal.submit));
+    await click(dialogButton(copy.submitModal.submit));
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     await act(async () => {});
     expect(sent(0)).toMatchObject({ body: { revision: 3 }, method: "PUT" });
@@ -239,7 +242,7 @@ describe("TripperProfileEditorShell submitting", () => {
     await click(button(copy.status.saveDraft));
     await click(button(copy.header.submitCta));
     await click(field("profile-submit-rights"));
-    await click(button(copy.submitModal.submit));
+    await click(dialogButton(copy.submitModal.submit));
     expect(fetchMock).toHaveBeenCalledTimes(1);
     answer(200, {});
     await act(async () => finish(new Response(JSON.stringify({ revision: 4 }))));
@@ -254,7 +257,7 @@ describe("TripperProfileEditorShell submitting", () => {
     await click(button(copy.header.submitCta));
     await click(field("profile-submit-rights"));
     answer(409);
-    await click(button(copy.submitModal.submit));
+    await click(dialogButton(copy.submitModal.submit));
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(toast.success).not.toHaveBeenCalled();
   });

@@ -106,11 +106,16 @@ export function ProfileImageCropModal({
       <p aria-live="polite" className="sr-only">
         {focus.x}% · {focus.y}%
       </p>
-      <DialogFooter className="mt-6 flex-col gap-3 sm:flex-row sm:justify-end">
-        <Button onClick={onClose} size="md" type="button" variant="ghost">
+      <DialogFooter className="mt-6 flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <Button className="min-h-11 whitespace-nowrap sm:min-h-9" onClick={onClose} size="sm" type="button" variant="ghost">
           {copy.cancel}
         </Button>
-        <Button onClick={() => onApply({ ...image, ...focus })} size="md" type="button">
+        <Button
+          className="min-h-11 whitespace-nowrap sm:min-h-9"
+          onClick={() => onApply({ ...image, ...focus })}
+          size="sm"
+          type="button"
+        >
           {copy.apply}
         </Button>
       </DialogFooter>

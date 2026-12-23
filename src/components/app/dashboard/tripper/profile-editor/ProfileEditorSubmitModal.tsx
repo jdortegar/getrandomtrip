@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import {
   DialogDescription,
@@ -60,20 +60,27 @@ export function ProfileEditorSubmitModal({ copy, onConfirm, onOpenChange, open }
         />
         {copy.confirmLabel}
       </label>
-      <DialogFooter className="mt-8 flex-col gap-3 sm:flex-row sm:justify-end">
-        <Button disabled={isSubmitting} onClick={() => handleOpenChange(false)} size="md" type="button" variant="ghost">
+      <DialogFooter className="mt-8 flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+        <Button
+          className="min-h-11 whitespace-nowrap sm:min-h-9"
+          disabled={isSubmitting}
+          onClick={() => handleOpenChange(false)}
+          size="sm"
+          type="button"
+          variant="ghost"
+        >
           {copy.cancel}
         </Button>
         <Button
           aria-busy={isSubmitting || undefined}
+          className="min-h-11 whitespace-nowrap sm:min-h-9"
           disabled={!hasConfirmedRights || isSubmitting}
           onClick={() => void handleSubmit()}
-          size="md"
+          size="sm"
           type="button"
         >
           {isSubmitting ? <Loader2 aria-hidden className="animate-spin" /> : null}
           {isSubmitting ? copy.submitting : copy.submit}
-          {isSubmitting ? null : <ArrowUpRight aria-hidden />}
         </Button>
       </DialogFooter>
     </Modal>

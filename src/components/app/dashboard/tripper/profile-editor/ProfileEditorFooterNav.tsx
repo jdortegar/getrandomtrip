@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { cn } from "@/lib/utils";
@@ -29,15 +28,17 @@ export function ProfileEditorFooterNav({
   totalSteps,
 }: ProfileEditorFooterNavProps) {
   return (
-    <div className="flex items-center justify-between gap-4 pt-2" data-component="ProfileEditorFooterNav">
+    <div
+      className={cn("flex flex-col-reverse gap-2 pt-2", "sm:flex-row sm:items-center sm:justify-between sm:gap-4")}
+      data-component="ProfileEditorFooterNav"
+    >
       <Button
-        className="shrink-0 text-sm text-ink"
+        className="min-h-11 whitespace-nowrap text-ink"
         disabled={stepIndex === 0}
         onClick={onPrevious}
         type="button"
         variant="ghost"
       >
-        <ArrowLeft aria-hidden />
         {copy.previous}
       </Button>
       <span className="hidden text-xs text-neutral-500 sm:inline">
@@ -47,14 +48,13 @@ export function ProfileEditorFooterNav({
         })}
       </span>
       <Button
-        className={cn("min-w-0 shrink text-balance text-sm", "sm:shrink-0")}
+        className={"whitespace-nowrap text-sm"}
         disabled={!nextStep && !canSubmit}
         onClick={onNext}
         size="md"
         type="button"
       >
         {nextStep ? interpolateTemplate(copy.next, { step: nextStep }) : copy.review}
-        {nextStep ? <ArrowRight aria-hidden /> : null}
       </Button>
     </div>
   );

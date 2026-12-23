@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
@@ -39,11 +38,9 @@ export function ProfileEditorHeader({ copy, onPreview, onSubmit, submitState }: 
       <div className="flex flex-wrap gap-3">
         <Button className="text-sm" onClick={onPreview} size="md" type="button" variant="secondary">
           {copy.previewCta}
-          <ArrowUpRight aria-hidden />
         </Button>
         <Button className="text-sm" disabled={submitState === "waiting" || submitState === "upToDate"} onClick={onSubmit} size="md" type="button">
           {submitLabel}
-          {submitState === "waiting" ? null : <ArrowUpRight aria-hidden />}
         </Button>
       </div>
     </header>

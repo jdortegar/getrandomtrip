@@ -206,7 +206,6 @@ export function StoriesStep({ content, copy: editorCopy, onChange, onPreview, st
         <p className="max-w-xl text-[13px] text-neutral-600">{copy.finalBody}</p>
         <Button className="mt-2 text-sm" onClick={onPreview} size="md" type="button" variant="secondary">
           {copy.finalCta}
-          <ArrowUpRight aria-hidden />
         </Button>
       </section>
     </div>
