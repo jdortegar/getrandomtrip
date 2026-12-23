@@ -22,7 +22,7 @@ Tests: `npx vitest run <paths>`, `npm run typecheck`, `npm run lint`.
 ## Tasks
 
 - [x] T1 (S5, S6, S10, S13) Rules without UI: suggestions, progress and problems per step, translation, one-language view. Inline.
-- [ ] T2 (S13) Browser calls to submit, upload in parts and change the public URL. Inline.
+- [x] T2 (S13) Browser calls to submit, upload in parts and change the public URL. Inline.
 - [ ] T3 (S7, S8) Public profile components read the new view. Inline.
 - [ ] T4 (S1, S2, S4-S9, S12) The six steps edit the stored content. Inline.
 - [ ] T5 (S3, S10, S11, S13) Live preview, translation, saving and submitting; page connected. Inline.
