@@ -221,6 +221,7 @@ export function TripperProfileEditorShell({
               onExpand={() => setOpenDialog("preview")}
               slug={slug}
               step={step}
+              stepTitle={copy.nav.steps[step].title}
             />
             <ProfileEditorAside activeStep={step} copy={copy.aside} />
           </div>

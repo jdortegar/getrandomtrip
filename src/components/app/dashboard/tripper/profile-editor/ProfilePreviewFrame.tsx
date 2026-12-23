@@ -30,10 +30,11 @@ const SECTION_BY_STEP: Partial<Record<TripperProfileStepId, string>> = {
   stories: "tripper-stories-title",
   travelerTypes: "tripper-journeys-title",
 };
-/** Room left above a section, in pixels of the previewed page. */
-const SECTION_OFFSET = 150;
 /** On the site the profile's bar sits below the main header, which the frame does not have. */
 const FRAME_STYLES = "[data-component=TripperProfileSubnav] { top: 0 !important; }";
+/** Following a step, the bar would cover the start of the section shown. */
+const STEP_STYLES = "[data-component=TripperProfileSubnav] { position: static !important; }";
+const PAGE_STYLES = 'link[rel="stylesheet"], style';
 
 const NO_HREFS = Object.fromEntries(TRAVELER_TYPE_SLUGS.map((type) => [type, "#"])) as Record<
   TripperProfileTravelerType,
@@ -41,16 +42,21 @@ const NO_HREFS = Object.fromEntries(TRAVELER_TYPE_SLUGS.map((type) => [type, "#"
 >;
 
 /** The frame starts empty: it takes the page's styles so the profile looks the same. */
-function copyStyles(target: Document) {
+function copyStyles(target: Document, frameStyles: string) {
   target.documentElement.className = document.documentElement.className;
   target.documentElement.lang = document.documentElement.lang;
   target.body.className = document.body.className;
   const extra = target.createElement("style");
-  extra.textContent = FRAME_STYLES;
+  extra.textContent = frameStyles;
   target.head.replaceChildren(
-    ...[...document.querySelectorAll('link[rel="stylesheet"], style')].map((node) => node.cloneNode(true)),
+    ...[...document.querySelectorAll(PAGE_STYLES)].map((node) => node.cloneNode(true)),
     extra,
   );
+}
+
+/** Identifies the page's current styles, to notice when one is added or replaced. */
+function stylesKey() {
+  return [...document.querySelectorAll(PAGE_STYLES)].map((node) => node.outerHTML).join();
 }
 
 /** Links must not leave the editor: they would lose what is not saved. */
@@ -82,28 +88,41 @@ export function ProfilePreviewFrame({
   const { publicCopy, typeCopy, viewLabels } = PROFILE_TEXTS[locale];
   const view = useMemo(() => toProfileView(content, locale, viewLabels), [content, locale, viewLabels]);
 
+  const frameStyles = step ? STEP_STYLES : FRAME_STYLES;
+
   useEffect(() => {
     if (!frame) return;
+    let copied = "";
     // Some browsers replace the empty document once it loads, so it is prepared again.
     function prepare() {
       const target = frame?.contentDocument;
       if (!target) return;
-      copyStyles(target);
+      copyStyles(target, frameStyles);
+      copied = stylesKey();
       setBody(target.body);
     }
     prepare();
     frame.addEventListener("load", prepare);
-    return () => frame.removeEventListener("load", prepare);
-  }, [frame]);
+    // Styles that reach the page later (another part of the app, a new build) are needed here too.
+    const observer = new MutationObserver(() => {
+      if (stylesKey() !== copied) prepare();
+    });
+    observer.observe(document.head, { attributeFilter: ["href"], characterData: true, childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      frame.removeEventListener("load", prepare);
+    };
+  }, [frame, frameStyles]);
 
   useEffect(() => {
     const page = body?.ownerDocument.defaultView;
     if (!page || !step) return;
     const id = SECTION_BY_STEP[step];
-    const section = id ? page.document.getElementById(id) : null;
+    const title = id ? page.document.getElementById(id) : null;
+    const section = title?.closest("section") ?? title;
     // A section that is still empty is not on the page: stay where it was.
     if (id && !section) return;
-    const top = section ? section.getBoundingClientRect().top + page.scrollY - SECTION_OFFSET : 0;
+    const top = section ? section.getBoundingClientRect().top + page.scrollY : 0;
     page.scrollTo({ behavior: "smooth", top });
   }, [body, step]);
 

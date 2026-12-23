@@ -1,7 +1,7 @@
 "use client";
 
-import { Maximize2 } from "lucide-react";
 import { ProfilePreviewFrame } from "@/components/app/dashboard/tripper/profile-editor/ProfilePreviewFrame";
+import { cn } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n/config";
 import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
 import type { TripperProfileStepId, TripperProfileStoryOption } from "@/types/tripper";
@@ -15,41 +15,43 @@ interface ProfilePreviewPanelProps {
   onExpand: () => void;
   slug: string;
   step: TripperProfileStepId;
+  stepTitle: string;
   stories: TripperProfileStoryOption[];
 }
 
-/** The desktop page (1200 px) reduced to the 280 px column. */
-const PAGE_WIDTH = 1200;
+/** The desktop page reduced to the column; 1280 px is where the site uses its full width. */
+const PAGE_WIDTH = 1280;
 const PANEL_WIDTH = 280;
 const PANEL_HEIGHT = 380;
 const SCALE = PANEL_WIDTH / PAGE_WIDTH;
 
+const FOCUS_CLASS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary";
+
 /** Small live preview beside the form; it follows the step being edited. */
-export function ProfilePreviewPanel({ copy, onExpand, slug, step, ...frame }: ProfilePreviewPanelProps) {
+export function ProfilePreviewPanel({ copy, onExpand, slug, step, stepTitle, ...frame }: ProfilePreviewPanelProps) {
   return (
-    <section aria-label={copy.heading} className="flex flex-col gap-3" data-component="ProfilePreviewPanel">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{copy.heading}</h2>
-        <button
-          className="flex min-h-11 items-center gap-1.5 text-sm text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-          onClick={onExpand}
-          type="button"
-        >
-          <Maximize2 aria-hidden className="h-4 w-4" />
-          {copy.expand}
-        </button>
+    <section
+      aria-label={copy.heading}
+      className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200"
+      data-component="ProfilePreviewPanel"
+      style={{ width: PANEL_WIDTH }}
+    >
+      <div className="flex min-h-11 items-center justify-between gap-2 px-4 text-[11px] uppercase">
+        <h2 className="tracking-[0.16em] text-ink">{copy.heading}</h2>
+        <span className="flex shrink-0 items-center gap-1.5 tracking-[0.04em] text-primary">
+          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-secondary-500" />
+          {copy.badge}
+        </span>
       </div>
-      <div
-        className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-gray-200"
-        style={{ width: PANEL_WIDTH }}
-      >
-        <div className="flex items-center gap-2 border-b border-gray-200 bg-gray-50 px-3 py-2 text-[11px] text-neutral-500">
-          <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-gray-300" />
-          <span className="min-w-0 truncate">/trippers/{slug || "…"}</span>
-          <span className="ml-auto shrink-0 font-medium uppercase">{copy.badge}</span>
-        </div>
+      <div className="flex min-h-8 items-center gap-1 border-y border-secondary-200 bg-secondary-100 px-3 text-[11px] text-neutral-600">
+        <span aria-hidden className="h-1 w-1 shrink-0 rounded-full bg-secondary-300" />
+        <span aria-hidden className="h-1 w-1 shrink-0 rounded-full bg-secondary-300" />
+        <span aria-hidden className="h-1 w-1 shrink-0 rounded-full bg-secondary-300" />
+        <span className="ml-3 min-w-0 truncate">/trippers/{slug || "…"}</span>
+      </div>
+      <div className="relative overflow-hidden" style={{ height: PANEL_HEIGHT }}>
         {/* Only a picture here: the full preview is the one to use with keyboard or mouse. */}
-        <div className="pointer-events-none overflow-hidden" inert style={{ height: PANEL_HEIGHT }}>
+        <div className="pointer-events-none" inert>
           <ProfilePreviewFrame
             className="origin-top-left border-0 bg-ground"
             step={step}
@@ -58,6 +60,22 @@ export function ProfilePreviewPanel({ copy, onExpand, slug, step, ...frame }: Pr
             {...frame}
           />
         </div>
+        <button
+          aria-label={copy.open}
+          className={cn("absolute inset-0 cursor-zoom-in", FOCUS_CLASS)}
+          onClick={onExpand}
+          type="button"
+        />
+      </div>
+      <div className="flex items-center justify-between gap-2 border-t border-secondary-200 pl-4 text-xs text-neutral-600">
+        <span className="min-w-0 truncate">{stepTitle}</span>
+        <button
+          className={cn("min-h-11 shrink-0 px-4 text-[13px] text-primary hover:underline", FOCUS_CLASS)}
+          onClick={onExpand}
+          type="button"
+        >
+          {copy.expand}
+        </button>
       </div>
     </section>
   );
