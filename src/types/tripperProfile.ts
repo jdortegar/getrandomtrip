@@ -10,6 +10,7 @@ import type {
   TripperProfileMediaProvider,
   TripperProfilePlace,
   TripperProfileStatus,
+  TripperProfileStoryOption,
 } from "@/types/tripper";
 
 // ============================================================================
@@ -51,6 +52,11 @@ export interface TripperProfileStoredPlace {
   countryCode: string;
   id: string;
   isLocalExpert: boolean;
+}
+
+/** A place of the public map with the articles about it. */
+export interface TripperProfileAtlasPlace extends TripperProfilePlace {
+  stories: TripperProfileStoryOption[];
 }
 
 export interface TripperProfileStoredMediaItem {

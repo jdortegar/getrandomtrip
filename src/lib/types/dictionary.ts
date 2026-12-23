@@ -4538,8 +4538,11 @@ export interface TripperPublicProfileDict {
   };
   atlas: {
     allCountries: string;
+    articles: string;
     aside: string;
     atlasEyebrow: string;
+    countMany: string;
+    countOne: string;
     countryMarker: string;
     credit: string;
     disableMove: string;
@@ -4550,8 +4553,8 @@ export interface TripperPublicProfileDict {
     eyebrow: string;
     listTitle: string;
     mapLabel: string;
-    noPins: string;
-    story: string;
+    placesHint: string;
+    readArticle: string;
     summary: string;
     title: string;
     views: { list: string; map: string };

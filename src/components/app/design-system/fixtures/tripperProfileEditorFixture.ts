@@ -110,12 +110,26 @@ const PLACES: TripperProfileStoredPlace[] = [
   { city: "Porto", coordinates: { lat: 41.15, lng: -8.61 }, countryCode: "PT", id: "example-place-12", isLocalExpert: false },
 ];
 
+/** What each story is about: two on Mendoza, one on a whole country, some on nowhere in particular. */
+const STORY_DESTINATIONS: TripperProfileStoryOption["destinations"][] = [
+  [{ city: "Mendoza", countryCode: "AR" }],
+  [],
+  [],
+  [{ city: "Mendoza", countryCode: "AR" }],
+  [],
+  [],
+  [{ countryCode: "CL" }],
+  [{ city: "Oaxaca", countryCode: "MX" }],
+  [],
+];
+
 const STORY_MINUTES = [3, 2, 3, 2, 2, 2, 2, 2, 2];
 
 /** Nine fictional published posts — enough to exercise search and 3-per-page paging. */
 export function tripperProfileStoriesFixture(locale: Locale): TripperProfileStoryOption[] {
   return TEXT[locale].stories.map((story, index) => ({
     ...story,
+    destinations: STORY_DESTINATIONS[index],
     href: "#",
     id: `example-story-${index + 1}`,
     imageUrl: `${IMG}/${STORY_IMAGES[index % STORY_IMAGES.length]}`,

@@ -8772,14 +8772,17 @@
       "eyebrow": "Acerca de {{name}}"
     },
     "atlas": {
+      "articles": "Ver artículos ({{count}})",
+      "countMany": "{{count}} localidades",
+      "countOne": "1 localidad",
+      "placesHint": "Los puntos son localidades.",
+      "readArticle": "Leer artículo",
       "aside": "Un mapa de lo que recorrí.",
       "disclaimer": "Este mapa muestra el recorrido personal de {{name}}. No indica disponibilidad ni anticipa el destino de un viaje sorpresa.",
       "empty": "Todavía no hay lugares en esta vista.",
       "eyebrow": "Mi recorrido",
       "listTitle": "Todos los lugares",
       "mapLabel": "Mapa del recorrido de {{name}}",
-      "noPins": "Algunos lugares todavía no tienen ubicación en el mapa; aparecen en la lista.",
-      "story": "Leer la historia",
       "summary": "{{countries}} países · {{places}} lugares",
       "title": "Países y localidades visitadas",
       "views": {

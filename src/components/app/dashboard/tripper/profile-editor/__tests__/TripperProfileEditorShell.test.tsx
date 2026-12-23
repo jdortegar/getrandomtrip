@@ -216,6 +216,8 @@ describe("TripperProfileEditorShell submitting", () => {
     answer(200, { revision: 9 });
     answer(200, {});
     await click(button(copy.submitModal.submit));
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    await act(async () => {});
     expect(sent(0)).toMatchObject({ body: { revision: 3 }, method: "PUT" });
     expect(sent(1)).toEqual({
       body: { revision: 9 },
@@ -238,6 +240,8 @@ describe("TripperProfileEditorShell submitting", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     answer(200, {});
     await act(async () => finish(new Response(JSON.stringify({ revision: 4 }))));
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    await act(async () => {});
     expect(sent(1)).toMatchObject({ body: { revision: 4 }, url: "/api/tripper-profiles/owner_1/submit" });
   });
 

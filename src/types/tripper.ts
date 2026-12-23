@@ -736,8 +736,6 @@ export interface TripperProfilePlace {
   id: string;
   /** Knows the place in depth (local knowledge), not just visited it. */
   isLocalExpert: boolean;
-  /** Related published blog post id; empty until the Tripper has stories. */
-  storyId?: string;
 }
 
 export type TripperProfileMediaProvider = "youtube" | "instagram" | "tiktok" | "upload";
@@ -765,6 +763,8 @@ export interface TripperProfileStoryOption {
   /** Byline when the story isn't the Tripper's own (editorial fallback). */
   author?: string;
   category: string;
+  /** Places the article is about; a destination without `city` is the whole country. */
+  destinations?: { city?: string; countryCode: string }[];
   href: string;
   id: string;
   imageUrl: string;

@@ -47,10 +47,10 @@ export function AtlasPlaceList({
       <ul className="flex flex-wrap gap-2">
         {groups.map(({ countryCode, name }) => (
           <li
-            className="flex min-h-11 max-w-full items-center gap-2 rounded-full border border-gray-200 bg-ground pl-4 text-xs text-ink"
+            className="flex min-h-8 max-w-full items-center gap-1.5 rounded-full border border-gray-200 bg-ground pl-3 text-xs text-ink"
             key={countryCode}
           >
-            <span aria-hidden className="text-xs text-neutral-500">
+            <span aria-hidden className="text-[11px] text-neutral-500">
               {countryCode}
             </span>
             <span className="min-w-0 break-words" suppressHydrationWarning>
@@ -58,12 +58,12 @@ export function AtlasPlaceList({
             </span>
             <button
               aria-label={`${commonCopy.remove}: ${name}`}
-              className={cn(REMOVE_CLASS, "rounded-full")}
+              className={cn(REMOVE_CLASS, "h-8 w-8 rounded-full")}
               onClick={() => onRemoveCountry(countryCode)}
               suppressHydrationWarning
               type="button"
             >
-              <X aria-hidden className="h-4 w-4" />
+              <X aria-hidden className="h-3.5 w-3.5" />
             </button>
           </li>
         ))}

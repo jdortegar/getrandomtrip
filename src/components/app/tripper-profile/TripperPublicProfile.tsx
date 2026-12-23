@@ -43,7 +43,6 @@ export function TripperPublicProfile({
   const { identity, travelTypes } = view;
   const firstName = identity.name.trim().split(/\s+/)[0] ?? identity.name;
   const featured = resolveProfileStories(view.featuredStoryIds, stories, editorialStories);
-  const storyHrefs = Object.fromEntries(stories.map((story) => [story.id, story.href]));
 
   return (
     <div className="bg-ground text-ink" data-component="TripperPublicProfile">
@@ -78,7 +77,7 @@ export function TripperPublicProfile({
       <TripperProfileMediaCarousel carouselCopy={copy.carousel} copy={copy.media} items={view.mediaItems} name={identity.name} />
       <TripperProfileGalleryCarousel carouselCopy={copy.carousel} copy={copy.gallery} items={view.gallery} name={firstName} />
       {view.places.length > 0 ? (
-        <TripperProfileAtlas copy={copy.atlas} firstName={firstName} locale={locale} places={view.places} storyHrefs={storyHrefs} />
+        <TripperProfileAtlas copy={copy.atlas} firstName={firstName} locale={locale} places={view.places} stories={stories} />
       ) : null}
       <TripperProfileStories carouselCopy={copy.carousel} copy={copy.stories} firstName={firstName} name={identity.name} source={featured.source} stories={featured.stories} />
       <TripperProfileFaq copy={copy.faq} />

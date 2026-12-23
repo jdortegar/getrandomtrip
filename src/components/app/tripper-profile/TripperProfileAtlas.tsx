@@ -1,43 +1,44 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { TripperProfileAtlasMap } from "@/components/app/tripper-profile/TripperProfileAtlasMap";
 import { TripperProfileAtlasList } from "@/components/app/tripper-profile/TripperProfileAtlasList";
 import { TripperProfileAtlasPanel } from "@/components/app/tripper-profile/TripperProfileAtlasPanel";
 import { TripperProfileSegmented } from "@/components/app/tripper-profile/TripperProfileSegmented";
 import { TripperProfileSectionHeading } from "@/components/app/tripper-profile/TripperProfileSectionHeading";
 import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
-import { ButtonV2 } from "@/components/ui/ButtonV2";
 import { countryLabel } from "@/lib/geo/countryOptions";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { groupPlacesByCountry } from "@/lib/helpers/tripperPublicProfile";
+import { atlasPlaces } from "@/lib/tripper-profile/atlas";
 import { cn } from "@/lib/utils";
 import type { TripperPublicProfileDict } from "@/lib/types/dictionary";
-import type { TripperProfilePlace } from "@/types/tripper";
+import type { TripperProfilePlace, TripperProfileStoryOption } from "@/types/tripper";
 
 interface TripperProfileAtlasProps {
   copy: TripperPublicProfileDict["atlas"];
   firstName: string;
   locale: string;
   places: TripperProfilePlace[];
-  storyHrefs: Record<string, string>;
+  stories: TripperProfileStoryOption[];
 }
 
 type AtlasView = "map" | "list";
 
 /** Places the Tripper has visited: map or list, with the side panel. */
-export function TripperProfileAtlas({ copy, firstName, locale, places, storyHrefs }: TripperProfileAtlasProps) {
+export function TripperProfileAtlas({ copy, firstName, locale, places, stories }: TripperProfileAtlasProps) {
   const [view, setView] = useState<AtlasView>("map");
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
   const [isInteractive, setIsInteractive] = useState(false);
 
   const countries = groupPlacesByCountry(places).length;
-  const hasUnlocated = places.some((place) => !place.coordinates);
+  const placesWithStories = useMemo(() => atlasPlaces(places, stories), [places, stories]);
+  const hasDots = places.some((place) => place.countryCode === selectedCountry && place.coordinates);
 
   return (
     <section
       aria-labelledby="tripper-atlas-title"
-      className="scroll-mt-32 bg-secondary/25 py-12 md:py-16"
+      className="scroll-mt-32 bg-secondary-100 py-12 md:py-16"
       data-component="TripperProfileAtlas"
       id={TRIPPER_PROFILE_ANCHORS.atlas}
     >
@@ -55,29 +56,29 @@ export function TripperProfileAtlas({ copy, firstName, locale, places, storyHref
           />
         </div>
 
-        <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-200">
-          {places.length === 0 ? (
-            <p className="p-8 text-sm text-neutral-600">{copy.empty}</p>
-          ) : view === "list" ? (
-            <TripperProfileAtlasList copy={copy} locale={locale} places={places} storyHrefs={storyHrefs} />
-          ) : (
-            <div className={cn("grid grid-cols-1", "lg:grid-cols-[minmax(0,1fr)_300px]")}>
-              <div className="relative flex flex-col bg-secondary/20">
-                <div className="flex items-center justify-between gap-3 px-5 pt-3">
-                  <p className="text-[9px] uppercase tracking-[0.18em] text-ink">
+        <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-secondary-200">
+          <div className={cn("grid grid-cols-1", "lg:min-h-[510px] lg:grid-cols-[minmax(0,1fr)_300px]")}>
+            {view === "list" ? (
+              <TripperProfileAtlasList copy={copy} locale={locale} places={placesWithStories} selectedCountry={selectedCountry} />
+            ) : (
+              <div className="relative flex flex-col bg-secondary-100">
+                <div className="relative z-10 flex items-center justify-between gap-3 px-5 pt-[18px]">
+                  <p className="text-[11px] uppercase tracking-[0.1em] text-ink">
                     {interpolateTemplate(copy.summary, { countries: String(countries), places: String(places.length) })}
                   </p>
-                  <ButtonV2
+                  <button
                     aria-pressed={isInteractive}
-                    className="min-h-9 gap-2 bg-white px-3 text-[11px]"
+                    className={cn(
+                      "min-h-9 rounded border border-secondary-300 bg-ground/85 px-2.5 text-[11px] text-ink transition-colors",
+                      "hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                    )}
                     onClick={() => setIsInteractive((current) => !current)}
-                    size="sm"
-                    variant="outline"
+                    type="button"
                   >
                     {isInteractive ? copy.disableMove : copy.enableMove}
-                  </ButtonV2>
+                  </button>
                 </div>
-                <div className="relative z-0 h-[264px] lg:h-[435px]">
+                <div className="relative z-0 h-[264px] lg:-mt-2 lg:h-[420px]">
                   <TripperProfileAtlasMap
                     copy={copy}
                     countryName={(code) => countryLabel(code, locale)}
@@ -88,24 +89,22 @@ export function TripperProfileAtlas({ copy, firstName, locale, places, storyHref
                     selectedCountry={selectedCountry}
                   />
                 </div>
-                <p className="px-5 pb-3 text-xs text-ink">
-                  {copy.mapHint}
-                  {hasUnlocated ? <span className="block">{copy.noPins}</span> : null}
-                  <span className="mt-1 block text-[10px] text-neutral-500">{copy.credit}</span>
+                <p className="px-5 pb-3 text-[11px] text-ink">
+                  {selectedCountry ? (hasDots ? copy.placesHint : null) : copy.mapHint}
+                  <span className="mt-1 block text-neutral-600">{copy.credit}</span>
                 </p>
               </div>
-              <div className="relative border-t border-gray-200 lg:border-l lg:border-t-0">
-                <TripperProfileAtlasPanel
-                  copy={copy}
-                  locale={locale}
-                  onSelectCountry={setSelectedCountry}
-                  places={places}
-                  selectedCountry={selectedCountry}
-                  storyHrefs={storyHrefs}
-                />
-              </div>
+            )}
+            <div className="relative border-t border-secondary-200 lg:border-l lg:border-t-0">
+              <TripperProfileAtlasPanel
+                copy={copy}
+                locale={locale}
+                onSelectCountry={setSelectedCountry}
+                places={placesWithStories}
+                selectedCountry={selectedCountry}
+              />
             </div>
-          )}
+          </div>
         </div>
         <p className="mt-6 text-xs text-neutral-600">{interpolateTemplate(copy.disclaimer, { name: firstName })}</p>
       </div>

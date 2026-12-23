@@ -8772,14 +8772,17 @@
       "eyebrow": "About {{name}}"
     },
     "atlas": {
+      "articles": "See articles ({{count}})",
+      "countMany": "{{count}} places",
+      "countOne": "1 place",
+      "placesHint": "The dots are towns and cities.",
+      "readArticle": "Read article",
       "aside": "A map of where I've been.",
       "disclaimer": "This map shows {{name}}'s personal travels. It doesn't show availability or hint at the destination of a surprise trip.",
       "empty": "No places in this view yet.",
       "eyebrow": "My map",
       "listTitle": "All places",
       "mapLabel": "Map of {{name}}'s travels",
-      "noPins": "Some places don't have a map location yet; you'll find them in the list.",
-      "story": "Read the story",
       "summary": "{{countries}} countries · {{places}} places",
       "title": "Countries and places visited",
       "views": {
