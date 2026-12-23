@@ -53,7 +53,6 @@ export function TripperPublicProfile({
         copy={copy.hero}
         identity={identity}
         locale={locale}
-        payoff={copy.closing.payoff}
       />
       <TripperProfileExpertiseStrip
         copy={copy.strip}

@@ -4587,7 +4587,6 @@ export interface TripperPublicProfileDict {
     coverAlt: string;
     cta: string;
     eyebrow: string;
-    mapLabel: string;
     portraitAlt: string;
   };
   journeys: {

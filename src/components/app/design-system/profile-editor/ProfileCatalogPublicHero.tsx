@@ -26,10 +26,10 @@ export function ProfileCatalogPublicHero({ catalog, copy, locale, publicCopy }: 
         </div>
       </GalleryPanel>
       <GalleryPanel className={PANEL_CLASS} title={catalog.panels.publicHeroFull}>
-        <TripperProfileHero collectionNumber="014" copy={publicCopy.hero} identity={view.identity} locale={locale} payoff={publicCopy.closing.payoff} />
+        <TripperProfileHero collectionNumber="014" copy={publicCopy.hero} identity={view.identity} locale={locale} />
       </GalleryPanel>
       <GalleryPanel className={PANEL_CLASS} title={catalog.panels.publicHeroMinimal}>
-        <TripperProfileHero copy={publicCopy.hero} identity={minimal} locale={locale} payoff={publicCopy.closing.payoff} />
+        <TripperProfileHero copy={publicCopy.hero} identity={minimal} locale={locale} />
       </GalleryPanel>
       <GalleryPanel className={PANEL_CLASS} title={catalog.panels.publicStrip}>
         <TripperProfileExpertiseStrip
@@ -45,7 +45,7 @@ export function ProfileCatalogPublicHero({ catalog, copy, locale, publicCopy }: 
       </GalleryPanel>
       <UsageExample
         code={`<TripperProfileSubnav copy={copy.subnav} firstName={firstName} />
-<TripperProfileHero collectionNumber="014" copy={copy.hero} identity={view.identity} locale={locale} payoff={copy.closing.payoff} />
+<TripperProfileHero collectionNumber="014" copy={copy.hero} identity={view.identity} locale={locale} />
 <TripperProfileExpertiseStrip copy={copy.strip} firstName={firstName} typeLabels={typeLabels} />`}
         label={catalog.panels.publicHeroFull}
       />

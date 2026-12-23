@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import Img from "@/components/common/Img";
 import { Button } from "@/components/ui/Button";
 import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
@@ -15,22 +14,10 @@ interface TripperProfileHeroProps {
   copy: TripperPublicProfileDict["hero"];
   identity: TripperProfileView["identity"];
   locale: string;
-  payoff: string;
 }
 
-const ISO_MASK: CSSProperties = {
-  maskImage: "url(/assets/logos/iso-randomtrip.svg)",
-  maskPosition: "center",
-  maskRepeat: "no-repeat",
-  maskSize: "contain",
-  WebkitMaskImage: "url(/assets/logos/iso-randomtrip.svg)",
-  WebkitMaskPosition: "center",
-  WebkitMaskRepeat: "no-repeat",
-  WebkitMaskSize: "contain",
-};
-
-/** Name, residence, intro line and CTA beside the cover photo, with the brand sign-off and portrait card. */
-export function TripperProfileHero({ collectionNumber, copy, identity, locale, payoff }: TripperProfileHeroProps) {
+/** Name, residence, intro line and CTA beside the cover photo, which carries the archetype and the portrait card. */
+export function TripperProfileHero({ collectionNumber, copy, identity, locale }: TripperProfileHeroProps) {
   const location = [identity.city, identity.countryCode ? countryLabel(identity.countryCode, locale) : ""]
     .filter(Boolean)
     .join(", ");
@@ -74,7 +61,7 @@ export function TripperProfileHero({ collectionNumber, copy, identity, locale, p
       </div>
 
       <div className="relative pb-8 lg:pb-0">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-gray-300 lg:aspect-[67/51]">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-gray-300 lg:aspect-[67/51]" data-slot="cover">
           {identity.cover.url ? (
             <Img
               alt={identity.coverAlt}
@@ -87,19 +74,17 @@ export function TripperProfileHero({ collectionNumber, copy, identity, locale, p
             />
           ) : null}
           <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/50" />
-          <div className="absolute inset-x-6 top-5 flex justify-between text-[10px] font-semibold uppercase tracking-[0.18em] text-white">
-            <span>{copy.mapLabel}</span>
-            {identity.city ? <span>{identity.city}</span> : null}
-          </div>
-          <div className="absolute bottom-6 left-6 flex flex-col gap-6">
-            <div className="flex items-center gap-4">
-              <span aria-hidden className="h-12 w-12 bg-feature" style={ISO_MASK} />
-              <p className="whitespace-pre-line font-barlow-condensed text-lg font-bold uppercase leading-tight text-white">
-                {payoff.replace(/\.\s+/g, ".\n")}
-              </p>
-            </div>
-            {identity.archetype ? <p className="text-xs text-white">{identity.archetype}</p> : null}
-          </div>
+          {identity.archetype ? (
+            <p
+              className={cn(
+                "absolute bottom-6 left-6 max-w-[calc(100%-200px)] whitespace-pre-line break-words text-shadow-lg",
+                "font-barlow-condensed text-[22px] font-bold uppercase leading-[1.08] tracking-[0.05em] text-white",
+                "sm:text-2xl",
+              )}
+            >
+              {identity.archetype.replace(/\s+/, "\n")}
+            </p>
+          ) : null}
         </div>
         {identity.portrait.url ? (
           <figure className="absolute -bottom-2 right-6 w-32 rounded-xl bg-white p-2 shadow-lg sm:w-36 lg:-bottom-6">

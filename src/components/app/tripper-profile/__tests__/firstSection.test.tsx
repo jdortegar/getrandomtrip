@@ -19,13 +19,25 @@ describe("first section of the public profile", () => {
     const copy = es.tripperPublicProfile;
     const root = parse(
       renderToStaticMarkup(
-        <TripperProfileHero copy={copy.hero} identity={tripperProfileViewFixture("es").identity} locale="es" payoff={copy.closing.payoff} />,
+        <TripperProfileHero copy={copy.hero} identity={tripperProfileViewFixture("es").identity} locale="es" />,
       ),
     );
     const links = [...root.querySelectorAll("a")];
 
     expect(links.map((link) => link.textContent)).toEqual([copy.hero.cta, copy.hero.aboutLink]);
     expect(root.querySelectorAll("a svg")).toHaveLength(0);
+  });
+
+  it("shows only the archetype over the cover, in two lines", () => {
+    const copy = es.tripperPublicProfile;
+    const identity = { ...tripperProfileViewFixture("es").identity, archetype: "Explorador de sabores" };
+    const cover = (archetype: string) =>
+      parse(renderToStaticMarkup(<TripperProfileHero copy={copy.hero} identity={{ ...identity, archetype }} locale="es" />))
+        .querySelector("[data-slot=cover]")?.textContent;
+
+    expect(cover("Explorador de sabores")).toBe("Explorador\nde sabores");
+    expect(cover("Trotamundos")).toBe("Trotamundos");
+    expect(cover("")).toBe("");
   });
 
   it("has no icons in the top bar and mobile buttons", () => {
