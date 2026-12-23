@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   LayoutList,
   Plus,
+  Settings,
   SquarePen,
   Star,
 } from "lucide-react";
@@ -72,6 +73,11 @@ export function buildTripperNavTabs(
       href: base("/profile"),
       icon: CircleUserRound,
       label: copy.profile,
+    },
+    {
+      href: base("/settings"),
+      icon: Settings,
+      label: copy.settings,
     },
   ];
 }

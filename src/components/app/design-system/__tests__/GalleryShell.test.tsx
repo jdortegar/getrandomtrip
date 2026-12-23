@@ -187,6 +187,9 @@ it("shows shared dashboard tabs, KPI cards, and the view toggle", () => {
   expect(
     container.querySelector('#dashboard [data-component="DashboardStatsGrid"]'),
   ).not.toBeNull();
+  expect(
+    container.querySelector('#dashboard [data-component="TripperViewToggle"]'),
+  ).not.toBeNull();
 });
 
 it("numbers brand sections on the brand page and component sections on the components page", () => {

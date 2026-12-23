@@ -1,11 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { DashboardStatsGrid } from "@/components/app/dashboard/DashboardStatsGrid";
 import { buildTravelerNavTabs } from "@/components/app/dashboard/config/travelerNav";
 import type { DashboardNavTabItem } from "@/components/app/dashboard/config/dashboardNavTypes";
 import { DashboardNavTabs } from "@/components/app/dashboard/shell/DashboardNavTabs";
+import {
+  TripperViewToggle,
+  type TripperProfileViewMode,
+} from "@/components/app/dashboard/tripper/settings/TripperViewToggle";
 import { Button } from "@/components/ui/Button";
 import { GalleryPanel } from "@/components/app/design-system/GalleryPanel";
 import { UsageExample } from "@/components/app/design-system/UsageExample";
@@ -37,6 +42,10 @@ export function DashboardExamples({ copy }: DashboardExamplesProps) {
   const locale = hasLocale(localeRaw) ? localeRaw : DEFAULT_LOCALE;
   const travelerCopy = useDictionary((d) => d.dashboard);
   const travelerNav = useDictionary((d) => d.travelerDashboard.nav);
+  const toggleCopy = useDictionary(
+    (d) => d.tripperDashboard.settingsProfile.viewToggle,
+  );
+  const [view, setView] = useState<TripperProfileViewMode>("tripper");
   const tabs = withoutUnread(buildTravelerNavTabs(travelerNav, locale));
 
   return (
@@ -54,6 +63,13 @@ export function DashboardExamples({ copy }: DashboardExamplesProps) {
             stats={STATS}
           />
         </GalleryPanel>
+        <GalleryPanel className="w-fit" title={labels.toggle}>
+          <TripperViewToggle
+            copy={toggleCopy}
+            onChange={setView}
+            value={view}
+          />
+        </GalleryPanel>
         <GalleryPanel title={labels.profileEditor}>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-neutral-600 text-sm">{labels.profileEditorBody}</p>
@@ -68,7 +84,8 @@ export function DashboardExamples({ copy }: DashboardExamplesProps) {
       </div>
       <UsageExample
         code={`<DashboardNavTabs tabs={tabs} />
-<DashboardStatsGrid copy={copy} stats={stats} />`}
+<DashboardStatsGrid copy={copy} stats={stats} />
+<TripperViewToggle copy={copy} onChange={setView} value={view} />`}
         label={copy.usage}
       />
     </>
