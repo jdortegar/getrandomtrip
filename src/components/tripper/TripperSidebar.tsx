@@ -11,7 +11,6 @@ const navLinks = [
   { name: "Media", href: "/dashboard/tripper/media" },
   { name: "Promos", href: "/dashboard/tripper/promos" }, // Assuming 'Promos' is a link, though not explicitly a page yet.
   { name: "Perfil", href: "/dashboard/tripper/profile" },
-  { name: "Settings", href: "/dashboard/tripper/settings" },
 ];
 
 export default function TripperSidebar() {

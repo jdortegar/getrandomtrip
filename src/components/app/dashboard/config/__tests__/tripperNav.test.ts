@@ -7,16 +7,16 @@ import es from "@/dictionaries/es.json";
 
 const PROFILE = "/dashboard/tripper/profile";
 
+const SETTINGS = "/dashboard/tripper/settings";
+
 describe("the Tripper's profile tab", () => {
   it.each([
-    ["es", es, PROFILE, "Mi Perfil"],
-    ["en", en, `/en${PROFILE}`, "My Profile"],
-  ] as const)("is next to settings in the Tripper dashboard (%s)", (locale, dict, href, label) => {
+    ["es", es, "", "Mi Perfil"],
+    ["en", en, "/en", "My Profile"],
+  ] as const)("replaces settings in the Tripper dashboard (%s)", (locale, dict, prefix, label) => {
     const tabs = buildTripperNavTabs(dict.tripperDashboard.quickActions, locale);
-    expect(tabs.slice(-2).map((tab) => [tab.label, tab.href])).toEqual([
-      [label, href],
-      [dict.tripperDashboard.quickActions.settings, href.replace("profile", "settings")],
-    ]);
+    expect(tabs.at(-1)).toMatchObject({ href: `${prefix}${PROFILE}`, label });
+    expect(tabs.map((tab) => tab.href)).not.toContain(`${prefix}${SETTINGS}`);
   });
 
   it("is not in the traveler or admin dashboards", () => {

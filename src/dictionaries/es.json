@@ -145,7 +145,7 @@
       "dashboard": {
         "nav": "Dashboards",
         "title": "Shell compartido, controles propios",
-        "description": "Pestañas y tarjetas KPI compartidas, más controles propios como el toggle de vista. Usa el componente real."
+        "description": "Pestañas y tarjetas KPI compartidas. Usa el componente real."
       },
       "layout": {
         "nav": "Diseño y ritmo",
@@ -908,7 +908,6 @@
     "dashboard": {
       "nav": "Pestañas de nav",
       "kpis": "Tarjetas KPI",
-      "toggle": "Toggle de vista",
       "profileEditor": "Editor de perfil del Tripper",
       "profileEditorBody": "Cada componente del editor de perfil por separado, con sus estados, más el editor completo con datos de ejemplo.",
       "profileEditorCta": "Ver catálogo"
@@ -6618,8 +6617,6 @@
       "experiences": "Mis Experiencias",
       "experiencesSub": "Ver todas las experiencias",
       "profile": "Mi Perfil",
-      "settings": "Configuración",
-      "settingsSub": "Gestiona tu perfil",
       "dashboard": "Mi Dashboard",
       "notifications": "Notificaciones"
     },
@@ -8369,7 +8366,7 @@
       "stepOf": "{{current}} de {{total}}"
     },
     "header": {
-      "eyebrow": "Configuración de cuenta",
+      "eyebrow": "Perfil público",
       "previewCta": "Vista previa",
       "submitChangesCta": "Enviar cambios a revisión",
       "submitCta": "Enviar a revisión",

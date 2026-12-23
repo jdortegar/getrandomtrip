@@ -7,7 +7,6 @@ import {
   Route,
   DollarSign,
   Users,
-  Settings,
   Calendar,
   Book,
   PlusCircle,
@@ -31,11 +30,6 @@ const navGroups = [
         icon: DollarSign,
       },
       { name: "Comunidad", href: "/dashboard/tripper/community", icon: Users },
-      {
-        name: "Configuración",
-        href: "/dashboard/tripper/settings",
-        icon: Settings,
-      },
     ],
   },
   {

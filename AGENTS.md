@@ -121,7 +121,7 @@ Before changing Next.js code, read the relevant installed-version documentation 
 - **Tripper settings** (`/dashboard/tripper/settings` and
   `src/components/app/dashboard/tripper/settings/`): replaced by My Profile
   (`/dashboard/tripper/profile`). Do not add features or restyle it; make the
-  change in My Profile. It stays until the new public Tripper page launches,
+  change in My Profile. Nothing links to it: do not add links. It stays until the new public Tripper page launches,
   because the current public page reads its fields. `AccountSettingsPanel`
   (private account data) is not deprecated.
 

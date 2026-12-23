@@ -580,7 +580,6 @@ export interface DesignSystemDict {
   dashboard: {
     nav: string;
     kpis: string;
-    toggle: string;
     profileEditor: string;
     profileEditorBody: string;
     profileEditorCta: string;
@@ -1177,8 +1176,6 @@ export interface TripperDashboardDict {
     blogsSub: string;
     newPost: string;
     profile: string;
-    settings: string;
-    settingsSub: string;
     notifications: string;
   };
   keyMetrics: {

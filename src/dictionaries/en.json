@@ -145,7 +145,7 @@
       "dashboard": {
         "nav": "Dashboards",
         "title": "Shared shell, distinct controls",
-        "description": "Nav tabs and KPI cards used across dashboards, plus role-specific controls like the view toggle. Use the real component."
+        "description": "Nav tabs and KPI cards used across dashboards. Use the real component."
       },
       "layout": {
         "nav": "Layout & rhythm",
@@ -908,7 +908,6 @@
     "dashboard": {
       "nav": "Nav tabs",
       "kpis": "KPI cards",
-      "toggle": "View toggle",
       "profileEditor": "Tripper profile editor",
       "profileEditorBody": "Every profile editor component on its own, in each state, plus the full editor with sample data.",
       "profileEditorCta": "See catalog"
@@ -6618,8 +6617,6 @@
       "blogsSub": "Manage blog",
       "newPost": "New Post",
       "profile": "My Profile",
-      "settings": "Settings",
-      "settingsSub": "Manage your profile",
       "dashboard": "My Dashboard",
       "notifications": "Notifications"
     },
@@ -8369,7 +8366,7 @@
       "stepOf": "{{current}} of {{total}}"
     },
     "header": {
-      "eyebrow": "Account settings",
+      "eyebrow": "Public profile",
       "previewCta": "Preview",
       "submitChangesCta": "Submit changes for review",
       "submitCta": "Submit for review",
