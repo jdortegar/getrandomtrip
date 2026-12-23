@@ -47,7 +47,10 @@ async function render(initial: Partial<TripperProfileDraftResponse> = {}) {
 beforeEach(() => {
   vi.clearAllMocks();
   fetchMock.mockReset();
-  vi.stubGlobal("fetch", fetchMock);
+  // The city search and the map ask for data on their own time: only the profile's requests are counted.
+  vi.stubGlobal("fetch", (url: string, init?: RequestInit) =>
+    /^\/(api\/geo|maps)\//.test(url) ? Promise.resolve(new Response(null, { status: 503 })) : fetchMock(url, init),
+  );
   Element.prototype.scrollIntoView = vi.fn();
   container = document.createElement("div");
   document.body.append(container);
