@@ -173,7 +173,7 @@ export function tripperProfileContentFixture(sourceLocale: Locale): TripperProfi
     ],
     name: "Nico Aranda",
     places: PLACES.map((place) => ({ ...place })),
-    portrait: { url: `${IMG}/mateo.jpg`, x: 50, y: 5 },
+    portrait: { url: `${IMG}/mateo.jpg`, x: 10, y: 28 },
     travelTypes: content.travelTypes.map((card) => {
       const photo = photos[card.type];
       return { ...card, imageUrl: photo ? `${IMG}/${photo}` : "", isSelected: true };
