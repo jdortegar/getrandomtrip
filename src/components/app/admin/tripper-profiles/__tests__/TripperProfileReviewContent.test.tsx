@@ -24,12 +24,9 @@ describe("TripperProfileReviewContent", () => {
   it("shows everything the Tripper submitted, in both languages", () => {
     const content = completeContent();
     content.headline.en = "I believe in back roads.";
-    content.gallery = [
-      { caption: { en: "", es: "Mercado" }, id: "g1", kind: "photo", url: image("g1") },
-      { caption: { en: "", es: "Ruta" }, id: "g2", kind: "video", url: video("g2") },
-    ];
     content.mediaItems = [
       { id: "m", isVisible: false, posterUrl: "", provider: "youtube", title: { en: "", es: "Una pausa" }, url: "https://youtu.be/LXb3EKWsInQ" },
+      { id: "u", isVisible: true, posterUrl: "", provider: "upload", title: { en: "", es: "Ruta" }, url: video("g2") },
     ];
     content.places = [{ city: "Oaxaca", coordinates: null, countryCode: "MX", id: "p", isLocalExpert: true }];
     content.websiteUrl = "https://ana.example";
@@ -38,12 +35,18 @@ describe("TripperProfileReviewContent", () => {
     for (const expected of [
       "Creo en los caminos secundarios.", "I believe in back roads.", content.bio.body.es, content.bio.title.es,
       copy.archetypes.flavorExplorer, "Local tables", "Mirada propia", "Mendoza, Argentina", "Oaxaca, Mexico", copy.localExpert,
-      "Mercado", "Una pausa", copy.hidden, "PAWS",
+      "Una pausa", "Ruta", copy.hidden, "PAWS",
     ]) {
       expect(text).toContain(expected);
     }
     expect(container.querySelector("video")?.getAttribute("src")).toBe(video("g2"));
     expect(container.querySelector('a[href="https://ana.example"]')?.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+
+  it("leaves out stored gallery photos, which no page shows", () => {
+    const content = completeContent();
+    content.gallery = [{ caption: { en: "", es: "Mercado" }, id: "g1", kind: "photo", url: image("g1") }];
+    expect(render(content).textContent).not.toContain("Mercado");
   });
 
   it("says when a text has no translation", () => {

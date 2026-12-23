@@ -151,22 +151,6 @@ export function TripperProfileReviewContent({
           </ul>
         </section>
       )}
-
-      {content.gallery.length > 0 && (
-        <section className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold text-ink">{fields.gallery}</h2>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {content.gallery.map((item) => (
-              <TripperProfileReviewMedia
-                caption={[...new Set([item.caption.es, item.caption.en])].filter(Boolean).join(" / ")}
-                key={item.id}
-                kind={item.kind}
-                url={item.url}
-              />
-            ))}
-          </div>
-        </section>
-      )}
     </div>
   );
 }

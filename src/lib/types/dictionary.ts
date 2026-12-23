@@ -1882,7 +1882,6 @@ export interface TripperProfileReviewDict {
     bioTitle: string;
     cover: string;
     featuredStories: string;
-    gallery: string;
     headline: string;
     home: string;
     links: string;
