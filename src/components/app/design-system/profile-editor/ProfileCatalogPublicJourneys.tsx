@@ -42,7 +42,6 @@ export function ProfileCatalogPublicJourneys({ catalog, copy, locale, publicCopy
       <GalleryPanel className={PANEL_CLASS} title={catalog.panels.publicAbout}>
         <TripperProfileAbout
           bio={view.bio}
-          collectionNumber="014"
           copy={publicCopy.about}
           name={view.identity.name}
           portrait={view.identity.portrait}
@@ -50,7 +49,7 @@ export function ProfileCatalogPublicJourneys({ catalog, copy, locale, publicCopy
       </GalleryPanel>
       <UsageExample
         code={`<TripperProfileJourneyCards cards={view.travelTypes} copy={copy.journeys} hrefs={journeyHrefs} name={name} portrait={view.identity.portrait} ratings={ratings} typeCopy={editorCopy.travelerTypes.types} />
-<TripperProfileAbout bio={view.bio} collectionNumber="014" copy={copy.about} name={name} portrait={view.identity.portrait} />`}
+<TripperProfileAbout bio={view.bio} copy={copy.about} name={name} portrait={view.identity.portrait} />`}
         label={catalog.panels.publicJourneysAll}
       />
     </div>

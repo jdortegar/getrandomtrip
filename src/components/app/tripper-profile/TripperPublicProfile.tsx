@@ -71,12 +71,11 @@ export function TripperPublicProfile({
       ) : null}
       <TripperProfileAbout
         bio={view.bio}
-        collectionNumber={collectionNumber}
         copy={copy.about}
         name={identity.name}
         portrait={identity.portrait}
       />
-      <TripperProfileMediaCarousel carouselCopy={copy.carousel} copy={copy.media} items={view.mediaItems} />
+      <TripperProfileMediaCarousel carouselCopy={copy.carousel} copy={copy.media} items={view.mediaItems} name={identity.name} />
       <TripperProfileGalleryCarousel carouselCopy={copy.carousel} copy={copy.gallery} items={view.gallery} name={firstName} />
       {view.places.length > 0 ? (
         <TripperProfileAtlas copy={copy.atlas} firstName={firstName} locale={locale} places={view.places} storyHrefs={storyHrefs} />

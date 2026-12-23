@@ -32,9 +32,10 @@ export function TripperProfileStories({ copy, firstName, name, source, stories }
     >
       <TripperProfileSectionHeading
         aside={isEditorial ? interpolateTemplate(copy.editorialAside, { name: firstName }) : copy.aside}
-        eyebrow={isEditorial ? copy.editorialEyebrow : copy.eyebrow}
+        eyebrow={<span className="font-semibold text-primary">{isEditorial ? copy.editorialEyebrow : copy.eyebrow}</span>}
         id="tripper-stories-title"
         title={isEditorial ? copy.editorialTitle : copy.title}
+        titleClassName="text-4xl uppercase leading-none md:max-w-xs md:text-[53px] md:leading-none"
       />
       <ul className={cn("grid grid-cols-1 gap-12", "md:grid-cols-3 md:gap-6")}>
         {stories.map((story) => {

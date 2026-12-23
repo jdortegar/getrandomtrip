@@ -38,7 +38,7 @@ export function TripperProfileClosing({ copy, firstName }: TripperProfileClosing
         <div className="flex flex-col items-start">
           <p className="text-[10px] uppercase tracking-[0.18em] text-white/75">{copy.eyebrow}</p>
           <h2
-            className="mt-4 max-w-md font-barlow-condensed text-[40px] font-bold leading-[1.05] tracking-[-0.025em] md:text-5xl"
+            className="mt-4 max-w-md whitespace-pre-line font-barlow-condensed text-[40px] font-bold leading-[1.05] tracking-[-0.025em] md:text-5xl"
             id="tripper-closing-title"
           >
             {copy.title}

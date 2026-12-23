@@ -39,10 +39,9 @@ export function TripperProfileJourneyCards({
       id={TRIPPER_PROFILE_ANCHORS.journeys}
     >
       <TripperProfileSectionHeading
-        aside={<span className="block text-left">{copy.aside}</span>}
+        aside={copy.aside}
         eyebrow={<span className="normal-case">{interpolateTemplate(copy.eyebrow, { name })}</span>}
         id="tripper-journeys-title"
-        isWide
         title={interpolateTemplate(copy.title, { name: firstName })}
       />
       <ul className={cn("grid grid-cols-1 gap-5", "sm:grid-cols-2 lg:grid-cols-3 lg:gap-6")}>

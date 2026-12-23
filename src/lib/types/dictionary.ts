@@ -4534,8 +4534,6 @@ export interface TripperPublicProfileDict {
   about: {
     affinitiesLabel: string;
     eyebrow: string;
-    notebookCaption: string;
-    notebookLabel: string;
   };
   atlas: {
     allCountries: string;

@@ -8767,15 +8767,13 @@
   "tripperPublicProfile": {
     "about": {
       "affinitiesLabel": "Afinidades",
-      "eyebrow": "02 / Antes del destino, una mirada",
-      "notebookCaption": "{{name}} / Notas de un curioso",
-      "notebookLabel": "Randomtrip / Cuaderno de viaje"
+      "eyebrow": "Acerca de {{name}}"
     },
     "atlas": {
-      "aside": "Un mapa de lo que recorrí. Y de los lugares que conozco de cerca.",
+      "aside": "Un mapa de lo que recorrí.",
       "disclaimer": "Este mapa muestra el recorrido personal de {{name}}. No indica disponibilidad ni anticipa el destino de un viaje sorpresa.",
       "empty": "Todavía no hay lugares en esta vista.",
-      "eyebrow": "03 / Mi recorrido",
+      "eyebrow": "Mi recorrido",
       "filters": {
         "expert": "Conozco de cerca",
         "visited": "Mi recorrido"
@@ -8786,7 +8784,7 @@
       "noPins": "Algunos lugares todavía no tienen ubicación en el mapa; aparecen en la lista.",
       "story": "Leer la historia",
       "summary": "{{countries}} países · {{places}} lugares",
-      "title": "Hay lugares que se te quedan.",
+      "title": "Países y localidades visitadas",
       "views": {
         "list": "Lista",
         "map": "Mapa"
@@ -8813,7 +8811,7 @@
       "cta": "Que empiece con {{name}}",
       "eyebrow": "Una mirada que conecta con la tuya.",
       "payoff": "Wonder. Wander. Repeat.",
-      "title": "La próxima historia todavía no tiene destino."
+      "title": "La próxima historia\ntodavía no tiene destino."
     },
     "faq": {
       "aside": "El destino es el secreto. Lo importante, bien resuelto.",
@@ -8874,7 +8872,7 @@
     },
     "media": {
       "aside": "Videos y publicaciones para conocer mi forma de viajar.",
-      "eyebrow": "Desde mi libreta",
+      "eyebrow": "Redes sociales",
       "openProfile": "Abrir perfil",
       "original": "Ver original en {{provider}}",
       "play": "Ver contenido",
@@ -8886,15 +8884,15 @@
         "upload": "Video"
       },
       "stop": "Cerrar reproductor",
-      "title": "Mi mundo tiene más de una ventana."
+      "title": "Los contenidos de {{name}}."
     },
     "stories": {
-      "aside": "Ideas para mirar distinto. Sin apurar el próximo capítulo.",
+      "aside": "Ideas para mirar distinto.\nSin apurar el próximo capítulo.",
       "byline": "Por {{author}}",
       "editorialAside": "Una selección editorial mientras {{name}} prepara sus próximas historias.",
-      "editorialEyebrow": "04 / Tripper's Inspiration",
+      "editorialEyebrow": "Tripper's Inspiration",
       "editorialTitle": "Más historias de Randomtrip.",
-      "eyebrow": "04 / Historias en primera persona",
+      "eyebrow": "Historias en primera persona",
       "read": "Leer historia",
       "title": "De mi cuaderno al tuyo.",
       "minutes": "{{minutes}} min"

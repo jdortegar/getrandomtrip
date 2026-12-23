@@ -30,7 +30,7 @@ export function TripperProfileGalleryCarousel({ carouselCopy, copy, items, name 
 
   return (
     <section aria-labelledby="tripper-gallery-title" className="rt-container py-12 md:py-16" data-component="TripperProfileGalleryCarousel">
-      <TripperProfileSectionHeading aside={copy.aside} eyebrow={copy.eyebrow} id="tripper-gallery-title" title={copy.title} />
+      <TripperProfileSectionHeading aside={copy.aside} eyebrow={copy.eyebrow} id="tripper-gallery-title" title={copy.title} titleClassName="text-[38px] leading-[1.05] md:text-[44px] md:leading-[1.05]" />
       <TripperProfileCarousel ariaLabel={copy.title} copy={carouselCopy}>
         {items.map((item) => (
           <figure className="flex h-full flex-col overflow-hidden rounded-2xl bg-white/60 shadow-sm ring-1 ring-gray-200" key={item.id}>

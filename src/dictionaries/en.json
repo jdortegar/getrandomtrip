@@ -8767,15 +8767,13 @@
   "tripperPublicProfile": {
     "about": {
       "affinitiesLabel": "Affinities",
-      "eyebrow": "02 / Before the destination, a perspective",
-      "notebookCaption": "{{name}} / Notes of a curious mind",
-      "notebookLabel": "Randomtrip / Travel notebook"
+      "eyebrow": "About {{name}}"
     },
     "atlas": {
-      "aside": "A map of where I've been. And of the places I know up close.",
+      "aside": "A map of where I've been.",
       "disclaimer": "This map shows {{name}}'s personal travels. It doesn't show availability or hint at the destination of a surprise trip.",
       "empty": "No places in this view yet.",
-      "eyebrow": "03 / My map",
+      "eyebrow": "My map",
       "filters": {
         "expert": "Know it up close",
         "visited": "Been there"
@@ -8786,7 +8784,7 @@
       "noPins": "Some places don't have a map location yet; you'll find them in the list.",
       "story": "Read the story",
       "summary": "{{countries}} countries · {{places}} places",
-      "title": "Some places stay with you.",
+      "title": "Countries and places visited",
       "views": {
         "list": "List",
         "map": "Map"
@@ -8813,7 +8811,7 @@
       "cta": "Start it with {{name}}",
       "eyebrow": "A perspective that connects with yours.",
       "payoff": "Wonder. Wander. Repeat.",
-      "title": "The next story doesn't have a destination yet."
+      "title": "The next story\ndoesn't have a destination yet."
     },
     "faq": {
       "aside": "The destination is the secret. Everything important is taken care of.",
@@ -8874,7 +8872,7 @@
     },
     "media": {
       "aside": "Videos and posts to get to know how I travel.",
-      "eyebrow": "From my notebook",
+      "eyebrow": "Social media",
       "openProfile": "Open profile",
       "original": "See original on {{provider}}",
       "play": "Play",
@@ -8886,15 +8884,15 @@
         "upload": "Video"
       },
       "stop": "Close player",
-      "title": "My world has more than one window."
+      "title": "Posts and videos by {{name}}."
     },
     "stories": {
-      "aside": "Ideas to see things differently. No rush to the next chapter.",
+      "aside": "Ideas to see things differently.\nNo rush to the next chapter.",
       "byline": "By {{author}}",
       "editorialAside": "An editorial selection while {{name}} prepares their next stories.",
-      "editorialEyebrow": "04 / Tripper's Inspiration",
+      "editorialEyebrow": "Tripper's Inspiration",
       "editorialTitle": "More stories from Randomtrip.",
-      "eyebrow": "04 / First-person stories",
+      "eyebrow": "First-person stories",
       "read": "Read story",
       "title": "From my notebook to yours.",
       "minutes": "{{minutes}} min"
