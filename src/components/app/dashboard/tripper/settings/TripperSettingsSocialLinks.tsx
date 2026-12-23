@@ -109,6 +109,7 @@ interface TripperSettingsSocialLinksProps {
   onChange: (links: SocialLink[]) => void;
 }
 
+/** @deprecated Replaced by My Profile (`/dashboard/tripper/profile`). Do not add changes here. */
 export function TripperSettingsSocialLinks({
   copy,
   isEditing,
