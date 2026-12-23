@@ -8907,8 +8907,10 @@
     },
     "strip": {
       "atlasLink": "My map",
+      "atlasText": "See the places I've been.",
       "label": "I design experiences for",
-      "promise": "{{name}}'s perspective. Randomtrip's logistics and support."
+      "promise": "{{name}}'s perspective. Randomtrip's logistics and support.",
+      "promiseTitle": "Support"
     },
     "subnav": {
       "cta": "Travel with {{name}}",

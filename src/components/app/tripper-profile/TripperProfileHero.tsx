@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
 import Img from "@/components/common/Img";
-import { ButtonV2 } from "@/components/ui/ButtonV2";
+import { Button } from "@/components/ui/Button";
 import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
 import { countryLabel } from "@/lib/geo/countryOptions";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
@@ -63,18 +62,14 @@ export function TripperProfileHero({ collectionNumber, copy, identity, locale, p
           </p>
         ) : null}
         <p className="mt-6 max-w-md whitespace-pre-line text-lg leading-normal text-ink">{identity.headline}</p>
-        <ButtonV2 asChild className="mt-8 min-h-12 gap-8 py-3">
-          <a href={`#${TRIPPER_PROFILE_ANCHORS.journeys}`}>
-            {copy.cta}
-            <ArrowUpRight aria-hidden />
-          </a>
-        </ButtonV2>
+        <Button asChild className="mt-6 min-h-12 px-[18px] text-xs">
+          <a href={`#${TRIPPER_PROFILE_ANCHORS.journeys}`}>{copy.cta}</a>
+        </Button>
         <a
-          className="mt-6 flex min-h-11 items-center gap-6 border-b border-ink text-sm text-ink transition-colors hover:border-primary hover:text-primary"
+          className="group mt-2 flex min-h-11 items-center text-[13px] text-ink transition-colors hover:text-primary"
           href={`#${TRIPPER_PROFILE_ANCHORS.about}`}
         >
-          {copy.aboutLink}
-          <ArrowDown aria-hidden className="h-4 w-4" />
+          <span className="border-b border-ink pb-1 transition-colors group-hover:border-primary">{copy.aboutLink}</span>
         </a>
       </div>
 

@@ -8907,8 +8907,10 @@
     },
     "strip": {
       "atlasLink": "Mi recorrido en el mapa",
+      "atlasText": "Descubre mi recorrido en el mapa.",
       "label": "Diseño experiencias para",
-      "promise": "La mirada de {{name}}. La logística y el respaldo de Randomtrip."
+      "promise": "La mirada de {{name}}. La logística y el respaldo de Randomtrip.",
+      "promiseTitle": "Respaldo"
     },
     "subnav": {
       "cta": "Viaja con {{name}}",

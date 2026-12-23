@@ -4620,7 +4620,7 @@ export interface TripperPublicProfileDict {
     read: string;
     title: string;
   };
-  strip: { atlasLink: string; label: string; promise: string };
+  strip: { atlasLink: string; atlasText: string; label: string; promise: string; promiseTitle: string };
   mobileCta: { cta: string; text: string };
   subnav: {
     closeMenu: string;

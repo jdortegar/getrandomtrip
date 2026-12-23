@@ -1,4 +1,3 @@
-import { ArrowUpRight } from "lucide-react";
 import { ButtonV2 } from "@/components/ui/ButtonV2";
 import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
@@ -18,10 +17,7 @@ export function TripperProfileMobileCta({ copy, firstName }: TripperProfileMobil
     >
       <p className="max-w-[11rem] text-[11px] leading-snug text-ink">{interpolateTemplate(copy.text, { name: firstName })}</p>
       <ButtonV2 asChild size="sm">
-        <a href={`#${TRIPPER_PROFILE_ANCHORS.journeys}`}>
-          {copy.cta}
-          <ArrowUpRight aria-hidden />
-        </a>
+        <a href={`#${TRIPPER_PROFILE_ANCHORS.journeys}`}>{copy.cta}</a>
       </ButtonV2>
     </div>
   );
