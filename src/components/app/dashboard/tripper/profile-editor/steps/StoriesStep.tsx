@@ -85,6 +85,7 @@ export function StoriesStep({ content, copy: editorCopy, onChange, onPreview, st
               setPage(1);
             }}
             placeholder={copy.searchPlaceholder}
+            size="sm"
             type="search"
             value={query}
           />

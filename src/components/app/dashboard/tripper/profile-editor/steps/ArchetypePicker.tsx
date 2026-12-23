@@ -29,7 +29,7 @@ export function ArchetypePicker({ content, copy, locale, onChange }: ArchetypePi
       id="profile-archetype"
       tabIndex={-1}
     >
-      <legend className="mb-1 text-base text-gray-600">{copy.label}</legend>
+      <legend className="mb-1 text-sm font-medium text-ink">{copy.label}</legend>
       <p className="text-xs text-neutral-500" id="profile-archetype-hint">
         {options.length > 0 ? copy.hint : copy.empty}
       </p>

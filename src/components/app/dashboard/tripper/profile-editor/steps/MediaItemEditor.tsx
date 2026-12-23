@@ -140,7 +140,7 @@ export function MediaItemEditor({
 
           {item.provider === "upload" ? (
             <div className="flex flex-col gap-2">
-              <span className="text-base text-gray-600">{copy.urlLabels.upload}</span>
+              <span className="text-sm font-medium text-ink">{copy.urlLabels.upload}</span>
               {item.url ? (
                 <video
                   className="aspect-video w-full rounded-lg bg-black"
@@ -184,6 +184,7 @@ export function MediaItemEditor({
               inputMode="url"
               label={copy.urlLabels[item.provider]}
               onChange={(e) => onChange({ url: e.target.value })}
+              size="sm"
               spellCheck={false}
               type="url"
               value={item.url}
@@ -191,13 +192,14 @@ export function MediaItemEditor({
           )}
 
           <TextAreaInput
-            className="min-h-[96px]"
+            className="min-h-24"
             hint={copy.titleHint}
             id={`${baseId}-title`}
             label={copy.titleLabel}
             maxLength={TRIPPER_PROFILE_TEXT_LIMITS.mediaTitle}
             onChange={(e) => onChange({ title: setText(item.title, textLocale, e.target.value) })}
             {...localizedInput(item.title, textLocale, sourceLocale)}
+            size="sm"
           />
 
           <div className="w-full max-w-[240px]">

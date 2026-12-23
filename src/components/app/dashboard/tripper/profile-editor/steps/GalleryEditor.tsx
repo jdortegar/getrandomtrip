@@ -97,7 +97,6 @@ export function GalleryEditor({ commonCopy, copy, items, onAddFiles, onChange, s
                   </div>
                   <FormField
                     aria-label={`${copy.captionLabel} — ${kindLabel} ${index + 1}`}
-                    className="px-4 py-2.5 text-sm"
                     id={`gallery-${item.id}-caption`}
                     label={<span className="sr-only">{copy.captionLabel}</span>}
                     maxLength={TRIPPER_PROFILE_TEXT_LIMITS.galleryCaption}
@@ -106,6 +105,7 @@ export function GalleryEditor({ commonCopy, copy, items, onAddFiles, onChange, s
                     }
                     placeholder={caption.placeholder ?? copy.captionPlaceholder}
                     showCount
+                    size="sm"
                     value={caption.value}
                   />
                 </div>

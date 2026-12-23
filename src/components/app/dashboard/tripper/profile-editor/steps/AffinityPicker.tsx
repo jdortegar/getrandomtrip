@@ -98,10 +98,11 @@ export function AffinityPicker({ content, copy: editorCopy, onChange, textLocale
             }}
             placeholder={copy.customPlaceholder}
             showCount
+            size="sm"
             value={typed}
           />
         </div>
-        <Button className="min-h-[58px] sm:mt-8" onClick={handleAdd} size="md" type="button" variant="secondary">
+        <Button className="sm:mt-[26px]" onClick={handleAdd} size="md" type="button" variant="secondary">
           {copy.add}
           <Plus aria-hidden />
         </Button>
@@ -130,6 +131,7 @@ export function AffinityPicker({ content, copy: editorCopy, onChange, textLocale
                   }))
                 }
                 showCount
+                size="sm"
                 value={affinity.label[textLocale]}
               />
             ) : null,

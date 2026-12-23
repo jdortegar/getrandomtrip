@@ -71,6 +71,7 @@ export function ProfileSlugField({ copy, onSave, savedSlug }: ProfileSlugFieldPr
             void handleSave();
           }}
           showCount
+          size="sm"
           spellCheck={false}
           value={value}
         />

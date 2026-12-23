@@ -45,7 +45,7 @@ export function IdentityStep({
 
   return (
     <div className="flex flex-col gap-6" data-component="IdentityStep">
-      <PanelCard meta={common.requiredHint}>
+      <PanelCard className="gap-5" meta={common.requiredHint}>
         <FormField
           autoComplete="name"
           hint={copy.name.hint}
@@ -54,13 +54,15 @@ export function IdentityStep({
           maxLength={LIMITS.name}
           onChange={(e) => patch({ name: e.target.value })}
           showCount
+          size="sm"
           value={content.name}
         />
-        <div className={cn("grid grid-cols-1 gap-6", "sm:grid-cols-2")}>
+        <div className={cn("grid grid-cols-1 gap-5", "sm:grid-cols-2 sm:gap-4")}>
           <FormSelectField
             id="profile-country"
             label={copy.country.label}
             onChange={(e) => patch({ countryCode: e.target.value })}
+            size="sm"
             value={content.countryCode}
           >
             <ProfileCountryOptions
@@ -77,17 +79,19 @@ export function IdentityStep({
             maxLength={LIMITS.city}
             onChange={(e) => patch({ city: e.target.value })}
             showCount
+            size="sm"
             value={content.city}
           />
         </div>
         <TextAreaInput
-          className="min-h-[120px]"
+          className="min-h-24"
           hint={copy.headline.hint}
           id="profile-headline"
           label={copy.headline.label}
           maxLength={LIMITS.headline}
           onChange={(e) => patch({ headline: setText(content.headline, textLocale, e.target.value) })}
           {...localizedInput(content.headline, textLocale, content.sourceLocale)}
+          size="sm"
         />
       </PanelCard>
 

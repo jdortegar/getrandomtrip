@@ -778,6 +778,8 @@
       "counter": "Nombre público",
       "counterHint": "Ayuda opcional a la izquierda; contador a la derecha.",
       "counterValue": "Nico Aranda",
+      "small": "Campo compacto",
+      "smallHint": "size=\"sm\": para pantallas de edición. Las páginas públicas usan el tamaño normal.",
       "disabledValue": "No disponible en este ejemplo",
       "pace": "Ritmo del viaje",
       "flexible": "Un poco de todo",

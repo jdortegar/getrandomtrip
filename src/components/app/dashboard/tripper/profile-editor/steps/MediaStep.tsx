@@ -83,6 +83,7 @@ export function MediaStep({ content, copy: editorCopy, onChange, onFile, textLoc
               id="media-provider"
               label={copy.addLabel}
               onChange={(e) => setProvider(e.target.value as TripperProfileMediaProvider)}
+              size="sm"
               value={provider}
             >
               {TRIPPER_PROFILE_MEDIA_PROVIDERS.map((option) => (
@@ -92,7 +93,7 @@ export function MediaStep({ content, copy: editorCopy, onChange, onFile, textLoc
               ))}
             </FormSelectField>
           </div>
-          <Button className="min-h-[58px]" onClick={handleAdd} size="md" type="button" variant="secondary">
+          <Button onClick={handleAdd} size="md" type="button" variant="secondary">
             {copy.addCta}
             <Plus aria-hidden />
           </Button>
@@ -139,13 +140,14 @@ export function MediaStep({ content, copy: editorCopy, onChange, onFile, textLoc
         textLocale={textLocale}
       />
 
-      <PanelCard title={copy.otherTitle}>
+      <PanelCard className="gap-5" title={copy.otherTitle}>
         <FormField
           id="media-linkedin"
           inputMode="url"
           label={copy.linkedin.label}
           onChange={(e) => patch({ linkedinUrl: e.target.value })}
           placeholder={copy.linkedin.placeholder}
+          size="sm"
           type="url"
           value={content.linkedinUrl}
         />
@@ -155,6 +157,7 @@ export function MediaStep({ content, copy: editorCopy, onChange, onFile, textLoc
           label={copy.website.label}
           onChange={(e) => patch({ websiteUrl: e.target.value })}
           placeholder={copy.website.placeholder}
+          size="sm"
           type="url"
           value={content.websiteUrl}
         />

@@ -50,6 +50,7 @@ export function AtlasStep({ content, copy: editorCopy, locale, onChange }: Profi
             id="atlas-country"
             label={copy.country.label}
             onChange={(e) => setCountryCode(e.target.value)}
+            size="sm"
             value={countryCode}
           >
             <ProfileCountryOptions locale={locale} placeholder={copy.country.placeholder} selected={countryCode} />
@@ -68,6 +69,7 @@ export function AtlasStep({ content, copy: editorCopy, locale, onChange }: Profi
               }
             }}
             placeholder={countryCode ? undefined : copy.city.placeholder}
+            size="sm"
             value={city}
           />
         </div>

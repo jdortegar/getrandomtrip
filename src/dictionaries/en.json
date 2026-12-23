@@ -778,6 +778,8 @@
       "counter": "Public name",
       "counterHint": "Optional hint on the left; counter on the right.",
       "counterValue": "Nico Aranda",
+      "small": "Compact field",
+      "smallHint": "size=\"sm\": for editing screens. Public pages use the regular size.",
       "disabledValue": "Not available in this demo",
       "pace": "Travel pace",
       "flexible": "A little of everything",

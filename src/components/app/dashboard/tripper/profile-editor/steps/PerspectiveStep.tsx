@@ -31,30 +31,33 @@ export function PerspectiveStep({ content, copy: editorCopy, onChange, textLocal
 
   return (
     <div className="flex flex-col gap-6" data-component="PerspectiveStep">
-      <PanelCard meta={common.requiredHint}>
+      <PanelCard className="gap-5" meta={common.requiredHint}>
         <TextAreaInput
-          className="min-h-[96px]"
+          className="min-h-24"
           hint={copy.bioTitle.hint}
           id="profile-bio-title"
           label={copy.bioTitle.label}
           maxLength={LIMITS.bioTitle}
           {...field("title")}
+          size="sm"
         />
         <TextAreaInput
-          className="min-h-[96px]"
+          className="min-h-24"
           hint={copy.bioLead.hint}
           id="profile-bio-lead"
           label={copy.bioLead.label}
           maxLength={LIMITS.bioLead}
           {...field("lead")}
+          size="sm"
         />
         <TextAreaInput
-          className="min-h-[200px]"
+          className="min-h-40"
           hint={interpolateTemplate(copy.bioBody.hint, { min: String(TRIPPER_PROFILE_BIO_MIN_LENGTH) })}
           id="profile-bio-body"
           label={copy.bioBody.label}
           maxLength={LIMITS.bioBody}
           {...field("body")}
+          size="sm"
         />
         <details className="group rounded-xl border border-gray-200" open={bio.more[sourceLocale] ? true : undefined}>
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 text-sm font-medium text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary [&::-webkit-details-marker]:hidden">
@@ -63,12 +66,13 @@ export function PerspectiveStep({ content, copy: editorCopy, onChange, textLocal
           </summary>
           <div className="flex flex-col gap-3 px-4 pb-4 pt-2">
             <TextAreaInput
-              className="min-h-[140px]"
+              className="min-h-28"
               hint={copy.bioMore.hint}
               id="profile-bio-more"
               label={copy.bioMore.label}
               maxLength={LIMITS.bioMore}
               {...field("more")}
+              size="sm"
             />
             <p className="text-xs text-neutral-500">{copy.bioMore.note}</p>
           </div>

@@ -99,6 +99,13 @@ export function ControlExamples({ copy }: ControlExamplesProps) {
             value={publicName}
           />
           <FormField
+            defaultValue={labels.counterValue}
+            hint={labels.smallHint}
+            id="demo-small"
+            label={labels.small}
+            size="sm"
+          />
+          <FormField
             disabled
             id="demo-disabled"
             label={labels.disabled}
@@ -141,6 +148,7 @@ export function ControlExamples({ copy }: ControlExamplesProps) {
         code={`<FormField id="email" label={copy.email} name="email" required type="email" />
 <TextAreaInput hint={copy.notesHint} id="notes" label={copy.notes} maxLength={120} onChange={handleChange} value={notes} />
 <FormField hint={copy.nameHint} id="name" label={copy.name} maxLength={40} showCount value={name} />
+<FormField id="name" label={copy.name} size="sm" value={name} />
 <Switch checked={updates} id="updates" onCheckedChange={setUpdates} />`}
         label={copy.usage}
       />

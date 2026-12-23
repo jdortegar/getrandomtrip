@@ -8,3 +8,23 @@ export const formControlClass = cn(
 );
 
 export const formLabelClass = "block font-normal text-gray-600 text-base";
+
+/** `sm` is for editing screens (dashboards). Public pages keep `default`. */
+export type FormControlSize = "default" | "sm";
+
+interface FormControlSizeClasses {
+  control: string;
+  label: string;
+  /** Space between the label, the control and the hint. */
+  stack: string;
+}
+
+export const formControlSizes: Record<FormControlSize, FormControlSizeClasses> = {
+  default: { control: formControlClass, label: formLabelClass, stack: "gap-2" },
+  sm: {
+    // 44px tall. The text stays at 16px on phones: iOS zooms into anything smaller.
+    control: cn(formControlClass, "min-h-11 px-3.5 py-[9px] rounded-lg", "sm:text-[15px]"),
+    label: "block font-medium text-ink text-sm",
+    stack: "gap-1.5",
+  },
+};

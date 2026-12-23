@@ -449,6 +449,8 @@ export interface DesignSystemDict {
     counter: string;
     counterHint: string;
     counterValue: string;
+    small: string;
+    smallHint: string;
     disabled: string;
     disabledValue: string;
     pace: string;
