@@ -9,8 +9,6 @@ import { cn } from "@/lib/utils";
 import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
 import type { TripperProfileStatus } from "@/types/tripper";
 
-
-
 interface ProfileEditorStatusBarProps {
   copy: TripperProfileEditorDict["status"];
   locale: string;
@@ -32,7 +30,7 @@ function formatSavedAt(savedAt: Date, locale: string): string {
   });
 }
 
-/** Review status (draft / in review / changes requested / published) plus the save-draft action. */
+/** Review status (draft / in review / changes requested / published) plus the save-draft action; always in view. */
 export function ProfileEditorStatusBar({
   copy,
   locale,
@@ -56,23 +54,24 @@ export function ProfileEditorStatusBar({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 border-y border-gray-200 py-4",
-        "sm:flex-row sm:items-center sm:justify-between",
+        // Below the site header; it spans the page gutter so nothing shows beside it.
+        "sticky top-16 z-30 -mx-4 flex flex-wrap items-center justify-between gap-x-4 border-y border-gray-200 bg-ground px-4 py-2",
+        "sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8",
       )}
       data-component="ProfileEditorStatusBar"
     >
       <div className="flex flex-wrap items-center gap-3">
         <StatusIndicatorBadge family="tripper-profile" label={copy.labels[status]} status={status} />
-        <p className="text-[13px] text-neutral-600">{copy.descriptions[status]}</p>
+        <p className="sr-only text-[13px] text-neutral-600 sm:not-sr-only">{copy.descriptions[status]}</p>
       </div>
-      <div className="flex items-center gap-4">
-        <p aria-live="polite" className="text-xs text-neutral-500">
+      <div className={cn("flex flex-1 basis-52 items-center justify-end gap-4", "sm:flex-none sm:basis-auto")}>
+        <p aria-live="polite" className="min-w-0 text-right text-xs text-neutral-500">
           {saveLabel}
         </p>
         <button
           aria-busy={isSaving || undefined}
           className={cn(
-            "flex min-h-11 items-center gap-2 border-b border-primary text-[13px] text-primary transition-colors",
+            "flex min-h-11 shrink-0 items-center gap-2 border-b border-primary text-[13px] text-primary transition-colors",
             "hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
             "disabled:cursor-not-allowed disabled:opacity-50",
           )}

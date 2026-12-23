@@ -157,11 +157,11 @@ export function TripperProfileEditorShell({
           "lg:grid-cols-[184px_minmax(0,1fr)] xl:grid-cols-[184px_minmax(0,1fr)_280px]",
         )}
       >
-        <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+        <div className="min-w-0 lg:sticky lg:top-36 lg:self-start">
           <ProfileEditorStepNav activeStep={step} copy={copy.nav} onSelect={goTo} progress={progress} />
         </div>
 
-        <div className="flex min-w-0 scroll-mt-24 flex-col gap-6" ref={mainRef}>
+        <div className="flex min-w-0 scroll-mt-36 flex-col gap-6" ref={mainRef}>
           {draft.problems ? (
             <ProfileEditorProblems
               copy={copy.issues}
@@ -215,7 +215,7 @@ export function TripperProfileEditorShell({
         </div>
 
         {isWide ? (
-          <div className="flex flex-col gap-8 xl:sticky xl:top-24 xl:self-start">
+          <div className="flex flex-col gap-8 xl:sticky xl:top-36 xl:self-start">
             <ProfilePreviewPanel
               {...previewProps}
               onExpand={() => setOpenDialog("preview")}
