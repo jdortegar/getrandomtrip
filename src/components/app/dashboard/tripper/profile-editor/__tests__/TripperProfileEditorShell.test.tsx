@@ -46,6 +46,7 @@ async function render(initial: Partial<TripperProfileDraftResponse> = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
   Element.prototype.scrollIntoView = vi.fn();
   container = document.createElement("div");
@@ -130,6 +131,74 @@ describe("TripperProfileEditorShell saving", () => {
   });
 });
 
+describe("TripperProfileEditorShell changing step", () => {
+  const next = () => button("Next:");
+  const stepButton = (title: string) =>
+    [...container.querySelectorAll<HTMLButtonElement>("[data-component=ProfileEditorStepNav] button")].find((item) =>
+      item.textContent?.includes(title),
+    )!;
+
+  beforeEach(() => render());
+
+  it.each([
+    ["the next button", () => next()],
+    ["the step list", () => stepButton(copy.nav.steps.stories.title)],
+  ])("saves the changes with %s, without a message", async (_name, trigger) => {
+    await type("profile-name", "Ana M.");
+    answer(200);
+    await click(trigger());
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(sent(0)).toMatchObject({ body: { content: { name: "Ana M." }, revision: 3 }, method: "PUT" });
+    expect(field("profile-name")).toBeNull();
+    expect(button(copy.status.saveDraft).disabled).toBe(true);
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it("sends nothing when nothing changed", async () => {
+    await click(next());
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("waits for a save in progress, then sends the newer text with the new revision", async () => {
+    let finish!: (response: Response) => void;
+    fetchMock.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    await type("profile-name", "Ana M.");
+    await click(button(copy.status.saveDraft));
+    await type("profile-name", "Ana Mar");
+    await click(next());
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    answer(200, { revision: 5 });
+    await act(async () => finish(new Response(JSON.stringify({ revision: 4 }))));
+    expect(sent(1).body).toMatchObject({ content: { name: "Ana Mar" }, revision: 4 });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("tries again on the next change after a failure, but not with content the server refused", async () => {
+    await type("profile-name", "Ana M.");
+    answer(500);
+    await click(next());
+    expect(toast.error).toHaveBeenCalledWith(copy.toasts.saveFailed);
+    expect(container.textContent).toContain(copy.status.unsaved);
+
+    answer(422, { issues: [{ code: "invalid", path: "linkedinUrl" }] });
+    await click(next());
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await click(next());
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(container.textContent).toContain(copy.issues.saveTitle);
+  });
+
+  it("keeps a link that was typed but not saved, without making it public", async () => {
+    await type("profile-slug", "ana-mar");
+    await click(next());
+    await click(stepButton(copy.nav.steps.identity.title));
+    expect(field("profile-slug").value).toBe("ana-mar");
+    expect(button(copy.identity.slug.save)).toBeDefined();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
 describe("TripperProfileEditorShell submitting", () => {
   it("says what is missing instead of submitting", async () => {
     await render({ content: buildEmptyProfileContent("en") });
@@ -155,6 +224,21 @@ describe("TripperProfileEditorShell submitting", () => {
     });
     expect(toast.success).toHaveBeenCalledWith(copy.toasts.submitted);
     expect(button(copy.header.submittedCta).disabled).toBe(true);
+  });
+
+  it("submits the newest text even if a save was still running", async () => {
+    await render();
+    let finish!: (response: Response) => void;
+    fetchMock.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    await type("profile-name", "Ana M.");
+    await click(button(copy.status.saveDraft));
+    await click(button(copy.header.submitCta));
+    await click(field("profile-submit-rights"));
+    await click(button(copy.submitModal.submit));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    answer(200, {});
+    await act(async () => finish(new Response(JSON.stringify({ revision: 4 }))));
+    expect(sent(1)).toMatchObject({ body: { revision: 4 }, url: "/api/tripper-profiles/owner_1/submit" });
   });
 
   it("does not submit when the save fails", async () => {

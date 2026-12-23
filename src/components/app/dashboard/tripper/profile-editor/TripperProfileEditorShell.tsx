@@ -61,6 +61,7 @@ export function TripperProfileEditorShell({
   const [reviewed, setReviewed] = useState<ReadonlySet<TripperProfileStepId>>(new Set());
   const [textLocale, setTextLocale] = useState<Locale>(content.sourceLocale);
   const [slug, setSlug] = useState(initialSlug);
+  const [typedSlug, setTypedSlug] = useState(initialSlug);
   const [openDialog, setOpenDialog] = useState<"preview" | "submit" | null>(null);
   const isWide = useMediaQuery("(min-width: 1280px)");
 
@@ -93,7 +94,9 @@ export function TripperProfileEditorShell({
     mainRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [position]);
 
+  /** Every change of step stores the draft; it does not wait, so moving stays instant. */
   function goTo(next: TripperProfileStepId, fieldId?: string) {
+    draft.saveQuietly();
     hasMovedRef.current = true;
     setReviewed((current) => new Set(current).add(step));
     setPosition({ fieldId, step: next });
@@ -192,11 +195,13 @@ export function TripperProfileEditorShell({
             onChange={draft.update}
             onFile={intakeFile}
             onPreview={() => setOpenDialog("preview")}
+            onSlugInput={setTypedSlug}
             onSlugSave={handleSlugSave}
             slug={slug}
             step={step}
             stories={stories}
             textLocale={textLocale}
+            typedSlug={typedSlug}
           />
           <ProfileEditorFooterNav
             canSubmit={canSubmit}

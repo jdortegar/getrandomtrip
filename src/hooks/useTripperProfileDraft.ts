@@ -47,6 +47,10 @@ export function useTripperProfileDraft(
   const [isTranslating, setIsTranslating] = useState(false);
   const contentRef = useRef(initial.content);
   const revisionRef = useRef(initial.revision);
+  const storedRef = useRef(initial.content);
+  const refusedRef = useRef<TripperProfileContent | null>(null);
+  // One save at a time: two at once would carry the same revision and look like a conflict.
+  const queueRef = useRef<Promise<boolean>>(Promise.resolve(true));
 
   useEffect(() => {
     if (saveState !== "dirty" && saveState !== "saving") return;
@@ -66,7 +70,7 @@ export function useTripperProfileDraft(
   function reportFailure(error: unknown, when: ProfileProblems["when"], message: string) {
     if (error instanceof TripperProfileConflictError) {
       // Stays until closed: it says how to keep the unsaved changes.
-      toast.warning(copy.toasts.saveConflict, { duration: Infinity });
+      toast.warning(copy.toasts.saveConflict, { duration: Infinity, id: "tripper-profile-conflict" });
     } else if (error instanceof TripperProfileIssuesError) {
       setProblems({ issues: error.issues, when });
       toast.error(when === "save" ? copy.toasts.saveInvalid : copy.toasts.submitFailed);
@@ -75,21 +79,35 @@ export function useTripperProfileDraft(
     }
   }
 
-  /** True when what is on screen is stored. */
-  async function store(): Promise<boolean> {
+  async function storeLatest(): Promise<boolean> {
     const sent: TripperProfileContent = contentRef.current;
+    if (sent === storedRef.current && revisionRef.current > 0) return true;
     setSaveState("saving");
     try {
       if (userId) revisionRef.current = await saveTripperProfileDraft(userId, sent, revisionRef.current);
+      storedRef.current = sent;
       setSavedAt(new Date());
       const isCurrent = contentRef.current === sent;
       setSaveState(isCurrent ? "saved" : "dirty");
       return isCurrent;
     } catch (error) {
+      if (error instanceof TripperProfileIssuesError) refusedRef.current = sent;
       setSaveState("dirty");
       reportFailure(error, "save", copy.toasts.saveFailed);
       return false;
     }
+  }
+
+  /** Waits for the save in progress. True when what is on screen is stored. */
+  function store(): Promise<boolean> {
+    queueRef.current = queueRef.current.then(storeLatest);
+    return queueRef.current;
+  }
+
+  /** For a change of step: speaks up only when it fails, and never resends what the server refused. */
+  function saveQuietly() {
+    const latest = contentRef.current;
+    if (latest !== storedRef.current && latest !== refusedRef.current) void store();
   }
 
   async function save() {
@@ -105,8 +123,7 @@ export function useTripperProfileDraft(
 
   /** Stores the latest changes first: the review gets exactly what is on screen. */
   async function submit() {
-    const needsSave = saveState === "dirty" || revisionRef.current === 0;
-    if (needsSave && !(await store())) return;
+    if (!(await store())) return;
     try {
       if (userId) await submitTripperProfile(userId, revisionRef.current);
       setReview({ hasUnsubmittedChanges: false, reviewNote: null, status: "PENDING_REVIEW" });
@@ -149,6 +166,7 @@ export function useTripperProfileDraft(
     review,
     save,
     savedAt,
+    saveQuietly,
     saveState,
     submit,
     translate,

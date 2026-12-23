@@ -12,25 +12,34 @@ import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
 
 interface ProfileSlugFieldProps {
   copy: TripperProfileEditorDict["identity"]["slug"];
+  /** Reports what is typed, so it survives a change of step. */
+  onInput?: (value: string) => void;
   /** Stores it at once and returns what was stored. */
   onSave: (slug: string) => Promise<string>;
   /** The address in use; empty when there is none yet. */
   savedSlug: string;
+  /** What was typed before and not saved yet. */
+  typed?: string;
 }
 
 /** The public URL. It is not part of the draft: it has its own button and skips the review. */
-export function ProfileSlugField({ copy, onSave, savedSlug }: ProfileSlugFieldProps) {
-  const [value, setValue] = useState(savedSlug);
+export function ProfileSlugField({ copy, onInput, onSave, savedSlug, typed = savedSlug }: ProfileSlugFieldProps) {
+  const [value, setValue] = useState(typed);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const isChanged = trimSlugInput(value) !== savedSlug;
+
+  function handleInput(next: string) {
+    setValue(next);
+    onInput?.(next);
+  }
 
   async function handleSave() {
     if (isSaving || !isChanged) return;
     setIsSaving(true);
     setError(null);
     try {
-      setValue(await onSave(trimSlugInput(value)));
+      handleInput(await onSave(trimSlugInput(value)));
       toast.success(copy.saved);
     } catch (failure) {
       if (!(failure instanceof TripperProfileSlugError)) setError(copy.failed);
@@ -59,7 +68,7 @@ export function ProfileSlugField({ copy, onSave, savedSlug }: ProfileSlugFieldPr
           lead={copy.prefix}
           maxLength={TRIPPER_PROFILE_TEXT_LIMITS.slug}
           onChange={(e) => {
-            setValue(normalizeSlugInput(e.target.value));
+            handleInput(normalizeSlugInput(e.target.value));
             setError(null);
           }}
           onKeyDown={(e) => {

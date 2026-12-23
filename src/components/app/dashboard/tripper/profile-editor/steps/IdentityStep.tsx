@@ -19,8 +19,11 @@ import { cn } from "@/lib/utils";
 import type { ProfileStepProps, TripperProfileContent } from "@/types/tripperProfile";
 
 interface IdentityStepProps extends ProfileStepProps {
+  onSlugInput?: (value: string) => void;
   onSlugSave: (slug: string) => Promise<string>;
   slug: string;
+  /** A link typed and not saved yet. */
+  typedSlug?: string;
 }
 
 const LIMITS = TRIPPER_PROFILE_TEXT_LIMITS;
@@ -36,9 +39,11 @@ export function IdentityStep({
   locale,
   onChange,
   onFile,
+  onSlugInput,
   onSlugSave,
   slug,
   textLocale,
+  typedSlug,
 }: IdentityStepProps) {
   const { common, identity: copy } = editorCopy;
   const [framing, setFraming] = useState<(typeof IMAGES)[number] | null>(null);
@@ -84,7 +89,7 @@ export function IdentityStep({
             value={content.city}
           />
         </div>
-        <ProfileSlugField copy={copy.slug} onSave={onSlugSave} savedSlug={slug} />
+        <ProfileSlugField copy={copy.slug} onInput={onSlugInput} onSave={onSlugSave} savedSlug={slug} typed={typedSlug} />
         <TextAreaInput
           className="min-h-24"
           hint={copy.headline.hint}
