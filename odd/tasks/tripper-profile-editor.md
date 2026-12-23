@@ -39,3 +39,4 @@ Tests: `npx vitest run <paths>`, `npm run typecheck`, `npm run lint`.
 - L8 2026-12-23, checks on `dc677e17`: full suite 9,848 passed; typecheck, lint and production build clean. In a browser: six steps at 360, 1280 and 1440 px without sideways scrolling or console errors; framing by drag and arrow keys; problem list focuses the field. With a throwaway local database and file store, page flag on: upload, save, URL change, submit (replaces the waiting version), and a second tab refused with its text kept.
 - L9 Not checked: translation against the real AI service (tests use a fake reply).
 - L10 Native assessment against `origin/develop`: medium, review not due (`under_budget`). Risk: none of the high-risk items.
+- L11 2026-12-23, request: "im getting a 404 for /dashboard/tripper/profile", then "yes" to opening the page on local dev servers only. It stays closed in every production build. Open question: own page linked from settings, or inside Tripper settings.
