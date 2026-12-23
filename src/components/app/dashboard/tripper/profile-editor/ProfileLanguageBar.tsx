@@ -2,6 +2,7 @@
 
 import { Languages, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { FormSelectField } from "@/components/ui/FormField";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { LOCALES, type Locale } from "@/lib/i18n/config";
 import { otherLocale } from "@/lib/tripper-profile/translation";
@@ -33,7 +34,7 @@ export function ProfileLanguageBar({
       className="flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-200"
       data-component="ProfileLanguageBar"
     >
-      <div className={cn("flex flex-col gap-4", "sm:flex-row sm:items-center sm:justify-between")}>
+      <div className={cn("flex flex-col gap-4", "sm:flex-row sm:items-end sm:justify-between")}>
         <div aria-label={copy.tabs} className="flex flex-wrap gap-2" role="group">
           {[sourceLocale, otherLocale(sourceLocale)].map((locale) => (
             <button
@@ -55,12 +56,13 @@ export function ProfileLanguageBar({
             </button>
           ))}
         </div>
-        <label className="flex items-center gap-2 text-sm text-neutral-600">
-          {copy.sourceLabel}
-          <select
-            className="min-h-11 rounded-lg border border-gray-300 bg-white px-3 text-ink"
+        <div className={cn("w-full", "sm:w-48")}>
+          <FormSelectField
             disabled={isTranslating}
+            id="profile-source-locale"
+            label={copy.sourceLabel}
             onChange={(e) => onSourceChange(e.target.value as Locale)}
+            size="sm"
             value={sourceLocale}
           >
             {LOCALES.map((locale) => (
@@ -68,8 +70,8 @@ export function ProfileLanguageBar({
                 {copy.languages[locale]}
               </option>
             ))}
-          </select>
-        </label>
+          </FormSelectField>
+        </div>
       </div>
       <p className="text-xs text-neutral-500">{copy.hint}</p>
       <div className="flex flex-wrap items-center gap-3">
