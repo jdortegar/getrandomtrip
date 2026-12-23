@@ -929,7 +929,7 @@
       "panels": {
         "aside": "ProfileEditorAside · step tip",
         "card": "PanelCard · with meta",
-        "countrySelect": "ProfileCountryOptions · inside FormSelectField",
+        "countrySelect": "ProfilePlaceFields · country and city search",
         "fieldCounter": "FormField · hint and counter",
         "fieldMeta": "FieldMeta · hint and counter",
         "fieldMetaOver": "FieldMeta · over the limit",
@@ -8335,7 +8335,7 @@
       "city": {
         "hint": "You can add just the country.",
         "label": "City or town you've visited",
-        "placeholder": "Pick a country first"
+        "placeholder": "Type: Oaxaca, Lisbon…"
       },
       "country": {
         "label": "Country you've visited",
@@ -8358,6 +8358,7 @@
       "imageFormats": "JPG, PNG or WebP · up to 8 MB",
       "moveDown": "Move later",
       "moveUp": "Move earlier",
+      "pickCountry": "Pick a country from the list.",
       "remove": "Remove",
       "requiredHint": "* required fields",
       "uploading": "Uploading…"
@@ -8385,11 +8386,12 @@
       },
       "city": {
         "hint": "The city you live in.",
-        "label": "City you live in *"
+        "label": "City you live in *",
+        "placeholder": "Type: Mendoza, Seville…"
       },
       "country": {
         "label": "Country you live in *",
-        "placeholder": "Pick a country"
+        "placeholder": "Type: Argentina, Spain…"
       },
       "cover": {
         "change": "Change cover photo",

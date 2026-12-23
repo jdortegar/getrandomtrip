@@ -929,7 +929,7 @@
       "panels": {
         "aside": "ProfileEditorAside · consejo del paso",
         "card": "PanelCard · con meta",
-        "countrySelect": "ProfileCountryOptions · dentro de FormSelectField",
+        "countrySelect": "ProfilePlaceFields · búsqueda de país y ciudad",
         "fieldCounter": "FormField · hint y contador",
         "fieldMeta": "FieldMeta · hint y contador",
         "fieldMetaOver": "FieldMeta · supera el máximo",
@@ -8335,7 +8335,7 @@
       "city": {
         "hint": "Puedes registrar solo el país.",
         "label": "Ciudad o pueblo que has visitado",
-        "placeholder": "Primero elige un país"
+        "placeholder": "Escribe: Oaxaca, Lisboa…"
       },
       "country": {
         "label": "País que has visitado",
@@ -8358,6 +8358,7 @@
       "imageFormats": "JPG, PNG o WebP · hasta 8 MB",
       "moveDown": "Mover después",
       "moveUp": "Mover antes",
+      "pickCountry": "Elige un país de la lista.",
       "remove": "Quitar",
       "requiredHint": "* campos obligatorios",
       "uploading": "Subiendo…"
@@ -8385,11 +8386,12 @@
       },
       "city": {
         "hint": "Tu ciudad de residencia.",
-        "label": "Ciudad donde vives *"
+        "label": "Ciudad donde vives *",
+        "placeholder": "Escribe: Mendoza, Sevilla…"
       },
       "country": {
         "label": "País donde vives *",
-        "placeholder": "Elige un país"
+        "placeholder": "Escribe: Argentina, España…"
       },
       "cover": {
         "change": "Cambiar foto de portada",

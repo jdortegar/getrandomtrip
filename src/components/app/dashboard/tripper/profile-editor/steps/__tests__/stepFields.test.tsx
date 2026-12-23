@@ -39,6 +39,23 @@ const show = (step: TripperProfileStepId, stories: TripperProfileStoryOption[] =
 /** Ids of the visible fields, in the order they appear. */
 const fields = () =>
   [...dom.container.querySelectorAll('input:not([type="file"]), select, textarea')].map((field) => field.id || field.getAttribute("name"));
+/** Answers the place searches the Journey pickers make. */
+const places = vi.fn(async (input: string) => {
+  const url = new URL(input, "http://localhost");
+  const results = url.pathname.endsWith("countries")
+    ? [{ code: "CL", name: "Chile" }]
+    : [{ countryCode: url.searchParams.get("countryCode"), name: "Valparaíso", placeName: "Valparaíso, Chile" }];
+  return { json: async () => ({ results }), ok: true };
+});
+async function pick(id: string, query: string, option: string) {
+  act(() => document.getElementById(id)!.focus());
+  type(id, query);
+  await vi.waitFor(async () => {
+    await act(async () => {});
+    expect(dom.container.querySelector('[role="option"]')).not.toBeNull();
+  });
+  dom.click([...dom.container.querySelectorAll<HTMLElement>('[role="option"]')].find((item) => item.textContent!.startsWith(option))!);
+}
 const cards = () => [...dom.container.querySelectorAll('[data-component="PanelCard"]')];
 const button = (label: string) =>
   [...dom.container.querySelectorAll("button")].find(
@@ -55,12 +72,17 @@ function type(id: string, value: string) {
 beforeEach(() => {
   dom = createDomHarness();
   onFile.mockReset();
+  places.mockClear();
+  vi.stubGlobal("fetch", places);
   content = buildEmptyProfileContent("es");
   onContent = (next) => {
     content = next;
   };
 });
-afterEach(() => dom.unmount());
+afterEach(() => {
+  dom.unmount();
+  vi.unstubAllGlobals();
+});
 
 describe("the fields of each step, as in the prototype", () => {
   it("identity: the link goes between the city and the intro line, in the same card", () => {
@@ -68,6 +90,30 @@ describe("the fields of each step, as in the prototype", () => {
     expect(fields()).toEqual(["profile-name", "profile-country", "profile-city", "profile-slug", "profile-headline"]);
     expect(cards()).toHaveLength(2);
     expect(cards()[0].querySelector("#profile-slug")).not.toBeNull();
+  });
+
+  it("identity: country and city are searched as in the Journey", async () => {
+    content = { ...content, city: "Mendoza", countryCode: "AR" };
+    show("identity");
+    const country = document.getElementById("profile-country") as HTMLInputElement;
+    expect(country.value).toBe("Argentina");
+
+    await pick("profile-country", "chi", "Chile");
+    expect(content).toMatchObject({ city: "", countryCode: "CL" });
+
+    await pick("profile-city", "valp", "Valparaíso");
+    expect(content.city).toBe("Valparaíso");
+    expect(places.mock.calls.at(-1)![0]).toContain("countryCode=CL");
+  });
+
+  it("identity: retyping the same country keeps the city, and an unknown one is not stored", () => {
+    content = { ...content, city: "Mendoza", countryCode: "AR" };
+    show("identity");
+    type("profile-country", "Argen");
+    expect(content).toMatchObject({ city: "Mendoza", countryCode: "" });
+    expect(dom.container.textContent).toContain(copy.common.pickCountry);
+    type("profile-country", "argentina");
+    expect(content).toMatchObject({ city: "Mendoza", countryCode: "AR" });
   });
 
   it("travel types: one row per type, with the photo beside its fields", () => {
@@ -156,6 +202,14 @@ describe("the places step", () => {
   it("asks only for the country and the city", () => {
     show("atlas");
     expect(fields()).toEqual(["atlas-country", "atlas-city"]);
+  });
+
+  it("adds a picked country and city", async () => {
+    show("atlas");
+    await pick("atlas-country", "chi", "Chile");
+    await pick("atlas-city", "valp", "Valparaíso");
+    dom.click(button(copy.atlas.addCta));
+    expect(content.places).toMatchObject([{ city: "Valparaíso", coordinates: null, countryCode: "CL" }]);
   });
 
   it("adds places by typing the country, and groups them by country", () => {

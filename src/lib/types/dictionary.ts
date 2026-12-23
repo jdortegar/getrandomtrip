@@ -4274,6 +4274,7 @@ export interface TripperProfileEditorDict {
     imageFormats: string;
     moveDown: string;
     moveUp: string;
+    pickCountry: string;
     remove: string;
     requiredHint: string;
     uploading: string;
@@ -4295,7 +4296,7 @@ export interface TripperProfileEditorDict {
   };
   identity: {
     archetype: { empty: string; hint: string; label: string };
-    city: { hint: string; label: string };
+    city: { hint: string; label: string; placeholder: string };
     country: { label: string; placeholder: string };
     cover: {
       change: string;

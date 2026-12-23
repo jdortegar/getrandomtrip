@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { ProfileCountryOptions } from "@/components/app/dashboard/tripper/profile-editor/ProfileCountryOptions";
 import { ProfileImageCropModal } from "@/components/app/dashboard/tripper/profile-editor/ProfileImageCropModal";
 import { ProfileImagePicker } from "@/components/app/dashboard/tripper/profile-editor/ProfileImagePicker";
+import { ProfilePlaceFields } from "@/components/app/dashboard/tripper/profile-editor/ProfilePlaceFields";
 import { ProfileSlugField } from "@/components/app/dashboard/tripper/profile-editor/ProfileSlugField";
 import { ArchetypePicker } from "@/components/app/dashboard/tripper/profile-editor/steps/ArchetypePicker";
 import { PanelCard } from "@/components/common/PanelCard";
-import { FormField, FormSelectField } from "@/components/ui/FormField";
+import { FormField } from "@/components/ui/FormField";
 import { TextAreaInput } from "@/components/ui/TextAreaInput";
 import {
   TRIPPER_PROFILE_IMAGE_SIZES,
@@ -63,32 +63,15 @@ export function IdentityStep({
           size="sm"
           value={content.name}
         />
-        <div className={cn("grid grid-cols-1 gap-5", "sm:grid-cols-2 sm:gap-4")}>
-          <FormSelectField
-            id="profile-country"
-            label={copy.country.label}
-            onChange={(e) => patch({ countryCode: e.target.value })}
-            size="sm"
-            value={content.countryCode}
-          >
-            <ProfileCountryOptions
-              locale={locale}
-              placeholder={copy.country.placeholder}
-              selected={content.countryCode}
-            />
-          </FormSelectField>
-          <FormField
-            autoComplete="address-level2"
-            hint={copy.city.hint}
-            id="profile-city"
-            label={copy.city.label}
-            maxLength={LIMITS.city}
-            onChange={(e) => patch({ city: e.target.value })}
-            showCount
-            size="sm"
-            value={content.city}
-          />
-        </div>
+        <ProfilePlaceFields
+          city={content.city}
+          copy={copy}
+          countryCode={content.countryCode}
+          idPrefix="profile"
+          locale={locale}
+          onChange={patch}
+          pickCountryHint={common.pickCountry}
+        />
         <ProfileSlugField copy={copy.slug} onInput={onSlugInput} onSave={onSlugSave} savedSlug={slug} typed={typedSlug} />
         <TextAreaInput
           className="min-h-24"

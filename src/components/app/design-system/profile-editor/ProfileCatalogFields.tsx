@@ -1,18 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { ProfileCountryOptions } from "@/components/app/dashboard/tripper/profile-editor/ProfileCountryOptions";
+import { ProfilePlaceFields } from "@/components/app/dashboard/tripper/profile-editor/ProfilePlaceFields";
 import type { ProfileCatalogExampleProps } from "@/components/app/design-system/fixtures/tripperProfileEditorFixture";
 import { GalleryPanel } from "@/components/app/design-system/GalleryPanel";
 import { UsageExample } from "@/components/app/design-system/UsageExample";
 import { FieldMeta } from "@/components/ui/FieldMeta";
-import { FormField, FormSelectField } from "@/components/ui/FormField";
+import { FormField } from "@/components/ui/FormField";
 import { TRIPPER_PROFILE_TEXT_LIMITS } from "@/lib/constants/TRIPPER_PROFILE_LIMITS";
 import { cn } from "@/lib/utils";
 
 export function ProfileCatalogFields({ catalog, copy, locale }: ProfileCatalogExampleProps) {
   const [name, setName] = useState("Nico Aranda");
-  const [country, setCountry] = useState("AR");
+  const [place, setPlace] = useState({ city: "Mendoza", countryCode: "AR" });
 
   return (
     <div className="flex flex-col gap-6">
@@ -38,22 +38,20 @@ export function ProfileCatalogFields({ catalog, copy, locale }: ProfileCatalogEx
           />
         </GalleryPanel>
         <GalleryPanel className="min-w-0" title={catalog.panels.countrySelect}>
-          <FormSelectField
-            id="catalog-country"
-            label={copy.identity.country.label}
-            onChange={(e) => setCountry(e.target.value)}
-            value={country}
-          >
-            <ProfileCountryOptions locale={locale} placeholder={copy.identity.country.placeholder} selected={country} />
-          </FormSelectField>
+          <ProfilePlaceFields
+            {...place}
+            copy={copy.identity}
+            idPrefix="catalog"
+            locale={locale}
+            onChange={setPlace}
+            pickCountryHint={copy.common.pickCountry}
+          />
         </GalleryPanel>
       </div>
       <UsageExample
         code={`<FormField hint={copy.name.hint} id="name" label={copy.name.label} maxLength={40} onChange={handleChange} showCount value={name} />
 <TextAreaInput hint={copy.headline.hint} id="headline" label={copy.headline.label} maxLength={170} onChange={handleChange} value={headline} />
-<FormSelectField id="country" label={copy.country.label} onChange={handleChange} value={country}>
-  <ProfileCountryOptions locale={locale} placeholder={copy.country.placeholder} selected={country} />
-</FormSelectField>`}
+<ProfilePlaceFields {...place} copy={copy} idPrefix="profile" locale={locale} onChange={setPlace} pickCountryHint={pickCountryHint} />`}
         label={catalog.panels.fieldCounter}
       />
     </div>
