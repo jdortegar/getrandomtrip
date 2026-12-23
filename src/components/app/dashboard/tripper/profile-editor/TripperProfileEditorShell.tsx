@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProfileEditorAside } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorAside";
 import { ProfileEditorFooterNav } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorFooterNav";
+import { ProfileLaunchNotice } from "@/components/app/dashboard/tripper/profile-editor/ProfileLaunchNotice";
 import { ProfileEditorHeader, type ProfileSubmitState } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorHeader";
 import { ProfileEditorProblems } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorProblems";
 import { ProfileEditorStatusBar } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorStatusBar";
@@ -144,6 +145,7 @@ export function TripperProfileEditorShell({
         saveState={draft.saveState}
         status={review.status}
       />
+      <ProfileLaunchNotice>{copy.launchNotice}</ProfileLaunchNotice>
       <ProfileReviewBanner copy={copy.review} isPublished={isPublished} {...review} />
 
       <div

@@ -8,11 +8,10 @@ const BASE = "https://getrandomtrip.com";
 
 describe("Tripper profile review emails", () => {
   it.each([
-    ["es", "ana", `${BASE}/trippers/ana`, "Felicitaciones"],
-    ["en", "ana", `${BASE}/en/trippers/ana`, "Congratulations"],
-    ["es", null, `${BASE}/dashboard/tripper/profile`, "Felicitaciones"],
-  ] as const)("approved, %s with URL %j", async (locale, slug, href, text) => {
-    const html = await render(<TripperProfileApproved locale={locale} slug={slug} tripperName="Ana" />);
+    ["es", `${BASE}/dashboard/tripper/profile`, "cuando lancemos la nueva página pública"],
+    ["en", `${BASE}/en/dashboard/tripper/profile`, "when the new public page launches"],
+  ] as const)("approved, %s, does not say travelers see it already", async (locale, href, text) => {
+    const html = await render(<TripperProfileApproved locale={locale} tripperName="Ana" />);
     expect(html).toContain(`href="${href}"`);
     expect(html).toContain(text);
   });

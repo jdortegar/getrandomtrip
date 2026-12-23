@@ -71,6 +71,11 @@ async function type(id: string, value: string) {
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
 }
+it("says when the profile will be public", async () => {
+  await render();
+  expect(container.textContent).toContain(copy.launchNotice);
+});
+
 const answer = (status: number, body: unknown = { revision: 4 }) =>
   fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(body), { status }));
 const sent = (index: number) => {

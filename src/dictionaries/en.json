@@ -6615,6 +6615,7 @@
       "blogs": "My Blog",
       "blogsSub": "Manage blog",
       "newPost": "New Post",
+      "profile": "My Profile",
       "settings": "Settings",
       "settingsSub": "Manage your profile",
       "dashboard": "My Dashboard",
@@ -8456,6 +8457,7 @@
       "submitTitle": "Before submitting, check these details:",
       "tooLong": "{{step}}: a text is over the character limit. Shorten it before saving."
     },
+    "launchNotice": "Your new profile will show when we launch the new public page for Trippers. Until then, travelers still see the details from your Settings.",
     "language": {
       "done": "Translation ready. Check it before submitting.",
       "failed": "We couldn't translate your texts. Try again.",
@@ -8655,17 +8657,17 @@
       "noteFooter": "Make the changes and submit a new version.",
       "noteTitle": "The team left you a note.",
       "pendingChanges": "Your later changes aren't part of the submission yet.",
-      "publishedChanges": "Your draft has changes that aren't published yet."
+      "publishedChanges": "Your draft has changes that aren't approved yet."
     },
     "status": {
       "descriptions": {
-        "APPROVED": "Your public profile matches the latest approved version.",
+        "APPROVED": "Your draft matches the latest approved version.",
         "CHANGES_REQUESTED": "The team asked for a few changes before publishing.",
         "DRAFT": "Not submitted for review yet.",
         "PENDING_REVIEW": "The team is reviewing the version you sent. You can keep editing your draft."
       },
       "labels": {
-        "APPROVED": "Published",
+        "APPROVED": "Approved",
         "CHANGES_REQUESTED": "Changes requested",
         "DRAFT": "Draft",
         "PENDING_REVIEW": "In review"

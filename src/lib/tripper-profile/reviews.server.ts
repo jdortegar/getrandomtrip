@@ -71,11 +71,11 @@ export type DecideResult = { ok: true } | { ok: false; reason: "not_found" | "no
 
 const NOTIFICATIONS = {
   en: {
-    approved: { body: "It is the version travelers see from now on.", title: "Your profile was approved!" },
+    approved: { body: "Travelers will see it when the new public page launches.", title: "Your profile was approved!" },
     changesRequested: { note: "Reviewer note", title: "Your profile needs some changes." },
   },
   es: {
-    approved: { body: "Es la versión que los viajeros ven desde ahora.", title: "¡Tu perfil fue aprobado!" },
+    approved: { body: "Los viajeros lo verán cuando lancemos la nueva página pública.", title: "¡Tu perfil fue aprobado!" },
     changesRequested: { note: "Nota del revisor", title: "Tu perfil necesita algunos ajustes." },
   },
 };
@@ -104,7 +104,7 @@ export async function decideProfileVersion(
       select: {
         profile: {
           select: {
-            user: { select: { email: true, id: true, locale: true, name: true, tripperSlug: true } },
+            user: { select: { email: true, id: true, locale: true, name: true } },
           },
         },
       },

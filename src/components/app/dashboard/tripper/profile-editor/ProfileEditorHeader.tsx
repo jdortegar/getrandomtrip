@@ -31,9 +31,9 @@ export function ProfileEditorHeader({ copy, onPreview, onSubmit, submitState }: 
     >
       <div className="max-w-2xl">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">{copy.eyebrow}</p>
-        <h1 className="mt-3 font-barlow-condensed text-4xl font-bold uppercase leading-[0.95] text-ink sm:text-5xl">
+        <h2 className="mt-3 font-barlow-condensed text-4xl font-bold uppercase leading-[0.95] text-ink sm:text-5xl">
           {copy.title}
-        </h1>
+        </h2>
         <p className="mt-3 text-base text-neutral-600">{copy.subtitle}</p>
       </div>
       <div className="flex flex-wrap gap-3">

@@ -14,7 +14,6 @@ interface ProfileOwner {
   email: string;
   locale: string | null;
   name: string;
-  tripperSlug: string | null;
 }
 
 /** The review step is already saved when an email goes out, so a failure is only logged. */
@@ -50,7 +49,6 @@ export async function sendProfileDecisionEmail(
         react: decision.approve ? (
           <TripperProfileApproved
             locale={locale}
-            slug={owner.tripperSlug}
             tripperName={owner.name}
           />
         ) : (

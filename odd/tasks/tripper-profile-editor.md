@@ -31,7 +31,7 @@ Tests: `npx vitest run <paths>`, `npm run typecheck`, `npm run lint`.
 
 - L1 2026-12-22, request: "yes" to "Want me to start #372 on a new branch from `develop`, working locally only?"; later "work in the main checkout". Limits from the first request still apply: ask before pushing, opening a PR, merging, deploying or migrating a shared database; report and stop when finished.
 - L2 Design. The editor's state is the stored `TripperProfileContent`. Public components read `TripperProfileView`, the same content in one language, built by one function that the preview uses now and the public page will use in #374.
-- L3 The page stays closed (`TRIPPER_PROFILE_EDITOR_OPEN`) until #374 publishes the profile, as #371 asks.
+- L3 The page stays closed (`TRIPPER_PROFILE_EDITOR_OPEN`) until #374 publishes the profile, as #371 asks. Replaced by L12.
 - L4 Kept although the prototype's editor lacks them, because #372 does not list them as removed: the photo gallery of the media step and the "I know this place up close" mark.
 - L5 Dropped from the places step: linking a post to a place. #370 makes a post's destinations decide that.
 - L6 Places are stored without coordinates. The existing city search uses Mapbox's temporary geocoding, which is not meant for storing results; the source of the pins is decided with the public map.
@@ -40,3 +40,5 @@ Tests: `npx vitest run <paths>`, `npm run typecheck`, `npm run lint`.
 - L9 Not checked: translation against the real AI service (tests use a fake reply).
 - L10 Native assessment against `origin/develop`: medium, review not due (`under_budget`). Risk: none of the high-risk items.
 - L11 2026-12-23, request: "im getting a 404 for /dashboard/tripper/profile", then "yes" to opening the page on local dev servers only. It stays closed in every production build. Open question: own page linked from settings, or inside Tripper settings.
+- L12 2026-12-23, request: "how the public profile will be live to enable this page if this page has the content that the public profile needs ? I think the logic is inversed", then "Mi perfil tab needs to appear in the dashboard only if user has a tripper rol". The editor opens before the public page (#374): the switch is gone, a "Mi Perfil" tab sits next to settings in the Tripper dashboard, and that dashboard already requires the Tripper role from the database (admins without it are sent away). The editor, the approval email and the notification say the profile shows when the new page launches.
+- L13 For #374: remove `ProfileLaunchNotice` and its text, restore the "public now" texts and the public link in the approval email, and skip profiles that already exist when copying current Trippers over.

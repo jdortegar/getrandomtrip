@@ -16,7 +16,7 @@ vi.mock("@/lib/tripper-profile/review-emails.server", () => emails);
 import { decideProfileVersion, getPublishedProfile, submitProfileForReview } from "../reviews.server";
 import { completeContent } from "./fixture";
 
-const owner = { email: "ana@example.com", id: "owner_1", locale: "es", name: "Ana", tripperSlug: "ana" };
+const owner = { email: "ana@example.com", id: "owner_1", locale: "es", name: "Ana" };
 
 beforeEach(() => {
   vi.resetAllMocks();

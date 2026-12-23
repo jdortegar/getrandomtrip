@@ -8,8 +8,6 @@ import EmailText from "./components/EmailText";
 
 interface TripperProfileApprovedProps {
   locale: "es" | "en";
-  /** Public URL; without one the button opens the editor. */
-  slug: string | null;
   tripperName: string;
 }
 
@@ -19,9 +17,9 @@ const copy = {
     eyebrow: "Tu perfil",
     heading: "¡Felicitaciones!",
     body: (name: string) =>
-      `Hola ${name}, tu perfil fue aprobado. Es la versión que los viajeros ven desde ahora en Randomtrip.`,
+      `Hola ${name}, tu perfil fue aprobado. Los viajeros lo verán cuando lancemos la nueva página pública de los Trippers.`,
     subtext:
-      "Puedes seguir editándolo cuando quieras. Los cambios se publican después de una nueva revisión.",
+      "Puedes seguir editándolo cuando quieras. Los cambios necesitan una nueva revisión.",
     cta: "Ver mi perfil",
   },
   en: {
@@ -29,9 +27,9 @@ const copy = {
     eyebrow: "Your profile",
     heading: "Congratulations!",
     body: (name: string) =>
-      `Hi ${name}, your profile was approved. It is the version travelers see on Randomtrip from now on.`,
+      `Hi ${name}, your profile was approved. Travelers will see it when the new public page launches.`,
     subtext:
-      "You can keep editing it whenever you want. Changes are published after a new review.",
+      "You can keep editing it whenever you want. Changes need a new review.",
     cta: "View my profile",
   },
 };
@@ -43,14 +41,10 @@ export const subjects = {
 
 export default function TripperProfileApproved({
   locale,
-  slug,
   tripperName,
 }: TripperProfileApprovedProps) {
   const c = copy[locale];
-  const path = pathForLocale(
-    locale,
-    slug ? `/trippers/${encodeURIComponent(slug)}` : "/dashboard/tripper/profile",
-  );
+  const path = pathForLocale(locale, "/dashboard/tripper/profile");
 
   return (
     <EmailLayout locale={locale} preview={c.preview}>

@@ -1,7 +1,6 @@
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const gate = vi.hoisted(() => ({ open: false }));
 const getProfileDraft = vi.hoisted(() => vi.fn());
 
 vi.mock("next/navigation", () => ({
@@ -14,11 +13,6 @@ vi.mock("next-auth", () => ({
   getServerSession: async () => ({ user: { id: "owner_1", roles: ["TRIPPER"] } }),
 }));
 vi.mock("@/lib/auth", () => ({ authOptions: {} }));
-vi.mock("@/lib/constants/TRIPPER_PROFILE_EDITOR_OPEN", () => ({
-  get TRIPPER_PROFILE_EDITOR_OPEN() {
-    return gate.open;
-  },
-}));
 vi.mock("@/lib/prisma", () => ({ prisma: { user: { findUnique: async () => ({ tripperSlug: "ana" }) } } }));
 vi.mock("@/lib/db/tripper-queries", () => ({
   getTripperPublishedBlogs: async () => [
@@ -32,18 +26,11 @@ import TripperProfileEditorPage from "../page";
 const open = (locale: string) => TripperProfileEditorPage({ params: Promise.resolve({ locale }) });
 
 beforeEach(() => {
-  gate.open = false;
   getProfileDraft.mockReset();
 });
 
 describe("Tripper profile editor page", () => {
-  it.each(["es", "en"])("does not exist for a Tripper yet (%s)", async (locale) => {
-    await expect(open(locale)).rejects.toThrow("NOT_FOUND");
-    expect(getProfileDraft).not.toHaveBeenCalled();
-  });
-
-  it("will open the signed-in Tripper's draft, with stories known by the post's id", async () => {
-    gate.open = true;
+  it("opens the signed-in Tripper's draft, with stories known by the post's id", async () => {
     const draft = { revision: 4 };
     getProfileDraft.mockResolvedValue(draft);
     const page = (await open("es")) as ReactElement<Record<string, unknown>>;

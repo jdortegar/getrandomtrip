@@ -6615,6 +6615,7 @@
       "newPost": "Nuevo Post",
       "experiences": "Mis Experiencias",
       "experiencesSub": "Ver todas las experiencias",
+      "profile": "Mi Perfil",
       "settings": "Configuración",
       "settingsSub": "Gestiona tu perfil",
       "dashboard": "Mi Dashboard",
@@ -8456,6 +8457,7 @@
       "submitTitle": "Antes de enviar, revisa estos detalles:",
       "tooLong": "{{step}}: un texto supera el máximo de caracteres. Acórtalo antes de guardar."
     },
+    "launchNotice": "Tu perfil nuevo se mostrará cuando lancemos la nueva página pública de los Trippers. Hasta entonces, los viajeros siguen viendo los datos de tu Configuración.",
     "language": {
       "done": "Traducción lista. Revísala antes de enviar.",
       "failed": "No pudimos traducir tus textos. Intenta de nuevo.",
@@ -8655,17 +8657,17 @@
       "noteFooter": "Haz los ajustes y envía una nueva versión.",
       "noteTitle": "El equipo dejó una nota para ti.",
       "pendingChanges": "Los cambios posteriores todavía no forman parte del envío.",
-      "publishedChanges": "Tu borrador tiene cambios que todavía no están publicados."
+      "publishedChanges": "Tu borrador tiene cambios que todavía no están aprobados."
     },
     "status": {
       "descriptions": {
-        "APPROVED": "Tu perfil público está al día con la última versión aprobada.",
+        "APPROVED": "Tu borrador coincide con la última versión aprobada.",
         "CHANGES_REQUESTED": "El equipo pidió algunos ajustes antes de publicar.",
         "DRAFT": "Todavía no se envió a revisión.",
         "PENDING_REVIEW": "El equipo está revisando la versión enviada. Puedes seguir editando tu borrador."
       },
       "labels": {
-        "APPROVED": "Publicado",
+        "APPROVED": "Aprobado",
         "CHANGES_REQUESTED": "Ajustes solicitados",
         "DRAFT": "Borrador",
         "PENDING_REVIEW": "En revisión"

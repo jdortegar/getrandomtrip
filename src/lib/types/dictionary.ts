@@ -1174,6 +1174,7 @@ export interface TripperDashboardDict {
     blogs: string;
     blogsSub: string;
     newPost: string;
+    profile: string;
     settings: string;
     settingsSub: string;
     notifications: string;
@@ -4333,6 +4334,8 @@ export interface TripperProfileEditorDict {
     submitTitle: string;
     tooLong: string;
   };
+  /** Shown until the new public page launches. */
+  launchNotice: string;
   language: {
     done: string;
     failed: string;
