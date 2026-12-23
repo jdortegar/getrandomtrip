@@ -33,7 +33,7 @@ export function ProfileCatalogPublicStories({ catalog, locale, publicCopy }: Pro
         <TripperProfileClosing copy={publicCopy.closing} firstName="Nico" />
       </GalleryPanel>
       <UsageExample
-        code={`const featured = resolveProfileStories(draft.featuredStoryIds, stories, editorialStories);
+        code={`const featured = resolveProfileStories(view.featuredStoryIds, stories, editorialStories);
 <TripperProfileStories copy={copy.stories} name={name} source={featured.source} stories={featured.stories} />
 <TripperProfileFaq copy={copy.faq} />
 <TripperProfileClosing copy={copy.closing} firstName={firstName} />`}

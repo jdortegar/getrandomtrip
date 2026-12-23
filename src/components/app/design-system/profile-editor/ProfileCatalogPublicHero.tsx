@@ -6,7 +6,7 @@ import { TripperProfileMobileCta } from "@/components/app/tripper-profile/Trippe
 import { TripperProfileHero } from "@/components/app/tripper-profile/TripperProfileHero";
 import { TripperProfileSubnav } from "@/components/app/tripper-profile/TripperProfileSubnav";
 import {
-  tripperProfileDraftFixture,
+  tripperProfileViewFixture,
   type ProfileCatalogExampleProps,
 } from "@/components/app/design-system/fixtures/tripperProfileEditorFixture";
 import { GalleryPanel } from "@/components/app/design-system/GalleryPanel";
@@ -15,8 +15,8 @@ import { UsageExample } from "@/components/app/design-system/UsageExample";
 const PANEL_CLASS = "overflow-hidden bg-ground px-0 pb-0";
 
 export function ProfileCatalogPublicHero({ catalog, copy, locale, publicCopy }: ProfileCatalogExampleProps) {
-  const [draft] = useState(() => tripperProfileDraftFixture(locale));
-  const minimal = { ...draft.identity, coverCaption: "", portraitUrl: "" };
+  const [view] = useState(() => tripperProfileViewFixture(locale));
+  const minimal = { ...view.identity, archetype: "", portrait: { url: "", x: 50, y: 50 } };
 
   return (
     <div className="flex flex-col gap-6">
@@ -26,7 +26,7 @@ export function ProfileCatalogPublicHero({ catalog, copy, locale, publicCopy }: 
         </div>
       </GalleryPanel>
       <GalleryPanel className={PANEL_CLASS} title={catalog.panels.publicHeroFull}>
-        <TripperProfileHero collectionNumber="014" copy={publicCopy.hero} identity={draft.identity} locale={locale} payoff={publicCopy.closing.payoff} />
+        <TripperProfileHero collectionNumber="014" copy={publicCopy.hero} identity={view.identity} locale={locale} payoff={publicCopy.closing.payoff} />
       </GalleryPanel>
       <GalleryPanel className={PANEL_CLASS} title={catalog.panels.publicHeroMinimal}>
         <TripperProfileHero copy={publicCopy.hero} identity={minimal} locale={locale} payoff={publicCopy.closing.payoff} />
@@ -45,7 +45,7 @@ export function ProfileCatalogPublicHero({ catalog, copy, locale, publicCopy }: 
       </GalleryPanel>
       <UsageExample
         code={`<TripperProfileSubnav copy={copy.subnav} firstName={firstName} />
-<TripperProfileHero collectionNumber="014" copy={copy.hero} identity={draft.identity} locale={locale} payoff={copy.closing.payoff} />
+<TripperProfileHero collectionNumber="014" copy={copy.hero} identity={view.identity} locale={locale} payoff={copy.closing.payoff} />
 <TripperProfileExpertiseStrip copy={copy.strip} firstName={firstName} typeLabels={typeLabels} />`}
         label={catalog.panels.publicHeroFull}
       />

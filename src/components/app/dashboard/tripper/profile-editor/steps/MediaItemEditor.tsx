@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef } from "react";
-import { ChevronDown, EyeOff, Film, Upload } from "lucide-react";
+import { useRef, useState } from "react";
+import { ChevronDown, EyeOff, Film, Loader2, Upload } from "lucide-react";
 import Img from "@/components/common/Img";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
@@ -13,28 +13,31 @@ import {
   TRIPPER_PROFILE_VIDEO_MIME_TYPES,
 } from "@/lib/constants/TRIPPER_PROFILE_LIMITS";
 import { isValidMediaUrl } from "@/lib/helpers/tripperProfileEditor";
+import { localizedInput, setText } from "@/lib/tripper-profile/edit";
+import { isLocalUrl } from "@/lib/tripper-profile/framing";
 import { cn } from "@/lib/utils";
 import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
-import type { TripperProfileMediaItem } from "@/types/tripper";
+import type { Locale } from "@/lib/i18n/config";
+import type { TripperProfileStoredMediaItem } from "@/types/tripperProfile";
 
 interface MediaItemEditorProps {
   commonCopy: TripperProfileEditorDict["common"];
   copy: TripperProfileEditorDict["media"]["item"];
   index: number;
   isExpanded: boolean;
-  item: TripperProfileMediaItem;
-  onChange: (patch: Partial<TripperProfileMediaItem>) => void;
+  item: TripperProfileStoredMediaItem;
+  onChange: (patch: Partial<TripperProfileStoredMediaItem>) => void;
   onMove: (direction: -1 | 1) => void;
-  onPosterSelect: (file: File) => void;
+  onPosterSelect: (file: File) => Promise<void>;
   onRemove: () => void;
   onToggle: () => void;
-  onVideoSelect: (file: File) => void;
+  onVideoSelect: (file: File) => Promise<void>;
   providerLabel: string;
+  /** Language the Tripper writes in. */
+  sourceLocale: Locale;
+  /** Language of the texts being edited. */
+  textLocale: Locale;
   total: number;
-}
-
-function isLocalUrl(url: string): boolean {
-  return url.startsWith("blob:") || url.startsWith("data:");
 }
 
 /** One video or social post in the media list: collapsed summary row, expandable editor. */
@@ -51,12 +54,24 @@ export function MediaItemEditor({
   onToggle,
   onVideoSelect,
   providerLabel,
+  sourceLocale,
+  textLocale,
   total,
 }: MediaItemEditorProps) {
   const videoInputRef = useRef<HTMLInputElement>(null);
+  const [isUploading, setIsUploading] = useState(false);
   const baseId = `media-${item.id}`;
-  const title = item.title.trim() || copy.untitled;
+  const title = (item.title[textLocale] || item.title[sourceLocale]).trim() || copy.untitled;
   const showUrlError = item.provider !== "upload" && item.url.length > 0 && !isValidMediaUrl(item.provider, item.url);
+
+  async function handleVideo(file: File) {
+    setIsUploading(true);
+    try {
+      await onVideoSelect(file);
+    } finally {
+      setIsUploading(false);
+    }
+  }
 
   return (
     <li
@@ -135,9 +150,16 @@ export function MediaItemEditor({
                 />
               ) : null}
               <div className="flex items-center gap-3">
-                <Button onClick={() => videoInputRef.current?.click()} size="sm" type="button" variant="secondary">
-                  {copy.uploadVideo}
-                  <Upload aria-hidden />
+                <Button
+                  aria-busy={isUploading || undefined}
+                  disabled={isUploading}
+                  onClick={() => videoInputRef.current?.click()}
+                  size="sm"
+                  type="button"
+                  variant="secondary"
+                >
+                  {isUploading ? commonCopy.uploading : copy.uploadVideo}
+                  {isUploading ? <Loader2 aria-hidden className="animate-spin" /> : <Upload aria-hidden />}
                 </Button>
                 <span className="text-xs text-neutral-500">{copy.urlHints.upload}</span>
               </div>
@@ -147,7 +169,7 @@ export function MediaItemEditor({
                 onChange={(e) => {
                   const file = e.target.files?.[0];
                   e.target.value = "";
-                  if (file) onVideoSelect(file);
+                  if (file) void handleVideo(file);
                 }}
                 ref={videoInputRef}
                 tabIndex={-1}
@@ -174,8 +196,8 @@ export function MediaItemEditor({
             id={`${baseId}-title`}
             label={copy.titleLabel}
             maxLength={TRIPPER_PROFILE_TEXT_LIMITS.mediaTitle}
-            onChange={(e) => onChange({ title: e.target.value })}
-            value={item.title}
+            onChange={(e) => onChange({ title: setText(item.title, textLocale, e.target.value) })}
+            {...localizedInput(item.title, textLocale, sourceLocale)}
           />
 
           <div className="w-full max-w-[240px]">
@@ -187,6 +209,7 @@ export function MediaItemEditor({
               id={`${baseId}-poster`}
               onSelect={onPosterSelect}
               uploadLabel={copy.posterChange}
+              uploadingLabel={commonCopy.uploading}
               value={item.posterUrl}
             />
           </div>

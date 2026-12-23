@@ -5,15 +5,16 @@ import { ButtonV2 } from "@/components/ui/ButtonV2";
 import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
 import { countryLabel } from "@/lib/geo/countryOptions";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
+import { framingStyle, isLocalUrl } from "@/lib/tripper-profile/framing";
 import { cn } from "@/lib/utils";
 import type { TripperPublicProfileDict } from "@/lib/types/dictionary";
-import type { TripperProfileIdentity } from "@/types/tripper";
+import type { TripperProfileView } from "@/types/tripperProfile";
 
 interface TripperProfileHeroProps {
   /** Editorial collection number, e.g. "014"; the label is hidden without it. */
   collectionNumber?: string;
   copy: TripperPublicProfileDict["hero"];
-  identity: TripperProfileIdentity;
+  identity: TripperProfileView["identity"];
   locale: string;
   payoff: string;
 }
@@ -28,10 +29,6 @@ const ISO_MASK: CSSProperties = {
   WebkitMaskRepeat: "no-repeat",
   WebkitMaskSize: "contain",
 };
-
-function isLocalUrl(url: string) {
-  return url.startsWith("blob:") || url.startsWith("data:");
-}
 
 /** Name, residence, intro line and CTA beside the cover photo, with the brand sign-off and portrait card. */
 export function TripperProfileHero({ collectionNumber, copy, identity, locale, payoff }: TripperProfileHeroProps) {
@@ -83,14 +80,15 @@ export function TripperProfileHero({ collectionNumber, copy, identity, locale, p
 
       <div className="relative pb-8 lg:pb-0">
         <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-gray-300 lg:aspect-[67/51]">
-          {identity.coverUrl ? (
+          {identity.cover.url ? (
             <Img
               alt={identity.coverAlt}
               className="absolute inset-0 h-full w-full object-cover"
               priority
               sizes="(min-width: 1024px) 60vw, 100vw"
-              src={identity.coverUrl}
-              unoptimized={isLocalUrl(identity.coverUrl)}
+              src={identity.cover.url}
+              style={framingStyle(identity.cover)}
+              unoptimized={isLocalUrl(identity.cover.url)}
             />
           ) : null}
           <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/50" />
@@ -105,18 +103,19 @@ export function TripperProfileHero({ collectionNumber, copy, identity, locale, p
                 {payoff.replace(/\.\s+/g, ".\n")}
               </p>
             </div>
-            {identity.coverCaption ? <p className="text-xs text-white">{identity.coverCaption}</p> : null}
+            {identity.archetype ? <p className="text-xs text-white">{identity.archetype}</p> : null}
           </div>
         </div>
-        {identity.portraitUrl ? (
+        {identity.portrait.url ? (
           <figure className="absolute -bottom-2 right-6 w-32 rounded-xl bg-white p-2 shadow-lg sm:w-36 lg:-bottom-6">
             <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-gray-200">
               <Img
                 alt={interpolateTemplate(copy.portraitAlt, { name: identity.name })}
                 className="absolute inset-0 h-full w-full object-cover"
                 sizes="144px"
-                src={identity.portraitUrl}
-                unoptimized={isLocalUrl(identity.portraitUrl)}
+                src={identity.portrait.url}
+                style={framingStyle(identity.portrait)}
+                unoptimized={isLocalUrl(identity.portrait.url)}
               />
             </div>
           </figure>

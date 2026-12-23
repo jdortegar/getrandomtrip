@@ -1,34 +1,28 @@
-import { Plus } from "lucide-react";
 import Img from "@/components/common/Img";
 import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
+import { framingStyle, isLocalUrl } from "@/lib/tripper-profile/framing";
 import { cn } from "@/lib/utils";
-import type { TripperProfileEditorDict, TripperPublicProfileDict } from "@/lib/types/dictionary";
-import type { TripperProfileBio } from "@/types/tripper";
+import type { TripperPublicProfileDict } from "@/lib/types/dictionary";
+import type { TripperProfileFramedImage, TripperProfileView } from "@/types/tripperProfile";
 
 interface TripperProfileAboutProps {
-  affinityLabels: TripperProfileEditorDict["perspective"]["affinityOptions"];
-  bio: TripperProfileBio;
+  bio: TripperProfileView["bio"];
   collectionNumber?: string;
   copy: TripperPublicProfileDict["about"];
   name: string;
-  portraitUrl: string;
+  portrait: TripperProfileFramedImage;
 }
 
-function isLocalUrl(url: string) {
-  return url.startsWith("blob:") || url.startsWith("data:");
-}
-
-/** Notebook-framed portrait beside the bio, a "bit more about me" disclosure and the affinity tags. */
+/** Notebook-framed portrait beside the bio, with the anecdote at the end, and the affinity tags. */
 export function TripperProfileAbout({
-  affinityLabels,
   bio,
   collectionNumber,
   copy,
   name,
-  portraitUrl,
+  portrait,
 }: TripperProfileAboutProps) {
-  const paragraphs = bio.body.split(/\n{2,}/).filter((paragraph) => paragraph.trim());
+  const paragraphs = `${bio.body}\n\n${bio.more}`.split(/\n{2,}/).filter((paragraph) => paragraph.trim());
 
   return (
     <section
@@ -44,13 +38,14 @@ export function TripperProfileAbout({
             {collectionNumber ? ` / ${collectionNumber}` : null}
           </figcaption>
           <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-gray-300 lg:aspect-[16/15]">
-            {portraitUrl ? (
+            {portrait.url ? (
               <Img
                 alt=""
                 className="absolute inset-0 h-full w-full object-cover"
                 sizes="(min-width: 1024px) 40vw, 100vw"
-                src={portraitUrl}
-                unoptimized={isLocalUrl(portraitUrl)}
+                src={portrait.url}
+                style={framingStyle(portrait)}
+                unoptimized={isLocalUrl(portrait.url)}
               />
             ) : null}
             {collectionNumber ? (
@@ -78,15 +73,6 @@ export function TripperProfileAbout({
               <p key={paragraph.slice(0, 40)}>{paragraph}</p>
             ))}
           </div>
-          {bio.more ? (
-            <details className="group mt-6 border-b border-gray-300">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-sm text-ink [&::-webkit-details-marker]:hidden">
-                {copy.more}
-                <Plus aria-hidden className="h-4 w-4 transition-transform group-open:rotate-45" />
-              </summary>
-              <p className="pb-5 text-neutral-700">{bio.more}</p>
-            </details>
-          ) : null}
           {bio.affinities.length ? (
             <ul aria-label={copy.affinitiesLabel} className="mt-6 flex flex-wrap gap-2">
               {bio.affinities.map((affinity) => (
@@ -94,7 +80,7 @@ export function TripperProfileAbout({
                   className="rounded-[6px] border border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-medium uppercase text-sky-700"
                   key={affinity}
                 >
-                  {affinityLabels[affinity]}
+                  {affinity}
                 </li>
               ))}
             </ul>

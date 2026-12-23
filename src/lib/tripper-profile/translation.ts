@@ -62,3 +62,23 @@ export function applyProfileTranslation(
   });
   return next;
 }
+
+/**
+ * Changes the language the Tripper writes in. A text that only existed in the
+ * other language moves with it, so nothing they wrote disappears from view.
+ */
+export function changeSourceLocale(
+  content: TripperProfileContent,
+  sourceLocale: Locale,
+): TripperProfileContent {
+  if (content.sourceLocale === sourceLocale) return content;
+  const next = structuredClone(content);
+  const previous = next.sourceLocale;
+  next.sourceLocale = sourceLocale;
+  for (const [, text] of localizedTexts(next)) {
+    if (text[sourceLocale].trim()) continue;
+    text[sourceLocale] = text[previous];
+    text[previous] = "";
+  }
+  return next;
+}

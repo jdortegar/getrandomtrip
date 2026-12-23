@@ -5,7 +5,7 @@ import { TripperProfileGalleryCarousel } from "@/components/app/tripper-profile/
 import { TripperProfileMediaCard } from "@/components/app/tripper-profile/TripperProfileMediaCard";
 import { TripperProfileMediaCarousel } from "@/components/app/tripper-profile/TripperProfileMediaCarousel";
 import {
-  tripperProfileDraftFixture,
+  tripperProfileViewFixture,
   type ProfileCatalogExampleProps,
 } from "@/components/app/design-system/fixtures/tripperProfileEditorFixture";
 import { GalleryPanel } from "@/components/app/design-system/GalleryPanel";
@@ -16,9 +16,9 @@ import type { TripperProfileMediaItem } from "@/types/tripper";
 const PANEL_CLASS = "overflow-hidden bg-ground px-0 pb-0";
 
 export function ProfileCatalogPublicMedia({ catalog, locale, publicCopy }: ProfileCatalogExampleProps) {
-  const [draft] = useState(() => tripperProfileDraftFixture(locale));
+  const [view] = useState(() => tripperProfileViewFixture(locale));
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [youtube, instagram] = draft.media.items;
+  const [youtube, instagram] = view.mediaItems;
   const cards: { item: TripperProfileMediaItem; panel: keyof typeof catalog.panels }[] = [
     { item: youtube!, panel: "publicMediaPoster" },
     { item: { ...instagram!, id: "catalog-profile", url: "https://www.instagram.com/getrandomtrip.es/" }, panel: "publicMediaProfileLink" },
@@ -42,14 +42,14 @@ export function ProfileCatalogPublicMedia({ catalog, locale, publicCopy }: Profi
         ))}
       </div>
       <GalleryPanel className={PANEL_CLASS} title={catalog.panels.publicMediaCarousel}>
-        <TripperProfileMediaCarousel carouselCopy={publicCopy.carousel} copy={publicCopy.media} items={draft.media.items} />
+        <TripperProfileMediaCarousel carouselCopy={publicCopy.carousel} copy={publicCopy.media} items={view.mediaItems} />
       </GalleryPanel>
       <GalleryPanel className={PANEL_CLASS} title={catalog.panels.publicGallery}>
-        <TripperProfileGalleryCarousel carouselCopy={publicCopy.carousel} copy={publicCopy.gallery} items={draft.media.gallery} name="Nico" />
+        <TripperProfileGalleryCarousel carouselCopy={publicCopy.carousel} copy={publicCopy.gallery} items={view.gallery} name="Nico" />
       </GalleryPanel>
       <UsageExample
-        code={`<TripperProfileMediaCarousel carouselCopy={copy.carousel} copy={copy.media} items={draft.media.items} />
-<TripperProfileGalleryCarousel carouselCopy={copy.carousel} copy={copy.gallery} items={draft.media.gallery} name={firstName} />`}
+        code={`<TripperProfileMediaCarousel carouselCopy={copy.carousel} copy={copy.media} items={view.mediaItems} />
+<TripperProfileGalleryCarousel carouselCopy={copy.carousel} copy={copy.gallery} items={view.gallery} name={firstName} />`}
         label={catalog.panels.publicMediaCarousel}
       />
     </div>

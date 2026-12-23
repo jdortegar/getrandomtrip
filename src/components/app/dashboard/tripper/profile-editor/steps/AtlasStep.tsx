@@ -8,20 +8,14 @@ import { ProfileCountryOptions } from "@/components/app/dashboard/tripper/profil
 import { PanelCard } from "@/components/common/PanelCard";
 import { AtlasPlaceList } from "@/components/app/dashboard/tripper/profile-editor/steps/AtlasPlaceList";
 import { TRIPPER_PROFILE_TEXT_LIMITS } from "@/lib/constants/TRIPPER_PROFILE_LIMITS";
+import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { createProfileItemId, hasProfilePlace } from "@/lib/helpers/tripperProfileEditor";
-import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
-import type { TripperProfilePlace, TripperProfileStoryOption } from "@/types/tripper";
+import type { ProfileStepProps, TripperProfileStoredPlace } from "@/types/tripperProfile";
 
-interface AtlasStepProps {
-  commonCopy: TripperProfileEditorDict["common"];
-  copy: TripperProfileEditorDict["atlas"];
-  locale: string;
-  onChange: (places: TripperProfilePlace[]) => void;
-  places: TripperProfilePlace[];
-  stories: TripperProfileStoryOption[];
-}
-
-export function AtlasStep({ commonCopy, copy, locale, onChange, places, stories }: AtlasStepProps) {
+/** Adds countries and places. Without coordinates: the list never invents a pin. */
+export function AtlasStep({ content, copy: editorCopy, locale, onChange }: ProfileStepProps) {
+  const { places } = content;
+  const { atlas: copy, common } = editorCopy;
   const [countryCode, setCountryCode] = useState("");
   const [city, setCity] = useState("");
   const [isLocalExpert, setIsLocalExpert] = useState(false);
@@ -29,49 +23,28 @@ export function AtlasStep({ commonCopy, copy, locale, onChange, places, stories 
   const trimmedCity = city.trim();
   const isDuplicate = !!countryCode && hasProfilePlace(places, countryCode, trimmedCity);
 
+  const total = interpolateTemplate(copy.total, {
+    countries: String(new Set(places.map((place) => place.countryCode)).size),
+    places: String(places.filter((place) => place.city).length),
+  });
+
   function handleAdd() {
     if (!countryCode || isDuplicate) return;
-    const place: TripperProfilePlace = {
+    const place: TripperProfileStoredPlace = {
+      city: trimmedCity,
+      coordinates: null,
       countryCode,
       id: createProfileItemId("place"),
       isLocalExpert,
-      ...(trimmedCity ? { city: trimmedCity } : {}),
     };
-    onChange([...places, place]);
+    onChange((current) => ({ ...current, places: [...current.places, place] }));
     setCity("");
     setIsLocalExpert(false);
   }
 
-  function handlePlaceChange(id: string, patch: Partial<TripperProfilePlace>) {
-    onChange(places.map((place) => (place.id === id ? { ...place, ...patch } : place)));
-  }
-
   return (
     <div className="flex flex-col gap-6" data-component="AtlasStep">
-      <section className="rounded-2xl bg-secondary/20 p-5 ring-1 ring-secondary/60 sm:p-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-          {copy.timelineEyebrow}
-        </p>
-        <h3 className="mt-2 font-barlow-condensed text-2xl font-bold leading-tight text-ink">
-          {copy.timelineTitle}
-        </h3>
-        <ol className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {copy.timeline.map((item, index) => (
-            <li className="flex gap-3" key={item.title}>
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-xs font-semibold text-primary ring-1 ring-primary/30">
-                {index + 1}
-              </span>
-              <div>
-                <p className="text-sm font-semibold text-ink">{item.title}</p>
-                <p className="text-sm text-neutral-600">{item.body}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-5 text-xs text-neutral-600">{copy.timelineFootnote}</p>
-      </section>
-
-      <PanelCard meta={copy.addMeta} title={copy.addTitle}>
+      <PanelCard meta={copy.addMeta}>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           <FormSelectField
             id="atlas-country"
@@ -128,15 +101,15 @@ export function AtlasStep({ commonCopy, copy, locale, onChange, places, stories 
         </div>
       </PanelCard>
 
-      <PanelCard meta={String(places.length)} title={copy.listTitle}>
+      <PanelCard meta={total}>
         <AtlasPlaceList
-          commonCopy={commonCopy}
+          commonCopy={common}
           copy={copy}
           locale={locale}
-          onChange={handlePlaceChange}
-          onRemove={(id) => onChange(places.filter((place) => place.id !== id))}
+          onRemove={(id) =>
+            onChange((current) => ({ ...current, places: current.places.filter((place) => place.id !== id) }))
+          }
           places={places}
-          stories={stories}
         />
       </PanelCard>
     </div>

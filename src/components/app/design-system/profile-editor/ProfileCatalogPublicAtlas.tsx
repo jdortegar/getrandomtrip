@@ -5,7 +5,7 @@ import { TripperProfileAtlas } from "@/components/app/tripper-profile/TripperPro
 import { TripperProfileAtlasList } from "@/components/app/tripper-profile/TripperProfileAtlasList";
 import { TripperProfileSegmented } from "@/components/app/tripper-profile/TripperProfileSegmented";
 import {
-  tripperProfileDraftFixture,
+  tripperProfileViewFixture,
   tripperProfileStoriesFixture,
   type ProfileCatalogExampleProps,
 } from "@/components/app/design-system/fixtures/tripperProfileEditorFixture";
@@ -15,7 +15,7 @@ import { UsageExample } from "@/components/app/design-system/UsageExample";
 const PANEL_CLASS = "overflow-hidden bg-ground px-0 pb-0";
 
 export function ProfileCatalogPublicAtlas({ catalog, locale, publicCopy }: ProfileCatalogExampleProps) {
-  const [places] = useState(() => tripperProfileDraftFixture(locale).places);
+  const [places] = useState(() => tripperProfileViewFixture(locale).places);
   const [storyHrefs] = useState(() =>
     Object.fromEntries(tripperProfileStoriesFixture(locale).map((story) => [story.id, story.href])),
   );
@@ -43,7 +43,7 @@ export function ProfileCatalogPublicAtlas({ catalog, locale, publicCopy }: Profi
         />
       </GalleryPanel>
       <UsageExample
-        code={`<TripperProfileAtlas copy={copy.atlas} firstName={firstName} locale={locale} places={draft.places} storyHrefs={storyHrefs} />`}
+        code={`<TripperProfileAtlas copy={copy.atlas} firstName={firstName} locale={locale} places={view.places} storyHrefs={storyHrefs} />`}
         label={catalog.panels.publicAtlas}
       />
     </div>

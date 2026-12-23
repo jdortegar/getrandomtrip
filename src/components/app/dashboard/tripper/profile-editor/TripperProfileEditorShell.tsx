@@ -1,223 +1,236 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "sonner";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProfileEditorAside } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorAside";
 import { ProfileEditorFooterNav } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorFooterNav";
-import { ProfileEditorHeader } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorHeader";
-import {
-  ProfileEditorStatusBar,
-  type ProfileSaveState,
-} from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorStatusBar";
+import { ProfileEditorHeader, type ProfileSubmitState } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorHeader";
+import { ProfileEditorProblems } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorProblems";
+import { ProfileEditorStatusBar } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorStatusBar";
 import { ProfileEditorStepHeader } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorStepHeader";
 import { ProfileEditorStepNav } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorStepNav";
 import { ProfileEditorSubmitModal } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorSubmitModal";
+import { ProfileLanguageBar } from "@/components/app/dashboard/tripper/profile-editor/ProfileLanguageBar";
+import { ProfilePreviewModal } from "@/components/app/dashboard/tripper/profile-editor/ProfilePreviewModal";
+import { ProfilePreviewPanel } from "@/components/app/dashboard/tripper/profile-editor/ProfilePreviewPanel";
+import { ProfileReviewBanner } from "@/components/app/dashboard/tripper/profile-editor/ProfileReviewBanner";
 import { TripperProfileEditorStep } from "@/components/app/dashboard/tripper/profile-editor/TripperProfileEditorStep";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useProfileFileIntake, type ProfileFileKind } from "@/hooks/useProfileFileIntake";
-import {
-  TRIPPER_PROFILE_STEPS,
-  canSubmitTripperProfile,
-  getTripperProfileProgress,
-} from "@/lib/helpers/tripperProfileEditor";
-import { TripperProfileConflictError } from "@/lib/tripper-profile/client";
-import { cn } from "@/lib/utils";
+import { useTripperProfileDraft } from "@/hooks/useTripperProfileDraft";
+import { TRIPPER_PROFILE_FIELD_IDS } from "@/lib/constants/TRIPPER_PROFILE_FIELD_IDS";
+import { hasLocale, type Locale } from "@/lib/i18n/config";
+import { changeTripperProfileUrl, uploadTripperProfileFile } from "@/lib/tripper-profile/client";
+import { findMissingProfileFields } from "@/lib/tripper-profile/content";
+import { TRIPPER_PROFILE_STEPS, getProfileProgress, issueField, issueStep } from "@/lib/tripper-profile/progress";
+import { changeSourceLocale, otherLocale } from "@/lib/tripper-profile/translation";
 import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
-import type {
-  TripperProfileDraft,
-  TripperProfileStatus,
-  TripperProfileStepId,
-  TripperProfileStoryOption,
-} from "@/types/tripper";
+import { cn } from "@/lib/utils";
+import type { TripperProfileStepId, TripperProfileStoryOption } from "@/types/tripper";
+import type { TripperProfileDraftResponse, TripperProfileIssue } from "@/types/tripperProfile";
 
 interface TripperProfileEditorShellProps {
-  blogHref: string;
   copy: TripperProfileEditorDict;
-  initialDraft: TripperProfileDraft;
-  initialStatus: TripperProfileStatus;
-  locale: string;
-  /** Persists the draft; throws TripperProfileConflictError over a newer one. Without it, saving only marks the in-memory draft as saved. */
-  onSaveDraft?: (draft: TripperProfileDraft) => Promise<void>;
-  /** Sends an immutable copy for admin review. Without it, only the local status changes. */
-  onSubmitForReview?: (draft: TripperProfileDraft) => Promise<void>;
-  /** Public profile URL opened by "Preview"; null when the Tripper has no public link yet. */
-  previewHref: string | null;
-  /** The Tripper's own published blog posts (step 06 and atlas story links). */
+  /** Randomtrip's picks, shown in the preview while the Tripper features no stories. */
+  editorialStories: TripperProfileStoryOption[];
+  initial: TripperProfileDraftResponse;
+  locale: Locale;
+  /** The public URL in use; empty when there is none yet. */
+  slug: string;
+  /** The Tripper's own published blog posts. */
   stories: TripperProfileStoryOption[];
-  /** Stores a file and returns its URL. Defaults to local previews. */
-  uploadFile?: (file: File, kind: ProfileFileKind) => Promise<string>;
+  /** Whose profile it is. Without it nothing leaves the browser (design system). */
+  userId?: string;
 }
 
+/** Steps with texts that exist in both languages. */
+const TRANSLATED_STEPS: TripperProfileStepId[] = ["identity", "perspective", "media"];
+
 export function TripperProfileEditorShell({
-  blogHref,
   copy,
-  initialDraft,
-  initialStatus,
+  editorialStories,
+  initial,
   locale,
-  onSaveDraft,
-  onSubmitForReview,
-  previewHref,
+  slug: initialSlug,
   stories,
-  uploadFile,
+  userId,
 }: TripperProfileEditorShellProps) {
-  const [draft, setDraft] = useState<TripperProfileDraft>(initialDraft);
-  const [status, setStatus] = useState<TripperProfileStatus>(initialStatus);
-  const [activeStep, setActiveStep] = useState<TripperProfileStepId>("identity");
-  const [saveState, setSaveState] = useState<ProfileSaveState>("clean");
-  const [savedAt, setSavedAt] = useState<Date | null>(null);
-  const [isSubmitOpen, setIsSubmitOpen] = useState(false);
+  const draft = useTripperProfileDraft(initial, copy, userId);
+  const { content, review } = draft;
+  const [position, setPosition] = useState<{ fieldId?: string; step: TripperProfileStepId }>({ step: "identity" });
+  const [reviewed, setReviewed] = useState<ReadonlySet<TripperProfileStepId>>(new Set());
+  const [textLocale, setTextLocale] = useState<Locale>(content.sourceLocale);
+  const [slug, setSlug] = useState(initialSlug);
+  const [openDialog, setOpenDialog] = useState<"preview" | "submit" | null>(null);
+  const isWide = useMediaQuery("(min-width: 1280px)");
 
-  const stepIndex = TRIPPER_PROFILE_STEPS.findIndex((step) => step.id === activeStep);
-  const activeMeta = TRIPPER_PROFILE_STEPS[stepIndex]!;
-  const isLastStep = stepIndex === TRIPPER_PROFILE_STEPS.length - 1;
+  const { step } = position;
+  const stepIndex = TRIPPER_PROFILE_STEPS.findIndex((other) => other.id === step);
+  const nextStep = TRIPPER_PROFILE_STEPS[stepIndex + 1]?.id ?? null;
+  const progress = useMemo(
+    () => getProfileProgress(content, findMissingProfileFields(content), reviewed),
+    [content, reviewed],
+  );
 
-  const progress = useMemo(() => getTripperProfileProgress(draft), [draft]);
-  const canSubmit = useMemo(() => canSubmitTripperProfile(draft), [draft]);
+  const upload = useCallback(
+    (file: File, kind: ProfileFileKind) => uploadTripperProfileFile(userId ?? "", file, kind),
+    [userId],
+  );
+  const intakeFile = useProfileFileIntake(copy.toasts, userId ? upload : undefined);
 
-  const intakeFile = useProfileFileIntake(copy.toasts, uploadFile);
   const mainRef = useRef<HTMLDivElement>(null);
-  const hasNavigatedRef = useRef(false);
-
+  const hasMovedRef = useRef(false);
   useEffect(() => {
-    if (saveState !== "dirty") return;
-    function handleBeforeUnload(event: BeforeUnloadEvent) {
-      event.preventDefault();
+    if (!hasMovedRef.current) return;
+    const field = position.fieldId ? document.getElementById(position.fieldId) : null;
+    if (field) {
+      const details = field.closest("details");
+      if (details) details.open = true;
+      field.scrollIntoView({ behavior: "smooth", block: "center" });
+      field.focus({ preventScroll: true });
+      return;
     }
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [saveState]);
-
-  useEffect(() => {
-    if (!hasNavigatedRef.current) return;
     mainRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [activeStep]);
+  }, [position]);
 
-  function updateDraft(updater: (current: TripperProfileDraft) => TripperProfileDraft) {
-    setDraft(updater);
-    setSaveState("dirty");
+  function goTo(next: TripperProfileStepId, fieldId?: string) {
+    hasMovedRef.current = true;
+    setReviewed((current) => new Set(current).add(step));
+    setPosition({ fieldId, step: next });
   }
 
-  function goToStep(step: TripperProfileStepId) {
-    hasNavigatedRef.current = true;
-    setActiveStep(step);
+  function handleProblem(issue: TripperProfileIssue) {
+    const language = issue.path.split(".").at(-1);
+    setTextLocale(hasLocale(language) ? language : content.sourceLocale);
+    goTo(issueStep(issue), TRIPPER_PROFILE_FIELD_IDS[issueField(issue)]);
   }
 
-  function handleNext() {
-    if (!isLastStep) {
-      goToStep(TRIPPER_PROFILE_STEPS[stepIndex + 1]!.id);
-      return;
-    }
-    if (canSubmit) {
-      setIsSubmitOpen(true);
-      return;
-    }
-    const firstIncomplete = progress.find((step) => step.essential && !step.complete);
-    if (firstIncomplete) goToStep(firstIncomplete.id);
-  }
-
-  function handlePreview() {
-    if (!previewHref) {
-      toast.info(copy.header.previewUnavailable);
-      return;
-    }
-    window.open(previewHref, "_blank", "noopener,noreferrer");
-  }
-
-  async function handleSave() {
-    if (saveState === "saving") return;
-    setSaveState("saving");
-    try {
-      await onSaveDraft?.(draft);
-      setSavedAt(new Date());
-      setSaveState("saved");
-      toast.success(copy.toasts.draftSaved);
-    } catch (error) {
-      setSaveState("dirty");
-      if (error instanceof TripperProfileConflictError) {
-        // Stays until closed: it says how to keep the unsaved changes.
-        toast.warning(copy.toasts.saveConflict, { duration: Infinity });
-        return;
-      }
-      toast.error(copy.toasts.saveFailed);
+  function handleSubmit() {
+    if (draft.checkBeforeSubmit()) setOpenDialog("submit");
+    else {
+      hasMovedRef.current = true;
+      setPosition({ step });
     }
   }
 
-  async function handleSubmit() {
-    try {
-      await onSubmitForReview?.(draft);
-      setStatus("PENDING_REVIEW");
-      setIsSubmitOpen(false);
-      toast.success(copy.toasts.submitted);
-    } catch {
-      toast.error(copy.toasts.submitFailed);
-    }
+  async function handleSlugSave(value: string) {
+    const saved = userId ? await changeTripperProfileUrl(userId, value) : value;
+    setSlug(saved);
+    return saved;
   }
+
+  const isPublished = initial.publishedAt !== null;
+  const canSubmit =
+    review.hasUnsubmittedChanges || (review.status !== "PENDING_REVIEW" && review.status !== "APPROVED");
+  let submitState: ProfileSubmitState = isPublished ? "published" : "first";
+  if (!canSubmit) submitState = review.status === "PENDING_REVIEW" ? "waiting" : "upToDate";
+  const previewProps = { content, copy: copy.preview, editorialStories, locale: textLocale, stories };
 
   return (
-    <div className="rt-container flex flex-col gap-8 py-8 text-left sm:py-10" data-component="TripperProfileEditorShell">
+    <div
+      className="rt-container flex flex-col gap-8 py-8 text-left sm:py-10"
+      data-component="TripperProfileEditorShell"
+    >
       <ProfileEditorHeader
-        canSubmit={canSubmit}
         copy={copy.header}
-        onPreview={handlePreview}
-        onSubmit={() => setIsSubmitOpen(true)}
+        onPreview={() => setOpenDialog("preview")}
+        onSubmit={handleSubmit}
+        submitState={submitState}
       />
       <ProfileEditorStatusBar
         copy={copy.status}
         locale={locale}
-        onSave={() => void handleSave()}
-        saveState={saveState}
-        savedAt={savedAt}
-        status={status}
+        onSave={() => void draft.save()}
+        savedAt={draft.savedAt}
+        saveState={draft.saveState}
+        status={review.status}
       />
+      <ProfileReviewBanner copy={copy.review} isPublished={isPublished} {...review} />
 
       <div
         className={cn(
           "grid grid-cols-1 gap-8",
-          "lg:grid-cols-[200px_minmax(0,1fr)] xl:grid-cols-[200px_minmax(0,1fr)_260px] xl:gap-10",
+          "lg:grid-cols-[184px_minmax(0,1fr)] xl:grid-cols-[184px_minmax(0,1fr)_280px]",
         )}
       >
         <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-          <ProfileEditorStepNav activeStep={activeStep} copy={copy.nav} onSelect={goToStep} progress={progress} />
+          <ProfileEditorStepNav activeStep={step} copy={copy.nav} onSelect={goTo} progress={progress} />
         </div>
 
         <div className="flex min-w-0 scroll-mt-24 flex-col gap-6" ref={mainRef}>
-          <ProfileEditorStepHeader
-            badge={activeMeta.essential ? copy.stepBadges.essential : copy.stepBadges.optional}
-            eyebrow={copy[activeStep].eyebrow}
-            lead={copy[activeStep].lead}
-            title={copy[activeStep].title}
-          />
+          {draft.problems ? (
+            <ProfileEditorProblems
+              copy={copy.issues}
+              issues={draft.problems.issues}
+              onSelect={handleProblem}
+              stepCopy={copy.nav.steps}
+              title={draft.problems.when === "save" ? copy.issues.saveTitle : copy.issues.submitTitle}
+            />
+          ) : null}
+          <ProfileEditorStepHeader eyebrow={copy[step].eyebrow} lead={copy[step].lead} title={copy[step].title} />
+          {TRANSLATED_STEPS.includes(step) ? (
+            <ProfileLanguageBar
+              copy={copy.language}
+              isTranslating={draft.isTranslating}
+              onSourceChange={(next) => {
+                draft.update((current) => changeSourceLocale(current, next));
+                setTextLocale(next);
+              }}
+              onTextLocaleChange={setTextLocale}
+              onTranslate={async (scope) => {
+                if (await draft.translate(scope)) setTextLocale(otherLocale(content.sourceLocale));
+              }}
+              sourceLocale={content.sourceLocale}
+              textLocale={textLocale}
+            />
+          ) : null}
           <TripperProfileEditorStep
-            blogHref={blogHref}
+            content={content}
             copy={copy}
-            draft={draft}
-            intakeFile={intakeFile}
             locale={locale}
-            onPreview={handlePreview}
-            step={activeStep}
+            onChange={draft.update}
+            onFile={intakeFile}
+            onPreview={() => setOpenDialog("preview")}
+            onSlugSave={handleSlugSave}
+            slug={slug}
+            step={step}
             stories={stories}
-            updateDraft={updateDraft}
+            textLocale={textLocale}
           />
           <ProfileEditorFooterNav
-            activeStep={activeStep}
+            canSubmit={canSubmit}
             copy={copy.footer}
-            isLastStep={isLastStep}
-            onNext={handleNext}
-            onPrevious={() => goToStep(TRIPPER_PROFILE_STEPS[Math.max(0, stepIndex - 1)]!.id)}
+            nextStep={nextStep ? copy.nav.steps[nextStep].title : null}
+            onNext={() => (nextStep ? goTo(nextStep) : handleSubmit())}
+            onPrevious={() => goTo(TRIPPER_PROFILE_STEPS[Math.max(0, stepIndex - 1)]!.id)}
             stepIndex={stepIndex}
             totalSteps={TRIPPER_PROFILE_STEPS.length}
           />
         </div>
 
-        <div className="hidden xl:sticky xl:top-24 xl:block xl:self-start">
-          <ProfileEditorAside activeStep={activeStep} copy={copy.aside} />
-        </div>
+        {isWide ? (
+          <div className="flex flex-col gap-8 xl:sticky xl:top-24 xl:self-start">
+            <ProfilePreviewPanel
+              {...previewProps}
+              onExpand={() => setOpenDialog("preview")}
+              slug={slug}
+              step={step}
+            />
+            <ProfileEditorAside activeStep={step} copy={copy.aside} />
+          </div>
+        ) : null}
       </div>
 
+      {openDialog === "preview" ? (
+        <ProfilePreviewModal {...previewProps} onClose={() => setOpenDialog(null)} />
+      ) : null}
       <ProfileEditorSubmitModal
         copy={copy.submitModal}
-        onConfirm={handleSubmit}
-        onOpenChange={setIsSubmitOpen}
-        open={isSubmitOpen}
+        onConfirm={async () => {
+          await draft.submit();
+          setOpenDialog(null);
+        }}
+        onOpenChange={(open) => setOpenDialog(open ? "submit" : null)}
+        open={openDialog === "submit"}
       />
     </div>
   );

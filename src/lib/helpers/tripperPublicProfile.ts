@@ -1,7 +1,6 @@
 import { TRIPPER_PROFILE_MAX_FEATURED_STORIES } from "@/lib/constants/TRIPPER_PROFILE_LIMITS";
 import type {
   TripperProfileCountryGroup,
-  TripperProfileDraft,
   TripperProfileMediaItem,
   TripperProfilePlace,
   TripperProfileStoryOption,
@@ -67,19 +66,16 @@ export function resolveProfileStories(
 }
 
 /** Groups places by country, keeping first-seen order. */
-export function groupPlacesByCountry(places: TripperProfilePlace[]): TripperProfileCountryGroup[] {
-  const groups = new Map<string, TripperProfilePlace[]>();
+export function groupPlacesByCountry<Place extends { countryCode: string }>(
+  places: Place[],
+): { countryCode: string; places: Place[] }[] {
+  const groups = new Map<string, Place[]>();
   for (const place of places) {
     const list = groups.get(place.countryCode) ?? [];
     list.push(place);
     groups.set(place.countryCode, list);
   }
   return [...groups].map(([countryCode, grouped]) => ({ countryCode, places: grouped }));
-}
-
-/** Traveler types switched on, in display order. */
-export function getEnabledTravelerTypes(draft: TripperProfileDraft) {
-  return (["solo", "couple", "group"] as const).filter((type) => draft.travelerTypes[type].enabled);
 }
 
 /** Size of the world-map SVG (`/maps/world-110m.json`), in its own units. */

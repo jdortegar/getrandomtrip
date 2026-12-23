@@ -4,12 +4,12 @@ import { TripperProfileEditorShell } from "@/components/app/dashboard/tripper/pr
 import { authOptions } from "@/lib/auth";
 import { TRIPPER_PROFILE_EDITOR_OPEN } from "@/lib/constants/TRIPPER_PROFILE_EDITOR_OPEN";
 import { dashboardPageMetadata } from "@/lib/dashboard/pageMetadata";
-import { getTripperPublishedBlogs, getTripperSettingsExtras } from "@/lib/db/tripper-queries";
-import { tripperProfileDraftFromExtras } from "@/lib/helpers/tripperProfileDraftFromExtras";
+import { getTripperPublishedBlogs } from "@/lib/db/tripper-queries";
 import { hasLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { pathForLocale } from "@/lib/i18n/pathForLocale";
 import { prisma } from "@/lib/prisma";
+import { getProfileDraft } from "@/lib/tripper-profile/drafts.server";
 import type { TripperProfileStoryOption } from "@/types/tripper";
 
 export const generateMetadata = dashboardPageMetadata("/dashboard/tripper/profile");
@@ -28,36 +28,31 @@ export default async function TripperProfileEditorPage(props: {
   const userId = session?.user?.id;
   if (!userId) redirect(pathForLocale(locale, "/login"));
 
-  const [dict, extras, user, blogs] = await Promise.all([
+  const [dict, initial, user, blogs] = await Promise.all([
     getDictionary(locale),
-    getTripperSettingsExtras(userId),
-    prisma.user.findUnique({ select: { avatarUrl: true, name: true }, where: { id: userId } }),
+    getProfileDraft(userId),
+    prisma.user.findUnique({ select: { tripperSlug: true }, where: { id: userId } }),
     getTripperPublishedBlogs(userId, STORY_OPTIONS_LIMIT, locale),
   ]);
+  if (!initial) notFound();
 
-  const initialDraft = tripperProfileDraftFromExtras({
-    avatarUrl: user?.avatarUrl,
-    extras,
-    name: user?.name,
-  });
   const stories: TripperProfileStoryOption[] = blogs.map((blog) => ({
     category: blog.category,
     href: blog.href,
-    id: blog.href,
+    id: blog.id,
     imageUrl: blog.image,
     title: blog.title,
   }));
-  const slug = extras?.tripperSlug;
 
   return (
     <TripperProfileEditorShell
-      blogHref={pathForLocale(locale, "/dashboard/tripper/blog")}
       copy={dict.tripperProfileEditor}
-      initialDraft={initialDraft}
-      initialStatus="DRAFT"
+      editorialStories={[]}
+      initial={initial}
       locale={locale}
-      previewHref={slug ? pathForLocale(locale, `/trippers/${slug}`) : null}
+      slug={user?.tripperSlug ?? ""}
       stories={stories}
+      userId={userId}
     />
   );
 }

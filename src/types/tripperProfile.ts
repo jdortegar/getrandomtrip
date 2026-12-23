@@ -1,6 +1,7 @@
 import type { TRIPPER_PROFILE_ARCHETYPES } from "@/lib/constants/TRIPPER_PROFILE_ARCHETYPES";
 import type { TravelerTypeSlug } from "@/lib/data/traveler-types";
 import type { Locale } from "@/lib/i18n/config";
+import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
 import type {
   TripperProfileAffinity,
   TripperProfileBio,
@@ -79,7 +80,7 @@ export interface TripperProfileContent {
   bio: {
     body: LocalizedText;
     lead: LocalizedText;
-    /** Anecdote or ritual shown inside the "a bit more about me" disclosure. */
+    /** Anecdote or ritual that closes the bio. */
     more: LocalizedText;
     title: LocalizedText;
   };
@@ -104,7 +105,7 @@ export interface TripperProfileContent {
 
 /** The profile in one language, with every label written out: what a visitor sees. */
 export interface TripperProfileView {
-  bio: Omit<TripperProfileBio, "affinities"> & { affinities: string[] };
+  bio: TripperProfileBio;
   featuredStoryIds: string[];
   gallery: TripperProfileGalleryItem[];
   identity: {
@@ -164,4 +165,18 @@ export interface SubmittedTripperProfile extends WaitingTripperProfile {
   content: TripperProfileContent;
   /** False once it was decided or replaced by a newer one. */
   isWaiting: boolean;
+}
+
+/** What every step of the profile editor receives. */
+export interface ProfileStepProps {
+  content: TripperProfileContent;
+  copy: TripperProfileEditorDict;
+  /** Language of the page: labels and country names. */
+  locale: Locale;
+  /** Applies to the latest content, so it is safe after an upload. */
+  onChange: (update: (current: TripperProfileContent) => TripperProfileContent) => void;
+  /** Validates and stores a file; null when it was refused. */
+  onFile: (file: File, kind: "image" | "video") => Promise<string | null>;
+  /** Language of the texts being edited: the original one or its translation. */
+  textLocale: Locale;
 }

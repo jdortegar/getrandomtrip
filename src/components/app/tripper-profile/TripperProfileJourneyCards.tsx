@@ -3,30 +3,26 @@ import { ArrowUpRight } from "lucide-react";
 import Img from "@/components/common/Img";
 import { TripperProfileSectionHeading } from "@/components/app/tripper-profile/TripperProfileSectionHeading";
 import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
+import { isLocalUrl } from "@/lib/tripper-profile/framing";
 import { cn } from "@/lib/utils";
 import type { TripperProfileEditorDict, TripperPublicProfileDict } from "@/lib/types/dictionary";
-import type { TripperProfileDraft, TripperProfileTravelerType } from "@/types/tripper";
+import type { TripperProfileTravelerType } from "@/types/tripper";
+import type { TripperProfileView } from "@/types/tripperProfile";
 
 interface TripperProfileJourneyCardsProps {
+  cards: TripperProfileView["travelTypes"];
   copy: TripperPublicProfileDict["journeys"];
   /** Where each card starts the booking flow (with the Tripper attributed). */
   hrefs: Record<TripperProfileTravelerType, string>;
-  travelerTypes: TripperProfileDraft["travelerTypes"];
   typeCopy: TripperProfileEditorDict["travelerTypes"]["types"];
-  types: TripperProfileTravelerType[];
 }
 
-function isLocalUrl(url: string) {
-  return url.startsWith("blob:") || url.startsWith("data:");
-}
-
-/** One photo card per active traveler type (SOLUM / BOND / CREW) plus the four trust points. */
+/** One photo card per active traveler type plus the four trust points. */
 export function TripperProfileJourneyCards({
+  cards,
   copy,
   hrefs,
-  travelerTypes,
   typeCopy,
-  types,
 }: TripperProfileJourneyCardsProps) {
   return (
     <section
@@ -37,8 +33,7 @@ export function TripperProfileJourneyCards({
     >
       <TripperProfileSectionHeading aside={copy.aside} eyebrow={copy.eyebrow} id="tripper-journeys-title" title={copy.title} />
       <ul className={cn("grid grid-cols-1 gap-4", "sm:grid-cols-2 lg:grid-cols-3")}>
-        {types.map((type, index) => {
-          const card = travelerTypes[type];
+        {cards.map(({ imageUrl, type }, index) => {
           return (
             <li key={type}>
               <Link
@@ -48,13 +43,13 @@ export function TripperProfileJourneyCards({
                 )}
                 href={hrefs[type]}
               >
-                {card.imageUrl ? (
+                {imageUrl ? (
                   <Img
                     alt=""
                     className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
                     sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    src={card.imageUrl}
-                    unoptimized={isLocalUrl(card.imageUrl)}
+                    src={imageUrl}
+                    unoptimized={isLocalUrl(imageUrl)}
                   />
                 ) : null}
                 <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/40" />
@@ -69,7 +64,6 @@ export function TripperProfileJourneyCards({
                   <span className="font-barlow-condensed text-4xl font-bold uppercase leading-none">
                     {typeCopy[type].label}
                   </span>
-                  <span className="whitespace-pre-line text-sm opacity-90">{card.text}</span>
                   <span className="mt-4 flex items-center justify-between border-t border-white/30 pt-3 text-xs font-semibold uppercase tracking-[0.14em]">
                     {copy.ctas[type]}
                     <ArrowUpRight aria-hidden className="h-5 w-5" />

@@ -1,3 +1,4 @@
+import type { TravelerTypeSlug } from "@/lib/data/traveler-types";
 import type { TravelerTypeCardData } from "@/lib/utils/traveler-card";
 import type { TripperPriceOverrides } from "@/lib/pricing/tripper-price-overrides";
 
@@ -693,8 +694,8 @@ export type TripperProfileStepId =
   | "media"
   | "stories";
 
-/** Traveler types a Tripper can present on the profile (SOLUM, BOND, CREW). */
-export type TripperProfileTravelerType = "solo" | "couple" | "group";
+/** Traveler types a Tripper can present on the profile. */
+export type TripperProfileTravelerType = TravelerTypeSlug;
 
 /** Affinity theme keys; labels live in the dictionary under `tripperProfileEditor.perspective.affinityOptions`. */
 export type TripperProfileAffinity =
@@ -716,33 +717,13 @@ export type TripperProfileAffinity =
   | "roadTrips"
   | "hikesTrails";
 
-export interface TripperProfileIdentity {
-  city: string;
-  /** Accessible description of the cover image (not rendered as a title). */
-  coverAlt: string;
-  coverCaption: string;
-  coverUrl: string;
-  /** ISO 3166-1 alpha-2 code of the country of residence. */
-  countryCode: string;
-  headline: string;
-  name: string;
-  portraitUrl: string;
-  slug: string;
-}
-
 export interface TripperProfileBio {
-  affinities: TripperProfileAffinity[];
+  affinities: string[];
   body: string;
   lead: string;
-  /** Anecdote or ritual shown inside the "a bit more about me" disclosure. */
+  /** Anecdote or ritual that closes the bio. */
   more: string;
   title: string;
-}
-
-export interface TripperProfileTravelerTypeCard {
-  enabled: boolean;
-  imageUrl: string;
-  text: string;
 }
 
 export interface TripperProfilePlace {
@@ -779,24 +760,7 @@ export interface TripperProfileGalleryItem {
   url: string;
 }
 
-export interface TripperProfileMedia {
-  gallery: TripperProfileGalleryItem[];
-  items: TripperProfileMediaItem[];
-  linkedinUrl: string;
-  websiteUrl: string;
-}
-
-/** Full editable profile content (the draft the Tripper submits for review). */
-export interface TripperProfileDraft {
-  bio: TripperProfileBio;
-  featuredStoryIds: string[];
-  identity: TripperProfileIdentity;
-  media: TripperProfileMedia;
-  places: TripperProfilePlace[];
-  travelerTypes: Record<TripperProfileTravelerType, TripperProfileTravelerTypeCard>;
-}
-
-/** A published blog post the Tripper can feature or link to an atlas place. */
+/** A published blog post the Tripper can feature. */
 export interface TripperProfileStoryOption {
   /** Byline when the story isn't the Tripper's own (editorial fallback). */
   author?: string;
@@ -809,9 +773,9 @@ export interface TripperProfileStoryOption {
   title: string;
 }
 
-/** Per-step completion used by the step nav and the essentials counter. */
+/** Per-step completion used by the step nav and its counter. */
 export interface TripperProfileStepProgress {
-  /** Required step whose essentials are filled, or optional step with content. */
+  /** Required step without problems, or optional step with content or already seen. */
   complete: boolean;
   essential: boolean;
   id: TripperProfileStepId;

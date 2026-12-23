@@ -1,13 +1,15 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { Loader2 } from "lucide-react";
 import { StatusIndicatorBadge } from "@/components/common/StatusIndicatorBadge";
+import type { ProfileSaveState } from "@/hooks/useTripperProfileDraft";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { cn } from "@/lib/utils";
 import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
 import type { TripperProfileStatus } from "@/types/tripper";
 
-export type ProfileSaveState = "clean" | "dirty" | "saving" | "saved";
+
 
 interface ProfileEditorStatusBarProps {
   copy: TripperProfileEditorDict["status"];
@@ -16,6 +18,18 @@ interface ProfileEditorStatusBarProps {
   saveState: ProfileSaveState;
   savedAt: Date | null;
   status: TripperProfileStatus;
+}
+
+const noSubscription = () => () => {};
+
+/** Time alone for today; with the date for any other day. */
+function formatSavedAt(savedAt: Date, locale: string): string {
+  const isToday = savedAt.toDateString() === new Date().toDateString();
+  return savedAt.toLocaleString(locale, {
+    hour: "2-digit",
+    minute: "2-digit",
+    ...(isToday ? {} : { day: "numeric", month: "short" }),
+  });
 }
 
 /** Review status (draft / in review / changes requested / published) plus the save-draft action. */
@@ -28,15 +42,15 @@ export function ProfileEditorStatusBar({
   status,
 }: ProfileEditorStatusBarProps) {
   const isSaving = saveState === "saving";
+  // The server does not know the time zone, so the time waits for the browser.
+  const isBrowser = useSyncExternalStore(noSubscription, () => true, () => false);
   const saveLabel =
     saveState === "dirty"
       ? copy.unsaved
-      : saveState === "saved" && savedAt
-        ? interpolateTemplate(copy.saved, {
-            time: savedAt.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }),
-          })
-        : saveState === "saving"
-          ? copy.saving
+      : saveState === "saving"
+        ? copy.saving
+        : savedAt
+          ? interpolateTemplate(copy.saved, { time: isBrowser ? formatSavedAt(savedAt, locale) : "…" })
           : copy.notSavedYet;
 
   return (

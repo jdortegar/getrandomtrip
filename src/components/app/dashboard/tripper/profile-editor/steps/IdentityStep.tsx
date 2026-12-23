@@ -1,81 +1,73 @@
 "use client";
 
+import { useState } from "react";
+import { ProfileCountryOptions } from "@/components/app/dashboard/tripper/profile-editor/ProfileCountryOptions";
+import { ProfileImageCropModal } from "@/components/app/dashboard/tripper/profile-editor/ProfileImageCropModal";
+import { ProfileImagePicker } from "@/components/app/dashboard/tripper/profile-editor/ProfileImagePicker";
+import { ProfileSlugField } from "@/components/app/dashboard/tripper/profile-editor/ProfileSlugField";
+import { ArchetypePicker } from "@/components/app/dashboard/tripper/profile-editor/steps/ArchetypePicker";
+import { PanelCard } from "@/components/common/PanelCard";
 import { FormField, FormSelectField } from "@/components/ui/FormField";
 import { TextAreaInput } from "@/components/ui/TextAreaInput";
-import { ProfileCountryOptions } from "@/components/app/dashboard/tripper/profile-editor/ProfileCountryOptions";
-import { PanelCard } from "@/components/common/PanelCard";
-import { ProfileImagePicker } from "@/components/app/dashboard/tripper/profile-editor/ProfileImagePicker";
 import {
   TRIPPER_PROFILE_IMAGE_SIZES,
   TRIPPER_PROFILE_TEXT_LIMITS,
 } from "@/lib/constants/TRIPPER_PROFILE_LIMITS";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
-import { isValidProfileSlug, toProfileSlug } from "@/lib/helpers/tripperProfileEditor";
-import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
-import type { TripperProfileIdentity } from "@/types/tripper";
+import { localizedInput, setText } from "@/lib/tripper-profile/edit";
+import { cn } from "@/lib/utils";
+import type { ProfileStepProps, TripperProfileContent } from "@/types/tripperProfile";
 
-interface IdentityStepProps {
-  commonCopy: TripperProfileEditorDict["common"];
-  copy: TripperProfileEditorDict["identity"];
-  identity: TripperProfileIdentity;
-  locale: string;
-  onChange: (patch: Partial<TripperProfileIdentity>) => void;
-  onImageSelect: (field: "coverUrl" | "portraitUrl", file: File) => void;
+interface IdentityStepProps extends ProfileStepProps {
+  onSlugSave: (slug: string) => Promise<string>;
+  slug: string;
 }
 
 const LIMITS = TRIPPER_PROFILE_TEXT_LIMITS;
-
-/** Keeps typing fluid (trailing hyphens allowed) while dropping invalid characters. */
-function sanitizeSlugInput(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/-{2,}/g, "-");
-}
-
-function OverLimit({ label, max, value }: { label: string; max: number; value: string }) {
-  if (value.length <= max) return null;
-  return <span className="block text-red-700">{label}</span>;
-}
+const IMAGES = [
+  { aspectClassName: "aspect-[4/5]", field: "portrait" },
+  { aspectClassName: "aspect-[9/5]", field: "cover" },
+] as const;
 
 export function IdentityStep({
-  commonCopy,
-  copy,
-  identity,
+  content,
+  copy: editorCopy,
   locale,
   onChange,
-  onImageSelect,
+  onFile,
+  onSlugSave,
+  slug,
+  textLocale,
 }: IdentityStepProps) {
-  const showSlugError = identity.slug.length > 0 && !isValidProfileSlug(identity.slug);
-  const sizeHint = (size: { height: number; width: number }) =>
-    interpolateTemplate(commonCopy.idealSize, {
-      height: size.height.toLocaleString(locale),
-      width: size.width.toLocaleString(locale),
-    });
+  const { common, identity: copy } = editorCopy;
+  const [framing, setFraming] = useState<(typeof IMAGES)[number] | null>(null);
+  const patch = (change: Partial<TripperProfileContent>) => onChange((current) => ({ ...current, ...change }));
 
   return (
     <div className="flex flex-col gap-6" data-component="IdentityStep">
-      <PanelCard meta={commonCopy.requiredHint} title={copy.presentationTitle}>
+      <PanelCard meta={common.requiredHint}>
         <FormField
           autoComplete="name"
-          hint={
-            <>
-              {copy.name.hint}
-              <OverLimit label={commonCopy.overLimit} max={LIMITS.name} value={identity.name} />
-            </>
-          }
+          hint={copy.name.hint}
           id="profile-name"
           label={copy.name.label}
           maxLength={LIMITS.name}
-          onChange={(e) => onChange({ name: e.target.value })}
+          onChange={(e) => patch({ name: e.target.value })}
           showCount
-          value={identity.name}
+          value={content.name}
         />
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <div className={cn("grid grid-cols-1 gap-6", "sm:grid-cols-2")}>
           <FormSelectField
             id="profile-country"
             label={copy.country.label}
-            onChange={(e) => onChange({ countryCode: e.target.value })}
-            value={identity.countryCode}
+            onChange={(e) => patch({ countryCode: e.target.value })}
+            value={content.countryCode}
           >
-            <ProfileCountryOptions locale={locale} placeholder={copy.country.placeholder} selected={identity.countryCode} />
+            <ProfileCountryOptions
+              locale={locale}
+              placeholder={copy.country.placeholder}
+              selected={content.countryCode}
+            />
           </FormSelectField>
           <FormField
             autoComplete="address-level2"
@@ -83,89 +75,78 @@ export function IdentityStep({
             id="profile-city"
             label={copy.city.label}
             maxLength={LIMITS.city}
-            onChange={(e) => onChange({ city: e.target.value })}
+            onChange={(e) => patch({ city: e.target.value })}
             showCount
-            value={identity.city}
+            value={content.city}
           />
         </div>
-        <FormField
-          aria-invalid={showSlugError || undefined}
-          hint={
-            <>
-              <span className="block font-medium text-ink">
-                {copy.slug.prefix}
-                <span className="text-primary">{identity.slug}</span>
-              </span>
-              <span className="block">{showSlugError ? copy.slug.invalid : copy.slug.rules}</span>
-            </>
-          }
-          id="profile-slug"
-          label={copy.slug.label}
-          maxLength={LIMITS.slug}
-          onBlur={(e) => onChange({ slug: toProfileSlug(e.target.value) })}
-          onChange={(e) => onChange({ slug: sanitizeSlugInput(e.target.value) })}
-          showCount
-          spellCheck={false}
-          value={identity.slug}
-        />
         <TextAreaInput
           className="min-h-[120px]"
           hint={copy.headline.hint}
           id="profile-headline"
           label={copy.headline.label}
           maxLength={LIMITS.headline}
-          onChange={(e) => onChange({ headline: e.target.value })}
-          value={identity.headline}
+          onChange={(e) => patch({ headline: setText(content.headline, textLocale, e.target.value) })}
+          {...localizedInput(content.headline, textLocale, content.sourceLocale)}
         />
       </PanelCard>
 
-      <PanelCard meta={commonCopy.imageFormats} title={copy.imagesTitle}>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-[2fr_3fr]">
-          <ProfileImagePicker
-            alt={identity.name}
-            aspectClassName="aspect-[4/5]"
-            changeLabel={copy.portrait.change}
-            hint={`${sizeHint(TRIPPER_PROFILE_IMAGE_SIZES.portrait)} ${copy.portrait.hint}`}
-            id="profile-portrait"
-            onSelect={(file) => onImageSelect("portraitUrl", file)}
-            uploadLabel={copy.portrait.upload}
-            value={identity.portraitUrl}
-          />
-          <ProfileImagePicker
-            alt={identity.coverAlt}
-            aspectClassName="aspect-[9/5]"
-            changeLabel={copy.cover.change}
-            hint={`${sizeHint(TRIPPER_PROFILE_IMAGE_SIZES.cover)} ${copy.cover.hint}`}
-            id="profile-cover"
-            onSelect={(file) => onImageSelect("coverUrl", file)}
-            uploadLabel={copy.cover.upload}
-            value={identity.coverUrl}
-          />
+      <PanelCard meta={common.imageFormats}>
+        <p className="text-sm text-neutral-600">{copy.crop.hint}</p>
+        <div className={cn("grid grid-cols-1 gap-6", "sm:grid-cols-[2fr_3fr]")}>
+          {IMAGES.map((image) => {
+            const { aspectClassName, field } = image;
+            const size = TRIPPER_PROFILE_IMAGE_SIZES[field];
+            const ideal = interpolateTemplate(common.idealSize, {
+              height: size.height.toLocaleString(locale),
+              width: size.width.toLocaleString(locale),
+            });
+            return (
+              <ProfileImagePicker
+                alt=""
+                aspectClassName={aspectClassName}
+                changeLabel={copy[field].change}
+                focus={content[field]}
+                frameAction={{ label: copy[field].crop, onOpen: () => setFraming(image) }}
+                hint={`${ideal} ${copy[field].hint}`}
+                id={`profile-${field}`}
+                key={field}
+                onSelect={async (file) => {
+                  const url = await onFile(file, "image");
+                  if (url) patch({ [field]: { url, x: 50, y: 50 } });
+                }}
+                uploadingLabel={common.uploading}
+                uploadLabel={copy[field].upload}
+                value={content[field].url}
+              />
+            );
+          })}
         </div>
-        <FormField
-          hint={copy.coverCaption.hint}
-          id="profile-cover-caption"
-          label={copy.coverCaption.label}
-          maxLength={LIMITS.coverCaption}
-          onChange={(e) => onChange({ coverCaption: e.target.value })}
-          showCount
-          value={identity.coverCaption}
-        />
-        <TextAreaInput
-          className="min-h-[100px]"
-          hint={
-            <>
-              <span className="block">{copy.coverAlt.hint}</span>
-              <span className="block">{copy.coverAlt.help}</span>
-            </>
-          }
-          id="profile-cover-alt"
-          label={copy.coverAlt.label}
-          maxLength={LIMITS.coverAlt}
-          onChange={(e) => onChange({ coverAlt: e.target.value })}
-          value={identity.coverAlt}
+        <ArchetypePicker
+          content={content}
+          copy={copy.archetype}
+          locale={locale}
+          onChange={(archetype) => patch({ archetype })}
         />
       </PanelCard>
+
+      <PanelCard>
+        <ProfileSlugField copy={copy.slug} onSave={onSlugSave} savedSlug={slug} />
+      </PanelCard>
+
+      {framing ? (
+        <ProfileImageCropModal
+          aspectClassName={cn(framing.aspectClassName, framing.field === "portrait" ? "h-[60vh]" : "w-full")}
+          copy={copy.crop}
+          image={content[framing.field]}
+          onApply={(image) => {
+            patch({ [framing.field]: image });
+            setFraming(null);
+          }}
+          onClose={() => setFraming(null)}
+          title={copy[framing.field].crop}
+        />
+      ) : null}
     </div>
   );
 }

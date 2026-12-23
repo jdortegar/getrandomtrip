@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef } from "react";
-import { Plus } from "lucide-react";
+import { useRef, useState } from "react";
+import { Loader2, Plus } from "lucide-react";
 import Img from "@/components/common/Img";
 import { FormField } from "@/components/ui/FormField";
 import { PanelCard } from "@/components/common/PanelCard";
@@ -14,24 +14,28 @@ import {
 } from "@/lib/constants/TRIPPER_PROFILE_LIMITS";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { moveListItem } from "@/lib/helpers/tripperProfileEditor";
+import { localizedInput, setText } from "@/lib/tripper-profile/edit";
+import { isLocalUrl } from "@/lib/tripper-profile/framing";
 import { cn } from "@/lib/utils";
 import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
-import type { TripperProfileGalleryItem } from "@/types/tripper";
+import type { Locale } from "@/lib/i18n/config";
+import type { TripperProfileStoredGalleryItem } from "@/types/tripperProfile";
 
 interface GalleryEditorProps {
   commonCopy: TripperProfileEditorDict["common"];
   copy: TripperProfileEditorDict["media"]["gallery"];
-  items: TripperProfileGalleryItem[];
-  onAddFiles: (files: File[]) => void;
-  onChange: (items: TripperProfileGalleryItem[]) => void;
-}
-
-function isLocalUrl(url: string): boolean {
-  return url.startsWith("blob:") || url.startsWith("data:");
+  items: TripperProfileStoredGalleryItem[];
+  onAddFiles: (files: File[]) => Promise<void>;
+  onChange: (items: TripperProfileStoredGalleryItem[]) => void;
+  /** Language the Tripper writes in. */
+  sourceLocale: Locale;
+  /** Language of the texts being edited. */
+  textLocale: Locale;
 }
 
 /** "Your notebook in pictures": up to eight ordered photos/videos with captions. */
-export function GalleryEditor({ commonCopy, copy, items, onAddFiles, onChange }: GalleryEditorProps) {
+export function GalleryEditor({ commonCopy, copy, items, onAddFiles, onChange, sourceLocale, textLocale }: GalleryEditorProps) {
+  const [isUploading, setIsUploading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const isFull = items.length >= TRIPPER_PROFILE_MAX_GALLERY_ITEMS;
   const meta = interpolateTemplate(copy.meta, {
@@ -39,8 +43,17 @@ export function GalleryEditor({ commonCopy, copy, items, onAddFiles, onChange }:
     max: String(TRIPPER_PROFILE_MAX_GALLERY_ITEMS),
   });
 
-  function handleItemChange(id: string, patch: Partial<TripperProfileGalleryItem>) {
+  function handleItemChange(id: string, patch: Partial<TripperProfileStoredGalleryItem>) {
     onChange(items.map((item) => (item.id === id ? { ...item, ...patch } : item)));
+  }
+
+  async function handleFiles(files: File[]) {
+    setIsUploading(true);
+    try {
+      await onAddFiles(files);
+    } finally {
+      setIsUploading(false);
+    }
   }
 
   return (
@@ -51,7 +64,8 @@ export function GalleryEditor({ commonCopy, copy, items, onAddFiles, onChange }:
         <ol className="divide-y divide-gray-100" data-component="GalleryEditor">
           {items.map((item, index) => {
             const kindLabel = item.kind === "video" ? copy.videoLabel : copy.photoLabel;
-            const itemLabel = item.caption.trim() || `${kindLabel} ${index + 1}`;
+            const itemLabel = (item.caption[textLocale] || item.caption[sourceLocale]).trim() || `${kindLabel} ${index + 1}`;
+            const caption = localizedInput(item.caption, textLocale, sourceLocale);
             return (
               <li className="flex gap-4 py-4 first:pt-0" key={item.id}>
                 <div className={cn("relative h-16 w-20 shrink-0 overflow-hidden rounded-md bg-gray-200", "sm:h-24 sm:w-32")}>
@@ -87,10 +101,12 @@ export function GalleryEditor({ commonCopy, copy, items, onAddFiles, onChange }:
                     id={`gallery-${item.id}-caption`}
                     label={<span className="sr-only">{copy.captionLabel}</span>}
                     maxLength={TRIPPER_PROFILE_TEXT_LIMITS.galleryCaption}
-                    onChange={(e) => handleItemChange(item.id, { caption: e.target.value })}
-                    placeholder={copy.captionPlaceholder}
+                    onChange={(e) =>
+                      handleItemChange(item.id, { caption: setText(item.caption, textLocale, e.target.value) })
+                    }
+                    placeholder={caption.placeholder ?? copy.captionPlaceholder}
                     showCount
-                    value={item.caption}
+                    value={caption.value}
                   />
                 </div>
               </li>
@@ -105,13 +121,19 @@ export function GalleryEditor({ commonCopy, copy, items, onAddFiles, onChange }:
           "hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
           "disabled:cursor-not-allowed disabled:opacity-50",
         )}
-        disabled={isFull}
+        aria-busy={isUploading || undefined}
+        disabled={isFull || isUploading}
+        id="gallery-add"
         onClick={() => inputRef.current?.click()}
         type="button"
       >
         <span className="flex items-center gap-1 text-sm font-medium text-primary">
-          <Plus aria-hidden className="h-4 w-4" />
-          {isFull ? copy.full : copy.addTitle}
+          {isUploading ? (
+            <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
+          ) : (
+            <Plus aria-hidden className="h-4 w-4" />
+          )}
+          {isUploading ? commonCopy.uploading : isFull ? copy.full : copy.addTitle}
         </span>
         {isFull ? null : <span className="text-xs text-neutral-500">{copy.addHint}</span>}
       </button>
@@ -122,7 +144,7 @@ export function GalleryEditor({ commonCopy, copy, items, onAddFiles, onChange }:
         onChange={(e) => {
           const files = Array.from(e.target.files ?? []);
           e.target.value = "";
-          if (files.length > 0) onAddFiles(files);
+          if (files.length > 0) void handleFiles(files);
         }}
         ref={inputRef}
         tabIndex={-1}

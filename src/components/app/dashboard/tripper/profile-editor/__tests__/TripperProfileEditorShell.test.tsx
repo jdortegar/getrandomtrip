@@ -2,11 +2,12 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/dictionaries/en.json";
-import { tripperProfileDraftFromExtras } from "@/lib/helpers/tripperProfileDraftFromExtras";
-import { saveTripperProfileDraft } from "@/lib/tripper-profile/client";
+import { TRIPPER_PROFILE_FIELD_IDS } from "@/lib/constants/TRIPPER_PROFILE_FIELD_IDS";
 import { completeContent } from "@/lib/tripper-profile/__tests__/fixture";
+import { buildEmptyProfileContent } from "@/lib/tripper-profile/content";
+import type { TripperProfileDraftResponse } from "@/types/tripperProfile";
 
-const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn(), warning: vi.fn() }));
+const toast = vi.hoisted(() => ({ error: vi.fn(), info: vi.fn(), success: vi.fn(), warning: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
 
 import { TripperProfileEditorShell } from "../TripperProfileEditorShell";
@@ -18,34 +19,38 @@ const fetchMock = vi.fn();
 let container: HTMLDivElement;
 let root: Root;
 
-beforeEach(async () => {
-  vi.clearAllMocks();
-  vi.stubGlobal("fetch", fetchMock);
-  container = document.createElement("div");
-  document.body.append(container);
-  root = createRoot(container);
+async function render(initial: Partial<TripperProfileDraftResponse> = {}) {
   await act(async () =>
     root.render(
       <TripperProfileEditorShell
-        blogHref="/blog"
         copy={copy}
-        initialDraft={tripperProfileDraftFromExtras({ avatarUrl: null, extras: null, name: "Ana" })}
-        initialStatus="DRAFT"
-        locale="en"
-        onSaveDraft={async () => {
-          await saveTripperProfileDraft("owner_1", completeContent(), 3);
+        editorialStories={[]}
+        initial={{
+          content: completeContent(),
+          hasUnsubmittedChanges: false,
+          publishedAt: null,
+          reviewNote: null,
+          revision: 3,
+          savedAt: null,
+          status: "DRAFT",
+          ...initial,
         }}
-        previewHref={null}
+        locale="en"
+        slug="ana"
         stories={[]}
+        userId="owner_1"
       />,
     ),
   );
-  // Edit something so there is a change to save.
-  const input = container.querySelector<HTMLInputElement>('input[type="text"], input:not([type])')!;
-  await act(async () => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "Ana M.");
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-  });
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.stubGlobal("fetch", fetchMock);
+  Element.prototype.scrollIntoView = vi.fn();
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
 });
 
 afterEach(async () => {
@@ -54,34 +59,151 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-async function save(status: number) {
-  fetchMock.mockResolvedValue(new Response(JSON.stringify({ revision: 4 }), { status }));
-  const button = [...container.querySelectorAll("button")].find((item) =>
-    item.textContent?.includes(copy.status.saveDraft),
-  )!;
-  await act(async () => button.click());
+const field = (id: string) => document.getElementById(id) as HTMLInputElement;
+const button = (label: string) =>
+  [...document.querySelectorAll("button")].find((item) => item.textContent?.trim().startsWith(label))!;
+const click = (element: HTMLElement) => act(async () => element.click());
+async function type(id: string, value: string) {
+  const input = field(id);
+  const proto = input.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(proto, "value")!.set!.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
 }
+const answer = (status: number, body: unknown = { revision: 4 }) =>
+  fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(body), { status }));
+const sent = (index: number) => {
+  const [url, init] = fetchMock.mock.calls[index];
+  return { body: JSON.parse(init.body), method: init.method, url };
+};
 
 describe("TripperProfileEditorShell saving", () => {
-  it("sends the revision it started from and confirms the save", async () => {
-    await save(200);
-    const [url, init] = fetchMock.mock.calls[0];
-    expect([url, init.method]).toEqual(["/api/tripper-profiles/owner_1", "PUT"]);
-    expect(JSON.parse(init.body)).toMatchObject({ content: { name: "Ana" }, revision: 3 });
+  beforeEach(async () => {
+    await render();
+    await type("profile-name", "Ana M.");
+  });
+
+  it("sends what is on screen with its revision, and the new revision next time", async () => {
+    answer(200);
+    await click(button(copy.status.saveDraft));
+    expect(sent(0)).toMatchObject({
+      body: { content: { name: "Ana M." }, revision: 3 },
+      method: "PUT",
+      url: "/api/tripper-profiles/owner_1",
+    });
     expect(toast.success).toHaveBeenCalledWith(copy.toasts.draftSaved);
+
+    await type("profile-name", "Ana Mar");
+    answer(200, { revision: 5 });
+    await click(button(copy.status.saveDraft));
+    expect(sent(1).body.revision).toBe(4);
   });
 
   it("warns when someone else saved a newer version, and keeps the change unsaved", async () => {
-    await save(409);
+    answer(409);
+    await click(button(copy.status.saveDraft));
     expect(toast.warning.mock.calls[0][0]).toBe(copy.toasts.saveConflict);
     expect(toast.success).not.toHaveBeenCalled();
     expect(toast.error).not.toHaveBeenCalled();
     expect(container.textContent).toContain(copy.status.unsaved);
   });
 
-  it("reports any other failure as before", async () => {
-    await save(500);
+  it("reports any other failure", async () => {
+    answer(500);
+    await click(button(copy.status.saveDraft));
     expect(toast.error).toHaveBeenCalledWith(copy.toasts.saveFailed);
-    expect(toast.warning).not.toHaveBeenCalled();
+    expect(container.textContent).toContain(copy.status.unsaved);
+  });
+
+  it("lists the fields the server refused and opens the one that is clicked", async () => {
+    answer(422, { issues: [{ code: "invalid", path: "linkedinUrl" }] });
+    await click(button(copy.status.saveDraft));
+    expect(container.textContent).toContain(copy.issues.saveTitle);
+    await click(button(copy.issues.fields.linkedinUrl));
+    expect(document.activeElement?.id).toBe(TRIPPER_PROFILE_FIELD_IDS.linkedinUrl);
+  });
+});
+
+describe("TripperProfileEditorShell submitting", () => {
+  it("says what is missing instead of submitting", async () => {
+    await render({ content: buildEmptyProfileContent("en") });
+    await click(button(copy.header.submitCta));
+    expect(container.textContent).toContain(copy.issues.submitTitle);
+    expect(container.textContent).toContain(copy.issues.fields.bioBody);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("stores the latest changes first and submits that revision", async () => {
+    await render();
+    await type("profile-name", "Ana M.");
+    await click(button(copy.header.submitCta));
+    await click(field("profile-submit-rights"));
+    answer(200, { revision: 9 });
+    answer(200, {});
+    await click(button(copy.submitModal.submit));
+    expect(sent(0)).toMatchObject({ body: { revision: 3 }, method: "PUT" });
+    expect(sent(1)).toEqual({
+      body: { revision: 9 },
+      method: "POST",
+      url: "/api/tripper-profiles/owner_1/submit",
+    });
+    expect(toast.success).toHaveBeenCalledWith(copy.toasts.submitted);
+    expect(button(copy.header.submittedCta).disabled).toBe(true);
+  });
+
+  it("does not submit when the save fails", async () => {
+    await render();
+    await type("profile-name", "Ana M.");
+    await click(button(copy.header.submitCta));
+    await click(field("profile-submit-rights"));
+    answer(409);
+    await click(button(copy.submitModal.submit));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it("shows the team's note, and lets a waiting version be replaced only after a change", async () => {
+    await render({ reviewNote: "Una foto más clara, por favor.", status: "CHANGES_REQUESTED" });
+    expect(container.textContent).toContain("Una foto más clara, por favor.");
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await render({ status: "PENDING_REVIEW" });
+    expect(button(copy.header.submittedCta).disabled).toBe(true);
+    await type("profile-name", "Ana M.");
+    expect(button(copy.header.submitCta).disabled).toBe(false);
+    expect(container.textContent).toContain(copy.review.pendingChanges);
+  });
+});
+
+describe("TripperProfileEditorShell texts and address", () => {
+  it("translates what is missing, shows it and leaves the original alone", async () => {
+    await render();
+    fetchMock.mockImplementation(async (_url, init) => {
+      const { pieces } = JSON.parse(init.body);
+      return new Response(JSON.stringify({ texts: pieces.map(({ text }: { text: string }) => `EN ${text}`) }));
+    });
+    await click(button(copy.language.translate));
+    expect(field("profile-headline").value).toBe("EN Creo en los caminos secundarios.");
+    await click(button("Spanish · original"));
+    expect(field("profile-headline").value).toBe("Creo en los caminos secundarios.");
+    fetchMock.mockReset();
+  });
+
+  it("changes the public URL at once, apart from the draft", async () => {
+    await render();
+    await type("profile-slug", "Ana Mar");
+    expect(field("profile-slug").value).toBe("ana-mar");
+    answer(409, { error: "tripper_slug_taken" });
+    await click(button(copy.identity.slug.save));
+    expect(container.textContent).toContain(copy.identity.slug.taken);
+    answer(200, { slug: "ana-mar" });
+    await click(button(copy.identity.slug.save));
+    expect(sent(1)).toEqual({
+      body: { slug: "ana-mar" },
+      method: "PUT",
+      url: "/api/tripper-profiles/owner_1/url",
+    });
+    expect(container.textContent).not.toContain(copy.status.unsaved);
   });
 });

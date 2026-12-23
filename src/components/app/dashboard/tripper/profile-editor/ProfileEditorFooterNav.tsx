@@ -5,12 +5,13 @@ import { Button } from "@/components/ui/Button";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { cn } from "@/lib/utils";
 import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
-import type { TripperProfileStepId } from "@/types/tripper";
 
 interface ProfileEditorFooterNavProps {
-  activeStep: TripperProfileStepId;
+  /** On the last step, false when there is nothing new to submit. */
+  canSubmit?: boolean;
   copy: TripperProfileEditorDict["footer"];
-  isLastStep: boolean;
+  /** Name of the next step; null on the last one. */
+  nextStep: string | null;
   onNext: () => void;
   onPrevious: () => void;
   stepIndex: number;
@@ -19,9 +20,9 @@ interface ProfileEditorFooterNavProps {
 
 /** Previous / "n of 6" / next-step CTA row below the active step. */
 export function ProfileEditorFooterNav({
-  activeStep,
+  canSubmit = true,
   copy,
-  isLastStep,
+  nextStep,
   onNext,
   onPrevious,
   stepIndex,
@@ -47,12 +48,13 @@ export function ProfileEditorFooterNav({
       </span>
       <Button
         className={cn("min-w-0 shrink text-balance", "sm:shrink-0")}
+        disabled={!nextStep && !canSubmit}
         onClick={onNext}
         size="md"
         type="button"
       >
-        {copy.next[activeStep]}
-        {isLastStep ? null : <ArrowRight aria-hidden />}
+        {nextStep ? interpolateTemplate(copy.next, { step: nextStep }) : copy.review}
+        {nextStep ? <ArrowRight aria-hidden /> : null}
       </Button>
     </div>
   );

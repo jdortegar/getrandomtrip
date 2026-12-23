@@ -23,7 +23,7 @@ export function ProfileCatalogFields({ catalog, copy, locale }: ProfileCatalogEx
         <GalleryPanel className="min-w-0" title={catalog.panels.fieldMetaOver}>
           <FieldMeta
             count={{ length: 186, max: TRIPPER_PROFILE_TEXT_LIMITS.headline }}
-            hint={<span className="text-red-700">{copy.common.overLimit}</span>}
+            hint={catalog.sampleHint}
           />
         </GalleryPanel>
         <GalleryPanel className="min-w-0" title={catalog.panels.fieldCounter}>

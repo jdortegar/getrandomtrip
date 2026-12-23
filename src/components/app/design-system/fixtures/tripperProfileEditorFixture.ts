@@ -6,31 +6,33 @@
  * locale-keyed map instead of the dictionaries. Never import this from
  * production routes.
  */
-import { buildEmptyTripperProfileDraft } from "@/lib/helpers/tripperProfileEditor";
 import type { Locale } from "@/lib/i18n/config";
+import { buildEmptyProfileContent } from "@/lib/tripper-profile/content";
+import { PROFILE_TEXTS } from "@/lib/tripper-profile/texts";
+import { toProfileView } from "@/lib/tripper-profile/view";
 import type {
   ProfileEditorCatalogDict,
   TripperProfileEditorDict,
   TripperPublicProfileDict,
 } from "@/lib/types/dictionary";
+import type { TripperProfileBio, TripperProfileStoryOption } from "@/types/tripper";
 import type {
-  TripperProfileDraft,
-  TripperProfileGalleryItem,
-  TripperProfilePlace,
-  TripperProfileStoryOption,
-} from "@/types/tripper";
+  TripperProfileContent,
+  TripperProfileDraftResponse,
+  TripperProfileStoredGalleryItem,
+  TripperProfileStoredMediaItem,
+  TripperProfileStoredPlace,
+  TripperProfileView,
+} from "@/types/tripperProfile";
 
 const IMG = "/images/brand-book";
 
 interface FixtureText {
-  bio: Pick<TripperProfileDraft["bio"], "body" | "lead" | "more" | "title">;
-  coverAlt: string;
-  coverCaption: string;
+  bio: Omit<TripperProfileBio, "affinities">;
   gallery: string[];
   headline: string;
   mediaTitles: [string, string, string];
   stories: { category: string; title: string }[];
-  travelerTypes: { couple: string; group: string; solo: string };
 }
 
 const TEXT: Record<Locale, FixtureText> = {
@@ -41,8 +43,6 @@ const TEXT: Record<Locale, FixtureText> = {
       more: "I travel with a notebook, a camera and plenty of room to change my mind. I like morning markets, mountain roads and bars where someone ends up recommending the next place.",
       title: "I'm the kind who comes back\nby a different street.",
     },
-    coverAlt: "Vineyards at the foot of the Andes at sunset, Mendoza",
-    coverCaption: "Mendoza, where I always come back.",
     gallery: ["Lunch that turned into the afternoon.", "Looking out of the train window.", "A van, a lookout and no rush."],
     headline: "I believe in back roads.\nAnd in the stories that show up\nwhen you stop checking the clock.",
     mediaTitles: ["A pause to look\nat things differently.", "One idea can change the trip.", "A short video reference."],
@@ -57,11 +57,6 @@ const TEXT: Record<Locale, FixtureText> = {
       { category: "Oaxaca / Mexico", title: "A market and a conversation in Oaxaca." },
       { category: "Friends / CREW", title: "The best plan starts with a message." },
     ],
-    travelerTypes: {
-      couple: "Less juggling calendars.\nMore meeting somewhere new.",
-      group: "You bring the energy.\nWe sort out the plan.",
-      solo: "Switch off the noise.\nReconnect with what moves you.",
-    },
   },
   es: {
     bio: {
@@ -70,8 +65,6 @@ const TEXT: Record<Locale, FixtureText> = {
       more: "Viajo con una libreta, una cámara y bastante margen para cambiar de idea. Me gustan los mercados por la mañana, los caminos de montaña y los bares donde alguien termina recomendando el próximo lugar.",
       title: "Soy de los que vuelven\npor otra calle.",
     },
-    coverAlt: "Viñedos al pie de la cordillera de los Andes al atardecer, Mendoza",
-    coverCaption: "Mendoza, donde siempre vuelvo.",
     gallery: ["Un almuerzo que se volvió tarde.", "Mirar por la ventana del tren.", "Una combi, un mirador y nada de prisa."],
     headline: "Creo en los caminos secundarios.\nY en las historias que aparecen\ncuando dejas de mirar el reloj.",
     mediaTitles: ["Una pausa para\nmirar de otra manera.", "Una idea puede cambiar el viaje.", "Una referencia de video corto."],
@@ -86,11 +79,6 @@ const TEXT: Record<Locale, FixtureText> = {
       { category: "Oaxaca / México", title: "Un mercado y una conversación en Oaxaca." },
       { category: "Amigos / CREW", title: "El mejor plan empieza con un mensaje." },
     ],
-    travelerTypes: {
-      couple: "Menos coordinar agendas.\nMás encontrarse en otro lugar.",
-      group: "Ustedes ponen las ganas.\nNosotros resolvemos el plan.",
-      solo: "Desconecta del ruido.\nReconecta con lo que te mueve.",
-    },
   },
 };
 
@@ -107,8 +95,8 @@ const STORY_IMAGES = [
 ];
 
 /** The prototype's twelve sample places, with approximate coordinates for the atlas map. */
-const PLACES: TripperProfilePlace[] = [
-  { city: "Mendoza", coordinates: { lat: -32.89, lng: -68.84 }, countryCode: "AR", id: "example-place-1", isLocalExpert: true, storyId: "example-story-1" },
+const PLACES: TripperProfileStoredPlace[] = [
+  { city: "Mendoza", coordinates: { lat: -32.89, lng: -68.84 }, countryCode: "AR", id: "example-place-1", isLocalExpert: true },
   { city: "Chacras de Coria", coordinates: { lat: -32.99, lng: -68.87 }, countryCode: "AR", id: "example-place-2", isLocalExpert: true },
   { city: "Potrerillos", coordinates: { lat: -32.95, lng: -69.19 }, countryCode: "AR", id: "example-place-3", isLocalExpert: true },
   { city: "Buenos Aires", coordinates: { lat: -34.6, lng: -58.38 }, countryCode: "AR", id: "example-place-4", isLocalExpert: true },
@@ -116,7 +104,7 @@ const PLACES: TripperProfilePlace[] = [
   { city: "Valparaíso", coordinates: { lat: -33.05, lng: -71.62 }, countryCode: "CL", id: "example-place-6", isLocalExpert: true },
   { city: "San Pedro de Atacama", coordinates: { lat: -22.91, lng: -68.2 }, countryCode: "CL", id: "example-place-7", isLocalExpert: false },
   { city: "Ciudad de México", coordinates: { lat: 19.43, lng: -99.13 }, countryCode: "MX", id: "example-place-8", isLocalExpert: false },
-  { city: "Oaxaca", coordinates: { lat: 17.06, lng: -96.73 }, countryCode: "MX", id: "example-place-9", isLocalExpert: true, storyId: "example-story-8" },
+  { city: "Oaxaca", coordinates: { lat: 17.06, lng: -96.73 }, countryCode: "MX", id: "example-place-9", isLocalExpert: true },
   { city: "San Cristóbal de las Casas", coordinates: { lat: 16.74, lng: -92.64 }, countryCode: "MX", id: "example-place-10", isLocalExpert: false },
   { city: "Lisboa", coordinates: { lat: 38.72, lng: -9.14 }, countryCode: "PT", id: "example-place-11", isLocalExpert: false },
   { city: "Porto", coordinates: { lat: 41.15, lng: -8.61 }, countryCode: "PT", id: "example-place-12", isLocalExpert: false },
@@ -135,67 +123,80 @@ export function tripperProfileStoriesFixture(locale: Locale): TripperProfileStor
   }));
 }
 
-/** A complete sample draft: essentials done, plus places, media and featured stories. */
-export function tripperProfileDraftFixture(locale: Locale): TripperProfileDraft {
-  const text = TEXT[locale];
-  const draft = buildEmptyTripperProfileDraft();
+/** A complete sample profile, in both languages. */
+export function tripperProfileContentFixture(sourceLocale: Locale): TripperProfileContent {
+  const both = (pick: (text: FixtureText) => string) => ({ en: pick(TEXT.en), es: pick(TEXT.es) });
+  const mediaItem = (
+    index: 0 | 1 | 2,
+    provider: TripperProfileStoredMediaItem["provider"],
+    poster: string,
+    url: string,
+  ): TripperProfileStoredMediaItem => ({
+    id: `example-media-${index + 1}`,
+    isVisible: true,
+    posterUrl: `${IMG}/${poster}`,
+    provider,
+    title: both((text) => text.mediaTitles[index]),
+    url,
+  });
+  const content = buildEmptyProfileContent(sourceLocale);
+  const photos: Partial<Record<string, string>> = {
+    couple: "sunset-swim.jpg",
+    group: "van-overlook.jpg",
+    solo: "train-window.jpg",
+  };
 
-  draft.identity = {
+  return {
+    ...content,
+    affinities: [
+      { key: "backRoads", kind: "listed" },
+      { key: "localTables", kind: "listed" },
+      { kind: "custom", label: { en: "Night trains", es: "Trenes nocturnos" } },
+    ],
+    archetype: "flavorExplorer",
+    bio: {
+      body: both((text) => text.bio.body),
+      lead: both((text) => text.bio.lead),
+      more: both((text) => text.bio.more),
+      title: both((text) => text.bio.title),
+    },
     city: "Mendoza",
     countryCode: "AR",
-    coverAlt: text.coverAlt,
-    coverCaption: text.coverCaption,
-    coverUrl: `${IMG}/van-overlook.jpg`,
-    headline: text.headline,
+    cover: { url: `${IMG}/van-overlook.jpg`, x: 50, y: 50 },
+    featuredStoryIds: ["example-story-1", "example-story-2", "example-story-3"],
+    gallery: tripperProfileFullGalleryFixture().slice(0, 6),
+    headline: both((text) => text.headline),
+    mediaItems: [
+      mediaItem(0, "youtube", "van-overlook.jpg", "https://www.youtube.com/watch?v=LXb3EKWsInQ"),
+      mediaItem(1, "instagram", "camera-map.jpg", "https://www.instagram.com/p/DXiYOKaFxwb/"),
+      mediaItem(2, "tiktok", "coastal-town.jpg", "https://www.tiktok.com/@scout2015/video/6718335390845095173"),
+    ],
     name: "Nico Aranda",
-    portraitUrl: `${IMG}/mateo.jpg`,
-    slug: "nico-aranda",
+    places: PLACES.map((place) => ({ ...place })),
+    portrait: { url: `${IMG}/mateo.jpg`, x: 50, y: 50 },
+    travelTypes: content.travelTypes.map((card) => {
+      const photo = photos[card.type];
+      return { ...card, imageUrl: photo ? `${IMG}/${photo}` : "", isSelected: true };
+    }),
   };
-  draft.bio = { ...text.bio, affinities: ["backRoads", "localTables", "slowTravel"] };
-  draft.travelerTypes = {
-    couple: { enabled: true, imageUrl: `${IMG}/sunset-swim.jpg`, text: text.travelerTypes.couple },
-    group: { enabled: true, imageUrl: `${IMG}/van-overlook.jpg`, text: text.travelerTypes.group },
-    solo: { enabled: true, imageUrl: `${IMG}/train-window.jpg`, text: text.travelerTypes.solo },
+}
+
+/** The sample profile as a visitor reads it. */
+export function tripperProfileViewFixture(locale: Locale): TripperProfileView {
+  return toProfileView(tripperProfileContentFixture(locale), locale, PROFILE_TEXTS[locale].viewLabels);
+}
+
+/** What the editor receives, for a new Tripper or for a finished profile. */
+export function tripperProfileDraftFixture(locale: Locale, isNew = false): TripperProfileDraftResponse {
+  return {
+    content: isNew ? buildEmptyProfileContent(locale) : tripperProfileContentFixture(locale),
+    hasUnsubmittedChanges: false,
+    publishedAt: null,
+    reviewNote: null,
+    revision: 0,
+    savedAt: null,
+    status: "DRAFT",
   };
-  draft.places = PLACES.map((place) => ({ ...place }));
-  draft.media = {
-    gallery: [
-      { caption: text.gallery[0]!, id: "example-gallery-1", kind: "photo", url: `${IMG}/lunch-table.jpg` },
-      { caption: text.gallery[1]!, id: "example-gallery-2", kind: "photo", url: `${IMG}/train-window.jpg` },
-      { caption: text.gallery[2]!, id: "example-gallery-3", kind: "photo", url: `${IMG}/van-overlook.jpg` },
-      ...tripperProfileFullGalleryFixture(locale).slice(3, 6),
-    ],
-    items: [
-      {
-        id: "example-media-1",
-        isVisible: true,
-        posterUrl: `${IMG}/van-overlook.jpg`,
-        provider: "youtube",
-        title: text.mediaTitles[0],
-        url: "https://www.youtube.com/watch?v=LXb3EKWsInQ",
-      },
-      {
-        id: "example-media-2",
-        isVisible: true,
-        posterUrl: `${IMG}/camera-map.jpg`,
-        provider: "instagram",
-        title: text.mediaTitles[1],
-        url: "https://www.instagram.com/p/DXiYOKaFxwb/",
-      },
-      {
-        id: "example-media-3",
-        isVisible: true,
-        posterUrl: `${IMG}/coastal-town.jpg`,
-        provider: "tiktok",
-        title: text.mediaTitles[2],
-        url: "https://www.tiktok.com/@scout2015/video/6718335390845095173",
-      },
-    ],
-    linkedinUrl: "",
-    websiteUrl: "",
-  };
-  draft.featuredStoryIds = ["example-story-1", "example-story-2", "example-story-3"];
-  return draft;
 }
 
 const GALLERY_IMAGES = [
@@ -210,10 +211,10 @@ const GALLERY_IMAGES = [
 ];
 
 /** Eight photos — the gallery's maximum, for the "full" state. */
-export function tripperProfileFullGalleryFixture(locale: Locale): TripperProfileGalleryItem[] {
-  const captions = TEXT[locale].gallery;
+export function tripperProfileFullGalleryFixture(): TripperProfileStoredGalleryItem[] {
+  const caption = (locale: Locale, index: number) => TEXT[locale].gallery[index % TEXT[locale].gallery.length]!;
   return GALLERY_IMAGES.map((image, index) => ({
-    caption: captions[index % captions.length]!,
+    caption: { en: caption("en", index), es: caption("es", index) },
     id: `example-full-gallery-${index + 1}`,
     kind: "photo",
     url: `${IMG}/${image}`,

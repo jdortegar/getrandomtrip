@@ -4,7 +4,7 @@ import { useState } from "react";
 import { GalleryEditor } from "@/components/app/dashboard/tripper/profile-editor/steps/GalleryEditor";
 import { MediaItemEditor } from "@/components/app/dashboard/tripper/profile-editor/steps/MediaItemEditor";
 import {
-  tripperProfileDraftFixture,
+  tripperProfileContentFixture,
   tripperProfileFullGalleryFixture,
   type ProfileCatalogExampleProps,
 } from "@/components/app/design-system/fixtures/tripperProfileEditorFixture";
@@ -13,15 +13,15 @@ import { UsageExample } from "@/components/app/design-system/UsageExample";
 import { profileFileKind, useProfileFileIntake } from "@/hooks/useProfileFileIntake";
 import { TRIPPER_PROFILE_MAX_GALLERY_ITEMS } from "@/lib/constants/TRIPPER_PROFILE_LIMITS";
 import { createProfileItemId } from "@/lib/helpers/tripperProfileEditor";
-import type { TripperProfileGalleryItem, TripperProfileMediaItem } from "@/types/tripper";
+import type { TripperProfileStoredGalleryItem, TripperProfileStoredMediaItem } from "@/types/tripperProfile";
 
 type MediaCase = "collapsed" | "expanded" | "upload";
 
-function buildMediaCases(base: TripperProfileMediaItem[]): Record<MediaCase, TripperProfileMediaItem> {
+function buildMediaCases(base: TripperProfileStoredMediaItem[]): Record<MediaCase, TripperProfileStoredMediaItem> {
   return {
     collapsed: base[0]!,
     expanded: { ...base[1]!, url: "https://www.instagram.com/getrandomtrip.es/" },
-    upload: { id: "catalog-upload", isVisible: true, posterUrl: "", provider: "upload", title: "", url: "" },
+    upload: { id: "catalog-upload", isVisible: true, posterUrl: "", provider: "upload", title: { en: "", es: "" }, url: "" },
   };
 }
 
@@ -32,27 +32,27 @@ const MEDIA_PANELS = {
 } as const;
 
 export function ProfileCatalogMedia({ catalog, copy, locale }: ProfileCatalogExampleProps) {
-  const [items, setItems] = useState(() => buildMediaCases(tripperProfileDraftFixture(locale).media.items));
+  const [items, setItems] = useState(() => buildMediaCases(tripperProfileContentFixture(locale).mediaItems));
   const [expanded, setExpanded] = useState<Record<MediaCase, boolean>>({
     collapsed: false,
     expanded: true,
     upload: true,
   });
-  const [emptyGallery, setEmptyGallery] = useState<TripperProfileGalleryItem[]>([]);
-  const [filledGallery, setFilledGallery] = useState(() => tripperProfileDraftFixture(locale).media.gallery);
-  const [fullGallery, setFullGallery] = useState(() => tripperProfileFullGalleryFixture(locale));
+  const [emptyGallery, setEmptyGallery] = useState<TripperProfileStoredGalleryItem[]>([]);
+  const [filledGallery, setFilledGallery] = useState(() => tripperProfileContentFixture(locale).gallery);
+  const [fullGallery, setFullGallery] = useState(() => tripperProfileFullGalleryFixture());
   const intakeFile = useProfileFileIntake(copy.toasts);
 
-  function patchItem(key: MediaCase, patch: Partial<TripperProfileMediaItem>) {
+  function patchItem(key: MediaCase, patch: Partial<TripperProfileStoredMediaItem>) {
     setItems((current) => ({ ...current, [key]: { ...current[key], ...patch } }));
   }
 
-  async function addFiles(files: File[], set: (update: (current: TripperProfileGalleryItem[]) => TripperProfileGalleryItem[]) => void) {
-    const added: TripperProfileGalleryItem[] = [];
+  async function addFiles(files: File[], set: (update: (current: TripperProfileStoredGalleryItem[]) => TripperProfileStoredGalleryItem[]) => void) {
+    const added: TripperProfileStoredGalleryItem[] = [];
     for (const file of files) {
       const kind = profileFileKind(file) ?? "image";
       const url = await intakeFile(file, kind);
-      if (url) added.push({ caption: "", id: createProfileItemId("gallery"), kind: kind === "video" ? "video" : "photo", url });
+      if (url) added.push({ caption: { en: "", es: "" }, id: createProfileItemId("gallery"), kind: kind === "video" ? "video" : "photo", url });
     }
     set((current) => [...current, ...added].slice(0, TRIPPER_PROFILE_MAX_GALLERY_ITEMS));
   }
@@ -81,6 +81,8 @@ export function ProfileCatalogMedia({ catalog, copy, locale }: ProfileCatalogExa
                 if (url) patchItem(key, { url });
               }}
               providerLabel={copy.media.providers[items[key].provider]}
+              sourceLocale={locale}
+              textLocale={locale}
               total={1}
             />
           </ul>
@@ -99,15 +101,17 @@ export function ProfileCatalogMedia({ catalog, copy, locale }: ProfileCatalogExa
               commonCopy={copy.common}
               copy={copy.media.gallery}
               items={gallery}
-              onAddFiles={(files) => void addFiles(files, setGallery)}
+              onAddFiles={(files) => addFiles(files, setGallery)}
               onChange={setGallery}
+              sourceLocale={locale}
+              textLocale={locale}
             />
           </div>
         </GalleryPanel>
       ))}
       <UsageExample
-        code={`<MediaItemEditor commonCopy={copy.common} copy={copy.media.item} index={i} isExpanded={open} item={item} onChange={patch} onMove={move} onPosterSelect={poster} onRemove={remove} onToggle={toggle} onVideoSelect={video} providerLabel={label} total={items.length} />
-<GalleryEditor commonCopy={copy.common} copy={copy.media.gallery} items={gallery} onAddFiles={addFiles} onChange={setGallery} />`}
+        code={`<MediaItemEditor commonCopy={copy.common} copy={copy.media.item} index={i} isExpanded={open} item={item} onChange={patch} onMove={move} onPosterSelect={poster} onRemove={remove} onToggle={toggle} onVideoSelect={video} providerLabel={label} sourceLocale={sourceLocale} textLocale={textLocale} total={items.length} />
+<GalleryEditor commonCopy={copy.common} copy={copy.media.gallery} items={gallery} onAddFiles={addFiles} onChange={setGallery} sourceLocale={sourceLocale} textLocale={textLocale} />`}
         label={catalog.panels.galleryFilled}
       />
     </div>

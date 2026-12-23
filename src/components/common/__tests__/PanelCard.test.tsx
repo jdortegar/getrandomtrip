@@ -32,9 +32,20 @@ it("renders the title and meta above the content", () => {
   expect(container.textContent).toContain("body");
 });
 
-it("is a bare shell without a title", () => {
+it("shows the meta on its own when there is no title", () => {
   render(
-    <PanelCard meta="ignored">
+    <PanelCard meta="3 items">
+      <p>body</p>
+    </PanelCard>,
+  );
+
+  expect(container.querySelector("h3")).toBeNull();
+  expect(container.querySelector("header")?.textContent).toBe("3 items");
+});
+
+it("is a bare shell without a title or meta", () => {
+  render(
+    <PanelCard>
       <p>body</p>
     </PanelCard>,
   );
