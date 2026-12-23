@@ -8432,7 +8432,7 @@
     },
     "issues": {
       "fields": {
-        "affinities": "Pick between one and three affinities, and write your own in your language.",
+        "affinities": "Pick between one and three affinities.",
         "archetype": "Pick your travel archetype.",
         "bioBody": "Your bio needs at least 80 characters.",
         "bioLead": "Check the introduction of your bio.",
@@ -8654,7 +8654,6 @@
     "review": {
       "noteFooter": "Make the changes and submit a new version.",
       "noteTitle": "The team left you a note.",
-      "pending": "The version you submitted is safe. You can keep editing.",
       "pendingChanges": "Your later changes aren't part of the submission yet.",
       "publishedChanges": "Your draft has changes that aren't published yet."
     },

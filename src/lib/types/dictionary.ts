@@ -4455,7 +4455,6 @@ export interface TripperProfileEditorDict {
   review: {
     noteFooter: string;
     noteTitle: string;
-    pending: string;
     pendingChanges: string;
     publishedChanges: string;
   };

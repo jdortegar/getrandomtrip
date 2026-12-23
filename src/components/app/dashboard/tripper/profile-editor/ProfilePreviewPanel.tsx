@@ -45,13 +45,13 @@ export function ProfilePreviewPanel({ copy, onExpand, slug, step, ...frame }: Pr
       >
         <div className="flex items-center gap-2 border-b border-gray-200 bg-gray-50 px-3 py-2 text-[11px] text-neutral-500">
           <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-gray-300" />
-          <span className="min-w-0 truncate">/trippers/{slug}</span>
+          <span className="min-w-0 truncate">/trippers/{slug || "…"}</span>
           <span className="ml-auto shrink-0 font-medium uppercase">{copy.badge}</span>
         </div>
         {/* Only a picture here: the full preview is the one to use with keyboard or mouse. */}
         <div className="pointer-events-none overflow-hidden" inert style={{ height: PANEL_HEIGHT }}>
           <ProfilePreviewFrame
-            className="origin-top-left border-0"
+            className="origin-top-left border-0 bg-ground"
             step={step}
             style={{ height: PANEL_HEIGHT / SCALE, transform: `scale(${SCALE})`, width: PAGE_WIDTH }}
             title={copy.subtitle}

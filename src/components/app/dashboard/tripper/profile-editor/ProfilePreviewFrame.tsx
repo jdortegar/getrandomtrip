@@ -31,7 +31,9 @@ const SECTION_BY_STEP: Partial<Record<TripperProfileStepId, string>> = {
   travelerTypes: "tripper-journeys-title",
 };
 /** Room left above a section, in pixels of the previewed page. */
-const SECTION_OFFSET = 120;
+const SECTION_OFFSET = 150;
+/** On the site the profile's bar sits below the main header, which the frame does not have. */
+const FRAME_STYLES = "[data-component=TripperProfileSubnav] { top: 0 !important; }";
 
 const NO_HREFS = Object.fromEntries(TRAVELER_TYPE_SLUGS.map((type) => [type, "#"])) as Record<
   TripperProfileTravelerType,
@@ -43,8 +45,11 @@ function copyStyles(target: Document) {
   target.documentElement.className = document.documentElement.className;
   target.documentElement.lang = document.documentElement.lang;
   target.body.className = document.body.className;
+  const extra = target.createElement("style");
+  extra.textContent = FRAME_STYLES;
   target.head.replaceChildren(
     ...[...document.querySelectorAll('link[rel="stylesheet"], style')].map((node) => node.cloneNode(true)),
+    extra,
   );
 }
 

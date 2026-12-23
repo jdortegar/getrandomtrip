@@ -98,8 +98,8 @@ export function IdentityStep({
             const { aspectClassName, field } = image;
             const size = TRIPPER_PROFILE_IMAGE_SIZES[field];
             const ideal = interpolateTemplate(common.idealSize, {
-              height: size.height.toLocaleString(locale),
-              width: size.width.toLocaleString(locale),
+              height: size.height.toLocaleString(locale, { useGrouping: "always" }),
+              width: size.width.toLocaleString(locale, { useGrouping: "always" }),
             });
             return (
               <ProfileImagePicker
@@ -136,7 +136,7 @@ export function IdentityStep({
 
       {framing ? (
         <ProfileImageCropModal
-          aspectClassName={cn(framing.aspectClassName, framing.field === "portrait" ? "h-[60vh]" : "w-full")}
+          aspectClassName={cn(framing.aspectClassName, framing.field === "portrait" ? "w-[min(100%,48vh)]" : "w-full")}
           copy={copy.crop}
           image={content[framing.field]}
           onApply={(image) => {

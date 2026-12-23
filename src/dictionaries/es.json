@@ -8432,7 +8432,7 @@
     },
     "issues": {
       "fields": {
-        "affinities": "Elige entre una y tres afinidades, y escribe las tuyas en tu idioma.",
+        "affinities": "Elige entre una y tres afinidades.",
         "archetype": "Elige tu arquetipo de viaje.",
         "bioBody": "Tu biografía necesita al menos 80 caracteres.",
         "bioLead": "Revisa la introducción de tu biografía.",
@@ -8654,7 +8654,6 @@
     "review": {
       "noteFooter": "Haz los ajustes y envía una nueva versión.",
       "noteTitle": "El equipo dejó una nota para ti.",
-      "pending": "Tu versión enviada está a salvo. Puedes seguir editando.",
       "pendingChanges": "Los cambios posteriores todavía no forman parte del envío.",
       "publishedChanges": "Tu borrador tiene cambios que todavía no están publicados."
     },

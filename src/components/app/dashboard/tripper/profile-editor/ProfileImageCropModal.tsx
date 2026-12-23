@@ -78,7 +78,7 @@ export function ProfileImageCropModal({
       <div
         aria-label={copy.instructions}
         className={cn(
-          "relative mx-auto mt-5 max-h-[60vh] max-w-full cursor-grab touch-none select-none overflow-hidden rounded-xl bg-gray-100",
+          "relative mx-auto mt-5 cursor-grab touch-none select-none overflow-hidden rounded-xl bg-gray-100",
           "active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
           aspectClassName,
         )}
