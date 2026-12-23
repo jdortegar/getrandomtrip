@@ -24,6 +24,7 @@ interface IdentityStepProps extends ProfileStepProps {
 }
 
 const LIMITS = TRIPPER_PROFILE_TEXT_LIMITS;
+/** 4:5 beside 9:5 in 4fr/9fr columns gives both photos the same height without cropping. */
 const IMAGES = [
   { aspectClassName: "aspect-[4/5]", field: "portrait" },
   { aspectClassName: "aspect-[9/5]", field: "cover" },
@@ -98,7 +99,7 @@ export function IdentityStep({
 
       <PanelCard meta={common.imageFormats}>
         <p className="text-xs text-neutral-600">{copy.crop.hint}</p>
-        <div className={cn("grid grid-cols-1 gap-6", "sm:grid-cols-[2fr_3fr]")}>
+        <div className={cn("grid grid-cols-1 gap-6", "sm:grid-cols-[4fr_9fr]")}>
           {IMAGES.map((image) => {
             const { aspectClassName, field } = image;
             const size = TRIPPER_PROFILE_IMAGE_SIZES[field];
