@@ -23,9 +23,9 @@ Tests: `npx vitest run <paths>`, `npm run typecheck`, `npm run lint`.
 
 - [x] T1 (S5, S6, S10, S13) Rules without UI: suggestions, progress and problems per step, translation, one-language view. Inline.
 - [x] T2 (S13) Browser calls to submit, upload in parts and change the public URL. Inline.
-- [ ] T3 (S7, S8) Public profile components read the new view. Inline.
-- [ ] T4 (S1, S2, S4-S9, S12) The six steps edit the stored content. Inline.
-- [ ] T5 (S3, S10, S11, S13) Live preview, translation, saving and submitting; page connected. Inline.
+- [x] T3 (S7, S8) Public profile components read the new view. Inline.
+- [x] T4 (S1, S2, S4-S9, S12) The six steps edit the stored content. Inline.
+- [x] T5 (S3, S10, S11, S13) Live preview, translation, saving and submitting; page connected. Inline.
 
 ## Log
 
@@ -35,3 +35,7 @@ Tests: `npx vitest run <paths>`, `npm run typecheck`, `npm run lint`.
 - L4 Kept although the prototype's editor lacks them, because #372 does not list them as removed: the photo gallery of the media step and the "I know this place up close" mark.
 - L5 Dropped from the places step: linking a post to a place. #370 makes a post's destinations decide that.
 - L6 Places are stored without coordinates. The existing city search uses Mapbox's temporary geocoding, which is not meant for storing results; the source of the pins is decided with the public map.
+- L7 Commits: T1 `acdc7ae6`, T2 `a66a2d99`, T3-T5 `bcb17456` (one commit, because the steps, the public components and the preview share the new content type), visual fixes `dc677e17`.
+- L8 2026-12-23, checks on `dc677e17`: full suite 9,848 passed; typecheck, lint and production build clean. In a browser: six steps at 360, 1280 and 1440 px without sideways scrolling or console errors; framing by drag and arrow keys; problem list focuses the field. With a throwaway local database and file store, page flag on: upload, save, URL change, submit (replaces the waiting version), and a second tab refused with its text kept.
+- L9 Not checked: translation against the real AI service (tests use a fake reply).
+- L10 Native assessment against `origin/develop`: medium, review not due (`under_budget`). Risk: none of the high-risk items.
