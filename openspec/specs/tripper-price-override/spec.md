@@ -60,6 +60,11 @@ Base price resolution (override-first, catalog-fallback) MUST apply at:
 #### Requirement: Catalog Fallback
 When a tripper has no override for a (type, level) pair, or when a tripper has the TRIPPER role removed, the resolver falls back to the unchanged global `PRICE_BY_TYPE_AND_LEVEL` catalog. No data migration or catalog editing is required.
 
+#### Requirement: Base Price Without an Active Experience
+A tripper's override applies only to a (type, level) pair covered by one of their active experiences (`status: ACTIVE` and `isActive`). Every other pair sells at the global catalog price, in the journey and at checkout, and the booking stays attributed to the tripper, who earns the landing commission.
+- The choice is stored in `TripRequest.usesBasePrice` when the buyer presses Pagar, or when an edit changes the type or level.
+- A saved trip keeps its choice when the tripper's experiences change later. Trips saved before this field existed keep the tripper's overrides.
+
 #### Requirement: Not-Offered Distinction
 Pairs not offered in the global catalog (e.g., honeymoon at 4 of 5 levels) return `{offered:false, price:0}` and are not editable in the admin grid. Explicit overrides of 0 are distinguished from not-offered by being stored and retrievable; not-offered is derived solely from the global catalog constants.
 
