@@ -13,6 +13,7 @@ import { parsePaxDetails, paxDetailsEquals } from "@/lib/helpers/pax-details";
 import { getCheckoutLevel, getCheckoutPaxDetails } from "@/lib/helpers/checkout-party";
 import { CHECKOUT_PRICE_SELECT, checkoutPriceInputsChanged } from "@/lib/helpers/checkout-price-inputs";
 import { RETRYABLE_PAYMENT_STATUSES } from "@/lib/helpers/checkout-trip";
+import { sellsAtBasePrice } from "@/lib/pricing/tripper-price-overrides.server";
 import { invalidateCheckoutForEdit } from "@/lib/payments/invalidate-checkout";
 import {
   ANY_TRANSPORT,
@@ -112,6 +113,23 @@ async function resolveLandingTripperId(
     select: { id: true },
   });
   return tripperUser?.id ?? null;
+}
+
+/**
+ * Whether the trip sells at base price, decided on Pagar or when an edit
+ * changes the type or level. Any other update keeps what the trip has, so its
+ * price does not move when the Tripper's experiences change later.
+ */
+async function basePriceField(
+  stored: { type: string; level: string; tripperId: string | null } | null,
+  next: { type: string; level: string },
+  landingTripperId: string | null | undefined,
+): Promise<{ usesBasePrice?: boolean }> {
+  const samePair = stored?.type === next.type && stored?.level === next.level;
+  if (landingTripperId === undefined && (!stored || samePair)) return {};
+  const tripperId = landingTripperId === undefined ? stored?.tripperId : landingTripperId;
+  if (!tripperId || tripFamilyOf(next.type) === "xsed") return { usesBasePrice: false };
+  return { usesBasePrice: await sellsAtBasePrice(tripperId, next.type, next.level) };
 }
 
 /**
@@ -523,6 +541,9 @@ export async function POST(request: NextRequest) {
           updateData.level = getCheckoutLevel({ type: String(updateData.type ?? owned.type), level: String(updateData.level ?? owned.level),
             pax: Number(updateData.pax ?? owned.pax), paxDetails: updateData.paxDetails ?? owned.paxDetails });
         }
+        Object.assign(updateData, await basePriceField(owned, {
+          type: String(updateData.type ?? owned.type), level: String(updateData.level ?? owned.level),
+        }, landingTripperId));
         // Re-validate the excuse whenever the client sends one, or changes the
         // type/level an already stored excuse was validated against. Pure
         // status/metadata updates leave legacy rows without an excuse untouched.
@@ -634,6 +655,7 @@ export async function POST(request: NextRequest) {
         // changed Tripper is a price input, so the invalidation below
         // cancels any live payment intent.
         tripperId: landingTripperId === undefined ? active.tripperId : landingTripperId,
+        ...(await basePriceField(active, fields, landingTripperId)),
       };
       await invalidateCheckoutForEdit(active.payment, checkoutPriceInputsChanged(active, updateData));
       console.log("Updating active trip request for family:", family, active.id);
@@ -648,7 +670,8 @@ export async function POST(request: NextRequest) {
     } else {
       console.log("Creating new trip request for user:", user.id);
       tripRequest = await prisma.tripRequest.create({
-        data: { userId: user.id, ...fields, tripperId: landingTripperId ?? null },
+        data: { userId: user.id, ...fields, tripperId: landingTripperId ?? null,
+          ...(await basePriceField(null, fields, landingTripperId)) },
       });
       statusCode = 201;
     }

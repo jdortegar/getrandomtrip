@@ -186,6 +186,8 @@ model TripRequest {
 
   // Tripper Attribution
   tripperId String? // Tripper who attributed this request (set at creation via ?tripper=slug)
+  /// Charged at Randomtrip's base price: the Tripper had no active experience for the type and level when the buyer pressed Pagar. The Tripper keeps the credit.
+  usesBasePrice Boolean @default(false)
 
   // Split payments: INDIVIDUAL = each adult pays a PaymentShare against the single Payment
   paymentMode     PaymentMode @default(TOTAL)

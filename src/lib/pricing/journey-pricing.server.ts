@@ -4,6 +4,7 @@ import {
   NON_TERMINAL_TRIP_STATUSES,
   tripFamilyOf,
 } from "@/lib/db/tripRequest";
+import { pricingTripperId } from "@/lib/pricing/pricing-tripper";
 import { loadTripperPriceOverrides } from "@/lib/pricing/tripper-price-overrides.server";
 import type { TripperPriceOverrides } from "@/lib/pricing/tripper-price-overrides";
 
@@ -23,7 +24,7 @@ export async function resolveJourneyPricing(input: {
           userId: userId!,
           status: { in: [...NON_TERMINAL_TRIP_STATUSES] },
         },
-        select: { id: true, tripperId: true },
+        select: { id: true, tripperId: true, usesBasePrice: true },
       })
     : userId
       ? await findActiveTripRequest(userId, tripFamilyOf(type))
@@ -35,7 +36,7 @@ export async function resolveJourneyPricing(input: {
     bookingBound: true,
     // Explicit-id updates retain null too; implicit upsert can stamp the current tripper.
     overrides: trip.tripperId
-      ? await loadTripperPriceOverrides(trip.tripperId)
+      ? await loadTripperPriceOverrides(pricingTripperId(trip))
       : tripRequestId
         ? null
         : currentOverrides,

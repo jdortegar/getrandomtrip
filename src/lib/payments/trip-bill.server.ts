@@ -1,6 +1,7 @@
 import type { TripRequest } from "@prisma/client";
 import { getCheckoutLevel } from "@/lib/helpers/checkout-party";
 import { resolveBasePricePerPerson } from "@/lib/pricing/resolve-base-price";
+import { pricingTripperId } from "@/lib/pricing/pricing-tripper";
 import { loadTripperPriceOverrides } from "@/lib/pricing/tripper-price-overrides.server";
 import type { TotalsAtPax } from "@/lib/payments/split-shares";
 import { totalsAtPrice } from "@/lib/payments/trip-totals.server";
@@ -10,7 +11,7 @@ import { totalsAtPrice } from "@/lib/payments/trip-totals.server";
  * both price the trip through here. */
 export async function computeTripBill(trip: TripRequest, pax: number) {
   const level = getCheckoutLevel(trip);
-  const overrides = await loadTripperPriceOverrides(trip.tripperId);
+  const overrides = await loadTripperPriceOverrides(pricingTripperId(trip));
   const resolution = resolveBasePricePerPerson({
     levelId: level,
     overrides,
