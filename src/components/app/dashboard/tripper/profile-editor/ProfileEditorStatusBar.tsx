@@ -11,6 +11,7 @@ import type { TripperProfileStatus } from "@/types/tripper";
 
 interface ProfileEditorStatusBarProps {
   copy: TripperProfileEditorDict["status"];
+  hasUnsubmittedChanges: boolean;
   locale: string;
   onSave: () => void;
   saveState: ProfileSaveState;
@@ -35,6 +36,7 @@ function formatSavedAt(savedAt: Date, locale: string): string {
 /** Review status (draft / in review / changes requested / published) plus the save-draft action; always in view. */
 export function ProfileEditorStatusBar({
   copy,
+  hasUnsubmittedChanges,
   locale,
   onSave,
   saveState,
@@ -65,7 +67,9 @@ export function ProfileEditorStatusBar({
     >
       <div className="flex flex-wrap items-center gap-3">
         <StatusIndicatorBadge family="tripper-profile" label={copy.labels[status]} status={status} />
-        <p className="sr-only text-[13px] text-neutral-600 sm:not-sr-only">{copy.descriptions[status]}</p>
+        <p className="sr-only text-[13px] text-neutral-600 sm:not-sr-only">
+          {status === "APPROVED" && hasUnsubmittedChanges ? copy.unapprovedChanges : copy.descriptions[status]}
+        </p>
       </div>
       <div className={cn("flex flex-1 basis-52 items-center justify-end gap-4", "sm:flex-none sm:basis-auto")}>
         <p aria-live="polite" className="min-w-0 text-right text-xs text-neutral-500">

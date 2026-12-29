@@ -4453,6 +4453,7 @@ export interface TripperProfileEditorDict {
     saved: string;
     savedByRandomtrip: string;
     saving: string;
+    unapprovedChanges: string;
     unsaved: string;
   };
   stories: {

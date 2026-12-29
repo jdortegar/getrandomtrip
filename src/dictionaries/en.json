@@ -8662,6 +8662,7 @@
       "saved": "Saved · {{time}}",
       "savedByRandomtrip": "Randomtrip updated your profile · {{time}}",
       "saving": "Saving…",
+      "unapprovedChanges": "The draft has changes that aren't approved yet.",
       "unsaved": "Unsaved changes"
     },
     "stories": {

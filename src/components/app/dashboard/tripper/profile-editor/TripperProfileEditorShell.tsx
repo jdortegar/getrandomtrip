@@ -165,6 +165,7 @@ export function TripperProfileEditorShell({
       />
       <ProfileEditorStatusBar
         copy={admin ? { ...copy.status, descriptions: admin.copy.descriptions } : copy.status}
+        hasUnsubmittedChanges={review.hasUnsubmittedChanges}
         locale={locale}
         onSave={() => void draft.save()}
         savedAt={draft.savedAt}

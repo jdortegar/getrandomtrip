@@ -85,6 +85,14 @@ it("says when the profile will be public", async () => {
   expect(container.textContent).toContain(copy.launchNotice);
 });
 
+it("stops saying the draft matches the approved profile once it has changes", async () => {
+  await render({ status: "APPROVED" });
+  expect(container.textContent).toContain(copy.status.descriptions.APPROVED);
+  await type("profile-name", "Ana M.");
+  expect(container.textContent).not.toContain(copy.status.descriptions.APPROVED);
+  expect(container.textContent).toContain("changes that aren't approved yet");
+});
+
 const answer = (status: number, body: unknown = { revision: 4 }) =>
   fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(body), { status }));
 const sent = (index: number) => {

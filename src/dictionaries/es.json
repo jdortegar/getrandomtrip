@@ -8662,6 +8662,7 @@
       "saved": "Guardado · {{time}}",
       "savedByRandomtrip": "Randomtrip actualizó tu perfil · {{time}}",
       "saving": "Guardando…",
+      "unapprovedChanges": "El borrador tiene cambios que todavía no están aprobados.",
       "unsaved": "Cambios sin guardar"
     },
     "stories": {

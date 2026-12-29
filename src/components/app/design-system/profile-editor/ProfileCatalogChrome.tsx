@@ -29,6 +29,7 @@ export function ProfileCatalogChrome({ catalog, copy, locale }: ProfileCatalogEx
           {STATUSES.map((status) => (
             <ProfileEditorStatusBar
               copy={copy.status}
+              hasUnsubmittedChanges={false}
               key={status}
               locale={locale}
               onSave={noop}
@@ -44,6 +45,7 @@ export function ProfileCatalogChrome({ catalog, copy, locale }: ProfileCatalogEx
           {SAVE_STATES.map((saveState) => (
             <ProfileEditorStatusBar
               copy={copy.status}
+              hasUnsubmittedChanges={false}
               key={saveState}
               locale={locale}
               onSave={noop}
@@ -56,7 +58,7 @@ export function ProfileCatalogChrome({ catalog, copy, locale }: ProfileCatalogEx
       </GalleryPanel>
       <UsageExample
         code={`<ProfileEditorHeader copy={copy.header} onPreview={openPreview} onSubmit={openSubmit} submitState="first" />
-<ProfileEditorStatusBar copy={copy.status} locale={locale} onSave={handleSave} saveState="dirty" savedAt={savedAt} status="DRAFT" />`}
+<ProfileEditorStatusBar copy={copy.status} hasUnsubmittedChanges={false} locale={locale} onSave={handleSave} saveState="dirty" savedAt={savedAt} status="DRAFT" />`}
         label={catalog.panels.statuses}
       />
     </div>
