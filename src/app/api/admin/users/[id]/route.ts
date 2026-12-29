@@ -9,6 +9,7 @@ import {
 import { withDocumentCascadeCleanup } from "@/lib/db/withDocumentCascadeCleanup";
 import { prisma } from "@/lib/prisma";
 import { generateUniqueTripperSlug } from "@/lib/db/tripper-queries";
+import { announcePreparedProfile } from "@/lib/tripper-profile/publication.server";
 import {
   TRIPPER_SLUG_ISSUE_STATUS,
   findTripperSlugIssue,
@@ -284,6 +285,8 @@ export async function PATCH(
       },
       where: { id: params.id },
     });
+
+    if (isNewTripper) await announcePreparedProfile(params.id);
 
     return NextResponse.json({ user: updated });
   } catch (error) {

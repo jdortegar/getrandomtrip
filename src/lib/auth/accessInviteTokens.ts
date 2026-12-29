@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "crypto";
 import { prisma } from "@/lib/prisma";
+import { announcePreparedProfile } from "@/lib/tripper-profile/publication.server";
 import { ensureTripperSlug } from "@/lib/tripper/ensure-slug.server";
 import type { AccessInviteKind, UserRole } from "@prisma/client";
 import { addMembershipRole, buildUserRoleUpdate } from "./prismaUserRoles";
@@ -173,6 +174,7 @@ export async function grantAccessAndCleanup(
       },
     });
     await ensureTripperSlug(userId);
+    if (isNewTripper) await announcePreparedProfile(userId);
   }
 
   await stampSiteAccess(userId);
