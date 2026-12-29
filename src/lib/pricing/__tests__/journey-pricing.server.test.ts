@@ -38,7 +38,7 @@ describe("booking-aware Journey price context", () => {
         userId: "buyer",
         status: { in: ["DRAFT", "SAVED", "PENDING_PAYMENT"] },
       },
-      select: { id: true, tripperId: true },
+      select: { id: true, tripperId: true, usesBasePrice: true },
     });
     expect(findActiveTripRequest).not.toHaveBeenCalled();
     expect(loadTripperPriceOverrides).toHaveBeenCalledWith("original");
@@ -51,7 +51,7 @@ it.each(["couple", "solo", "family"])(
     vi.mocked(findActiveTripRequest).mockResolvedValue({
     updatedAt: new Date("2026-09-25"), payment: null,
     type: "group", level: "essenza", pax: 2, transport: "plane", accommodationType: "any",
-    climate: "any", maxTravelTime: "no-limit", departPref: "any", arrivePref: "any", avoidDestinations: [], addons: [],
+    climate: "any", maxTravelTime: "no-limit", departPref: "any", arrivePref: "any", avoidDestinations: [], addons: [], usesBasePrice: false,
       id: "active",
       tripperId: "original",
       status: "SAVED",
@@ -116,7 +116,7 @@ it("an explicit null-attribution booking stays catalog, unlike implicit upsert s
   vi.mocked(findActiveTripRequest).mockResolvedValue({
     updatedAt: new Date("2026-09-25"), payment: null,
     type: "group", level: "essenza", pax: 2, transport: "plane", accommodationType: "any",
-    climate: "any", maxTravelTime: "no-limit", departPref: "any", arrivePref: "any", avoidDestinations: [], addons: [],
+    climate: "any", maxTravelTime: "no-limit", departPref: "any", arrivePref: "any", avoidDestinations: [], addons: [], usesBasePrice: false,
     id: "owned",
     tripperId: null,
     status: "DRAFT",
@@ -141,7 +141,7 @@ it("does not persist attribution or apply new liveness policy to an existing boo
   vi.mocked(findActiveTripRequest).mockResolvedValue({
     updatedAt: new Date("2026-09-25"), payment: null,
     type: "group", level: "essenza", pax: 2, transport: "plane", accommodationType: "any",
-    climate: "any", maxTravelTime: "no-limit", departPref: "any", arrivePref: "any", avoidDestinations: [], addons: [],
+    climate: "any", maxTravelTime: "no-limit", departPref: "any", arrivePref: "any", avoidDestinations: [], addons: [], usesBasePrice: false,
     id: "active",
     tripperId: "historical",
     status: "SAVED",
@@ -154,4 +154,22 @@ it("does not persist attribution or apply new liveness policy to an existing boo
       currentOverrides,
     }),
   ).toEqual({ bookingBound: true, overrides: null });
+});
+
+it("shows base prices for a resumed trip sold at base price", async () => {
+  vi.mocked(prisma.tripRequest.findFirst).mockResolvedValue({
+    id: "owned",
+    tripperId: "original",
+    usesBasePrice: true,
+  } as never);
+  vi.mocked(loadTripperPriceOverrides).mockResolvedValue(null);
+  expect(
+    await resolveJourneyPricing({
+      userId: "buyer",
+      tripRequestId: "owned",
+      type: "couple",
+      currentOverrides,
+    }),
+  ).toEqual({ bookingBound: true, overrides: null });
+  expect(loadTripperPriceOverrides).toHaveBeenCalledWith(null);
 });

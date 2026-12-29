@@ -111,6 +111,44 @@ export function getEffectiveTripperPriceOverrides(
   return { ...overrides, [typeKey]: filteredLevels };
 }
 
+/** The part of an active experience that decides whose price applies. */
+export interface OfferedExperience {
+  level: string | null;
+  type: string[];
+}
+
+/** Whether any of the Tripper's active experiences covers this type and level. */
+export function hasExperienceFor(
+  experiences: OfferedExperience[],
+  type: string,
+  level: string | null | undefined,
+): boolean {
+  const levelId = normalizePriceLevelId(level);
+  if (!levelId) return false;
+  return experiences.some(
+    (e) =>
+      isTypeOffered(e.type, type) && normalizePriceLevelId(e.level) === levelId,
+  );
+}
+
+/** Drops the prices of every type and level without an active experience: those sell at base price. */
+export function keepOfferedOverrides(
+  overrides: TripperPriceOverrides | null,
+  experiences: OfferedExperience[],
+): TripperPriceOverrides | null {
+  if (!overrides) return null;
+  const result: TripperPriceOverrides = {};
+  for (const [type, levels] of Object.entries(overrides)) {
+    const offered = Object.entries(levels).filter(([level]) =>
+      hasExperienceFor(experiences, type, level),
+    );
+    if (offered.length > 0) {
+      result[type as TravelerTypeSlug] = Object.fromEntries(offered);
+    }
+  }
+  return result;
+}
+
 /**
  * Whether the global catalog offers a price for this (type, level) pair.
  * "Not offered" is a property of the catalog, not of any tripper — this is

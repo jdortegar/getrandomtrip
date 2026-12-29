@@ -9,7 +9,8 @@ import type { Locale } from "@/lib/i18n/config";
 import { primaryRoleFromMembership } from "@/lib/auth/prismaUserRoles";
 import { interleavePostsByAuthor } from "@/lib/blog/interleavePostsByAuthor";
 import { normalizeUploadUrl } from "@/lib/media/upload-url";
-import { parseTripperPriceOverrides } from "@/lib/pricing/tripper-price-overrides";
+import { keepOfferedOverrides, parseTripperPriceOverrides } from "@/lib/pricing/tripper-price-overrides";
+import { activeExperiencesOf } from "@/lib/pricing/tripper-price-overrides.server";
 import {
   REVIEW_SORT_DEFAULT,
   reviewListOrderBy,
@@ -507,16 +508,7 @@ export const getTripperJourneyContext = cache(
       if (!tripper.isActive) return { status: "inactive", name: tripper.name };
 
 
-      const experiences = (await (prisma.experience.findMany as any)({
-        where: {
-          ownerId: tripper.id,
-          status: "ACTIVE",
-        },
-        select: {
-          type: true,
-          level: true,
-        },
-      })) as Array<{ type: string[]; level: string | null }>;
+      const experiences = await activeExperiencesOf(tripper.id);
 
       // Distinct flat-mapped types
       const allowedTypes = [...new Set(experiences.flatMap((e) => e.type))];
@@ -545,8 +537,9 @@ export const getTripperJourneyContext = cache(
           location: tripper.location ?? null,
           allowedTypes,
           allowedLevelsByType,
-          priceOverrides: parseTripperPriceOverrides(
-            tripper.tripperPriceOverrides ?? null,
+          priceOverrides: keepOfferedOverrides(
+            parseTripperPriceOverrides(tripper.tripperPriceOverrides ?? null),
+            experiences,
           ),
         },
       };

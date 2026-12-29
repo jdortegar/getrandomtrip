@@ -15,6 +15,7 @@ import {
 import { isFulfillmentVisible } from "@/lib/trips/fulfillmentVisibility";
 import { toTripDocumentDTO } from "@/lib/trips/tripDocumentDto";
 import { resolveBasePricePerPerson } from "@/lib/pricing/resolve-base-price";
+import { pricingTripperId } from "@/lib/pricing/pricing-tripper";
 import { loadTripperPriceOverrides } from "@/lib/pricing/tripper-price-overrides.server";
 
 export const dynamic = "force-dynamic";
@@ -88,7 +89,7 @@ export async function GET(
     // checkout will charge (tripper override, or global catalog fallback).
     // Per-person, pre-pax-multiplier — mirrors the previous client-side
     // `getBasePriceFromCatalog` call this replaces at checkout/page.tsx.
-    const overrides = await loadTripperPriceOverrides(trip.tripperId);
+    const overrides = await loadTripperPriceOverrides(pricingTripperId(trip));
     const basePriceUsd = resolveBasePricePerPerson({
       levelId: trip.level,
       overrides,

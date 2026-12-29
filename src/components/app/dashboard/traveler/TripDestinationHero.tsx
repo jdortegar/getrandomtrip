@@ -5,7 +5,7 @@ import Img from "@/components/common/Img";
 import { ButtonV2 } from "@/components/ui/ButtonV2";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import type { TripItineraryDict } from "@/lib/types/dictionary";
-import type { TripDetailsData } from "@/types/tripDetails";
+import type { DestinationHeroTrip } from "@/types/tripDetails";
 import { resolveBoardDestination, resolveDestinationCountry } from "./tripDetailsHelpers";
 import styles from "./traveler-trip-details.module.css";
 
@@ -16,7 +16,9 @@ export const TRIP_GUIDE_ID = "trip-guide";
 
 interface TripDestinationHeroProps {
   copy: TripItineraryDict["hero"];
-  trip: TripDetailsData;
+  /** Runs before the jump to the trip guide; the admin preview, which has no guide, cancels it. */
+  onExplore?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
+  trip: DestinationHeroTrip;
 }
 
 /**
@@ -30,7 +32,7 @@ interface TripDestinationHeroProps {
  * Only rendered for fulfillment-visible statuses (REVEALED / COMPLETED /
  * CANCELLED) — the pre-reveal hero is `TripDetailsHero`.
  */
-export function TripDestinationHero({ copy, trip }: TripDestinationHeroProps) {
+export function TripDestinationHero({ copy, onExplore, trip }: TripDestinationHeroProps) {
   const place = resolveBoardDestination(trip, copy.destinationFallback);
   const country = resolveDestinationCountry(trip);
   const photo = trip.experience?.heroImage || FALLBACK_HERO_IMAGE;
@@ -58,7 +60,7 @@ export function TripDestinationHero({ copy, trip }: TripDestinationHeroProps) {
 
         <div className={styles.destBottom}>
           <ButtonV2 asChild className={styles.destExplore} variant="light">
-            <a href={`#${TRIP_GUIDE_ID}`}>
+            <a href={`#${TRIP_GUIDE_ID}`} onClick={onExplore}>
               {copy.explore}
               <ArrowDown aria-hidden="true" />
             </a>

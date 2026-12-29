@@ -26,18 +26,16 @@ import { ContactTravelerModal } from "@/components/app/admin/trip-fulfillment/Co
 import { buildAssignableExperiencesQuery } from "@/lib/admin/assignableExperiences";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { summarizeBookingTravelDocuments } from "@/lib/travelers/travelDocumentsSummary";
-import type { AdminCommissionFreeze, AdminTripRequest, TripRequestStatus } from "@/lib/admin/types";
+import type {
+  AdminCommissionFreeze,
+  AdminTripRequest,
+  AssignableExperience,
+  TripRequestStatus,
+} from "@/lib/admin/types";
 import type { MarketingDictionary } from "@/lib/types/dictionary";
 import type { TripDocumentDTO } from "@/types/tripDocument";
 import type { AdminBookingTravelerWithDocuments } from "@/types/traveler";
 import styles from "@/components/app/admin/trip-fulfillment/fulfillment.module.css";
-
-interface AssignableExperience {
-  id: string;
-  title: string;
-  destinationCity: string;
-  destinationCountry: string;
-}
 
 interface Draft {
   experienceId: string;
@@ -297,6 +295,7 @@ export function AdminTripFulfillmentPageClient({
                 copy={dict}
                 disabled={saving}
                 draft={draft}
+                locale={locale}
                 onChange={setDraft}
                 statusLabel={statusLabel}
                 trip={trip}

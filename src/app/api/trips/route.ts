@@ -16,6 +16,7 @@ import { withLiveBuyerDocuments } from "@/lib/travelers/effectiveTravelDocuments
 import { omitBuyerOnlyFields } from "@/lib/trips/companionTripView";
 import { revertExpiredPendingPaymentsForUser } from "@/lib/db/tripRequest";
 import { resolveBasePricePerPerson } from "@/lib/pricing/resolve-base-price";
+import { pricingTripperId } from "@/lib/pricing/pricing-tripper";
 import { loadTripperPriceOverridesBatch } from "@/lib/pricing/tripper-price-overrides.server";
 
 export const dynamic = "force-dynamic";
@@ -129,7 +130,7 @@ export async function GET(request: NextRequest) {
     // prefers a tripper override for `trip.tripperId`, falls back to the
     // global catalog. Batched to avoid one query per trip.
     const overridesByTripperId = await loadTripperPriceOverridesBatch(
-      trips.map((trip) => trip.tripperId),
+      trips.map(pricingTripperId),
     );
     // Each viewer's own unpaid top-up only; companions see theirs, never the buyer's payment.
     const myTopUps = await loadMyTopUps(trips, user.id, new Date());
@@ -138,12 +139,13 @@ export async function GET(request: NextRequest) {
       paymentsByTripRequestId,
     ).map((trip) => {
       const role = tripRoleFor(trip, user.id);
+      const priceOwnerId = pricingTripperId(trip);
       const item = {
         ...toTravelerTripResponse(trip),
         basePriceUsd: resolveBasePricePerPerson({
           levelId: trip.level,
-          overrides: trip.tripperId
-            ? (overridesByTripperId[trip.tripperId] ?? null)
+          overrides: priceOwnerId
+            ? (overridesByTripperId[priceOwnerId] ?? null)
             : null,
           travelerType: trip.type,
         }).price,

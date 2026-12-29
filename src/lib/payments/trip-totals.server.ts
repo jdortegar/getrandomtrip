@@ -3,6 +3,7 @@ import { applyPaxMultiplier } from "@/lib/data/traveler-types";
 import { getCheckoutLevel } from "@/lib/helpers/checkout-party";
 import { calculatePaymentTotals } from "@/lib/helpers/payment-totals";
 import { resolveBasePricePerPerson } from "@/lib/pricing/resolve-base-price";
+import { pricingTripperId } from "@/lib/pricing/pricing-tripper";
 import { loadTripperPriceOverrides } from "@/lib/pricing/tripper-price-overrides.server";
 import type { TotalsAtPax } from "@/lib/payments/split-shares";
 import type { AddonSelection, Filters } from "@/store/slices/journeyStore";
@@ -13,7 +14,7 @@ export type PricedTrip = Pick<
   | "type" | "level" | "pax" | "paxDetails" | "addons" | "avoidDestinations"
   | "accommodationType" | "transport" | "climate" | "maxTravelTime"
   | "departPref" | "arrivePref" | "nights" | "originCountry" | "originCity"
-  | "tripperId"
+  | "tripperId" | "usesBasePrice"
 >;
 
 /** The trip priced at any headcount from its resolved per-person base price. */
@@ -47,7 +48,7 @@ export function totalsAtPrice(trip: PricedTrip, basePrice: number): TotalsAtPax 
 
 /** Resolves the base price exactly as checkout does, then prices at any headcount. */
 export async function loadTripTotalsAt(trip: PricedTrip): Promise<TotalsAtPax> {
-  const overrides = await loadTripperPriceOverrides(trip.tripperId);
+  const overrides = await loadTripperPriceOverrides(pricingTripperId(trip));
   const resolution = resolveBasePricePerPerson({
     levelId: getCheckoutLevel(trip),
     overrides,

@@ -49,6 +49,17 @@ export interface TripDetailsData {
   documents?: TripDocumentDTO[];
 }
 
+/** What the revealed destination hero needs; the admin reveal preview builds just this. */
+export type DestinationHeroTrip = Pick<
+  TripDetailsData,
+  "actualDestination" | "nights" | "status"
+> & {
+  experience?: Pick<
+    NonNullable<TripDetailsData["experience"]>,
+    "destinationCity" | "destinationCountry" | "heroImage" | "teaser" | "title"
+  > | null;
+};
+
 /** One label/value row in the trip-details "Your trip" summary (already localized). */
 export interface TripSetupItem {
   label: string;

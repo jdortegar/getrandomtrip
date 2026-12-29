@@ -13,6 +13,7 @@ export const CHECKOUT_PRICE_SELECT = {
   avoidDestinations: true,
   addons: true,
   tripperId: true,
+  usesBasePrice: true,
 } as const;
 
 function stableValue(value: unknown): unknown {
