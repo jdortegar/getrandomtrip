@@ -8256,9 +8256,9 @@
       "PENDING_REVIEW": "Waiting for your decision."
     },
     "errors": {
-      "changed": "The Tripper withdrew, submitted or changed the profile while you were reviewing it. Nothing was published. Reload the page.",
+      "changed": "The Tripper or another admin changed this profile while you were reviewing it. Your decision was not saved. Reload the page.",
       "failed": "We couldn't save the decision. Try again.",
-      "notSaved": "We couldn't save your changes. Close this window and check the marked fields."
+      "notSaved": "We couldn't save your changes. Close this window to see why."
     },
     "header": {
       "eyebrow": "Tripper profile",

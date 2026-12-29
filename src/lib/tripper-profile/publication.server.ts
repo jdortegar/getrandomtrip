@@ -79,7 +79,7 @@ export async function publishProfile({
     if (locked.count === 0) return { ok: false, reason: "conflict" } as const;
 
     const profile = await tx.tripperProfile.findUniqueOrThrow({
-      select: { draft: true, id: true, user: { select: OWNER_SELECT } },
+      select: { draft: true, draftUpdatedById: true, id: true, user: { select: OWNER_SELECT } },
       where: { userId },
     });
     const waiting = await tx.tripperProfileVersion.findFirst({
@@ -92,16 +92,26 @@ export async function publishProfile({
     if (issues.length > 0) return { issues, ok: false, reason: "incomplete" } as const;
 
     const decision = { decidedAt: new Date(), decidedById: adminId, reviewNote: note || null, status: "APPROVED" } as const;
-    const isUpdatedByRandomtrip = waiting?.revision !== revision;
-    let versionId: string;
-    if (waiting && !isUpdatedByRandomtrip) {
-      await tx.tripperProfileVersion.update({ data: decision, where: { id: waiting.id } });
-      versionId = waiting.id;
+    const isAsSubmitted = waiting?.revision === revision;
+    if (waiting) {
+      // A corrected submission stays in the history as the Tripper sent it.
+      // Another admin can send it back meanwhile: that does not lock the profile row.
+      const { count } = await tx.tripperProfileVersion.updateMany({
+        data: isAsSubmitted ? decision : { status: "REPLACED" },
+        where: { id: waiting.id, status: "PENDING_REVIEW" },
+      });
+      if (count === 0) return { ok: false, reason: "review_changed" } as const;
     } else {
-      // What the Tripper submitted stays in the history as they sent it.
-      if (waiting) {
-        await tx.tripperProfileVersion.update({ data: { status: "REPLACED" }, where: { id: waiting.id } });
-      }
+      // Another admin published this same draft first.
+      const published = await tx.tripperProfileVersion.findFirst({
+        select: { id: true },
+        where: { profileId: profile.id, revision, status: "APPROVED" },
+      });
+      if (published) return { ok: false, reason: "review_changed" } as const;
+    }
+
+    let versionId = waiting?.id ?? "";
+    if (!isAsSubmitted) {
       const created = await tx.tripperProfileVersion.create({
         data: {
           ...decision,
@@ -115,6 +125,7 @@ export async function publishProfile({
       versionId = created.id;
     }
 
+    const isUpdatedByRandomtrip = !isAsSubmitted && profile.draftUpdatedById !== userId;
     const publication: Publication = { isUpdatedByRandomtrip, note: note || null };
     const isTripper = profile.user.roles.includes("TRIPPER");
     if (isTripper) {
@@ -129,7 +140,7 @@ export async function publishProfile({
 }
 
 /**
- * Call it when someone becomes a Tripper: a profile an admin published before
+ * Call it when someone becomes a Tripper: a profile published before that
  * is public from now on, so this is when they hear about it. A failure is only
  * logged, because the role is already granted.
  */
@@ -140,7 +151,7 @@ export async function announcePreparedProfile(userId: string): Promise<void> {
       select: { id: true, profile: { select: { user: { select: OWNER_SELECT } } }, reviewNote: true, submittedById: true },
       where: { profile: { userId }, status: "APPROVED" },
     });
-    if (!version || version.submittedById === userId) return;
+    if (!version) return;
 
     const known = await prisma.notification.findFirst({
       select: { id: true },
@@ -149,7 +160,10 @@ export async function announcePreparedProfile(userId: string): Promise<void> {
     if (known) return;
 
     const { user } = version.profile;
-    const publication: Publication = { isUpdatedByRandomtrip: true, note: version.reviewNote };
+    const publication: Publication = {
+      isUpdatedByRandomtrip: version.submittedById !== userId,
+      note: version.reviewNote,
+    };
     await prisma.notification.create({ data: publishedNotification(user, version.id, publication) });
     await sendProfilePublishedEmail(user, publication);
   } catch (error) {

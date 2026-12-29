@@ -8256,9 +8256,9 @@
       "PENDING_REVIEW": "Espera tu decisión."
     },
     "errors": {
-      "changed": "El Tripper retiró, envió o cambió el perfil mientras lo revisabas. No se publicó nada. Vuelve a cargar la página.",
+      "changed": "El Tripper u otro admin cambió este perfil mientras lo revisabas. Tu decisión no se guardó. Vuelve a cargar la página.",
       "failed": "No pudimos guardar la decisión. Intenta de nuevo.",
-      "notSaved": "No pudimos guardar tus cambios. Cierra esta ventana y revisa los campos marcados."
+      "notSaved": "No pudimos guardar tus cambios. Cierra esta ventana para ver el motivo."
     },
     "header": {
       "eyebrow": "Perfil de Tripper",
