@@ -6122,6 +6122,14 @@ export interface MarketingDictionary {
     experiencePlaceholder: string;
     experienceSectionTitle: string;
     noTripperNotice: string;
+    revealPreview: {
+      action: string;
+      close: string;
+      description: string;
+      replay: string;
+      title: string;
+      unsaved: string;
+    };
     saveChanges: string;
     saving: string;
     sectionDanger: string;

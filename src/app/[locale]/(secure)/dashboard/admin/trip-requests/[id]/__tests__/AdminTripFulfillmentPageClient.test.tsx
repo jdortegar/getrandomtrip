@@ -419,3 +419,25 @@ describe("initial load failures", () => {
     expect(host.textContent).not.toContain(loadFailedCopy);
   });
 });
+
+it("offers the reveal preview for a saved experience missing from the dropdown list", async () => {
+  const label = en.adminTripEditModal.revealPreview.action;
+  savedTrip = {
+    ...trip,
+    experienceId: "archived",
+    experience: {
+      destinationCity: "Salta",
+      destinationCountry: "AR",
+      heroImage: null,
+      id: "archived",
+      teaser: "",
+      title: "Archived",
+    },
+  } as typeof trip;
+  await act(async () => root.render(page("archived")));
+  expect(button(label).disabled).toBe(false);
+  await select("fulfillment-trip-experience", "");
+  expect(button(label).disabled).toBe(true);
+  await select("fulfillment-trip-experience", "B");
+  expect(button(label).disabled).toBe(false);
+});
