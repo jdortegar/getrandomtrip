@@ -79,6 +79,21 @@ export async function withdrawTripperProfile(userId: string): Promise<TripperPro
   return response.json();
 }
 
+/** Only for admins. `waitingVersionId` is the version in review on screen, or null. */
+export async function publishTripperProfile(
+  userId: string,
+  input: { note: string; revision: number; waitingVersionId: string | null },
+): Promise<void> {
+  const response = await sendJson(`/api/admin/tripper-profiles/${encodeURIComponent(userId)}/publish`, "POST", input);
+  await assertAccepted(response, "publish_failed");
+}
+
+/** Only for admins: sends the version in review back to the Tripper. */
+export async function requestTripperProfileChanges(versionId: string, note: string): Promise<void> {
+  const url = `/api/admin/tripper-profiles/versions/${encodeURIComponent(versionId)}/request-changes`;
+  await assertAccepted(await sendJson(url, "POST", { note }), "request_changes_failed");
+}
+
 /** Stores a photo or a video and returns its address. Large files travel in parts. */
 export async function uploadTripperProfileFile(
   userId: string,

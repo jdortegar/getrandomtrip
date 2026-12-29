@@ -1856,55 +1856,54 @@ export interface TripperExperiencesDict {
 /** Admin review of submitted Tripper profiles. */
 export interface TripperProfileReviewDict {
   archetypes: Record<TripperProfileArchetype, string>;
-  actions: {
-    approve: string;
-    approving: string;
-    cancel: string;
-    confirmApproveBody: string;
-    confirmApproveTitle: string;
+  backToUser: string;
+  cancel: string;
+  descriptions: Record<TripperProfileStatus, string>;
+  errors: {
+    changed: string;
+    failed: string;
+    notSaved: string;
+  };
+  header: {
+    eyebrow: string;
+    subtitle: string;
+  };
+  notice: {
+    changesRequested: string;
+    notTripper: string;
+    waiting: string;
+  };
+  publish: {
+    body: string;
+    bodyPrivate: string;
+    confirm: string;
+    cta: string;
+    done: string;
+    donePrivate: string;
     noteLabel: string;
     notePlaceholder: string;
-    requestChanges: string;
-    requestChangesBody: string;
-    send: string;
-    sending: string;
+    rightsLabel: string;
+    saving: string;
+    title: string;
+    unsentWarning: string;
   };
-  errors: {
-    failed: string;
-    notWaiting: string;
-  };
-  fields: {
-    affinities: string;
-    archetype: string;
-    bioBody: string;
-    bioLead: string;
-    bioMore: string;
-    bioTitle: string;
-    cover: string;
-    featuredStories: string;
-    headline: string;
-    home: string;
-    links: string;
-    mediaItems: string;
-    places: string;
-    portrait: string;
-    travelTypes: string;
-  };
-  hidden: string;
-  localExpert: string;
-  missingTranslation: string;
-  none: string;
   queue: {
     back: string;
     empty: string;
     review: string;
     submittedAt: string;
   };
-  submittedCopy: string;
-  toasts: {
-    approved: string;
-    changesRequested: string;
+  requestChanges: {
+    body: string;
+    confirm: string;
+    cta: string;
+    done: string;
+    noteLabel: string;
+    notePlaceholder: string;
+    saving: string;
+    title: string;
   };
+  savedByOwner: string;
 }
 
 export interface TripperProfilePageDict {
@@ -3478,6 +3477,7 @@ export interface TripItineraryDict {
 }
 
 export interface AdminUserEditPageDict {
+  publicProfile: { cta: string; hint: string; label: string };
   eyebrow: string;
   subtitle: string;
   backToUsers: string;

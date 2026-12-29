@@ -35,9 +35,9 @@ Tests: `npx vitest run <paths>`, `npm run typecheck`, `npm run lint`.
 - [x] T4 (S1, S2, S4-S9, S12) The six steps edit the stored content. Inline.
 - [x] T5 (S3, S10, S11, S13) Live preview, translation, saving and submitting; page connected. Inline.
 - [x] T6 (S16, S18) Lock, withdraw and "who saved last". Inline. High risk: item 2, who can change a draft.
-- [ ] T7 (S14, S15, S19) Admin page with the shared editor and both ways in. Inline.
-- [ ] T8 (S17, S21) Publish from the editor, with warning, confirmation and note. Inline. High risk: item 2.
-- [ ] T9 (S20) Notify when a prepared profile goes live, wherever the Tripper role is granted. Inline. High risk: item 2.
+- [x] T7 (S14, S15, S19) Admin page with the shared editor and both ways in. Inline.
+- [x] T8 (S17, S21) Publish from the editor, with warning, confirmation and note. Inline. High risk: item 2.
+- [x] T9 (S20) Notify when a prepared profile goes live, wherever the Tripper role is granted. Inline. High risk: item 2.
 
 ## Log
 
@@ -76,3 +76,4 @@ Tests: `npx vitest run <paths>`, `npm run typecheck`, `npm run lint`.
 - L33 2026-12-23, request: "yes" to removing "Mi cuaderno en imágenes" from the public profile: Trippers have no field to fill it. Component and texts deleted; photos already stored in a draft stay stored and admins still see them when reviewing. Closes the open point of L31.
 - L34 2026-12-23, request: "remove also from admin review "Galería"". The review no longer lists gallery photos: no page shows them. This replaces the admin note in L33.
 - L35 2026-12-29, request: "we also need a way for the admin to fill the tripper profile so i'm thinking in having same UI for the admin to fill-review /grill-me". Answers: "i think Trippers current draft"; "yes lock the profile if tripper ask for a review"; "admin can publish it, with the warning and confirmation"; "the notice is enough"; "the queue and the button are enough"; "wait until person becomes a Tripper"; "one branch with the tripper feature is ok for me". So #373 is built on this branch, in the same pull request. No migration: a withdrawn submission can use the existing REPLACED status, and a direct publish is an APPROVED version.
+- L36 2026-12-29, request: "yes, start building the four steps". T7-T9 built. `/dashboard/admin/tripper-profiles/[userId]` opens the shared editor and replaces the review page's list; the queue, its email and "Editar perfil público" on the user's edit page lead there. `POST /api/admin/tripper-profiles/[userId]/publish` replaces the approve route: it takes the revision and the waiting version the admin sees, and publishes nothing if either changed. A corrected submission stays in the history as REPLACED and the correction becomes the APPROVED version. The email and notification say whether Randomtrip changed the profile, with the optional note. Becoming a Tripper (user's edit page or invite) announces a profile prepared by an admin, once; a new account has no profile yet, so sign-up needs nothing.

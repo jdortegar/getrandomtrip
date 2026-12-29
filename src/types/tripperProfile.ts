@@ -1,3 +1,4 @@
+import type { TripperProfileReviewDict } from "@/lib/types/dictionary";
 import type { TRIPPER_PROFILE_ARCHETYPES } from "@/lib/constants/TRIPPER_PROFILE_ARCHETYPES";
 import type { TravelerTypeSlug } from "@/lib/data/traveler-types";
 import type { Locale } from "@/lib/i18n/config";
@@ -165,14 +166,7 @@ export interface WaitingTripperProfile {
   id: string;
   /** ISO 8601. */
   submittedAt: string;
-  tripper: { email: string; name: string };
-}
-
-/** The copy an admin reviews. */
-export interface SubmittedTripperProfile extends WaitingTripperProfile {
-  content: TripperProfileContent;
-  /** False once it was decided or replaced by a newer one. */
-  isWaiting: boolean;
+  tripper: { email: string; id: string; name: string };
 }
 
 /** What every step of the profile editor receives. */
@@ -187,4 +181,13 @@ export interface ProfileStepProps {
   onFile: (file: File, kind: "image" | "video") => Promise<string | null>;
   /** Language of the texts being edited: the original one or its translation. */
   textLocale: Locale;
+}
+
+/** What the editor needs when an admin fills or reviews someone else's profile. */
+export interface TripperProfileEditorAdmin {
+  /** Where to go after publishing or asking for changes. */
+  backHref: string;
+  copy: TripperProfileReviewDict;
+  isTripper: boolean;
+  name: string;
 }

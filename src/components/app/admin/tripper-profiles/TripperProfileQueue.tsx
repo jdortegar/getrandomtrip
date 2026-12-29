@@ -35,7 +35,7 @@ export function TripperProfileQueue({ copy, locale, profiles }: TripperProfileQu
           <Button asChild size="sm">
             <Link
               aria-label={`${copy.review}: ${tripper.name}`}
-              href={pathForLocale(locale, `/dashboard/admin/tripper-profiles/${id}`)}
+              href={pathForLocale(locale, `/dashboard/admin/tripper-profiles/${encodeURIComponent(tripper.id)}`)}
             >
               {copy.review}
             </Link>

@@ -1574,7 +1574,7 @@ model TripperProfileVersion {
   decidedAt     DateTime?
   /// Admin who approved it (and so published it) or asked for changes.
   decidedById   String?
-  /// What the admin asked the Tripper to change.
+  /// The admin's message to the Tripper: what to change, or a note about the publication.
   reviewNote    String?
 
   profile     TripperProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)

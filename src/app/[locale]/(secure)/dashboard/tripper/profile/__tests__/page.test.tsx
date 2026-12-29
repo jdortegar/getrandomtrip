@@ -13,7 +13,7 @@ vi.mock("next-auth", () => ({
   getServerSession: async () => ({ user: { id: "owner_1", roles: ["TRIPPER"] } }),
 }));
 vi.mock("@/lib/auth", () => ({ authOptions: {} }));
-vi.mock("@/lib/prisma", () => ({ prisma: { user: { findUnique: async () => ({ tripperSlug: "ana" }) } } }));
+vi.mock("@/lib/prisma", () => ({ prisma: { user: { findUnique: async () => ({ name: "Ana", roles: ["TRIPPER"], tripperSlug: "ana" }) } } }));
 vi.mock("@/lib/db/tripper-queries", () => ({
   getTripperPublishedBlogs: async () => [
     { category: "Viajes", href: "/blog/una-mesa", id: "post_1", image: "/a.jpg", title: "Una mesa" },

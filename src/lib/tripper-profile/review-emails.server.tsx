@@ -1,5 +1,6 @@
 import TripperProfileApproved, {
-  subjects as approvedSubjects,
+  approvedSubjects,
+  updatedSubjects,
 } from "@/emails/TripperProfileApproved";
 import TripperProfileChangesRequested, {
   subjects as changesRequestedSubjects,
@@ -27,7 +28,7 @@ async function logFailure(what: string, send: () => Promise<unknown>): Promise<v
 
 export async function sendProfileSubmittedEmail(input: {
   tripperName: string;
-  versionId: string;
+  userId: string;
 }): Promise<void> {
   await logFailure("submitted", async () =>
     sendMail({
@@ -38,28 +39,30 @@ export async function sendProfileSubmittedEmail(input: {
   );
 }
 
-export async function sendProfileDecisionEmail(
+export async function sendProfilePublishedEmail(
   owner: ProfileOwner,
-  decision: { approve: false; note: string } | { approve: true },
+  publication: { isUpdatedByRandomtrip: boolean; note: string | null },
 ): Promise<void> {
   const locale = owner.locale === "en" ? "en" : "es";
-  await logFailure(decision.approve ? "approved" : "changes requested", () =>
+  await logFailure("published", () =>
     sendMail({
       content: {
-        react: decision.approve ? (
-          <TripperProfileApproved
-            locale={locale}
-            tripperName={owner.name}
-          />
-        ) : (
-          <TripperProfileChangesRequested
-            locale={locale}
-            reviewNote={decision.note}
-            tripperName={owner.name}
-          />
-        ),
+        react: <TripperProfileApproved {...publication} locale={locale} tripperName={owner.name} />,
       },
-      subject: (decision.approve ? approvedSubjects : changesRequestedSubjects)[locale],
+      subject: (publication.isUpdatedByRandomtrip ? updatedSubjects : approvedSubjects)[locale],
+      to: owner.email,
+    }),
+  );
+}
+
+export async function sendProfileChangesRequestedEmail(owner: ProfileOwner, note: string): Promise<void> {
+  const locale = owner.locale === "en" ? "en" : "es";
+  await logFailure("changes requested", () =>
+    sendMail({
+      content: {
+        react: <TripperProfileChangesRequested locale={locale} reviewNote={note} tripperName={owner.name} />,
+      },
+      subject: changesRequestedSubjects[locale],
       to: owner.email,
     }),
   );

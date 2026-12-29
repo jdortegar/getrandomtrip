@@ -38,11 +38,13 @@ const reviewOf = (draft: TripperProfileDraftResponse) => ({
 /**
  * The draft being edited and what can be done with it. Without `userId`
  * nothing leaves the browser: that is how the design system shows the editor.
+ * An admin can go on editing while the profile waits for review.
  */
 export function useTripperProfileDraft(
   initial: TripperProfileDraftResponse,
   copy: TripperProfileEditorDict,
   userId?: string,
+  isAdmin = false,
 ) {
   const [content, setContent] = useState(initial.content);
   const [saveState, setSaveState] = useState<ProfileSaveState>("clean");
@@ -53,7 +55,7 @@ export function useTripperProfileDraft(
   const [problems, setProblems] = useState<ProfileProblems | null>(null);
   const [isTranslating, setIsTranslating] = useState(false);
   const [isWithdrawing, setIsWithdrawing] = useState(false);
-  const isLocked = review.status === "PENDING_REVIEW";
+  const isLocked = !isAdmin && review.status === "PENDING_REVIEW";
   const contentRef = useRef(initial.content);
   const revisionRef = useRef(initial.revision);
   const storedRef = useRef(initial.content);
@@ -121,6 +123,11 @@ export function useTripperProfileDraft(
   function store(): Promise<boolean> {
     queueRef.current = queueRef.current.then(storeLatest);
     return queueRef.current;
+  }
+
+  /** Saves what is on screen. Its revision, or null when it could not be saved. */
+  async function storeForDecision(): Promise<number | null> {
+    return (await store()) ? revisionRef.current : null;
   }
 
   /** For a change of step: speaks up only when it fails, and never resends what the server refused. */
@@ -218,6 +225,7 @@ export function useTripperProfileDraft(
     savedBy,
     saveQuietly,
     saveState,
+    storeForDecision,
     submit,
     translate,
     update,

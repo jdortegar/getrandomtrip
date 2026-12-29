@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
@@ -8,14 +9,16 @@ import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
 export type ProfileSubmitState = "first" | "published" | "upToDate" | "waiting";
 
 interface ProfileEditorHeaderProps {
+  /** Shown in place of the submit button. */
+  actions?: ReactNode;
   copy: TripperProfileEditorDict["header"];
   onPreview: () => void;
   onSubmit: () => void;
   submitState: ProfileSubmitState;
 }
 
-/** Editorial page intro with the Preview and Submit-for-review actions. */
-export function ProfileEditorHeader({ copy, onPreview, onSubmit, submitState }: ProfileEditorHeaderProps) {
+/** Editorial page intro with the preview and submit (or admin) actions. */
+export function ProfileEditorHeader({ actions, copy, onPreview, onSubmit, submitState }: ProfileEditorHeaderProps) {
   const submitLabel = {
     first: copy.submitCta,
     published: copy.submitChangesCta,
@@ -39,9 +42,17 @@ export function ProfileEditorHeader({ copy, onPreview, onSubmit, submitState }: 
         <Button className="text-sm" onClick={onPreview} size="md" type="button" variant="secondary">
           {copy.previewCta}
         </Button>
-        <Button className="text-sm" disabled={submitState === "waiting" || submitState === "upToDate"} onClick={onSubmit} size="md" type="button">
-          {submitLabel}
-        </Button>
+        {actions ?? (
+          <Button
+            className="text-sm"
+            disabled={submitState === "waiting" || submitState === "upToDate"}
+            onClick={onSubmit}
+            size="md"
+            type="button"
+          >
+            {submitLabel}
+          </Button>
+        )}
       </div>
     </header>
   );

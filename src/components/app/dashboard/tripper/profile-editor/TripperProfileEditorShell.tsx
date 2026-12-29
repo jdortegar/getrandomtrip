@@ -1,6 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ProfileAdminActions } from "@/components/app/admin/tripper-profiles/ProfileAdminActions";
+import { ProfileAdminNotice } from "@/components/app/admin/tripper-profiles/ProfileAdminNotice";
+import { ProfileDecisionModal, type ProfileDecision } from "@/components/app/admin/tripper-profiles/ProfileDecisionModal";
 import { ProfileEditorAside } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorAside";
 import { ProfileEditorFooterNav } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorFooterNav";
 import { ProfileLaunchNotice } from "@/components/app/dashboard/tripper/profile-editor/ProfileLaunchNotice";
@@ -19,6 +22,7 @@ import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useProfileFileIntake, type ProfileFileKind } from "@/hooks/useProfileFileIntake";
 import { useTripperProfileDraft } from "@/hooks/useTripperProfileDraft";
 import { TRIPPER_PROFILE_FIELD_IDS } from "@/lib/constants/TRIPPER_PROFILE_FIELD_IDS";
+import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { hasLocale, type Locale } from "@/lib/i18n/config";
 import { changeTripperProfileUrl, uploadTripperProfileFile } from "@/lib/tripper-profile/client";
 import { findMissingProfileFields } from "@/lib/tripper-profile/content";
@@ -27,9 +31,11 @@ import { changeSourceLocale, otherLocale } from "@/lib/tripper-profile/translati
 import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
 import { cn } from "@/lib/utils";
 import type { TripperProfileStepId, TripperProfileStoryOption } from "@/types/tripper";
-import type { TripperProfileDraftResponse, TripperProfileIssue } from "@/types/tripperProfile";
+import type { TripperProfileDraftResponse, TripperProfileEditorAdmin, TripperProfileIssue } from "@/types/tripperProfile";
 
 interface TripperProfileEditorShellProps {
+  /** Set when an admin fills or reviews someone else's profile. */
+  admin?: TripperProfileEditorAdmin;
   copy: TripperProfileEditorDict;
   /** Randomtrip's picks, shown in the preview while the Tripper features no stories. */
   editorialStories: TripperProfileStoryOption[];
@@ -47,6 +53,7 @@ interface TripperProfileEditorShellProps {
 const TRANSLATED_STEPS: TripperProfileStepId[] = ["identity", "perspective", "media"];
 
 export function TripperProfileEditorShell({
+  admin,
   copy,
   editorialStories,
   initial,
@@ -55,14 +62,14 @@ export function TripperProfileEditorShell({
   stories,
   userId,
 }: TripperProfileEditorShellProps) {
-  const draft = useTripperProfileDraft(initial, copy, userId);
+  const draft = useTripperProfileDraft(initial, copy, userId, !!admin);
   const { content, review } = draft;
   const [position, setPosition] = useState<{ fieldId?: string; step: TripperProfileStepId }>({ step: "identity" });
   const [reviewed, setReviewed] = useState<ReadonlySet<TripperProfileStepId>>(new Set());
   const [textLocale, setTextLocale] = useState<Locale>(content.sourceLocale);
   const [slug, setSlug] = useState(initialSlug);
   const [typedSlug, setTypedSlug] = useState(initialSlug);
-  const [openDialog, setOpenDialog] = useState<"preview" | "submit" | null>(null);
+  const [openDialog, setOpenDialog] = useState<ProfileDecision | "preview" | "submit" | null>(null);
   const isWide = useMediaQuery("(min-width: 1280px)");
 
   const { step } = position;
@@ -109,7 +116,7 @@ export function TripperProfileEditorShell({
   }
 
   function handleSubmit() {
-    if (draft.checkBeforeSubmit()) setOpenDialog("submit");
+    if (draft.checkBeforeSubmit()) setOpenDialog(admin ? "publish" : "submit");
     else {
       hasMovedRef.current = true;
       setPosition({ step });
@@ -122,7 +129,14 @@ export function TripperProfileEditorShell({
     return saved;
   }
 
+  const isWaiting = review.status === "PENDING_REVIEW";
   const canSubmit = !draft.isLocked && (review.hasUnsubmittedChanges || review.status !== "APPROVED");
+  // Whatever the draft had when the admin opened it may be the Tripper's.
+  const hasUnsentChanges =
+    !!admin?.isTripper && !isWaiting && initial.revision > 0 && (initial.hasUnsubmittedChanges || initial.status !== "APPROVED");
+  let savedByOther: string | undefined;
+  if (admin && draft.savedBy === "owner") savedByOther = interpolateTemplate(admin.copy.savedByOwner, { name: admin.name });
+  if (!admin && draft.savedBy === "randomtrip") savedByOther = copy.status.savedByRandomtrip;
   let submitState: ProfileSubmitState = review.isPublished ? "published" : "first";
   if (!canSubmit) submitState = draft.isLocked ? "waiting" : "upToDate";
   const previewProps = { content, copy: copy.preview, editorialStories, locale: textLocale, stories };
@@ -133,22 +147,45 @@ export function TripperProfileEditorShell({
       data-component="TripperProfileEditorShell"
     >
       <ProfileEditorHeader
-        copy={copy.header}
+        actions={
+          admin ? (
+            <ProfileAdminActions
+              canPublish={canSubmit}
+              copy={admin.copy}
+              isWaiting={isWaiting}
+              onPublish={handleSubmit}
+              onRequestChanges={() => setOpenDialog("requestChanges")}
+            />
+          ) : undefined
+        }
+        copy={admin ? { ...copy.header, ...admin.copy.header, title: admin.name } : copy.header}
         onPreview={() => setOpenDialog("preview")}
         onSubmit={handleSubmit}
         submitState={submitState}
       />
       <ProfileEditorStatusBar
-        copy={copy.status}
+        copy={admin ? { ...copy.status, descriptions: admin.copy.descriptions } : copy.status}
         locale={locale}
         onSave={() => void draft.save()}
         savedAt={draft.savedAt}
-        savedByOther={draft.savedBy === "randomtrip" ? copy.status.savedByRandomtrip : undefined}
+        savedByOther={savedByOther}
         saveState={draft.saveState}
         status={review.status}
       />
-      <ProfileLaunchNotice>{copy.launchNotice}</ProfileLaunchNotice>
-      <ProfileReviewBanner copy={copy.review} {...review} isWithdrawing={draft.isWithdrawing} onWithdraw={() => void draft.withdraw()} />
+      {admin ? (
+        <ProfileAdminNotice
+          copy={admin.copy.notice}
+          isTripper={admin.isTripper}
+          name={admin.name}
+          reviewNote={review.reviewNote}
+          status={review.status}
+        />
+      ) : (
+        <>
+          <ProfileLaunchNotice>{copy.launchNotice}</ProfileLaunchNotice>
+          <ProfileReviewBanner copy={copy.review} {...review} isWithdrawing={draft.isWithdrawing} onWithdraw={() => void draft.withdraw()} />
+        </>
+      )}
 
       <div
         className={cn(
@@ -206,7 +243,7 @@ export function TripperProfileEditorShell({
           </fieldset>
           <ProfileEditorFooterNav
             canSubmit={canSubmit}
-            copy={copy.footer}
+            copy={admin ? { ...copy.footer, review: admin.copy.publish.cta } : copy.footer}
             nextStep={nextStep ? copy.nav.steps[nextStep].title : null}
             onNext={() => (nextStep ? goTo(nextStep) : handleSubmit())}
             onPrevious={() => goTo(TRIPPER_PROFILE_STEPS[Math.max(0, stepIndex - 1)]!.id)}
@@ -231,6 +268,17 @@ export function TripperProfileEditorShell({
 
       {openDialog === "preview" ? (
         <ProfilePreviewModal {...previewProps} onClose={() => setOpenDialog(null)} />
+      ) : null}
+      {admin && userId && (openDialog === "publish" || openDialog === "requestChanges") ? (
+        <ProfileDecisionModal
+          {...admin}
+          decision={openDialog}
+          hasUnsentChanges={hasUnsentChanges}
+          onClose={() => setOpenDialog(null)}
+          onStore={draft.storeForDecision}
+          userId={userId}
+          waitingVersionId={initial.waitingVersionId}
+        />
       ) : null}
       <ProfileEditorSubmitModal
         copy={copy.submitModal}

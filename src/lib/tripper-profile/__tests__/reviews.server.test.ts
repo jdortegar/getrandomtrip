@@ -10,10 +10,10 @@ const db = vi.hoisted(() => {
   return client;
 });
 vi.mock("@/lib/prisma", () => ({ prisma: db }));
-const emails = vi.hoisted(() => ({ sendProfileDecisionEmail: vi.fn(), sendProfileSubmittedEmail: vi.fn() }));
+const emails = vi.hoisted(() => ({ sendProfileChangesRequestedEmail: vi.fn(), sendProfileSubmittedEmail: vi.fn() }));
 vi.mock("@/lib/tripper-profile/review-emails.server", () => emails);
 
-import { decideProfileVersion, getPublishedProfile, submitProfileForReview, withdrawProfileFromReview } from "../reviews.server";
+import { requestProfileChanges, getPublishedProfile, submitProfileForReview, withdrawProfileFromReview } from "../reviews.server";
 import { completeContent } from "./fixture";
 
 const owner = { email: "ana@example.com", id: "owner_1", locale: "es", name: "Ana" };
@@ -37,7 +37,7 @@ describe("submitProfileForReview", () => {
     expect(db.tripperProfileVersion.create.mock.calls[0][0].data).toEqual({
       content: completeContent(), profileId: "profile_1", revision: 5, submittedById: "owner_1",
     });
-    expect(emails.sendProfileSubmittedEmail).toHaveBeenCalledWith({ tripperName: "Ana", versionId: "version_2" });
+    expect(emails.sendProfileSubmittedEmail).toHaveBeenCalledWith({ tripperName: "Ana", userId: "owner_1" });
   });
 
   it("replaces the version that was waiting, before adding the new one", async () => {
@@ -87,38 +87,32 @@ describe("withdrawProfileFromReview", () => {
   });
 });
 
-describe("decideProfileVersion", () => {
-  it.each([
-    [{ approve: true } as const, { reviewNote: null, status: "APPROVED" }, "TRIPPER_PROFILE_APPROVED"],
-    [{ approve: false, note: "Otra foto" } as const, { reviewNote: "Otra foto", status: "CHANGES_REQUESTED" }, "TRIPPER_PROFILE_CHANGES_REQUESTED"],
-  ])("records %j, notifies the Tripper and sends the email", async (decision, data, type) => {
-    expect(await decideProfileVersion("version_1", "admin", decision)).toEqual({ ok: true });
+describe("requestProfileChanges", () => {
+  it("records the comment, notifies the Tripper and sends the email", async () => {
+    expect(await requestProfileChanges("version_1", "admin", "Otra foto")).toEqual({ ok: true });
     expect(db.tripperProfileVersion.updateMany).toHaveBeenCalledWith({
-      data: { ...data, decidedAt: expect.any(Date), decidedById: "admin" },
+      data: { decidedAt: expect.any(Date), decidedById: "admin", reviewNote: "Otra foto", status: "CHANGES_REQUESTED" },
       where: { id: "version_1", status: "PENDING_REVIEW" },
     });
-    expect(db.notification.create.mock.calls[0][0].data).toMatchObject({
-      audience: "TRIPPER", metadata: { profileVersionId: "version_1" }, type, userId: "owner_1",
+    const { data } = db.notification.create.mock.calls[0][0];
+    expect(data).toMatchObject({
+      audience: "TRIPPER", metadata: { profileVersionId: "version_1" }, type: "TRIPPER_PROFILE_CHANGES_REQUESTED", userId: "owner_1",
     });
-    expect(emails.sendProfileDecisionEmail).toHaveBeenCalledWith(owner, decision);
-  });
-
-  it("puts the admin's comment in the notification", async () => {
-    await decideProfileVersion("version_1", "admin", { approve: false, note: "Otra foto" });
-    expect(db.notification.create.mock.calls[0][0].data.body).toContain("Otra foto");
+    expect(data.body).toContain("Otra foto");
+    expect(emails.sendProfileChangesRequestedEmail).toHaveBeenCalledWith(owner, "Otra foto");
   });
 
   it("does nothing when the version was already decided or replaced", async () => {
     db.tripperProfileVersion.updateMany.mockResolvedValue({ count: 0 });
-    expect(await decideProfileVersion("version_1", "admin", { approve: true })).toEqual({ ok: false, reason: "not_waiting" });
+    expect(await requestProfileChanges("version_1", "admin", "Otra foto")).toEqual({ ok: false, reason: "not_waiting" });
     expect(db.notification.create).not.toHaveBeenCalled();
-    expect(emails.sendProfileDecisionEmail).not.toHaveBeenCalled();
+    expect(emails.sendProfileChangesRequestedEmail).not.toHaveBeenCalled();
   });
 
   it("says when the version does not exist", async () => {
     db.tripperProfileVersion.updateMany.mockResolvedValue({ count: 0 });
     db.tripperProfileVersion.findUnique.mockResolvedValue(null);
-    expect(await decideProfileVersion("nope", "admin", { approve: true })).toEqual({ ok: false, reason: "not_found" });
+    expect(await requestProfileChanges("nope", "admin", "Otra foto")).toEqual({ ok: false, reason: "not_found" });
   });
 });
 

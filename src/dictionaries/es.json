@@ -7496,6 +7496,11 @@
         "referralCommissionLabel": "Porcentaje de ganancia por referidos",
         "referralCommissionHint": "Lo que gana este Tripper, sobre el margen, en las reservas de los Trippers que refirió."
       },
+      "publicProfile": {
+        "cta": "Editar perfil público",
+        "hint": "Completa o corrige el perfil que ven los viajeros. Puedes prepararlo antes de que la persona sea Tripper.",
+        "label": "Perfil público"
+      },
       "tripperUrl": {
         "label": "URL pública de Tripper",
         "placeholder": "nombre-apellido",
@@ -8242,55 +8247,59 @@
       "pathExplorer": "Explorador de caminos",
       "momentCollector": "Coleccionista de momentos"
     },
-    "actions": {
-      "approve": "Aprobar y publicar",
-      "approving": "Publicando...",
-      "cancel": "Cancelar",
-      "confirmApproveBody": "Esta versión reemplaza al perfil publicado. El Tripper recibe una notificación y un email.",
-      "confirmApproveTitle": "¿Publicar este perfil?",
-      "noteLabel": "Qué debe cambiar el Tripper",
-      "notePlaceholder": "Ejemplo: la foto de portada se ve borrosa.",
-      "requestChanges": "Pedir cambios",
-      "requestChangesBody": "El Tripper recibe este comentario en una notificación y un email.",
-      "send": "Enviar comentario",
-      "sending": "Enviando..."
+    "backToUser": "Volver al usuario",
+    "cancel": "Cancelar",
+    "descriptions": {
+      "APPROVED": "El borrador coincide con la última versión publicada.",
+      "CHANGES_REQUESTED": "Pedimos ajustes y todavía no lo volvió a enviar.",
+      "DRAFT": "Todavía no se envió a revisión.",
+      "PENDING_REVIEW": "Espera tu decisión."
     },
     "errors": {
+      "changed": "El Tripper retiró, envió o cambió el perfil mientras lo revisabas. No se publicó nada. Vuelve a cargar la página.",
       "failed": "No pudimos guardar la decisión. Intenta de nuevo.",
-      "notWaiting": "Esta versión ya no espera revisión: fue decidida o el Tripper envió una más nueva. Vuelve a la lista."
+      "notSaved": "No pudimos guardar tus cambios. Cierra esta ventana y revisa los campos marcados."
     },
-    "fields": {
-      "affinities": "Afinidades",
-      "archetype": "Arquetipo",
-      "bioBody": "Biografía",
-      "bioLead": "En pocas palabras",
-      "bioMore": "Un poco más",
-      "bioTitle": "Título de la biografía",
-      "cover": "Foto de portada",
-      "featuredStories": "Historias destacadas",
-      "headline": "Frase de presentación",
-      "home": "Vive en",
-      "links": "Enlaces",
-      "mediaItems": "Videos y publicaciones",
-      "places": "Lugares",
-      "portrait": "Retrato",
-      "travelTypes": "Tipos de viaje"
+    "header": {
+      "eyebrow": "Perfil de Tripper",
+      "subtitle": "Complétalo o corrígelo y publícalo. Trabajas sobre el mismo borrador que ve el Tripper."
     },
-    "hidden": "Oculto en el perfil",
-    "localExpert": "conocimiento local",
-    "missingTranslation": "Sin traducción: se muestra el original",
-    "none": "Sin contenido",
+    "notice": {
+      "changesRequested": "Pediste estos cambios: {{note}}",
+      "notTripper": "{{name}} todavía no es Tripper. Si publicas este perfil, se mostrará cuando lo sea.",
+      "waiting": "{{name}} envió este perfil y no puede editarlo hasta que lo publiques, pidas cambios o retire el envío."
+    },
+    "publish": {
+      "body": "Reemplaza al perfil publicado, si lo hay. {{name}} recibe una notificación y un email.",
+      "bodyPrivate": "{{name}} todavía no es Tripper. El perfil se mostrará cuando lo sea, y en ese momento recibirá la notificación y el email.",
+      "confirm": "Publicar",
+      "cta": "Publicar",
+      "done": "Perfil publicado.",
+      "donePrivate": "Listo. Se mostrará cuando sea Tripper.",
+      "noteLabel": "Nota para el Tripper (opcional)",
+      "notePlaceholder": "Ejemplo: elegimos otra foto de portada.",
+      "rightsLabel": "Confirmo que podemos usar estas imágenes, textos y enlaces.",
+      "saving": "Publicando…",
+      "title": "¿Publicar este perfil?",
+      "unsentWarning": "{{name}} no envió esta versión a revisión. Si dejó cambios a medias en el borrador, también se publicarán."
+    },
     "queue": {
       "back": "Volver a la lista",
       "empty": "No hay perfiles esperando revisión.",
       "review": "Revisar",
       "submittedAt": "Enviado el {date}"
     },
-    "submittedCopy": "Copia enviada el {date}. No cambia aunque el Tripper siga editando.",
-    "toasts": {
-      "approved": "Perfil publicado.",
-      "changesRequested": "Comentario enviado al Tripper."
-    }
+    "requestChanges": {
+      "body": "{{name}} recibe este comentario en una notificación y un email, y puede volver a editar su perfil.",
+      "confirm": "Enviar comentario",
+      "cta": "Pedir cambios",
+      "done": "Comentario enviado al Tripper.",
+      "noteLabel": "Qué debe cambiar el Tripper",
+      "notePlaceholder": "Ejemplo: la foto de portada se ve borrosa.",
+      "saving": "Enviando…",
+      "title": "Pedir cambios"
+    },
+    "savedByOwner": "{{name}} guardó cambios · {{time}}"
   },
   "tripperProfileEditor": {
     "aside": {

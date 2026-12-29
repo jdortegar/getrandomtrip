@@ -7496,6 +7496,11 @@
         "referralCommissionLabel": "Referral earning percentage",
         "referralCommissionHint": "What this Tripper earns, on margin, from bookings of the Trippers they referred."
       },
+      "publicProfile": {
+        "cta": "Edit public profile",
+        "hint": "Fill in or correct the profile travelers see. You can prepare it before the person is a Tripper.",
+        "label": "Public profile"
+      },
       "tripperUrl": {
         "label": "Public Tripper URL",
         "placeholder": "first-last",
@@ -8242,55 +8247,59 @@
       "pathExplorer": "Path explorer",
       "momentCollector": "Collector of moments"
     },
-    "actions": {
-      "approve": "Approve and publish",
-      "approving": "Publishing...",
-      "cancel": "Cancel",
-      "confirmApproveBody": "This version replaces the published profile. The Tripper gets a notification and an email.",
-      "confirmApproveTitle": "Publish this profile?",
-      "noteLabel": "What the Tripper should change",
-      "notePlaceholder": "Example: the cover photo looks blurry.",
-      "requestChanges": "Ask for changes",
-      "requestChangesBody": "The Tripper gets this comment in a notification and an email.",
-      "send": "Send comment",
-      "sending": "Sending..."
+    "backToUser": "Back to the user",
+    "cancel": "Cancel",
+    "descriptions": {
+      "APPROVED": "The draft matches the latest published version.",
+      "CHANGES_REQUESTED": "We asked for changes and it hasn't been sent again yet.",
+      "DRAFT": "Not submitted for review yet.",
+      "PENDING_REVIEW": "Waiting for your decision."
     },
     "errors": {
+      "changed": "The Tripper withdrew, submitted or changed the profile while you were reviewing it. Nothing was published. Reload the page.",
       "failed": "We couldn't save the decision. Try again.",
-      "notWaiting": "This version is no longer waiting for review: it was decided, or the Tripper submitted a newer one. Go back to the list."
+      "notSaved": "We couldn't save your changes. Close this window and check the marked fields."
     },
-    "fields": {
-      "affinities": "Affinities",
-      "archetype": "Archetype",
-      "bioBody": "Biography",
-      "bioLead": "In a few words",
-      "bioMore": "A bit more",
-      "bioTitle": "Biography title",
-      "cover": "Cover photo",
-      "featuredStories": "Featured stories",
-      "headline": "Headline",
-      "home": "Lives in",
-      "links": "Links",
-      "mediaItems": "Videos and posts",
-      "places": "Places",
-      "portrait": "Portrait",
-      "travelTypes": "Travel types"
+    "header": {
+      "eyebrow": "Tripper profile",
+      "subtitle": "Complete it or correct it, then publish it. You work on the same draft the Tripper sees."
     },
-    "hidden": "Hidden on the profile",
-    "localExpert": "local knowledge",
-    "missingTranslation": "No translation: the original is shown",
-    "none": "No content",
+    "notice": {
+      "changesRequested": "You asked for these changes: {{note}}",
+      "notTripper": "{{name}} is not a Tripper yet. If you publish this profile, it will show once they are.",
+      "waiting": "{{name}} submitted this profile and can't edit it until you publish it, ask for changes, or they withdraw it."
+    },
+    "publish": {
+      "body": "It replaces the published profile, if there is one. {{name}} gets a notification and an email.",
+      "bodyPrivate": "{{name}} is not a Tripper yet. The profile will show once they are, and that's when they get the notification and the email.",
+      "confirm": "Publish",
+      "cta": "Publish",
+      "done": "Profile published.",
+      "donePrivate": "Done. It will show once they are a Tripper.",
+      "noteLabel": "Note for the Tripper (optional)",
+      "notePlaceholder": "Example: we picked another cover photo.",
+      "rightsLabel": "I confirm we can use these images, texts and links.",
+      "saving": "Publishing…",
+      "title": "Publish this profile?",
+      "unsentWarning": "{{name}} didn't submit this version for review. If they left unfinished changes in the draft, those will be published too."
+    },
     "queue": {
       "back": "Back to the list",
       "empty": "No profiles are waiting for review.",
       "review": "Review",
       "submittedAt": "Submitted on {date}"
     },
-    "submittedCopy": "Copy submitted on {date}. It does not change if the Tripper keeps editing.",
-    "toasts": {
-      "approved": "Profile published.",
-      "changesRequested": "Comment sent to the Tripper."
-    }
+    "requestChanges": {
+      "body": "{{name}} gets this comment in a notification and an email, and can edit the profile again.",
+      "confirm": "Send comment",
+      "cta": "Ask for changes",
+      "done": "Comment sent to the Tripper.",
+      "noteLabel": "What the Tripper should change",
+      "notePlaceholder": "Example: the cover photo looks blurry.",
+      "saving": "Sending…",
+      "title": "Ask for changes"
+    },
+    "savedByOwner": "{{name}} saved changes · {{time}}"
   },
   "tripperProfileEditor": {
     "aside": {
