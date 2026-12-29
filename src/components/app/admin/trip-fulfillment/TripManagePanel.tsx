@@ -1,6 +1,11 @@
 import { FormSelectField } from "@/components/ui/FormField";
-import type { AdminTripRequest, TripRequestStatus } from "@/lib/admin/types";
+import type {
+  AdminTripRequest,
+  AssignableExperience,
+  TripRequestStatus,
+} from "@/lib/admin/types";
 import type { MarketingDictionary } from "@/lib/types/dictionary";
+import { RevealPreviewAction } from "./RevealPreviewAction";
 import styles from "./fulfillment.module.css";
 
 const STATUS_OPTIONS: TripRequestStatus[] = [
@@ -13,13 +18,6 @@ const STATUS_OPTIONS: TripRequestStatus[] = [
   "CANCELLED",
 ];
 
-interface AssignableExperience {
-  id: string;
-  title: string;
-  destinationCity: string;
-  destinationCountry: string;
-}
-
 interface Draft {
   experienceId: string;
   status: TripRequestStatus;
@@ -30,6 +28,7 @@ interface TripManagePanelProps {
   copy: MarketingDictionary["adminTripEditModal"];
   disabled?: boolean;
   draft: Draft;
+  locale: string;
   onChange: (draft: Draft) => void;
   statusLabel: (status: TripRequestStatus) => string;
   trip: AdminTripRequest;
@@ -43,10 +42,18 @@ export function TripManagePanel({
   copy,
   disabled = false,
   draft,
+  locale,
   onChange,
   statusLabel,
   trip,
 }: TripManagePanelProps) {
+  // The list is paginated and active-only, so the saved experience may be missing from it.
+  const selectedExperience =
+    assignableExperiences.find((exp) => exp.id === draft.experienceId) ??
+    (draft.experienceId && draft.experienceId === trip.experienceId
+      ? (trip.experience as AssignableExperience | null)
+      : null);
+
   return (
     <div className={styles.fieldGroup} data-component="TripManagePanel">
       <FormSelectField
@@ -79,6 +86,13 @@ export function TripManagePanel({
           </option>
         ))}
       </FormSelectField>
+
+      <RevealPreviewAction
+        copy={copy.revealPreview}
+        experience={selectedExperience}
+        locale={locale}
+        trip={trip}
+      />
 
       {trip.actualDestination ? (
         <div className={styles.derivedRow}>
