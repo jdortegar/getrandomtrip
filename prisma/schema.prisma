@@ -1536,7 +1536,7 @@ enum TripperProfileVersionStatus {
   PENDING_REVIEW
   CHANGES_REQUESTED
   APPROVED
-  /// A newer version was submitted before this one was decided.
+  /// Nobody decided it: the Tripper withdrew it, or a newer version took its place.
   REPLACED
 }
 

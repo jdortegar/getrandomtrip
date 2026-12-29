@@ -8630,15 +8630,17 @@
     "review": {
       "noteFooter": "Make the changes and submit a new version.",
       "noteTitle": "The team left you a note.",
-      "pendingChanges": "Your later changes aren't part of the submission yet.",
-      "publishedChanges": "Your draft has changes that aren't approved yet."
+      "lockedBody": "You can't edit it while we review it. If you want to change something, we'll withdraw the submission and you can send it again when it's ready.",
+      "lockedTitle": "Your profile is in review.",
+      "publishedChanges": "Your draft has changes that aren't approved yet.",
+      "withdraw": "Keep editing"
     },
     "status": {
       "descriptions": {
         "APPROVED": "Your draft matches the latest approved version.",
         "CHANGES_REQUESTED": "The team asked for a few changes before publishing.",
         "DRAFT": "Not submitted for review yet.",
-        "PENDING_REVIEW": "The team is reviewing the version you sent. You can keep editing your draft."
+        "PENDING_REVIEW": "The team is reviewing your profile."
       },
       "labels": {
         "APPROVED": "Approved",
@@ -8649,6 +8651,7 @@
       "notSavedYet": "Not saved yet",
       "saveDraft": "Save draft",
       "saved": "Saved · {{time}}",
+      "savedByRandomtrip": "Randomtrip updated your profile · {{time}}",
       "saving": "Saving…",
       "unsaved": "Unsaved changes"
     },
@@ -8673,7 +8676,7 @@
       "title": "From your blog to your profile"
     },
     "submitModal": {
-      "body": "We'll send a copy of your profile exactly as it is now. You can keep working on a draft while the team reviews it.",
+      "body": "We'll send your profile exactly as it is now. You won't be able to edit it while the team reviews it, unless you withdraw the submission.",
       "cancel": "Keep editing",
       "confirmLabel": "I confirm I can use these images, texts and links.",
       "eyebrow": "Version for review",
@@ -8688,9 +8691,11 @@
       "saveConflict": "Someone saved a newer version of this profile. We did not replace it. Copy your changes and reload the page to see it.",
       "saveFailed": "We couldn't save your draft. Please try again.",
       "saveInvalid": "Some fields need fixing. We didn't save the draft.",
+      "saveLocked": "Your profile is in review, so we didn't save this change. Copy your text and reload the page to continue.",
       "submitFailed": "We couldn't submit your profile. Please try again.",
       "submitted": "Your profile was sent for review.",
-      "uploadFailed": "We couldn't upload the file. Please try again."
+      "uploadFailed": "We couldn't upload the file. Please try again.",
+      "withdrawFailed": "We couldn't withdraw the submission. Please try again."
     },
     "travelerTypes": {
       "eyebrow": "02 / How you travel",

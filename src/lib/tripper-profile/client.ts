@@ -1,12 +1,20 @@
 import { PROFILE_UPLOAD_PART_BYTES } from "@/lib/constants/TRIPPER_PROFILE_LIMITS";
 import type { TripperSlugIssue } from "@/lib/tripper/slug.server";
-import type { TripperProfileContent, TripperProfileIssue } from "@/types/tripperProfile";
+import type { TripperProfileContent, TripperProfileDraftResponse, TripperProfileIssue } from "@/types/tripperProfile";
 
 /** Someone saved a newer draft than the one on screen; nothing was overwritten. */
 export class TripperProfileConflictError extends Error {
   constructor() {
     super("draft_conflict");
     this.name = "TripperProfileConflictError";
+  }
+}
+
+/** The profile waits for review, so its owner cannot change it. */
+export class TripperProfileInReviewError extends Error {
+  constructor() {
+    super("profile_in_review");
+    this.name = "TripperProfileInReviewError";
   }
 }
 
@@ -38,6 +46,7 @@ function sendJson(url: string, method: "POST" | "PUT", body: unknown): Promise<R
 
 async function assertAccepted(response: Response, failure: string): Promise<void> {
   if (response.status === 409) throw new TripperProfileConflictError();
+  if (response.status === 423) throw new TripperProfileInReviewError();
   if (response.status === 422) {
     const body: { issues?: TripperProfileIssue[] } = await response.json();
     throw new TripperProfileIssuesError(body.issues ?? []);
@@ -61,6 +70,13 @@ export async function saveTripperProfileDraft(
 export async function submitTripperProfile(userId: string, revision: number): Promise<void> {
   const response = await sendJson(`${profileUrl(userId)}/submit`, "POST", { revision });
   await assertAccepted(response, "submit_failed");
+}
+
+/** Takes the profile out of review. Returns the draft to go on from. */
+export async function withdrawTripperProfile(userId: string): Promise<TripperProfileDraftResponse> {
+  const response = await fetch(`${profileUrl(userId)}/submit`, { method: "DELETE" });
+  await assertAccepted(response, "withdraw_failed");
+  return response.json();
 }
 
 /** Stores a photo or a video and returns its address. Large files travel in parts. */

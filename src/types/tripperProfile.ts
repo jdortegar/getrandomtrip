@@ -153,7 +153,11 @@ export interface TripperProfileDraftResponse {
   revision: number;
   /** ISO 8601; null until the draft is saved for the first time. */
   savedAt: string | null;
+  /** Who saved last: the person it belongs to or an admin. */
+  savedBy: "owner" | "randomtrip" | null;
   status: TripperProfileStatus;
+  /** The version in review. While there is one, only admins can change the draft. */
+  waitingVersionId: string | null;
 }
 
 /** One submitted profile in the admin queue. */

@@ -5,9 +5,11 @@ import { toast } from "sonner";
 import { requestCopyTranslation } from "@/lib/ai/requestCopyTranslation";
 import {
   TripperProfileConflictError,
+  TripperProfileInReviewError,
   TripperProfileIssuesError,
   saveTripperProfileDraft,
   submitTripperProfile,
+  withdrawTripperProfile,
 } from "@/lib/tripper-profile/client";
 import { findMissingProfileFields } from "@/lib/tripper-profile/content";
 import { applyProfileTranslation, collectProfileTexts, otherLocale } from "@/lib/tripper-profile/translation";
@@ -26,6 +28,13 @@ interface ProfileProblems {
   when: "save" | "submit";
 }
 
+const reviewOf = (draft: TripperProfileDraftResponse) => ({
+  hasUnsubmittedChanges: draft.hasUnsubmittedChanges,
+  isPublished: draft.publishedAt !== null,
+  reviewNote: draft.reviewNote,
+  status: draft.status,
+});
+
 /**
  * The draft being edited and what can be done with it. Without `userId`
  * nothing leaves the browser: that is how the design system shows the editor.
@@ -38,19 +47,24 @@ export function useTripperProfileDraft(
   const [content, setContent] = useState(initial.content);
   const [saveState, setSaveState] = useState<ProfileSaveState>("clean");
   const [savedAt, setSavedAt] = useState(() => (initial.savedAt ? new Date(initial.savedAt) : null));
-  const [review, setReview] = useState({
-    hasUnsubmittedChanges: initial.hasUnsubmittedChanges,
-    reviewNote: initial.reviewNote,
-    status: initial.status,
-  });
+  /** Null once something is saved from here. */
+  const [savedBy, setSavedBy] = useState(initial.savedBy);
+  const [review, setReview] = useState(() => reviewOf(initial));
   const [problems, setProblems] = useState<ProfileProblems | null>(null);
   const [isTranslating, setIsTranslating] = useState(false);
+  const [isWithdrawing, setIsWithdrawing] = useState(false);
+  const isLocked = review.status === "PENDING_REVIEW";
   const contentRef = useRef(initial.content);
   const revisionRef = useRef(initial.revision);
   const storedRef = useRef(initial.content);
   const refusedRef = useRef<TripperProfileContent | null>(null);
+  const isLockedRef = useRef(isLocked);
   // One save at a time: two at once would carry the same revision and look like a conflict.
   const queueRef = useRef<Promise<boolean>>(Promise.resolve(true));
+
+  useEffect(() => {
+    isLockedRef.current = isLocked;
+  }, [isLocked]);
 
   useEffect(() => {
     if (saveState !== "dirty" && saveState !== "saving") return;
@@ -60,6 +74,8 @@ export function useTripperProfileDraft(
   }, [saveState]);
 
   const update: ProfileStepProps["onChange"] = (change) => {
+    // An upload can end after the profile was submitted.
+    if (isLockedRef.current) return;
     contentRef.current = change(contentRef.current);
     setContent(contentRef.current);
     setSaveState((current) => (current === "saving" ? current : "dirty"));
@@ -71,6 +87,8 @@ export function useTripperProfileDraft(
     if (error instanceof TripperProfileConflictError) {
       // Stays until closed: it says how to keep the unsaved changes.
       toast.warning(copy.toasts.saveConflict, { duration: Infinity, id: "tripper-profile-conflict" });
+    } else if (error instanceof TripperProfileInReviewError) {
+      toast.warning(copy.toasts.saveLocked, { duration: Infinity, id: "tripper-profile-conflict" });
     } else if (error instanceof TripperProfileIssuesError) {
       setProblems({ issues: error.issues, when });
       toast.error(when === "save" ? copy.toasts.saveInvalid : copy.toasts.submitFailed);
@@ -87,6 +105,7 @@ export function useTripperProfileDraft(
       if (userId) revisionRef.current = await saveTripperProfileDraft(userId, sent, revisionRef.current);
       storedRef.current = sent;
       setSavedAt(new Date());
+      setSavedBy(null);
       const isCurrent = contentRef.current === sent;
       setSaveState(isCurrent ? "saved" : "dirty");
       return isCurrent;
@@ -126,10 +145,38 @@ export function useTripperProfileDraft(
     if (!(await store())) return;
     try {
       if (userId) await submitTripperProfile(userId, revisionRef.current);
-      setReview({ hasUnsubmittedChanges: false, reviewNote: null, status: "PENDING_REVIEW" });
+      setReview((current) => ({
+        ...current,
+        hasUnsubmittedChanges: false,
+        reviewNote: null,
+        status: "PENDING_REVIEW",
+      }));
       toast.success(copy.toasts.submitted);
     } catch (error) {
       reportFailure(error, "submit", copy.toasts.submitFailed);
+    }
+  }
+
+  /** Unlocks the profile, starting from the stored draft: an admin may have corrected it meanwhile. */
+  async function withdraw() {
+    if (isWithdrawing) return;
+    setIsWithdrawing(true);
+    try {
+      const latest = userId
+        ? await withdrawTripperProfile(userId)
+        : { ...initial, content: contentRef.current, status: "DRAFT" as const };
+      contentRef.current = latest.content;
+      storedRef.current = latest.content;
+      revisionRef.current = latest.revision;
+      setContent(latest.content);
+      setSavedAt(latest.savedAt ? new Date(latest.savedAt) : null);
+      setSavedBy(latest.savedBy);
+      setSaveState("clean");
+      setReview(reviewOf(latest));
+    } catch {
+      toast.error(copy.toasts.withdrawFailed);
+    } finally {
+      setIsWithdrawing(false);
     }
   }
 
@@ -161,15 +208,19 @@ export function useTripperProfileDraft(
   return {
     checkBeforeSubmit,
     content,
+    isLocked,
     isTranslating,
+    isWithdrawing,
     problems,
     review,
     save,
     savedAt,
+    savedBy,
     saveQuietly,
     saveState,
     submit,
     translate,
     update,
+    withdraw,
   };
 }

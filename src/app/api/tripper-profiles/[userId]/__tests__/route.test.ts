@@ -4,7 +4,9 @@ import { NextRequest } from "next/server";
 vi.mock("next-auth", () => ({ getServerSession: vi.fn() }));
 vi.mock("@/lib/auth", () => ({ authOptions: {} }));
 const db = vi.hoisted(() => ({
+  $transaction: vi.fn(),
   tripperProfile: { create: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn() },
+  tripperProfileVersion: { findFirst: vi.fn() },
   user: { findUnique: vi.fn() },
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: db }));
@@ -38,6 +40,8 @@ beforeEach(() => {
   };
   signIn(OWNER_ID);
   isStored.mockResolvedValue(true);
+  db.$transaction.mockImplementation(async (run) => run(db));
+  db.tripperProfileVersion.findFirst.mockResolvedValue(null);
   db.user.findUnique.mockImplementation(async ({ select, where }) => {
     if (select.roles) return rolesById[where.id] ? { roles: rolesById[where.id] } : null;
     return where.id === OWNER_ID ? ACCOUNT : null;
@@ -76,6 +80,38 @@ describe("who can read or change a draft", () => {
   });
 });
 
+describe("while a version waits for review", () => {
+  const save = () => put({ content: completeContent(), revision: 3 });
+
+  beforeEach(() => db.tripperProfileVersion.findFirst.mockResolvedValue({ id: "version_1" }));
+
+  it("refuses the Tripper's changes and undoes the write", async () => {
+    let isUndone = false;
+    db.$transaction.mockImplementation(async (run) =>
+      run(db).catch((error: unknown) => {
+        isUndone = true;
+        throw error;
+      }),
+    );
+    const res = await save();
+    expect(res.status).toBe(423);
+    expect((await res.json()).error).toBe("profile_in_review");
+    expect(isUndone).toBe(true);
+    expect(db.tripperProfileVersion.findFirst.mock.calls[0][0].where).toEqual({
+      profile: { userId: OWNER_ID }, status: "PENDING_REVIEW",
+    });
+    // Looks only after taking the row, so a submit at the same moment cannot slip in between.
+    expect(db.tripperProfile.updateMany.mock.invocationCallOrder[0]).toBeLessThan(
+      db.tripperProfileVersion.findFirst.mock.invocationCallOrder[0],
+    );
+  });
+
+  it("lets an admin correct it", async () => {
+    signIn("admin");
+    expect((await save()).status).toBe(200);
+  });
+});
+
 describe("GET", () => {
   it("starts a first draft from the account", async () => {
     const body = await (await get()).json();
@@ -87,16 +123,25 @@ describe("GET", () => {
 
   it("returns the saved draft with its review state", async () => {
     db.tripperProfile.findUnique.mockResolvedValue({
-      draft: completeContent(), draftRevision: 5, draftUpdatedAt: new Date("2026-12-22T10:00:00Z"),
+      draft: completeContent(), draftRevision: 5, draftUpdatedAt: new Date("2026-12-22T10:00:00Z"), draftUpdatedById: "admin",
       versions: [
-        { decidedAt: new Date("2026-12-21T10:00:00Z"), reviewNote: "Otra foto", revision: 4, status: "CHANGES_REQUESTED" },
-        { decidedAt: new Date("2026-12-01T10:00:00Z"), reviewNote: null, revision: 2, status: "APPROVED" },
+        { decidedAt: new Date("2026-12-21T10:00:00Z"), id: "v2", reviewNote: "Otra foto", revision: 4, status: "CHANGES_REQUESTED" },
+        { decidedAt: new Date("2026-12-01T10:00:00Z"), id: "v1", reviewNote: null, revision: 2, status: "APPROVED" },
       ],
     });
     expect(await (await get()).json()).toEqual({
       content: completeContent(), hasUnsubmittedChanges: true, publishedAt: "2026-12-01T10:00:00.000Z",
-      reviewNote: "Otra foto", revision: 5, savedAt: "2026-12-22T10:00:00.000Z", status: "CHANGES_REQUESTED",
+      reviewNote: "Otra foto", revision: 5, savedAt: "2026-12-22T10:00:00.000Z", savedBy: "randomtrip",
+      status: "CHANGES_REQUESTED", waitingVersionId: null,
     });
+  });
+
+  it("says who saved last and which version waits for review", async () => {
+    db.tripperProfile.findUnique.mockResolvedValue({
+      draft: completeContent(), draftRevision: 5, draftUpdatedAt: new Date(), draftUpdatedById: OWNER_ID,
+      versions: [{ decidedAt: null, id: "v3", reviewNote: null, revision: 5, status: "PENDING_REVIEW" }],
+    });
+    expect(await (await get()).json()).toMatchObject({ savedBy: "owner", status: "PENDING_REVIEW", waitingVersionId: "v3" });
   });
 
   it("answers 404 for an account that does not exist", async () => {

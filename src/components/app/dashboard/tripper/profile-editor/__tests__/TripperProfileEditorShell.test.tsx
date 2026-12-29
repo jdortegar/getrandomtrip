@@ -32,7 +32,9 @@ async function render(initial: Partial<TripperProfileDraftResponse> = {}) {
           reviewNote: null,
           revision: 3,
           savedAt: null,
+          savedBy: null,
           status: "DRAFT",
+          waitingVersionId: null,
           ...initial,
         }}
         locale="en"
@@ -262,16 +264,59 @@ describe("TripperProfileEditorShell submitting", () => {
     expect(toast.success).not.toHaveBeenCalled();
   });
 
-  it("shows the team's note, and lets a waiting version be replaced only after a change", async () => {
+  it("shows the team's note", async () => {
     await render({ reviewNote: "Una foto más clara, por favor.", status: "CHANGES_REQUESTED" });
     expect(container.textContent).toContain("Una foto más clara, por favor.");
-    await act(async () => root.unmount());
-    root = createRoot(container);
-    await render({ status: "PENDING_REVIEW" });
+  });
+});
+
+describe("TripperProfileEditorShell while the profile waits for review", () => {
+  const initial = { revision: 3, savedAt: "2026-12-22T10:00:00.000Z", status: "PENDING_REVIEW" } as const;
+  const isLocked = () => field("profile-name").matches(":disabled") || !!field("profile-name").closest("fieldset[disabled]");
+
+  it("cannot be edited or submitted again, but every step can be read", async () => {
+    await render(initial);
+    expect(container.textContent).toContain(copy.review.lockedTitle);
+    expect(isLocked()).toBe(true);
     expect(button(copy.header.submittedCta).disabled).toBe(true);
+    await click(button("Next:"));
+    expect(container.textContent).toContain(copy.travelerTypes.title);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("goes back to editing with the latest draft, including an admin's corrections", async () => {
+    await render(initial);
+    answer(200, {
+      content: { ...completeContent(), name: "Ana Corrected" }, hasUnsubmittedChanges: false, publishedAt: null, reviewNote: null,
+      revision: 6, savedAt: "2026-12-23T10:00:00.000Z", savedBy: "randomtrip", status: "DRAFT", waitingVersionId: null,
+    });
+    await click(button(copy.review.withdraw));
+    expect(fetchMock.mock.calls[0]).toMatchObject(["/api/tripper-profiles/owner_1/submit", { method: "DELETE" }]);
+    expect(isLocked()).toBe(false);
+    expect(field("profile-name").value).toBe("Ana Corrected");
+    expect(container.textContent).toContain(copy.status.savedByRandomtrip.split("{{")[0]);
+
     await type("profile-name", "Ana M.");
-    expect(button(copy.header.submitCta).disabled).toBe(false);
-    expect(container.textContent).toContain(copy.review.pendingChanges);
+    answer(200, { revision: 7 });
+    await click(button(copy.status.saveDraft));
+    expect(sent(1).body.revision).toBe(6);
+    expect(container.textContent).not.toContain(copy.status.savedByRandomtrip.split("{{")[0]);
+  });
+
+  it("stays locked when the submission could not be withdrawn", async () => {
+    await render(initial);
+    answer(500);
+    await click(button(copy.review.withdraw));
+    expect(toast.error).toHaveBeenCalledWith(copy.toasts.withdrawFailed);
+    expect(isLocked()).toBe(true);
+  });
+
+  it("explains a save refused because the profile was submitted in another tab", async () => {
+    await render();
+    await type("profile-name", "Ana M.");
+    answer(423, { error: "profile_in_review" });
+    await click(button(copy.status.saveDraft));
+    expect(toast.warning.mock.calls[0][0]).toBe(copy.toasts.saveLocked);
   });
 });
 

@@ -28,9 +28,10 @@ export async function getProfileDraft(userId: string): Promise<TripperProfileDra
       draft: true,
       draftRevision: true,
       draftUpdatedAt: true,
+      draftUpdatedById: true,
       versions: {
         orderBy: { submittedAt: "desc" },
-        select: { decidedAt: true, reviewNote: true, revision: true, status: true },
+        select: { decidedAt: true, id: true, reviewNote: true, revision: true, status: true },
         where: { status: { not: "REPLACED" } },
       },
     },
@@ -47,7 +48,9 @@ export async function getProfileDraft(userId: string): Promise<TripperProfileDra
       reviewNote: null,
       revision: 0,
       savedAt: null,
+      savedBy: null,
       status: "DRAFT",
+      waitingVersionId: null,
     };
   }
 
@@ -62,18 +65,24 @@ export async function getProfileDraft(userId: string): Promise<TripperProfileDra
     reviewNote: status === "CHANGES_REQUESTED" ? (latest?.reviewNote ?? null) : null,
     revision: profile.draftRevision,
     savedAt: profile.draftUpdatedAt.toISOString(),
+    savedBy: profile.draftUpdatedById === userId ? "owner" : "randomtrip",
     status,
+    waitingVersionId: latest?.status === "PENDING_REVIEW" ? latest.id : null,
   };
 }
 
 export type SaveDraftResult =
   | { ok: true; revision: number; savedAt: string }
   | { issues: TripperProfileIssue[]; ok: false; reason: "invalid" }
-  | { ok: false; reason: "conflict" | "not_found" };
+  | { ok: false; reason: "conflict" | "in_review" | "not_found" };
+
+class ProfileInReviewError extends Error {}
 
 interface SaveDraftInput {
   /** Revision the editor started from; 0 when nothing was saved yet. */
   baseRevision: number;
+  /** Admins can correct a profile that waits for review; its owner cannot. */
+  canEditInReview: boolean;
   content: unknown;
   editorId: string;
   userId: string;
@@ -102,6 +111,7 @@ async function findMissingUploads(
  */
 export async function saveProfileDraft({
   baseRevision,
+  canEditInReview,
   content,
   editorId,
   userId,
@@ -135,9 +145,26 @@ export async function saveProfileDraft({
     }
   }
 
-  const { count } = await prisma.tripperProfile.updateMany({
-    data: { draft, draftRevision: revision, draftUpdatedAt: savedAt, draftUpdatedById: editorId },
-    where: { draftRevision: baseRevision, userId },
-  });
-  return count === 1 ? saved : { ok: false, reason: "conflict" };
+  try {
+    return await prisma.$transaction(async (tx): Promise<SaveDraftResult> => {
+      const { count } = await tx.tripperProfile.updateMany({
+        data: { draft, draftRevision: revision, draftUpdatedAt: savedAt, draftUpdatedById: editorId },
+        where: { draftRevision: baseRevision, userId },
+      });
+      if (count === 0) return { ok: false, reason: "conflict" };
+      // Checked after the write took the row: a submit happening now has either
+      // finished, and is seen here, or waits for this save and gets a conflict.
+      const waiting = canEditInReview
+        ? null
+        : await tx.tripperProfileVersion.findFirst({
+            select: { id: true },
+            where: { profile: { userId }, status: "PENDING_REVIEW" },
+          });
+      if (waiting) throw new ProfileInReviewError();
+      return saved;
+    });
+  } catch (error) {
+    if (error instanceof ProfileInReviewError) return { ok: false, reason: "in_review" };
+    throw error;
+  }
 }

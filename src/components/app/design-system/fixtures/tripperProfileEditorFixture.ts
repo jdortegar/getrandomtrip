@@ -209,7 +209,9 @@ export function tripperProfileDraftFixture(locale: Locale, isNew = false): Tripp
     reviewNote: null,
     revision: 0,
     savedAt: null,
+    savedBy: null,
     status: "DRAFT",
+    waitingVersionId: null,
   };
 }
 

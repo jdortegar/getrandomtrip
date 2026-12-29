@@ -8630,15 +8630,17 @@
     "review": {
       "noteFooter": "Haz los ajustes y envía una nueva versión.",
       "noteTitle": "El equipo dejó una nota para ti.",
-      "pendingChanges": "Los cambios posteriores todavía no forman parte del envío.",
-      "publishedChanges": "Tu borrador tiene cambios que todavía no están aprobados."
+      "lockedBody": "No se puede editar mientras lo revisamos. Si quieres cambiar algo, retiramos el envío y lo mandas de nuevo cuando esté listo.",
+      "lockedTitle": "Tu perfil está en revisión.",
+      "publishedChanges": "Tu borrador tiene cambios que todavía no están aprobados.",
+      "withdraw": "Seguir editando"
     },
     "status": {
       "descriptions": {
         "APPROVED": "Tu borrador coincide con la última versión aprobada.",
         "CHANGES_REQUESTED": "El equipo pidió algunos ajustes antes de publicar.",
         "DRAFT": "Todavía no se envió a revisión.",
-        "PENDING_REVIEW": "El equipo está revisando la versión enviada. Puedes seguir editando tu borrador."
+        "PENDING_REVIEW": "El equipo está revisando tu perfil."
       },
       "labels": {
         "APPROVED": "Aprobado",
@@ -8649,6 +8651,7 @@
       "notSavedYet": "Aún no guardado",
       "saveDraft": "Guardar borrador",
       "saved": "Guardado · {{time}}",
+      "savedByRandomtrip": "Randomtrip actualizó tu perfil · {{time}}",
       "saving": "Guardando…",
       "unsaved": "Cambios sin guardar"
     },
@@ -8673,7 +8676,7 @@
       "title": "Del blog a tu perfil"
     },
     "submitModal": {
-      "body": "Se enviará una copia de tu perfil tal como está ahora. Puedes seguir trabajando en un borrador mientras el equipo lo revisa.",
+      "body": "Enviamos tu perfil tal como está ahora. No podrás editarlo mientras el equipo lo revisa, salvo que retires el envío.",
       "cancel": "Seguir editando",
       "confirmLabel": "Confirmo que puedo usar estas imágenes, textos y enlaces.",
       "eyebrow": "Versión para revisar",
@@ -8688,9 +8691,11 @@
       "saveConflict": "Alguien guardó una versión más nueva de este perfil. No la reemplazamos. Copia tus cambios y vuelve a cargar la página para verla.",
       "saveFailed": "No pudimos guardar tu borrador. Intenta de nuevo.",
       "saveInvalid": "Hay campos por corregir. No guardamos el borrador.",
+      "saveLocked": "Tu perfil está en revisión y no guardamos este cambio. Copia tu texto y vuelve a cargar la página para seguir.",
       "submitFailed": "No pudimos enviar tu perfil. Intenta de nuevo.",
       "submitted": "Tu perfil se envió a revisión.",
-      "uploadFailed": "No pudimos subir el archivo. Intenta de nuevo."
+      "uploadFailed": "No pudimos subir el archivo. Intenta de nuevo.",
+      "withdrawFailed": "No pudimos retirar el envío. Intenta de nuevo."
     },
     "travelerTypes": {
       "eyebrow": "02 / Cómo viajas",

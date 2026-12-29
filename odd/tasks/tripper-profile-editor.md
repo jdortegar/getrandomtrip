@@ -34,7 +34,7 @@ Tests: `npx vitest run <paths>`, `npm run typecheck`, `npm run lint`.
 - [x] T3 (S7, S8) Public profile components read the new view. Inline.
 - [x] T4 (S1, S2, S4-S9, S12) The six steps edit the stored content. Inline.
 - [x] T5 (S3, S10, S11, S13) Live preview, translation, saving and submitting; page connected. Inline.
-- [ ] T6 (S16, S18) Lock, withdraw and "who saved last". Inline. High risk: item 2, who can change a draft.
+- [x] T6 (S16, S18) Lock, withdraw and "who saved last". Inline. High risk: item 2, who can change a draft.
 - [ ] T7 (S14, S15, S19) Admin page with the shared editor and both ways in. Inline.
 - [ ] T8 (S17, S21) Publish from the editor, with warning, confirmation and note. Inline. High risk: item 2.
 - [ ] T9 (S20) Notify when a prepared profile goes live, wherever the Tripper role is granted. Inline. High risk: item 2.

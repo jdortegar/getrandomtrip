@@ -4440,8 +4440,10 @@ export interface TripperProfileEditorDict {
   review: {
     noteFooter: string;
     noteTitle: string;
-    pendingChanges: string;
+    lockedBody: string;
+    lockedTitle: string;
     publishedChanges: string;
+    withdraw: string;
   };
   status: {
     descriptions: Record<TripperProfileStatus, string>;
@@ -4449,6 +4451,7 @@ export interface TripperProfileEditorDict {
     notSavedYet: string;
     saveDraft: string;
     saved: string;
+    savedByRandomtrip: string;
     saving: string;
     unsaved: string;
   };
@@ -4488,9 +4491,11 @@ export interface TripperProfileEditorDict {
     saveConflict: string;
     saveFailed: string;
     saveInvalid: string;
+    saveLocked: string;
     submitFailed: string;
     submitted: string;
     uploadFailed: string;
+    withdrawFailed: string;
   };
   travelerTypes: {
     eyebrow: string;

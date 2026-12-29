@@ -15,6 +15,8 @@ interface ProfileEditorStatusBarProps {
   onSave: () => void;
   saveState: ProfileSaveState;
   savedAt: Date | null;
+  /** Used instead of "Saved" when someone else saved last; has `{{time}}`. */
+  savedByOther?: string;
   status: TripperProfileStatus;
 }
 
@@ -37,6 +39,7 @@ export function ProfileEditorStatusBar({
   onSave,
   saveState,
   savedAt,
+  savedByOther,
   status,
 }: ProfileEditorStatusBarProps) {
   const isSaving = saveState === "saving";
@@ -48,7 +51,7 @@ export function ProfileEditorStatusBar({
       : saveState === "saving"
         ? copy.saving
         : savedAt
-          ? interpolateTemplate(copy.saved, { time: isBrowser ? formatSavedAt(savedAt, locale) : "…" })
+          ? interpolateTemplate(savedByOther ?? copy.saved, { time: isBrowser ? formatSavedAt(savedAt, locale) : "…" })
           : copy.notSavedYet;
 
   return (

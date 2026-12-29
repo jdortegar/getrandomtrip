@@ -65,6 +65,18 @@ export async function submitProfileForReview(
   return { ok: true };
 }
 
+/** Does nothing when no version waits, for example because an admin just decided it. */
+export async function withdrawProfileFromReview(userId: string): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    // Takes the profile's row, so it cannot cross with a submit, a save or a publication.
+    await tx.tripperProfile.updateMany({ data: { userId }, where: { userId } });
+    await tx.tripperProfileVersion.updateMany({
+      data: { status: "REPLACED" },
+      where: { profile: { userId }, status: "PENDING_REVIEW" },
+    });
+  });
+}
+
 export type ProfileDecision = { approve: false; note: string } | { approve: true };
 
 export type DecideResult = { ok: true } | { ok: false; reason: "not_found" | "not_waiting" };

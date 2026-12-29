@@ -122,11 +122,9 @@ export function TripperProfileEditorShell({
     return saved;
   }
 
-  const isPublished = initial.publishedAt !== null;
-  const canSubmit =
-    review.hasUnsubmittedChanges || (review.status !== "PENDING_REVIEW" && review.status !== "APPROVED");
-  let submitState: ProfileSubmitState = isPublished ? "published" : "first";
-  if (!canSubmit) submitState = review.status === "PENDING_REVIEW" ? "waiting" : "upToDate";
+  const canSubmit = !draft.isLocked && (review.hasUnsubmittedChanges || review.status !== "APPROVED");
+  let submitState: ProfileSubmitState = review.isPublished ? "published" : "first";
+  if (!canSubmit) submitState = draft.isLocked ? "waiting" : "upToDate";
   const previewProps = { content, copy: copy.preview, editorialStories, locale: textLocale, stories };
 
   return (
@@ -145,11 +143,12 @@ export function TripperProfileEditorShell({
         locale={locale}
         onSave={() => void draft.save()}
         savedAt={draft.savedAt}
+        savedByOther={draft.savedBy === "randomtrip" ? copy.status.savedByRandomtrip : undefined}
         saveState={draft.saveState}
         status={review.status}
       />
       <ProfileLaunchNotice>{copy.launchNotice}</ProfileLaunchNotice>
-      <ProfileReviewBanner copy={copy.review} isPublished={isPublished} {...review} />
+      <ProfileReviewBanner copy={copy.review} {...review} isWithdrawing={draft.isWithdrawing} onWithdraw={() => void draft.withdraw()} />
 
       <div
         className={cn(
@@ -172,37 +171,39 @@ export function TripperProfileEditorShell({
             />
           ) : null}
           <ProfileEditorStepHeader eyebrow={copy[step].eyebrow} lead={copy[step].lead} title={copy[step].title} />
-          {TRANSLATED_STEPS.includes(step) ? (
-            <ProfileLanguageBar
-              copy={copy.language}
-              isTranslating={draft.isTranslating}
-              onSourceChange={(next) => {
-                draft.update((current) => changeSourceLocale(current, next));
-                setTextLocale(next);
-              }}
-              onTextLocaleChange={setTextLocale}
-              onTranslate={async (scope) => {
-                if (await draft.translate(scope)) setTextLocale(otherLocale(content.sourceLocale));
-              }}
-              sourceLocale={content.sourceLocale}
+          <fieldset className="flex min-w-0 flex-col gap-6" disabled={draft.isLocked}>
+            {TRANSLATED_STEPS.includes(step) ? (
+              <ProfileLanguageBar
+                copy={copy.language}
+                isTranslating={draft.isTranslating}
+                onSourceChange={(next) => {
+                  draft.update((current) => changeSourceLocale(current, next));
+                  setTextLocale(next);
+                }}
+                onTextLocaleChange={setTextLocale}
+                onTranslate={async (scope) => {
+                  if (await draft.translate(scope)) setTextLocale(otherLocale(content.sourceLocale));
+                }}
+                sourceLocale={content.sourceLocale}
+                textLocale={textLocale}
+              />
+            ) : null}
+            <TripperProfileEditorStep
+              content={content}
+              copy={copy}
+              locale={locale}
+              onChange={draft.update}
+              onFile={intakeFile}
+              onPreview={() => setOpenDialog("preview")}
+              onSlugInput={setTypedSlug}
+              onSlugSave={handleSlugSave}
+              slug={slug}
+              step={step}
+              stories={stories}
               textLocale={textLocale}
+              typedSlug={typedSlug}
             />
-          ) : null}
-          <TripperProfileEditorStep
-            content={content}
-            copy={copy}
-            locale={locale}
-            onChange={draft.update}
-            onFile={intakeFile}
-            onPreview={() => setOpenDialog("preview")}
-            onSlugInput={setTypedSlug}
-            onSlugSave={handleSlugSave}
-            slug={slug}
-            step={step}
-            stories={stories}
-            textLocale={textLocale}
-            typedSlug={typedSlug}
-          />
+          </fieldset>
           <ProfileEditorFooterNav
             canSubmit={canSubmit}
             copy={copy.footer}

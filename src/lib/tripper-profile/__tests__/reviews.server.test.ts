@@ -13,7 +13,7 @@ vi.mock("@/lib/prisma", () => ({ prisma: db }));
 const emails = vi.hoisted(() => ({ sendProfileDecisionEmail: vi.fn(), sendProfileSubmittedEmail: vi.fn() }));
 vi.mock("@/lib/tripper-profile/review-emails.server", () => emails);
 
-import { decideProfileVersion, getPublishedProfile, submitProfileForReview } from "../reviews.server";
+import { decideProfileVersion, getPublishedProfile, submitProfileForReview, withdrawProfileFromReview } from "../reviews.server";
 import { completeContent } from "./fixture";
 
 const owner = { email: "ana@example.com", id: "owner_1", locale: "es", name: "Ana" };
@@ -71,6 +71,19 @@ describe("submitProfileForReview", () => {
     db.tripperProfile.updateMany.mockResolvedValue({ count: 0 });
     expect(await submit()).toEqual({ ok: false, reason: "conflict" });
     expect(db.tripperProfileVersion.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("withdrawProfileFromReview", () => {
+  it("takes the waiting version out of the queue, after taking the profile's row", async () => {
+    await withdrawProfileFromReview("owner_1");
+    expect(db.tripperProfileVersion.updateMany).toHaveBeenCalledWith({
+      data: { status: "REPLACED" }, where: { profile: { userId: "owner_1" }, status: "PENDING_REVIEW" },
+    });
+    expect(db.tripperProfile.updateMany.mock.calls[0][0].where).toEqual({ userId: "owner_1" });
+    expect(db.tripperProfile.updateMany.mock.invocationCallOrder[0]).toBeLessThan(
+      db.tripperProfileVersion.updateMany.mock.invocationCallOrder[0],
+    );
   });
 });
 
