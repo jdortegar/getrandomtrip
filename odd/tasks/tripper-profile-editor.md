@@ -18,6 +18,14 @@ Tests: `npx vitest run <paths>`, `npm run typecheck`, `npm run lint`.
 - S11 "The layout works from 360px wide".
 - S12 "All text is in Spanish and English".
 - S13 "The existing six-step editor matches the new prototype and works with the saved draft": it loads, saves, uploads, submits and shows the review state through the #371 API. The public URL applies at once, outside the review (#370).
+- S14 (#373) Admins fill and review a profile in the same six-step editor, at one page per person. It replaces the review page's list.
+- S15 There is one draft. The admin always opens the current one, not a separate submitted copy.
+- S16 Submitting locks the profile for the Tripper, enforced by the server. "Seguir editando" withdraws the submission and unlocks it; publishing or asking for changes unlocks it too. Admins can edit while it waits. Replaces the #371 rule that Trippers keep editing during a review.
+- S17 Admins can publish without a submission. Required fields still apply. They confirm the rights to images, texts and links, and get a warning when the Tripper has changes not yet submitted. The version records who published it.
+- S18 Outside a review both can edit: no lock, only a notice of who saved last and when. The revision check stays.
+- S19 Two ways in: the review queue (and its email) and a button on the user's edit page, for anyone with an account. No list of all profiles.
+- S20 A profile published before the person is a Tripper goes live when they become one, and only then do they get the notification and email. A saved draft does not go live.
+- S21 (assumption, not objected to) The email says whether Randomtrip made changes, with an optional note from the admin.
 
 ## Tasks
 
@@ -26,6 +34,10 @@ Tests: `npx vitest run <paths>`, `npm run typecheck`, `npm run lint`.
 - [x] T3 (S7, S8) Public profile components read the new view. Inline.
 - [x] T4 (S1, S2, S4-S9, S12) The six steps edit the stored content. Inline.
 - [x] T5 (S3, S10, S11, S13) Live preview, translation, saving and submitting; page connected. Inline.
+- [ ] T6 (S16, S18) Lock, withdraw and "who saved last". Inline. High risk: item 2, who can change a draft.
+- [ ] T7 (S14, S15, S19) Admin page with the shared editor and both ways in. Inline.
+- [ ] T8 (S17, S21) Publish from the editor, with warning, confirmation and note. Inline. High risk: item 2.
+- [ ] T9 (S20) Notify when a prepared profile goes live, wherever the Tripper role is granted. Inline. High risk: item 2.
 
 ## Log
 
@@ -63,3 +75,4 @@ Tests: `npx vitest run <paths>`, `npm run typecheck`, `npm run lint`.
 - L32 2026-12-23, request: "improve this buttons, maybe use sm size, buttons must not have two lines". The editor's dialogs use small buttons on one line, with the shorter "Enviar a revisión"; on phones the dialog and step buttons are stacked at full width, main action first. No arrows on text buttons ("remove arrow from button"), as in the prototype. Layout only, measured in the browser (es/en, 1440 and 360 px).
 - L33 2026-12-23, request: "yes" to removing "Mi cuaderno en imágenes" from the public profile: Trippers have no field to fill it. Component and texts deleted; photos already stored in a draft stay stored and admins still see them when reviewing. Closes the open point of L31.
 - L34 2026-12-23, request: "remove also from admin review "Galería"". The review no longer lists gallery photos: no page shows them. This replaces the admin note in L33.
+- L35 2026-12-29, request: "we also need a way for the admin to fill the tripper profile so i'm thinking in having same UI for the admin to fill-review /grill-me". Answers: "i think Trippers current draft"; "yes lock the profile if tripper ask for a review"; "admin can publish it, with the warning and confirmation"; "the notice is enough"; "the queue and the button are enough"; "wait until person becomes a Tripper"; "one branch with the tripper feature is ok for me". So #373 is built on this branch, in the same pull request. No migration: a withdrawn submission can use the existing REPLACED status, and a direct publish is an APPROVED version.
