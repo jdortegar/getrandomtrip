@@ -257,6 +257,15 @@ scoped migration is approved; reuse them instead of creating parallel versions.
 
 ---
 
+## Contributor Workflow
+
+Working from another repository or a GitHub account other than `jdortegar`? Read
+[`CONTRIBUTING.md`](CONTRIBUTING.md) before starting any issue and follow it. It says
+which skill to use at each step, and when to stop and ask. Where it differs from the
+sections below, it wins.
+
+---
+
 ## Development Scripts
 
 ```bash
