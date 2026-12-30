@@ -1890,8 +1890,10 @@ export interface TripperProfileReviewDict {
   queue: {
     back: string;
     empty: string;
+    eyebrow: string;
+    headers: { actions: string; submitted: string; tripper: string };
     review: string;
-    submittedAt: string;
+    title: string;
   };
   requestChanges: {
     body: string;

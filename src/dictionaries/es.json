@@ -8286,8 +8286,14 @@
     "queue": {
       "back": "Volver a la lista",
       "empty": "No hay perfiles esperando revisión.",
+      "eyebrow": "Perfiles",
+      "headers": {
+        "actions": "Acciones",
+        "submitted": "Enviado",
+        "tripper": "Tripper"
+      },
       "review": "Revisar",
-      "submittedAt": "Enviado el {date}"
+      "title": "Esperando revisión"
     },
     "requestChanges": {
       "body": "{{name}} recibe este comentario en una notificación y un email, y puede volver a editar su perfil.",

@@ -8286,8 +8286,14 @@
     "queue": {
       "back": "Back to the list",
       "empty": "No profiles are waiting for review.",
+      "eyebrow": "Profiles",
+      "headers": {
+        "actions": "Actions",
+        "submitted": "Submitted",
+        "tripper": "Tripper"
+      },
       "review": "Review",
-      "submittedAt": "Submitted on {date}"
+      "title": "Waiting for review"
     },
     "requestChanges": {
       "body": "{{name}} gets this comment in a notification and an email, and can edit the profile again.",
