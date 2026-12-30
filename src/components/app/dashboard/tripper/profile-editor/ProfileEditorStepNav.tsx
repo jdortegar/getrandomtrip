@@ -13,32 +13,51 @@ interface ProfileEditorStepNavProps {
   progress: TripperProfileStepProgress[];
 }
 
-/** Step list: vertical sidebar with the essentials counter on desktop, horizontal scroller on mobile. */
+/** Step list: vertical sidebar with the counter on desktop, horizontal scroller on mobile. */
 export function ProfileEditorStepNav({ activeStep, copy, onSelect, progress }: ProfileEditorStepNavProps) {
-  const essentials = progress.filter((step) => step.essential);
-  const essentialsDone = essentials.filter((step) => step.complete).length;
-  const percent = essentials.length ? Math.round((essentialsDone / essentials.length) * 100) : 0;
+  const done = progress.filter((step) => step.complete).length;
+  const percent = progress.length ? Math.round((done / progress.length) * 100) : 0;
+  const statusOf = (step: TripperProfileStepProgress) =>
+    step.complete ? copy.completeLabel : step.essential ? copy.incompleteLabel : copy.optionalLabel;
+
+  const activeIndex = Math.max(0, progress.findIndex((step) => step.id === activeStep));
+  const active = progress[activeIndex];
+  const missing = progress
+    .filter((step) => !step.complete)
+    .map((step) => {
+      const { title } = copy.steps[step.id];
+      return step.essential ? title : interpolateTemplate(copy.message.optional, { step: title });
+    });
 
   return (
     <nav aria-label={copy.eyebrow} className="flex flex-col gap-6" data-component="ProfileEditorStepNav">
-      <div className="hidden flex-col gap-3 lg:flex">
+      <div className="flex flex-col gap-3">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{copy.eyebrow}</p>
         <p className="flex items-baseline gap-2">
           <span className="font-barlow-condensed text-3xl font-bold leading-none text-ink">
-            {interpolateTemplate(copy.essentialsCount, {
-              done: String(essentialsDone),
-              total: String(essentials.length),
-            })}
+            {interpolateTemplate(copy.completedCount, { done: String(done), total: String(progress.length) })}
           </span>
-          <span className="text-xs text-neutral-500">{copy.essentialsLabel}</span>
+          <span className="text-xs text-neutral-500">{copy.completedLabel}</span>
         </p>
-        <div
-          aria-hidden
-          className="h-1 w-full overflow-hidden rounded-full bg-gray-200"
-        >
+        <div aria-hidden className="h-1 w-full overflow-hidden rounded-full bg-gray-200">
           <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${percent}%` }} />
         </div>
-        <p className="text-xs text-neutral-500">{copy.essentialsHint}</p>
+        <p aria-live="polite" className="text-xs text-neutral-500">
+          {active ? (
+            <span className="sr-only">
+              {interpolateTemplate(copy.message.active, {
+                current: String(activeIndex + 1),
+                status: statusOf(active),
+                step: copy.steps[active.id].title,
+                total: String(progress.length),
+              })}{" "}
+            </span>
+          ) : null}
+          {missing.length > 0
+            ? interpolateTemplate(copy.message.missing, { steps: missing.join(", ") })
+            : copy.message.allDone}
+          {active && !active.essential && !active.complete ? ` ${copy.message.optionalStep}` : null}
+        </p>
       </div>
 
       <ol
@@ -68,10 +87,13 @@ export function ProfileEditorStepNav({ activeStep, copy, onSelect, progress }: P
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className={cn("block whitespace-nowrap text-sm font-medium", isActive ? "text-primary" : "text-ink")}>
+                  <span className={cn("block whitespace-nowrap text-sm font-semibold lg:whitespace-normal", isActive ? "text-primary" : "text-ink")}>
                     {stepCopy.title}
                   </span>
                   <span className="hidden text-xs text-neutral-500 lg:block">{stepCopy.subtitle}</span>
+                  <span className={cn("block text-[11px]", step.complete ? "text-primary" : "text-neutral-500")}>
+                    {statusOf(step)}
+                  </span>
                 </span>
                 <span
                   aria-hidden
@@ -80,7 +102,6 @@ export function ProfileEditorStepNav({ activeStep, copy, onSelect, progress }: P
                     step.complete ? "bg-primary" : "bg-gray-300",
                   )}
                 />
-                <span className="sr-only">{step.complete ? copy.completeLabel : copy.incompleteLabel}</span>
               </button>
             </li>
           );

@@ -1,4 +1,5 @@
-import { ArrowUpRight } from "lucide-react";
+import { Fragment } from "react";
+import { TripperProfileStripIcon } from "@/components/app/tripper-profile/TripperProfileStripIcon";
 import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { cn } from "@/lib/utils";
@@ -11,37 +12,53 @@ interface TripperProfileExpertiseStripProps {
   typeLabels: string[];
 }
 
-/** "I design experiences for SOLO · COUPLE · FRIENDS" + the Tripper/Randomtrip promise + atlas link. */
-export function TripperProfileExpertiseStrip({ copy, firstName, typeLabels }: TripperProfileExpertiseStripProps) {
-  const [perspective, ...support] = interpolateTemplate(copy.promise, { name: firstName }).split(/(?<=\.)\s+/);
+const ITEM_CLASS = cn("flex items-start gap-3 border-t border-gray-200 pt-5", "md:gap-5 md:border-0 md:pt-0");
+const TEXT_CLASS = "mt-2 text-[15px] leading-[1.45] text-neutral-600";
+const TITLE_CLASS = cn(
+  "font-barlow-condensed text-[25px] font-bold uppercase leading-[1.08] text-deep-teal-dark",
+  "lg:text-[30px]",
+);
 
+/** Under the hero: the travel types, who stands behind the trip, and the way to the map. */
+export function TripperProfileExpertiseStrip({ copy, firstName, typeLabels }: TripperProfileExpertiseStripProps) {
   return (
     <div className="rt-container" data-component="TripperProfileExpertiseStrip">
       <div
         className={cn(
           "grid grid-cols-1 gap-6 border-y border-gray-200 py-6",
-          "md:grid-cols-3 md:items-center",
+          "md:grid-cols-3 md:items-center md:gap-8 md:py-8",
+          "lg:gap-11",
         )}
       >
         <div>
-          <p className="text-[11px] uppercase tracking-[0.18em] text-neutral-600">{copy.label}</p>
-          <p className="mt-2 text-sm uppercase tracking-[0.05em] text-ink">{typeLabels.join(" · ")}</p>
-        </div>
-        <div className="flex items-center gap-4 border-t border-gray-200 pt-6 md:justify-center md:border-0 md:pt-0">
-          <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary/30 text-primary">
-            <ArrowUpRight className="h-4 w-4" />
-          </span>
-          <p className="text-[13px] leading-normal">
-            <span className="block text-ink">{perspective}</span>
-            {support.length ? <span className="block font-semibold text-primary">{support.join(" ")}</span> : null}
+          <p className="text-[11px] uppercase tracking-[0.14em] text-ink">{copy.label}</p>
+          <p className={cn(TITLE_CLASS, "mt-2.5")}>
+            {typeLabels.map((label, index) => (
+              <Fragment key={label}>
+                <span className="whitespace-nowrap">{index < typeLabels.length - 1 ? `${label} ·` : label}</span>{" "}
+              </Fragment>
+            ))}
           </p>
         </div>
+        <div className={ITEM_CLASS}>
+          <TripperProfileStripIcon name="support" />
+          <div>
+            <h2 className={TITLE_CLASS}>{copy.promiseTitle}</h2>
+            <p className={TEXT_CLASS}>{interpolateTemplate(copy.promise, { name: firstName })}</p>
+          </div>
+        </div>
         <a
-          className="hidden min-h-11 items-center justify-between gap-6 border-b border-ink text-sm text-ink transition-colors hover:border-primary hover:text-primary md:ml-auto md:flex md:w-fit"
+          className={cn(
+            ITEM_CLASS,
+            "group rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4",
+          )}
           href={`#${TRIPPER_PROFILE_ANCHORS.atlas}`}
         >
-          {copy.atlasLink}
-          <ArrowUpRight aria-hidden className="h-4 w-4" />
+          <TripperProfileStripIcon name="map" />
+          <div>
+            <h2 className={cn(TITLE_CLASS, "transition-colors group-hover:text-primary")}>{copy.atlasLink}</h2>
+            <p className={TEXT_CLASS}>{copy.atlasText}</p>
+          </div>
         </a>
       </div>
     </div>

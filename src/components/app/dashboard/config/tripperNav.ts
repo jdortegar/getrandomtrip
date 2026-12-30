@@ -2,6 +2,7 @@ import {
   BarChart3,
   Bell,
   BookOpen,
+  CircleUserRound,
   LayoutDashboard,
   LayoutList,
   Plus,
@@ -67,6 +68,11 @@ export function buildTripperNavTabs(
       icon: Bell,
       label: copy.notifications,
       showUnreadDot: true,
+    },
+    {
+      href: base("/profile"),
+      icon: CircleUserRound,
+      label: copy.profile,
     },
     {
       href: base("/settings"),

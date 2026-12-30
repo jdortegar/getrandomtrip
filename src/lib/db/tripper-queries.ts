@@ -969,6 +969,7 @@ async function queryPublishedBlogs({
     return blogs.map((blog) => ({
       category: blog.tags[0] ?? fallbackCategory,
       href: `/blog/${blog.slug}`,
+      id: blog.id,
       image: blog.coverUrl!,
       title: blog.title,
     }));

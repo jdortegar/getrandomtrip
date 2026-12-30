@@ -2,7 +2,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { findMissingProfileFields } from "@/lib/tripper-profile/content";
 import {
-  sendProfileDecisionEmail,
+  sendProfileChangesRequestedEmail,
   sendProfileSubmittedEmail,
 } from "@/lib/tripper-profile/review-emails.server";
 import type { TripperProfileContent, TripperProfileIssue } from "@/types/tripperProfile";
@@ -58,53 +58,49 @@ export async function submitProfileForReview(
   });
 
   if (!("versionId" in outcome)) return outcome;
-  await sendProfileSubmittedEmail({
-    tripperName: outcome.tripperName,
-    versionId: outcome.versionId,
-  });
+  await sendProfileSubmittedEmail({ tripperName: outcome.tripperName, userId });
   return { ok: true };
 }
 
-export type ProfileDecision = { approve: false; note: string } | { approve: true };
+/** Does nothing when no version waits, for example because an admin just decided it. */
+export async function withdrawProfileFromReview(userId: string): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    // Takes the profile's row, so it cannot cross with a submit, a save or a publication.
+    await tx.tripperProfile.updateMany({ data: { userId }, where: { userId } });
+    await tx.tripperProfileVersion.updateMany({
+      data: { status: "REPLACED" },
+      where: { profile: { userId }, status: "PENDING_REVIEW" },
+    });
+  });
+}
 
-export type DecideResult = { ok: true } | { ok: false; reason: "not_found" | "not_waiting" };
+export type RequestChangesResult = { ok: true } | { ok: false; reason: "not_found" | "not_waiting" };
 
-const NOTIFICATIONS = {
-  en: {
-    approved: { body: "It is the version travelers see from now on.", title: "Your profile was approved!" },
-    changesRequested: { note: "Reviewer note", title: "Your profile needs some changes." },
-  },
-  es: {
-    approved: { body: "Es la versión que los viajeros ven desde ahora.", title: "¡Tu perfil fue aprobado!" },
-    changesRequested: { note: "Nota del revisor", title: "Tu perfil necesita algunos ajustes." },
-  },
+const CHANGES_REQUESTED = {
+  en: { note: "Reviewer note", title: "Your profile needs some changes." },
+  es: { note: "Nota del revisor", title: "Tu perfil necesita algunos ajustes." },
 };
 
 /**
- * Approves (and so publishes) a version, or asks for changes. Only a version
- * still waiting can be decided: if the Tripper submitted another one while the
- * admin was reading, this one was replaced and nothing happens.
+ * Sends the profile back to the Tripper, who can edit it again. Only a version
+ * still waiting: if the Tripper withdrew it while the admin was reading,
+ * nothing happens.
  */
-export async function decideProfileVersion(
+export async function requestProfileChanges(
   versionId: string,
   adminId: string,
-  decision: ProfileDecision,
-): Promise<DecideResult> {
+  note: string,
+): Promise<RequestChangesResult> {
   const { isDecided, owner } = await prisma.$transaction(async (tx) => {
     const { count } = await tx.tripperProfileVersion.updateMany({
-      data: {
-        decidedAt: new Date(),
-        decidedById: adminId,
-        reviewNote: decision.approve ? null : decision.note,
-        status: decision.approve ? "APPROVED" : "CHANGES_REQUESTED",
-      },
+      data: { decidedAt: new Date(), decidedById: adminId, reviewNote: note, status: "CHANGES_REQUESTED" },
       where: { id: versionId, status: "PENDING_REVIEW" },
     });
     const version = await tx.tripperProfileVersion.findUnique({
       select: {
         profile: {
           select: {
-            user: { select: { email: true, id: true, locale: true, name: true, tripperSlug: true } },
+            user: { select: { email: true, id: true, locale: true, name: true } },
           },
         },
       },
@@ -113,16 +109,14 @@ export async function decideProfileVersion(
     const owner = version?.profile.user;
     if (count === 0 || !owner) return { isDecided: false, owner };
 
-    const copy = NOTIFICATIONS[owner.locale === "en" ? "en" : "es"];
+    const copy = CHANGES_REQUESTED[owner.locale === "en" ? "en" : "es"];
     await tx.notification.create({
       data: {
         audience: "TRIPPER",
-        body: decision.approve
-          ? copy.approved.body
-          : `${copy.changesRequested.note}: ${decision.note}`,
+        body: `${copy.note}: ${note}`,
         metadata: { profileVersionId: versionId },
-        title: decision.approve ? copy.approved.title : copy.changesRequested.title,
-        type: decision.approve ? "TRIPPER_PROFILE_APPROVED" : "TRIPPER_PROFILE_CHANGES_REQUESTED",
+        title: copy.title,
+        type: "TRIPPER_PROFILE_CHANGES_REQUESTED",
         userId: owner.id,
       },
     });
@@ -131,7 +125,7 @@ export async function decideProfileVersion(
 
   if (!owner) return { ok: false, reason: "not_found" };
   if (!isDecided) return { ok: false, reason: "not_waiting" };
-  await sendProfileDecisionEmail(owner, decision);
+  await sendProfileChangesRequestedEmail(owner, note);
   return { ok: true };
 }
 

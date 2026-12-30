@@ -1,5 +1,7 @@
 import type { PromoRejectionReason } from "@/types/payments";
 import type { ProfileEditorCatalogSection } from "@/lib/constants/PROFILE_EDITOR_CATALOG";
+import type { Locale } from "@/lib/i18n/config";
+import type { TripperProfileIssueField } from "@/lib/tripper-profile/progress";
 import type { TripperProfileArchetype } from "@/types/tripperProfile";
 import type {
   TripperProfileAffinity,
@@ -312,9 +314,6 @@ export interface ProfileEditorCatalogDict {
     footerFirst: string;
     footerLast: string;
     footerMiddle: string;
-    galleryEmpty: string;
-    galleryFilled: string;
-    galleryFull: string;
     headerBlocked: string;
     headerReady: string;
     imageCover: string;
@@ -325,14 +324,12 @@ export interface ProfileEditorCatalogDict {
     mediaItemUpload: string;
     navDone: string;
     navStart: string;
-    placeListPending: string;
-    placeListStories: string;
+    placeListEmpty: string;
     publicAbout: string;
     publicAtlas: string;
     publicAtlasList: string;
     publicClosing: string;
     publicFaq: string;
-    publicGallery: string;
     publicHeroFull: string;
     publicHeroMinimal: string;
     publicJourneysAll: string;
@@ -351,8 +348,7 @@ export interface ProfileEditorCatalogDict {
     saveStates: string;
     statuses: string;
     stepAtlas: string;
-    stepHeaderEssential: string;
-    stepHeaderOptional: string;
+    stepHeader: string;
     stepIdentity: string;
     stepPerspective: string;
     stepStories: string;
@@ -449,6 +445,8 @@ export interface DesignSystemDict {
     counter: string;
     counterHint: string;
     counterValue: string;
+    small: string;
+    smallHint: string;
     disabled: string;
     disabledValue: string;
     pace: string;
@@ -1174,6 +1172,7 @@ export interface TripperDashboardDict {
     blogs: string;
     blogsSub: string;
     newPost: string;
+    profile: string;
     settings: string;
     settingsSub: string;
     notifications: string;
@@ -1857,56 +1856,56 @@ export interface TripperExperiencesDict {
 /** Admin review of submitted Tripper profiles. */
 export interface TripperProfileReviewDict {
   archetypes: Record<TripperProfileArchetype, string>;
-  actions: {
-    approve: string;
-    approving: string;
-    cancel: string;
-    confirmApproveBody: string;
-    confirmApproveTitle: string;
+  backToUser: string;
+  cancel: string;
+  descriptions: Record<TripperProfileStatus, string>;
+  errors: {
+    changed: string;
+    failed: string;
+    notSaved: string;
+  };
+  header: {
+    eyebrow: string;
+    subtitle: string;
+  };
+  notice: {
+    changesRequested: string;
+    notTripper: string;
+    waiting: string;
+  };
+  publish: {
+    body: string;
+    bodyPrivate: string;
+    confirm: string;
+    cta: string;
+    done: string;
+    donePrivate: string;
     noteLabel: string;
     notePlaceholder: string;
-    requestChanges: string;
-    requestChangesBody: string;
-    send: string;
-    sending: string;
+    rightsLabel: string;
+    saving: string;
+    title: string;
+    unsentWarning: string;
   };
-  errors: {
-    failed: string;
-    notWaiting: string;
-  };
-  fields: {
-    affinities: string;
-    archetype: string;
-    bioBody: string;
-    bioLead: string;
-    bioMore: string;
-    bioTitle: string;
-    cover: string;
-    featuredStories: string;
-    gallery: string;
-    headline: string;
-    home: string;
-    links: string;
-    mediaItems: string;
-    places: string;
-    portrait: string;
-    travelTypes: string;
-  };
-  hidden: string;
-  localExpert: string;
-  missingTranslation: string;
-  none: string;
   queue: {
     back: string;
     empty: string;
+    eyebrow: string;
+    headers: { actions: string; submitted: string; tripper: string };
     review: string;
-    submittedAt: string;
+    title: string;
   };
-  submittedCopy: string;
-  toasts: {
-    approved: string;
-    changesRequested: string;
+  requestChanges: {
+    body: string;
+    confirm: string;
+    cta: string;
+    done: string;
+    noteLabel: string;
+    notePlaceholder: string;
+    saving: string;
+    title: string;
   };
+  savedByOwner: string;
 }
 
 export interface TripperProfilePageDict {
@@ -3480,6 +3479,7 @@ export interface TripItineraryDict {
 }
 
 export interface AdminUserEditPageDict {
+  publicProfile: { cta: string; hint: string; label: string };
   eyebrow: string;
   subtitle: string;
   backToUsers: string;
@@ -4251,92 +4251,119 @@ export interface TripperProfileEditorDict {
   atlas: {
     addCta: string;
     addMeta: string;
-    addTitle: string;
+    added: string;
     city: { hint: string; label: string; placeholder: string };
     country: { label: string; placeholder: string };
+    countMany: string;
+    countOne: string;
     countryOnly: string;
     duplicate: string;
+    duplicateCountry: string;
     eyebrow: string;
     lead: string;
     listEmpty: string;
-    listTitle: string;
-    localExpert: { hint: string; label: string };
-    localExpertBadge: string;
-    storyLabel: string;
-    storyNone: string;
-    storyPending: string;
-    timeline: { body: string; title: string }[];
-    timelineEyebrow: string;
-    timelineFootnote: string;
-    timelineTitle: string;
+    pickCountry: string;
     title: string;
-    visitedBadge: string;
+    total: string;
   };
   common: {
     idealSize: string;
     imageFormats: string;
     moveDown: string;
     moveUp: string;
-    overLimit: string;
+    pickCountry: string;
     remove: string;
     requiredHint: string;
+    uploading: string;
   };
   footer: {
-    next: Record<TripperProfileStepId, string>;
+    next: string;
     previous: string;
+    review: string;
     stepOf: string;
   };
   header: {
     eyebrow: string;
     previewCta: string;
-    previewUnavailable: string;
+    submitChangesCta: string;
     submitCta: string;
+    submittedCta: string;
     subtitle: string;
     title: string;
   };
   identity: {
-    city: { hint: string; label: string };
+    archetype: { empty: string; hint: string; label: string };
+    city: { hint: string; label: string; placeholder: string };
     country: { label: string; placeholder: string };
-    cover: { change: string; hint: string; upload: string };
-    coverAlt: { help: string; hint: string; label: string };
-    coverCaption: { hint: string; label: string };
+    cover: {
+      change: string;
+      crop: string;
+      hint: string;
+      upload: string;
+    };
+    crop: {
+      apply: string;
+      cancel: string;
+      hint: string;
+      instructions: string;
+    };
     eyebrow: string;
     headline: { hint: string; label: string };
-    imagesTitle: string;
     lead: string;
     name: { hint: string; label: string };
-    portrait: { change: string; hint: string; upload: string };
-    presentationTitle: string;
-    slug: { hint: string; invalid: string; label: string; prefix: string; rules: string };
+    portrait: {
+      change: string;
+      crop: string;
+      hint: string;
+      upload: string;
+    };
+    slug: {
+      failed: string;
+      invalid: string;
+      label: string;
+      prefix: string;
+      rules: string;
+      save: string;
+      saved: string;
+      saving: string;
+      taken: string;
+      warning: string;
+    };
     title: string;
+  };
+  issues: {
+    fields: Record<TripperProfileIssueField, string>;
+    saveTitle: string;
+    submitTitle: string;
+    tooLong: string;
+  };
+  /** Shown until the new public page launches. */
+  launchNotice: string;
+  language: {
+    done: string;
+    failed: string;
+    hint: string;
+    languages: Record<Locale, string>;
+    nothing: string;
+    original: string;
+    sourceLabel: string;
+    tabs: string;
+    translate: string;
+    translateAgain: string;
+    translating: string;
+    translation: string;
   };
   media: {
     addCta: string;
     addLabel: string;
     eyebrow: string;
-    gallery: {
-      addHint: string;
-      addTitle: string;
-      after: string;
-      before: string;
-      captionLabel: string;
-      captionPlaceholder: string;
-      full: string;
-      intro: string;
-      meta: string;
-      orientationNote: string;
-      photoLabel: string;
-      specsPhotos: string;
-      specsVideos: string;
-      title: string;
-      videoLabel: string;
-    };
     item: {
       collapse: string;
       expand: string;
       invalidUrl: string;
       posterChange: string;
       posterHint: string;
+      replaceVideo: string;
       show: string;
       titleHint: string;
       titleLabel: string;
@@ -4349,37 +4376,76 @@ export interface TripperProfileEditorDict {
     itemsFootnote: string;
     itemsIntro: string;
     itemsMeta: string;
-    itemsTitle: string;
     lead: string;
-    linkedin: { label: string; placeholder: string };
-    otherTitle: string;
     providers: Record<TripperProfileMediaProvider, string>;
     title: string;
-    website: { label: string; placeholder: string };
   };
   nav: {
     completeLabel: string;
-    essentialsCount: string;
-    essentialsHint: string;
-    essentialsLabel: string;
+    completedCount: string;
+    completedLabel: string;
     eyebrow: string;
     incompleteLabel: string;
+    message: {
+      active: string;
+      allDone: string;
+      missing: string;
+      optional: string;
+      optionalStep: string;
+    };
+    optionalLabel: string;
     scopeNote: string;
     steps: Record<TripperProfileStepId, { subtitle: string; title: string }>;
   };
   perspective: {
-    affinitiesHint: string;
-    affinitiesMeta: string;
-    affinitiesTitle: string;
+    affinities: {
+      add: string;
+      added: string;
+      count: string;
+      customLabel: string;
+      customPlaceholder: string;
+      duplicate: string;
+      empty: string;
+      full: string;
+      hint: string;
+      label: string;
+      meta: string;
+      noSuggestions: string;
+      onlyChosen: string;
+      translationLabel: string;
+    };
     affinityOptions: Record<TripperProfileAffinity, string>;
-    bioBody: { hint: string; label: string; minHint: string };
+    bioBody: { hint: string; label: string };
     bioLead: { hint: string; label: string };
-    bioMore: { hint: string; label: string };
+    bioMore: {
+      hint: string;
+      label: string;
+      note: string;
+      toggle: string;
+    };
     bioTitle: { hint: string; label: string };
-    cardTitle: string;
     eyebrow: string;
     lead: string;
     title: string;
+  };
+  preview: {
+    badge: string;
+    desktop: string;
+    devices: string;
+    expand: string;
+    heading: string;
+    mobile: string;
+    open: string;
+    subtitle: string;
+    title: string;
+  };
+  review: {
+    noteFooter: string;
+    noteTitle: string;
+    lockedBody: string;
+    lockedTitle: string;
+    publishedChanges: string;
+    withdraw: string;
   };
   status: {
     descriptions: Record<TripperProfileStatus, string>;
@@ -4387,15 +4453,12 @@ export interface TripperProfileEditorDict {
     notSavedYet: string;
     saveDraft: string;
     saved: string;
+    savedByRandomtrip: string;
     saving: string;
+    unapprovedChanges: string;
     unsaved: string;
   };
-  stepBadges: { essential: string; optional: string };
   stories: {
-    cardTitle: string;
-    emptyBody: string;
-    emptyCta: string;
-    emptyTitle: string;
     eyebrow: string;
     finalBody: string;
     finalCta: string;
@@ -4408,6 +4471,7 @@ export interface TripperProfileEditorDict {
     meta: string;
     next: string;
     noResults: string;
+    orderTitle: string;
     pageInfo: string;
     previous: string;
     searchLabel: string;
@@ -4426,23 +4490,25 @@ export interface TripperProfileEditorDict {
   toasts: {
     draftSaved: string;
     fileTooLarge: string;
-    galleryFull: string;
     invalidFileType: string;
     saveConflict: string;
     saveFailed: string;
+    saveInvalid: string;
+    saveLocked: string;
     submitFailed: string;
     submitted: string;
     uploadFailed: string;
+    withdrawFailed: string;
   };
   travelerTypes: {
     eyebrow: string;
-    image: { hint: string; upload: string };
+    image: { change: string; hint: string };
     lead: string;
-    scopeNote: string;
-    show: string;
-    text: { hint: string; label: string };
     title: string;
-    types: Record<TripperProfileTravelerType, { label: string; product: string }>;
+    types: Record<
+      TripperProfileTravelerType,
+      { label: string; product: string; tagline: string }
+    >;
   };
 }
 
@@ -4451,14 +4517,14 @@ export interface TripperPublicProfileDict {
   about: {
     affinitiesLabel: string;
     eyebrow: string;
-    more: string;
-    notebookCaption: string;
-    notebookLabel: string;
   };
   atlas: {
     allCountries: string;
+    articles: string;
     aside: string;
     atlasEyebrow: string;
+    countMany: string;
+    countOne: string;
     countryMarker: string;
     credit: string;
     disableMove: string;
@@ -4467,16 +4533,13 @@ export interface TripperPublicProfileDict {
     mapHint: string;
     empty: string;
     eyebrow: string;
-    filters: { expert: string; visited: string };
     listTitle: string;
-    localExpert: string;
     mapLabel: string;
-    noPins: string;
-    story: string;
+    placesHint: string;
+    readArticle: string;
     summary: string;
     title: string;
     views: { list: string; map: string };
-    visited: string;
     wholeCountry: string;
     zoomIn: string;
     zoomOut: string;
@@ -4490,29 +4553,24 @@ export interface TripperPublicProfileDict {
     items: { answer: string; question: string }[];
     title: string;
   };
-  gallery: {
-    aside: string;
-    close: string;
-    enlarge: string;
-    eyebrow: string;
-    fallbackCaption: string;
-    title: string;
-  };
   hero: {
     aboutLink: string;
     collection: string;
+    /** Description of the cover photo; takes {{name}}. */
+    coverAlt: string;
     cta: string;
     eyebrow: string;
-    mapLabel: string;
     portraitAlt: string;
   };
   journeys: {
     aside: string;
+    byTripper: string;
     ctas: Record<TripperProfileTravelerType, string>;
+    /** Takes {{name}}, the full name. */
     eyebrow: string;
     taglines: Record<TripperProfileTravelerType, string>;
+    /** Takes {{name}}, the first name. */
     title: string;
-    trust: string[];
   };
   media: {
     aside: string;
@@ -4536,7 +4594,7 @@ export interface TripperPublicProfileDict {
     read: string;
     title: string;
   };
-  strip: { atlasLink: string; label: string; promise: string };
+  strip: { atlasLink: string; atlasText: string; label: string; promise: string; promiseTitle: string };
   mobileCta: { cta: string; text: string };
   subnav: {
     closeMenu: string;

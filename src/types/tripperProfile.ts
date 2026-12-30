@@ -1,10 +1,16 @@
+import type { TripperProfileReviewDict } from "@/lib/types/dictionary";
 import type { TRIPPER_PROFILE_ARCHETYPES } from "@/lib/constants/TRIPPER_PROFILE_ARCHETYPES";
 import type { TravelerTypeSlug } from "@/lib/data/traveler-types";
 import type { Locale } from "@/lib/i18n/config";
+import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
 import type {
   TripperProfileAffinity,
+  TripperProfileBio,
+  TripperProfileMediaItem,
   TripperProfileMediaProvider,
+  TripperProfilePlace,
   TripperProfileStatus,
+  TripperProfileStoryOption,
 } from "@/types/tripper";
 
 // ============================================================================
@@ -48,6 +54,11 @@ export interface TripperProfileStoredPlace {
   isLocalExpert: boolean;
 }
 
+/** A place of the public map with the articles about it. */
+export interface TripperProfileAtlasPlace extends TripperProfilePlace {
+  stories: TripperProfileStoryOption[];
+}
+
 export interface TripperProfileStoredMediaItem {
   id: string;
   isVisible: boolean;
@@ -75,7 +86,7 @@ export interface TripperProfileContent {
   bio: {
     body: LocalizedText;
     lead: LocalizedText;
-    /** Anecdote or ritual shown inside the "a bit more about me" disclosure. */
+    /** Anecdote or ritual that closes the bio. */
     more: LocalizedText;
     title: LocalizedText;
   };
@@ -95,6 +106,31 @@ export interface TripperProfileContent {
   /** Language the Tripper writes in; required texts are checked in this one. */
   sourceLocale: Locale;
   travelTypes: TripperProfileTravelType[];
+  websiteUrl: string;
+}
+
+/** The profile in one language, with every label written out: what a visitor sees. */
+export interface TripperProfileView {
+  bio: TripperProfileBio;
+  featuredStoryIds: string[];
+  identity: {
+    /** Empty until the Tripper picks one. */
+    archetype: string;
+    city: string;
+    /** ISO 3166-1 alpha-2 code. */
+    countryCode: string;
+    cover: TripperProfileFramedImage;
+    /** Generated; nobody writes it. */
+    coverAlt: string;
+    headline: string;
+    name: string;
+    portrait: TripperProfileFramedImage;
+  };
+  linkedinUrl: string;
+  mediaItems: TripperProfileMediaItem[];
+  places: TripperProfilePlace[];
+  /** Only the selected ones. */
+  travelTypes: { imageUrl: string; type: TravelerTypeSlug }[];
   websiteUrl: string;
 }
 
@@ -118,7 +154,11 @@ export interface TripperProfileDraftResponse {
   revision: number;
   /** ISO 8601; null until the draft is saved for the first time. */
   savedAt: string | null;
+  /** Who saved last: the person it belongs to or an admin. */
+  savedBy: "owner" | "randomtrip" | null;
   status: TripperProfileStatus;
+  /** The version in review. While there is one, only admins can change the draft. */
+  waitingVersionId: string | null;
 }
 
 /** One submitted profile in the admin queue. */
@@ -126,12 +166,28 @@ export interface WaitingTripperProfile {
   id: string;
   /** ISO 8601. */
   submittedAt: string;
-  tripper: { email: string; name: string };
+  tripper: { email: string; id: string; name: string };
 }
 
-/** The copy an admin reviews. */
-export interface SubmittedTripperProfile extends WaitingTripperProfile {
+/** What every step of the profile editor receives. */
+export interface ProfileStepProps {
   content: TripperProfileContent;
-  /** False once it was decided or replaced by a newer one. */
-  isWaiting: boolean;
+  copy: TripperProfileEditorDict;
+  /** Language of the page: labels and country names. */
+  locale: Locale;
+  /** Applies to the latest content, so it is safe after an upload. */
+  onChange: (update: (current: TripperProfileContent) => TripperProfileContent) => void;
+  /** Validates and stores a file; null when it was refused. */
+  onFile: (file: File, kind: "image" | "video") => Promise<string | null>;
+  /** Language of the texts being edited: the original one or its translation. */
+  textLocale: Locale;
+}
+
+/** What the editor needs when an admin fills or reviews someone else's profile. */
+export interface TripperProfileEditorAdmin {
+  /** Where to go after publishing or asking for changes. */
+  backHref: string;
+  copy: TripperProfileReviewDict;
+  isTripper: boolean;
+  name: string;
 }

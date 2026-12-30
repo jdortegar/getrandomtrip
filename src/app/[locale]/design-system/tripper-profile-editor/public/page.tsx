@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { TripperPublicProfile } from "@/components/app/tripper-profile/TripperPublicProfile";
 import {
-  tripperProfileDraftFixture,
+  tripperProfileViewFixture,
   tripperProfileEditorialStoriesFixture,
   tripperProfileStoriesFixture,
 } from "@/components/app/design-system/fixtures/tripperProfileEditorFixture";
@@ -23,30 +23,27 @@ export async function generateMetadata({ params }: PublicProfileExamplePageProps
   return { description: designSystem.profileEditorCatalog.metaDescription, robots, title: designSystem.profileEditorCatalog.publicMetaTitle };
 }
 
-/** Gallery example (noindex): the public Tripper profile rendered from the fictional sample draft. */
+/** Gallery example (noindex): the public Tripper profile rendered from the fictional sample view. */
 export default async function PublicProfileExamplePage({ params, searchParams }: PublicProfileExamplePageProps) {
   const { locale } = await params;
   if (!hasLocale(locale)) notFound();
   const { variant } = await searchParams;
   const dict = await getDictionary(locale);
-  const draft = tripperProfileDraftFixture(locale);
-  if (variant === "editorial") draft.featuredStoryIds = [];
+  const view = tripperProfileViewFixture(locale);
+  if (variant === "editorial") view.featuredStoryIds = [];
 
   return (
     <main>
       <GalleryNavbarSolid />
       <TripperPublicProfile
-        catalogCopy={{
-          affinityLabels: dict.tripperProfileEditor.perspective.affinityOptions,
-          typeCopy: dict.tripperProfileEditor.travelerTypes.types,
-        }}
         collectionNumber="014"
         copy={dict.tripperPublicProfile}
-        draft={draft}
         editorialStories={tripperProfileEditorialStoriesFixture(locale)}
-        journeyHrefs={{ couple: "#", group: "#", solo: "#" }}
+        journeyHrefs={{ couple: "#", family: "#", group: "#", honeymoon: "#", paws: "#", solo: "#" }}
         locale={locale}
         stories={tripperProfileStoriesFixture(locale)}
+        typeCopy={dict.tripperProfileEditor.travelerTypes.types}
+        view={view}
       />
     </main>
   );

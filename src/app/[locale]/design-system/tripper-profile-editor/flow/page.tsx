@@ -5,11 +5,11 @@ import { ArrowLeft } from "lucide-react";
 import { TripperProfileEditorShell } from "@/components/app/dashboard/tripper/profile-editor/TripperProfileEditorShell";
 import {
   tripperProfileDraftFixture,
+  tripperProfileEditorialStoriesFixture,
   tripperProfileStoriesFixture,
 } from "@/components/app/design-system/fixtures/tripperProfileEditorFixture";
 import { GalleryNavbarSolid } from "@/components/app/design-system/GalleryNavbarSolid";
 import { Button } from "@/components/ui/Button";
-import { buildEmptyTripperProfileDraft } from "@/lib/helpers/tripperProfileEditor";
 import { hasLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { pathForLocale } from "@/lib/i18n/pathForLocale";
@@ -84,13 +84,12 @@ export default async function TripperProfileEditorFlowPage({
         </div>
       </div>
       <TripperProfileEditorShell
-        blogHref="#"
         copy={dict.tripperProfileEditor}
-        initialDraft={isNew ? buildEmptyTripperProfileDraft() : tripperProfileDraftFixture(locale)}
-        initialStatus="DRAFT"
+        editorialStories={tripperProfileEditorialStoriesFixture(locale)}
+        initial={tripperProfileDraftFixture(locale, isNew)}
         key={isNew ? "new" : "full"}
         locale={locale}
-        previewHref={pathForLocale(locale, "/design-system/tripper-profile-editor/public")}
+        slug={isNew ? "" : "nico-aranda"}
         stories={isNew ? [] : tripperProfileStoriesFixture(locale)}
       />
     </main>

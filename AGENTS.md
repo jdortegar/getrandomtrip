@@ -116,6 +116,16 @@ Before changing Next.js code, read the relevant installed-version documentation 
   submissions, and reset pending state in `finally` so failures allow retry.
   See `.claude/rules/design-system.md` → Buttons / Links.
 
+### Deprecated areas
+
+- **Tripper settings** (`/dashboard/tripper/settings` and
+  `src/components/app/dashboard/tripper/settings/`): replaced by My Profile
+  (`/dashboard/tripper/profile`). Do not add features or restyle it; make the
+  change in My Profile. It stays until the new public Tripper page launches,
+  because the current public page reads its fields. The page and
+  its tab stay visible: `AccountSettingsPanel` (private account data, the
+  traveler side of the toggle) is not deprecated.
+
 ### Component File Order
 
 ```ts

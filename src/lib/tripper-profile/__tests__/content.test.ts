@@ -152,14 +152,14 @@ describe("getLocalizedText", () => {
 describe("seedProfileContent", () => {
   const user = {
     availableTypes: ["couple", "paws", "unknown"], bio: "My bio", destinations: ["Argentina", "argentina", "Nowhere"],
-    locale: "en", location: "Mendoza", name: "Ana Legal", nickname: "Ana", socialLinks: [{ handle: "ana-p", network: "linkedin" }],
+    locale: "en", location: "Mendoza", name: "Ana Legal", nickname: "Ana",
   };
 
   it("starts from what the account already has, in its own language", () => {
     const content = seedProfileContent(user);
     expect(content).toMatchObject({
       bio: { body: { en: "My bio", es: "" } }, city: "Mendoza", cover: { url: "", x: 50, y: 50 },
-      linkedinUrl: "https://www.linkedin.com/in/ana-p", name: "Ana", portrait: { url: "" }, sourceLocale: "en",
+      linkedinUrl: "", name: "Ana", portrait: { url: "" }, sourceLocale: "en",
     });
     expect(content.places.map((place) => place.countryCode)).toEqual(["AR"]);
     expect(content.travelTypes.filter((card) => card.isSelected).map((card) => card.type)).toEqual(["couple", "paws"]);
@@ -167,7 +167,7 @@ describe("seedProfileContent", () => {
 
   it("works for an account with nothing filled in", () => {
     const content = seedProfileContent({
-      availableTypes: [], bio: null, destinations: [], locale: null, location: null, name: "Ana", nickname: null, socialLinks: null,
+      availableTypes: [], bio: null, destinations: [], locale: null, location: null, name: "Ana", nickname: null,
     });
     expect(content.sourceLocale).toBe("es");
     expect(parse(content).ok).toBe(true);

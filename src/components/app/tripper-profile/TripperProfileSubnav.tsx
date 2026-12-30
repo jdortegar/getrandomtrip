@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { ButtonV2 } from "@/components/ui/ButtonV2";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { cn } from "@/lib/utils";
@@ -49,10 +49,7 @@ export function TripperProfileSubnav({ copy, firstName }: TripperProfileSubnavPr
           </ul>
         </nav>
         <ButtonV2 asChild className="hidden md:inline-flex" size="sm">
-          <a href={`#${TRIPPER_PROFILE_ANCHORS.journeys}`}>
-            {interpolateTemplate(copy.cta, { name: firstName })}
-            <ArrowUpRight aria-hidden />
-          </a>
+          <a href={`#${TRIPPER_PROFILE_ANCHORS.journeys}`}>{interpolateTemplate(copy.cta, { name: firstName })}</a>
         </ButtonV2>
         <ButtonV2
           aria-controls="tripper-profile-menu"

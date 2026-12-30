@@ -1538,7 +1538,7 @@ enum TripperProfileVersionStatus {
   PENDING_REVIEW
   CHANGES_REQUESTED
   APPROVED
-  /// A newer version was submitted before this one was decided.
+  /// Nobody decided it: the Tripper withdrew it, or a newer version took its place.
   REPLACED
 }
 
@@ -1576,7 +1576,7 @@ model TripperProfileVersion {
   decidedAt     DateTime?
   /// Admin who approved it (and so published it) or asked for changes.
   decidedById   String?
-  /// What the admin asked the Tripper to change.
+  /// The admin's message to the Tripper: what to change, or a note about the publication.
   reviewNote    String?
 
   profile     TripperProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)

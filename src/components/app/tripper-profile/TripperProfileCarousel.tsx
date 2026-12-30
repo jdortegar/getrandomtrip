@@ -1,7 +1,6 @@
 "use client";
 
 import { Children, useEffect, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEmblaSnapshot } from "@/components/EmblaCarousel/useEmblaSnapshot";
 import { ButtonV2 } from "@/components/ui/ButtonV2";
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel";
@@ -17,7 +16,7 @@ interface TripperProfileCarouselProps {
   onSlideChange?: () => void;
 }
 
-/** Three cards on desktop, two on tablet, one plus a peek on mobile; arrows, swipe and keyboard. */
+/** Three cards on desktop, two on tablet, one plus a peek on mobile; buttons, swipe and keyboard. */
 export function TripperProfileCarousel({ ariaLabel, children, copy, onSlideChange }: TripperProfileCarouselProps) {
   const [api, setApi] = useState<CarouselApi>();
   const slides = Children.toArray(children);
@@ -55,11 +54,11 @@ export function TripperProfileCarousel({ ariaLabel, children, copy, onSlideChang
           })}
         </p>
         <div className="flex gap-2">
-          <ButtonV2 aria-label={copy.previous} disabled={!canPrev} onClick={() => api?.scrollPrev()} size="icon" variant="outline">
-            <ArrowLeft aria-hidden />
+          <ButtonV2 disabled={!canPrev} onClick={() => api?.scrollPrev()} size="sm" variant="outline">
+            {copy.previous}
           </ButtonV2>
-          <ButtonV2 aria-label={copy.next} disabled={!canNext} onClick={() => api?.scrollNext()} size="icon" variant="outline">
-            <ArrowRight aria-hidden />
+          <ButtonV2 disabled={!canNext} onClick={() => api?.scrollNext()} size="sm" variant="outline">
+            {copy.next}
           </ButtonV2>
         </div>
       </div>

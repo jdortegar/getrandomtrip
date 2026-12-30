@@ -38,6 +38,7 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
 
     const result = await saveProfileDraft({
       baseRevision: revision,
+      canEditInReview: access.isAdmin,
       content: body.content,
       editorId: access.callerId,
       userId,
@@ -48,6 +49,8 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
     switch (result.reason) {
       case "conflict":
         return NextResponse.json({ error: "draft_conflict" }, { status: 409 });
+      case "in_review":
+        return NextResponse.json({ error: "profile_in_review" }, { status: 423 });
       case "invalid":
         return NextResponse.json(
           { error: "invalid_profile", issues: result.issues },

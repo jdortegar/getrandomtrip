@@ -79,6 +79,12 @@ interface TripperSettingsPageClientProps {
   initialViewMode?: TripperProfileViewMode;
 }
 
+/**
+ * @deprecated My Profile (`/dashboard/tripper/profile`) replaces this page. It
+ * stays only until the new public page launches, because the current one reads
+ * these fields. Do not add changes here. Private account data
+ * (`AccountSettingsPanel`) is not deprecated.
+ */
 export default function TripperSettingsPageClient({
   locale,
   initialDict,

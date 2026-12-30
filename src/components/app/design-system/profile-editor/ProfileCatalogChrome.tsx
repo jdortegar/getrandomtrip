@@ -1,13 +1,11 @@
 "use client";
 
 import { ProfileEditorHeader } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorHeader";
-import {
-  ProfileEditorStatusBar,
-  type ProfileSaveState,
-} from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorStatusBar";
+import { ProfileEditorStatusBar } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorStatusBar";
 import type { ProfileCatalogExampleProps } from "@/components/app/design-system/fixtures/tripperProfileEditorFixture";
 import { GalleryPanel } from "@/components/app/design-system/GalleryPanel";
 import { UsageExample } from "@/components/app/design-system/UsageExample";
+import type { ProfileSaveState } from "@/hooks/useTripperProfileDraft";
 import type { TripperProfileStatus } from "@/types/tripper";
 
 const STATUSES: TripperProfileStatus[] = ["DRAFT", "PENDING_REVIEW", "CHANGES_REQUESTED", "APPROVED"];
@@ -21,16 +19,17 @@ export function ProfileCatalogChrome({ catalog, copy, locale }: ProfileCatalogEx
   return (
     <div className="flex flex-col gap-6">
       <GalleryPanel title={catalog.panels.headerReady}>
-        <ProfileEditorHeader canSubmit copy={copy.header} onPreview={noop} onSubmit={noop} />
+        <ProfileEditorHeader copy={copy.header} onPreview={noop} onSubmit={noop} submitState="first" />
       </GalleryPanel>
       <GalleryPanel title={catalog.panels.headerBlocked}>
-        <ProfileEditorHeader canSubmit={false} copy={copy.header} onPreview={noop} onSubmit={noop} />
+        <ProfileEditorHeader copy={copy.header} onPreview={noop} onSubmit={noop} submitState="waiting" />
       </GalleryPanel>
       <GalleryPanel title={catalog.panels.statuses}>
         <div className="flex flex-col">
           {STATUSES.map((status) => (
             <ProfileEditorStatusBar
               copy={copy.status}
+              hasUnsubmittedChanges={false}
               key={status}
               locale={locale}
               onSave={noop}
@@ -46,6 +45,7 @@ export function ProfileCatalogChrome({ catalog, copy, locale }: ProfileCatalogEx
           {SAVE_STATES.map((saveState) => (
             <ProfileEditorStatusBar
               copy={copy.status}
+              hasUnsubmittedChanges={false}
               key={saveState}
               locale={locale}
               onSave={noop}
@@ -57,8 +57,8 @@ export function ProfileCatalogChrome({ catalog, copy, locale }: ProfileCatalogEx
         </div>
       </GalleryPanel>
       <UsageExample
-        code={`<ProfileEditorHeader canSubmit={canSubmit} copy={copy.header} onPreview={handlePreview} onSubmit={openSubmit} />
-<ProfileEditorStatusBar copy={copy.status} locale={locale} onSave={handleSave} saveState="dirty" savedAt={savedAt} status="DRAFT" />`}
+        code={`<ProfileEditorHeader copy={copy.header} onPreview={openPreview} onSubmit={openSubmit} submitState="first" />
+<ProfileEditorStatusBar copy={copy.status} hasUnsubmittedChanges={false} locale={locale} onSave={handleSave} saveState="dirty" savedAt={savedAt} status="DRAFT" />`}
         label={catalog.panels.statuses}
       />
     </div>

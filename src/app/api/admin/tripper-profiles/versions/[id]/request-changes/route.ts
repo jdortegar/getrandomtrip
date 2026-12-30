@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin/requireAdmin";
 import { TRIPPER_PROFILE_MAX_REVIEW_NOTE } from "@/lib/constants/TRIPPER_PROFILE_LIMITS";
-import { decideProfileVersion } from "@/lib/tripper-profile/reviews.server";
+import { requestProfileChanges } from "@/lib/tripper-profile/reviews.server";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +21,7 @@ export async function POST(
     }
 
     const { id } = await params;
-    const result = await decideProfileVersion(id, auth.adminId, { approve: false, note });
+    const result = await requestProfileChanges(id, auth.adminId, note);
     if (result.ok) return NextResponse.json({ ok: true });
     return NextResponse.json(
       { error: result.reason },

@@ -7,16 +7,16 @@ import EmailText from "./components/EmailText";
 
 interface TripperProfileSubmittedProps {
   tripperName: string;
-  versionId: string;
+  userId: string;
 }
 
 export const subject = "Nuevo perfil de Tripper enviado para revisión";
 
 export default function TripperProfileSubmitted({
   tripperName,
-  versionId,
+  userId,
 }: TripperProfileSubmittedProps) {
-  const reviewUrl = `${getApplicationOrigin()}/dashboard/admin/tripper-profiles/${encodeURIComponent(versionId)}`;
+  const reviewUrl = `${getApplicationOrigin()}/dashboard/admin/tripper-profiles/${encodeURIComponent(userId)}`;
 
   return (
     <EmailLayout locale="es" preview={`${tripperName} envió su perfil para revisión`}>
@@ -25,7 +25,7 @@ export default function TripperProfileSubmitted({
         {`${tripperName} envió su perfil de Tripper para revisión y publicación en Randomtrip.`}
       </EmailText>
       <EmailText variant="note">
-        Si lo vuelve a enviar antes de tu decisión, la versión nueva reemplaza a esta.
+        Puedes corregirlo antes de publicarlo. Mientras lo revisas, el Tripper no puede editarlo.
       </EmailText>
       <EmailButton href={reviewUrl}>Revisar perfil</EmailButton>
     </EmailLayout>

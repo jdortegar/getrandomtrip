@@ -8,13 +8,25 @@ const BASE = "https://getrandomtrip.com";
 
 describe("Tripper profile review emails", () => {
   it.each([
-    ["es", "ana", `${BASE}/trippers/ana`, "Felicitaciones"],
-    ["en", "ana", `${BASE}/en/trippers/ana`, "Congratulations"],
-    ["es", null, `${BASE}/dashboard/tripper/profile`, "Felicitaciones"],
-  ] as const)("approved, %s with URL %j", async (locale, slug, href, text) => {
-    const html = await render(<TripperProfileApproved locale={locale} slug={slug} tripperName="Ana" />);
+    ["es", `${BASE}/dashboard/tripper/profile`, "cuando lancemos la nueva página pública"],
+    ["en", `${BASE}/en/dashboard/tripper/profile`, "when the new public page launches"],
+  ] as const)("approved, %s, does not say travelers see it already", async (locale, href, text) => {
+    const html = await render(<TripperProfileApproved isUpdatedByRandomtrip={false} locale={locale} note={null} tripperName="Ana" />);
     expect(html).toContain(`href="${href}"`);
     expect(html).toContain(text);
+  });
+
+  it.each([
+    ["es", "actualizó tu perfil", "Nota del equipo"],
+    ["en", "updated your Tripper profile", "Note from the team"],
+  ] as const)("published by an admin, %s, says so and shows the note only if there is one", async (locale, text, label) => {
+    const email = (note: string | null) =>
+      render(<TripperProfileApproved isUpdatedByRandomtrip locale={locale} note={note} tripperName="Ana" />);
+    const html = await email("Nueva <b>");
+    expect(html).toContain(text);
+    expect(html).toContain(label);
+    expect(html).toContain("Nueva &lt;b&gt;");
+    expect(await email(null)).not.toContain(label);
   });
 
   it.each([
@@ -29,8 +41,8 @@ describe("Tripper profile review emails", () => {
     expect(html).toContain("Otra foto &lt;b&gt;");
   });
 
-  it("submitted links the admin to that version", async () => {
-    const html = await render(<TripperProfileSubmitted tripperName="Ana" versionId="v1" />);
-    expect(html).toContain(`href="${BASE}/dashboard/admin/tripper-profiles/v1"`);
+  it("submitted links the admin to that person's profile", async () => {
+    const html = await render(<TripperProfileSubmitted tripperName="Ana" userId="u1" />);
+    expect(html).toContain(`href="${BASE}/dashboard/admin/tripper-profiles/u1"`);
   });
 });

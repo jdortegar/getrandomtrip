@@ -5,7 +5,7 @@ import { hasRoleAccess } from "@/lib/auth/roleAccess";
 import { prisma } from "@/lib/prisma";
 
 export type ProfileAccess =
-  | { callerId: string; ok: true }
+  | { callerId: string; isAdmin: boolean; ok: true }
   | { ok: false; response: NextResponse };
 
 function deny(error: string, status: number): ProfileAccess {
@@ -30,5 +30,5 @@ export async function authorizeProfileAccess(ownerId: string): Promise<ProfileAc
   if (!caller || !hasRoleAccess(caller, callerId === ownerId ? "tripper" : "admin")) {
     return deny("forbidden", 403);
   }
-  return { callerId, ok: true };
+  return { callerId, isAdmin: hasRoleAccess(caller, "admin"), ok: true };
 }
