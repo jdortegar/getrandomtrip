@@ -1,10 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { TripperProfileAtlas } from "@/components/app/tripper-profile/TripperProfileAtlas";
-import { TripperProfileAtlasList } from "@/components/app/tripper-profile/TripperProfileAtlasList";
 import { TripperProfileClosing } from "@/components/app/tripper-profile/TripperProfileClosing";
 import { TripperProfileStories } from "@/components/app/tripper-profile/TripperProfileStories";
-import { atlasPlaces } from "@/lib/tripper-profile/atlas";
 import es from "@/dictionaries/es.json";
 import type { TripperProfilePlace, TripperProfileStoryOption } from "@/types/tripper";
 
@@ -36,20 +34,17 @@ describe("lower public profile sections", () => {
     expect(root.querySelector("a svg")).toBeNull();
   });
 
-  it("shows each place with its articles, in the map panel and in the list", () => {
+  it("shows each place with its articles", () => {
     const atlas = parse(<TripperProfileAtlas copy={copy.atlas} firstName="Nico" locale="es" places={PLACES} stories={STORIES} />);
-    const list = parse(<TripperProfileAtlasList copy={copy.atlas} locale="es" places={atlasPlaces(PLACES, STORIES)} selectedCountry={null} />);
 
     expect(atlas.textContent).toContain("2 países · 2 lugares");
-    for (const root of [atlas, list]) {
-      expect(root.textContent).not.toContain("Conozco de cerca");
-      expect(root.textContent).toContain("Ver artículos (2)");
-      expect([...root.querySelectorAll("a")].map((link) => [link.getAttribute("href"), link.textContent])).toEqual([
-        ["/blog/uno", "Uno"],
-        ["/blog/dos", "Dos"],
-        ["/blog/dos", "Leer artículo"],
-      ]);
-    }
+    expect(atlas.textContent).not.toContain("Conozco de cerca");
+    expect(atlas.textContent).toContain("Ver artículos (2)");
+    expect([...atlas.querySelectorAll("a")].map((link) => [link.getAttribute("href"), link.textContent])).toEqual([
+      ["/blog/uno", "Uno"],
+      ["/blog/dos", "Dos"],
+      ["/blog/dos", "Leer artículo"],
+    ]);
   });
 
   it("closes with a button without an arrow", () => {

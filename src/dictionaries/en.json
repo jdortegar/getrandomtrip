@@ -957,8 +957,7 @@
         "storiesEmpty": "StoriesStep · no posts",
         "submitModal": "ProfileEditorSubmitModal",
         "publicAbout": "TripperProfileAbout",
-        "publicAtlas": "TripperProfileAtlas · map, filters and panel",
-        "publicAtlasList": "TripperProfileAtlasList · list view",
+        "publicAtlas": "TripperProfileAtlas · map and countries",
         "publicClosing": "TripperProfileClosing",
         "publicFaq": "TripperProfileFaq",
         "publicHeroFull": "TripperProfileHero · complete",
@@ -970,7 +969,6 @@
         "publicMediaPoster": "TripperProfileMediaCard · plays on demand",
         "publicMediaProfileLink": "TripperProfileMediaCard · Instagram profile (link only)",
         "publicMediaUpload": "TripperProfileMediaCard · own video",
-        "publicSegmented": "TripperProfileSegmented",
         "publicStoriesEditorial": "TripperProfileStories · Randomtrip editorial picks",
         "publicStoriesTripper": "TripperProfileStories · own stories",
         "publicStrip": "TripperProfileExpertiseStrip",
@@ -1059,7 +1057,7 @@
         "publicAtlas": {
           "nav": "Profile · atlas",
           "title": "The public atlas",
-          "description": "Natural Earth SVG map with no external services, local-knowledge filter, list view and per-country panel."
+          "description": "Natural Earth SVG map with no external services, next to the countries and their places."
         },
         "publicStories": {
           "nav": "Profile · closing",
@@ -8756,16 +8754,10 @@
       "disclaimer": "This map shows {{name}}'s personal travels. It doesn't show availability or hint at the destination of a surprise trip.",
       "empty": "No places in this view yet.",
       "eyebrow": "My map",
-      "listTitle": "All places",
       "mapLabel": "Map of {{name}}'s travels",
       "summary": "{{countries}} countries · {{places}} places",
       "title": "Countries and places visited",
-      "views": {
-        "list": "List",
-        "map": "Map"
-      },
       "wholeCountry": "Whole country",
-      "allCountries": "See all countries",
       "atlasEyebrow": "My personal atlas",
       "mapHint": "Tap a country to zoom in. Numbers count places.",
       "countryMarker": "{{country}}: {{count}} places",

@@ -21,7 +21,7 @@ interface TripperProfileAtlasMapProps {
   copy: TripperPublicProfileDict["atlas"];
   countryName: (countryCode: string) => string;
   label: string;
-  onSelectCountry: (countryCode: string) => void;
+  onSelectCountry: (countryCode: string | null) => void;
   places: TripperProfilePlace[];
   selectedCountry: string | null;
 }
@@ -128,6 +128,11 @@ export function TripperProfileAtlasMap({
 
   function zoomBy(factor: number) {
     setManualCamera({ ...camera, k: clampZoom(camera.k * factor) });
+  }
+
+  function showWholeMap() {
+    setManualCamera(ATLAS_HOME);
+    onSelectCountry(null);
   }
 
   function toViewBoxDelta(dx: number, dy: number) {
@@ -251,7 +256,7 @@ export function TripperProfileAtlasMap({
         <button aria-label={copy.zoomOut} className={ZOOM_BUTTON_CLASS} disabled={camera.k <= 1} onClick={() => zoomBy(1 / 1.5)} type="button">
           <Minus aria-hidden className="h-4 w-4" />
         </button>
-        <button aria-label={copy.zoomReset} className={ZOOM_BUTTON_CLASS} onClick={() => setManualCamera(ATLAS_HOME)} type="button">
+        <button aria-label={copy.zoomReset} className={ZOOM_BUTTON_CLASS} onClick={showWholeMap} type="button">
           <RotateCcw aria-hidden className="h-4 w-4" />
         </button>
       </div>

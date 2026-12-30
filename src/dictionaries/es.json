@@ -957,8 +957,7 @@
         "storiesEmpty": "StoriesStep · sin artículos",
         "submitModal": "ProfileEditorSubmitModal",
         "publicAbout": "TripperProfileAbout",
-        "publicAtlas": "TripperProfileAtlas · mapa, filtros y panel",
-        "publicAtlasList": "TripperProfileAtlasList · vista de lista",
+        "publicAtlas": "TripperProfileAtlas · mapa y países",
         "publicClosing": "TripperProfileClosing",
         "publicFaq": "TripperProfileFaq",
         "publicHeroFull": "TripperProfileHero · completo",
@@ -970,7 +969,6 @@
         "publicMediaPoster": "TripperProfileMediaCard · reproducir bajo demanda",
         "publicMediaProfileLink": "TripperProfileMediaCard · perfil de Instagram (solo enlace)",
         "publicMediaUpload": "TripperProfileMediaCard · video propio",
-        "publicSegmented": "TripperProfileSegmented",
         "publicStoriesEditorial": "TripperProfileStories · selección editorial de Randomtrip",
         "publicStoriesTripper": "TripperProfileStories · historias propias",
         "publicStrip": "TripperProfileExpertiseStrip",
@@ -1059,7 +1057,7 @@
         "publicAtlas": {
           "nav": "Perfil · atlas",
           "title": "El atlas público",
-          "description": "Mapa SVG de Natural Earth sin servicios externos, filtro de conocimiento local, vista de lista y panel por país."
+          "description": "Mapa SVG de Natural Earth sin servicios externos, junto a los países y sus lugares."
         },
         "publicStories": {
           "nav": "Perfil · cierre",
@@ -8756,16 +8754,10 @@
       "disclaimer": "Este mapa muestra el recorrido personal de {{name}}. No indica disponibilidad ni anticipa el destino de un viaje sorpresa.",
       "empty": "Todavía no hay lugares en esta vista.",
       "eyebrow": "Mi recorrido",
-      "listTitle": "Todos los lugares",
       "mapLabel": "Mapa del recorrido de {{name}}",
       "summary": "{{countries}} países · {{places}} lugares",
       "title": "Países y localidades visitadas",
-      "views": {
-        "list": "Lista",
-        "map": "Mapa"
-      },
       "wholeCountry": "Todo el país",
-      "allCountries": "Ver todos los países",
       "atlasEyebrow": "Mi atlas personal",
       "mapHint": "Toca un país para acercarte. Los números cuentan lugares.",
       "countryMarker": "{{country}}: {{count}} lugares",

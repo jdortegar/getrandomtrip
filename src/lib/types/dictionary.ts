@@ -327,7 +327,6 @@ export interface ProfileEditorCatalogDict {
     placeListEmpty: string;
     publicAbout: string;
     publicAtlas: string;
-    publicAtlasList: string;
     publicClosing: string;
     publicFaq: string;
     publicHeroFull: string;
@@ -339,7 +338,6 @@ export interface ProfileEditorCatalogDict {
     publicMediaPoster: string;
     publicMediaProfileLink: string;
     publicMediaUpload: string;
-    publicSegmented: string;
     publicStoriesEditorial: string;
     publicStoriesTripper: string;
     publicStrip: string;
@@ -4519,7 +4517,6 @@ export interface TripperPublicProfileDict {
     eyebrow: string;
   };
   atlas: {
-    allCountries: string;
     articles: string;
     aside: string;
     atlasEyebrow: string;
@@ -4531,13 +4528,11 @@ export interface TripperPublicProfileDict {
     mapHint: string;
     empty: string;
     eyebrow: string;
-    listTitle: string;
     mapLabel: string;
     placesHint: string;
     readArticle: string;
     summary: string;
     title: string;
-    views: { list: string; map: string };
     wholeCountry: string;
     zoomIn: string;
     zoomOut: string;
