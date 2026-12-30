@@ -3,24 +3,26 @@
 import { useMemo, useState } from "react";
 import { ProfileEditorStepNav } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorStepNav";
 import {
-  tripperProfileDraftFixture,
+  tripperProfileContentFixture,
   type ProfileCatalogExampleProps,
 } from "@/components/app/design-system/fixtures/tripperProfileEditorFixture";
 import { GalleryPanel } from "@/components/app/design-system/GalleryPanel";
 import { UsageExample } from "@/components/app/design-system/UsageExample";
-import {
-  buildEmptyTripperProfileDraft,
-  getTripperProfileProgress,
-} from "@/lib/helpers/tripperProfileEditor";
+import { buildEmptyProfileContent, findMissingProfileFields } from "@/lib/tripper-profile/content";
+import { getProfileProgress } from "@/lib/tripper-profile/progress";
 import { cn } from "@/lib/utils";
 import type { TripperProfileStepId } from "@/types/tripper";
+import type { TripperProfileContent } from "@/types/tripperProfile";
+
+const progressOf = (content: TripperProfileContent) =>
+  getProfileProgress(content, findMissingProfileFields(content), new Set());
 
 export function ProfileCatalogProgress({ catalog, copy, locale }: ProfileCatalogExampleProps) {
   const [startStep, setStartStep] = useState<TripperProfileStepId>("identity");
   const [doneStep, setDoneStep] = useState<TripperProfileStepId>("media");
-  const emptyProgress = useMemo(() => getTripperProfileProgress(buildEmptyTripperProfileDraft()), []);
+  const emptyProgress = useMemo(() => progressOf(buildEmptyProfileContent(locale)), [locale]);
   const doneProgress = useMemo(
-    () => getTripperProfileProgress(tripperProfileDraftFixture(locale)),
+    () => progressOf(tripperProfileContentFixture(locale)),
     [locale],
   );
 
@@ -39,7 +41,7 @@ export function ProfileCatalogProgress({ catalog, copy, locale }: ProfileCatalog
         </GalleryPanel>
       </div>
       <UsageExample
-        code={`<ProfileEditorStepNav activeStep={activeStep} copy={copy.nav} onSelect={goToStep} progress={getTripperProfileProgress(draft)} />`}
+        code={`<ProfileEditorStepNav activeStep={activeStep} copy={copy.nav} onSelect={goToStep} progress={getProfileProgress(content, issues, reviewed)} />`}
         label={catalog.panels.navStart}
       />
     </div>

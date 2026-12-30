@@ -55,6 +55,7 @@ describe("getRecentPublishedBlogs — public translation reads", () => {
       {
         category: "Aventura",
         href: "/blog/post-1-slug",
+        id: "post-1",
         image: "/covers/one.jpg",
         title: "Post One",
       },
@@ -71,6 +72,7 @@ describe("getRecentPublishedBlogs — public translation reads", () => {
     expect(resultEn[0]).toEqual({
       category: "Travel",
       href: "/blog/english-three",
+      id: "post-1",
       image: "/covers/one.jpg",
       title: "English Three",
     });

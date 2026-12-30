@@ -1,16 +1,16 @@
 "use client";
 
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { cn } from "@/lib/utils";
 import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
-import type { TripperProfileStepId } from "@/types/tripper";
 
 interface ProfileEditorFooterNavProps {
-  activeStep: TripperProfileStepId;
+  /** On the last step, false when there is nothing new to submit. */
+  canSubmit?: boolean;
   copy: TripperProfileEditorDict["footer"];
-  isLastStep: boolean;
+  /** Name of the next step; null on the last one. */
+  nextStep: string | null;
   onNext: () => void;
   onPrevious: () => void;
   stepIndex: number;
@@ -19,24 +19,26 @@ interface ProfileEditorFooterNavProps {
 
 /** Previous / "n of 6" / next-step CTA row below the active step. */
 export function ProfileEditorFooterNav({
-  activeStep,
+  canSubmit = true,
   copy,
-  isLastStep,
+  nextStep,
   onNext,
   onPrevious,
   stepIndex,
   totalSteps,
 }: ProfileEditorFooterNavProps) {
   return (
-    <div className="flex items-center justify-between gap-4 pt-2" data-component="ProfileEditorFooterNav">
+    <div
+      className={cn("flex flex-col-reverse gap-2 pt-2", "sm:flex-row sm:items-center sm:justify-between sm:gap-4")}
+      data-component="ProfileEditorFooterNav"
+    >
       <Button
-        className="shrink-0 text-ink"
+        className="min-h-11 whitespace-nowrap text-ink"
         disabled={stepIndex === 0}
         onClick={onPrevious}
         type="button"
         variant="ghost"
       >
-        <ArrowLeft aria-hidden />
         {copy.previous}
       </Button>
       <span className="hidden text-xs text-neutral-500 sm:inline">
@@ -46,13 +48,13 @@ export function ProfileEditorFooterNav({
         })}
       </span>
       <Button
-        className={cn("min-w-0 shrink text-balance", "sm:shrink-0")}
+        className={"whitespace-nowrap text-sm"}
+        disabled={!nextStep && !canSubmit}
         onClick={onNext}
         size="md"
         type="button"
       >
-        {copy.next[activeStep]}
-        {isLastStep ? null : <ArrowRight aria-hidden />}
+        {nextStep ? interpolateTemplate(copy.next, { step: nextStep }) : copy.review}
       </Button>
     </div>
   );

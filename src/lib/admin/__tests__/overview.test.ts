@@ -13,6 +13,7 @@ function makeMockPrisma(
     pendingExperiences: number;
     pendingDestination: number;
     pendingReviews: number;
+    pendingTripperProfiles: number;
   }> = {},
 ): AdminOverviewPrismaClient {
   const {
@@ -23,6 +24,7 @@ function makeMockPrisma(
     pendingExperiences = 0,
     pendingDestination = 0,
     pendingReviews = 0,
+    pendingTripperProfiles = 0,
   } = overrides;
 
   // tripRequest.count is called twice (trips sold + pending destination
@@ -47,6 +49,9 @@ function makeMockPrisma(
     },
     experience: { count: vi.fn(() => Promise.resolve(pendingExperiences)) },
     review: { count: vi.fn(() => Promise.resolve(pendingReviews)) },
+    tripperProfileVersion: {
+      count: vi.fn(() => Promise.resolve(pendingTripperProfiles)),
+    },
   };
 }
 
@@ -60,6 +65,7 @@ describe("computeAdminOverviewStats", () => {
       pendingExperiences: 5,
       pendingDestination: 2,
       pendingReviews: 1,
+      pendingTripperProfiles: 4,
     });
 
     const result = await computeAdminOverviewStats(prisma);
@@ -75,6 +81,7 @@ describe("computeAdminOverviewStats", () => {
         experiences: 5,
         tripsDestination: 2,
         reviews: 1,
+        tripperProfiles: 4,
       },
     });
   });
@@ -94,7 +101,7 @@ describe("computeAdminOverviewStats", () => {
 
     expect(result).toEqual({
       stats: { tripsSold: 0, earnings: 0, waitlist: 0, xsedSignups: 0 },
-      pending: { experiences: 0, tripsDestination: 0, reviews: 0 },
+      pending: { experiences: 0, tripsDestination: 0, reviews: 0, tripperProfiles: 0 },
     });
   });
 
@@ -132,6 +139,9 @@ describe("computeAdminOverviewStats", () => {
     });
     expect(prisma.review.count).toHaveBeenCalledWith({
       where: { isApproved: false },
+    });
+    expect(prisma.tripperProfileVersion.count).toHaveBeenCalledWith({
+      where: { status: "PENDING_REVIEW" },
     });
   });
 });

@@ -34,13 +34,20 @@ export function PanelCard({
       )}
       data-component="PanelCard"
     >
-      {title ? (
+      {title || meta ? (
         <header className="flex items-start justify-between gap-4">
-          <h3 className="font-barlow-condensed text-2xl font-bold leading-tight text-ink">
-            {title}
-          </h3>
+          {title ? (
+            <h3 className="font-barlow-condensed text-2xl font-bold leading-tight text-ink">
+              {title}
+            </h3>
+          ) : null}
           {meta ? (
-            <p className="max-w-[45%] pt-1 text-right text-xs text-neutral-500">
+            <p
+              className={cn(
+                "text-right text-xs text-neutral-500",
+                title ? "max-w-[45%] pt-1" : "ml-auto",
+              )}
+            >
               {meta}
             </p>
           ) : null}

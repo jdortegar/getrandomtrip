@@ -9,6 +9,9 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/lib/db/tripper-queries", () => ({
   generateUniqueTripperSlug: vi.fn(),
 }));
+vi.mock("@/lib/tripper-profile/publication.server", () => ({
+  announcePreparedProfile: vi.fn(),
+}));
 vi.mock("@/lib/tripper/proposals.server", () => ({
   checkDirectUpgrade: vi.fn(async () => ({ allowed: true })),
 }));
@@ -16,6 +19,7 @@ vi.mock("@/lib/tripper/proposals.server", () => ({
 import { getServerSession } from "next-auth";
 import { generateUniqueTripperSlug } from "@/lib/db/tripper-queries";
 import { prisma } from "@/lib/prisma";
+import { announcePreparedProfile } from "@/lib/tripper-profile/publication.server";
 import { PATCH } from "../route";
 
 const TRAVELER = ["TRAVELER"];
@@ -113,5 +117,23 @@ describe("PATCH /api/admin/users/[id] — public URL", () => {
     callerRoles = TRIPPER;
     expect((await patch({ roles: TRIPPER, tripperSlug: "x" })).status).toBe(403);
     expect(update).not.toHaveBeenCalled();
+  });
+});
+
+describe("PATCH /api/admin/users/[id] — prepared profile", () => {
+  it("announces it only when the person becomes a Tripper, after the role is saved", async () => {
+    await patch({ roles: TRIPPER });
+    target = { name: "Ana", roles: TRAVELER, tripperSlug: "ana" };
+    await patch({ roles: TRAVELER });
+    expect(announcePreparedProfile).not.toHaveBeenCalled();
+
+    await patch({ roles: TRIPPER });
+    expect(announcePreparedProfile).toHaveBeenCalledExactlyOnceWith("target-1");
+
+    vi.mocked(announcePreparedProfile).mockClear();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    update.mockRejectedValueOnce(new Error("db down"));
+    await patch({ roles: TRIPPER });
+    expect(announcePreparedProfile).not.toHaveBeenCalled();
   });
 });

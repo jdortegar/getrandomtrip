@@ -82,6 +82,12 @@ export function AdminHomeContent({
       key: "reviews-approval",
       label: copy.pending.reviewsApproval,
     },
+    {
+      count: pending.tripperProfiles,
+      href: pathForLocale(locale, "/dashboard/admin/tripper-profiles"),
+      key: "tripper-profiles-review",
+      label: copy.pending.tripperProfilesReview,
+    },
   ];
 
   return (

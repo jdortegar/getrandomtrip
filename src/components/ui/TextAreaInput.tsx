@@ -10,7 +10,7 @@ import {
   type FieldPeek,
 } from "./field-peek";
 import { FieldMeta } from "./FieldMeta";
-import { formControlClass, formLabelClass } from "./formControlClass";
+import { formControlSizes, type FormControlSize } from "./formControlClass";
 
 const DEFAULT_MAX = 280;
 
@@ -25,6 +25,8 @@ export interface TextAreaInputProps extends Omit<
   maxLength?: number;
   /** Opt-in "peek at original" toggle. Undefined by default — zero effect on other call sites. */
   peek?: FieldPeek;
+  /** `sm` for dashboards; public pages keep the default. */
+  size?: FormControlSize;
 }
 
 export function TextAreaInput({
@@ -36,6 +38,7 @@ export function TextAreaInput({
   onChange,
   peek,
   placeholder,
+  size = "default",
   value,
   ...rest
 }: TextAreaInputProps) {
@@ -49,15 +52,16 @@ export function TextAreaInput({
   const length = typeof displayValue === "string" ? displayValue.length : 0;
 
   return (
-    <div className="flex flex-col gap-2" data-component="TextAreaInput">
-      <label className={formLabelClass} htmlFor={id}>
+    <div className={cn("flex flex-col", formControlSizes[size].stack)} data-component="TextAreaInput">
+      <label className={formControlSizes[size].label} htmlFor={id}>
         {label}
       </label>
       <div className="relative">
         <textarea
           className={cn(
-            formControlClass,
+            formControlSizes[size].control,
             "min-h-[160px] resize-none",
+            size === "sm" && "min-h-[120px]",
             showPeek && "pr-12",
             peek?.active && !isEmpty && "line-through",
             isEmpty && "italic",

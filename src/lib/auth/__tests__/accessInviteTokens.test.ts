@@ -21,11 +21,15 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
+vi.mock("@/lib/tripper-profile/publication.server", () => ({
+  announcePreparedProfile: vi.fn(),
+}));
 vi.mock("@/lib/tripper/ensure-slug.server", () => ({
   ensureTripperSlug: vi.fn(),
 }));
 
 import { prisma } from "@/lib/prisma";
+import { announcePreparedProfile } from "@/lib/tripper-profile/publication.server";
 import { ensureTripperSlug } from "@/lib/tripper/ensure-slug.server";
 import {
   issueAccessInvite,
@@ -378,6 +382,7 @@ describe("grantAccessAndCleanup", () => {
       },
     });
     expect(ensureTripperSlug).toHaveBeenCalledWith("user-1");
+    expect(announcePreparedProfile).toHaveBeenCalledWith("user-1");
     // stampSiteAccess's updateMany, first-grant-wins guard.
     expect(prisma.user.updateMany).toHaveBeenCalledWith({
       where: { id: "user-1", siteAccessGrantedAt: null },
@@ -408,6 +413,7 @@ describe("grantAccessAndCleanup", () => {
       .calls[0][0];
     expect(updateArgs.data.roles.set.sort()).toEqual(["TRAVELER", "TRIPPER"]);
     expect(updateArgs.data.tripperSince).toBeUndefined();
+    expect(announcePreparedProfile).not.toHaveBeenCalled();
   });
 
   it("kind SITE_ACCESS: stamps site access and cleans up the waitlist row, WITHOUT touching roles or tripperSince", async () => {

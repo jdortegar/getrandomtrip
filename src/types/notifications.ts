@@ -3,6 +3,7 @@ export type NotificationMetadata =
   | { blogId: string }
   | { tripRequestId: string }
   | { reviewId: string }
+  | { profileVersionId: string }
   | null;
 
 export interface ClientNotification {

@@ -778,6 +778,8 @@
       "counter": "Public name",
       "counterHint": "Optional hint on the left; counter on the right.",
       "counterValue": "Nico Aranda",
+      "small": "Compact field",
+      "smallHint": "size=\"sm\": for editing screens. Public pages use the regular size.",
       "disabledValue": "Not available in this demo",
       "pace": "Travel pace",
       "flexible": "A little of everything",
@@ -927,17 +929,14 @@
       "panels": {
         "aside": "ProfileEditorAside · step tip",
         "card": "PanelCard · with meta",
-        "countrySelect": "ProfileCountryOptions · inside FormSelectField",
+        "countrySelect": "ProfilePlaceFields · country and city search",
         "fieldCounter": "FormField · hint and counter",
         "fieldMeta": "FieldMeta · hint and counter",
         "fieldMetaOver": "FieldMeta · over the limit",
         "footerFirst": "ProfileEditorFooterNav · first step",
         "footerLast": "ProfileEditorFooterNav · last step",
         "footerMiddle": "ProfileEditorFooterNav · middle step",
-        "galleryEmpty": "GalleryEditor · empty",
-        "galleryFilled": "GalleryEditor · with photos",
-        "galleryFull": "GalleryEditor · full (8 of 8)",
-        "headerBlocked": "ProfileEditorHeader · essentials missing",
+        "headerBlocked": "ProfileEditorHeader · in review",
         "headerReady": "ProfileEditorHeader · ready to submit",
         "imageCover": "ProfileImagePicker · 9:5 cover",
         "imageEmpty": "ProfileImagePicker · empty",
@@ -945,31 +944,26 @@
         "mediaItemCollapsed": "MediaItemEditor · collapsed",
         "mediaItemExpanded": "MediaItemEditor · open, invalid link",
         "mediaItemUpload": "MediaItemEditor · own video",
-        "navDone": "ProfileEditorStepNav · essentials complete",
+        "navDone": "ProfileEditorStepNav · steps complete",
         "navStart": "ProfileEditorStepNav · first visit",
-        "placeListPending": "AtlasPlaceList · no published stories",
-        "placeListStories": "AtlasPlaceList · with stories to link",
         "reorder": "ProfileReorderControls",
         "saveStates": "ProfileEditorStatusBar · save states",
         "statuses": "ProfileEditorStatusBar · review statuses",
         "stepAtlas": "AtlasStep",
-        "stepHeaderEssential": "ProfileEditorStepHeader · essential",
-        "stepHeaderOptional": "ProfileEditorStepHeader · optional",
         "stepIdentity": "IdentityStep",
         "stepPerspective": "PerspectiveStep",
         "stepStories": "StoriesStep · with posts",
         "stepTravelerTypes": "TravelerTypesStep",
-        "storiesEmpty": "StoriesStep · first visit",
+        "storiesEmpty": "StoriesStep · no posts",
         "submitModal": "ProfileEditorSubmitModal",
         "publicAbout": "TripperProfileAbout",
         "publicAtlas": "TripperProfileAtlas · map, filters and panel",
         "publicAtlasList": "TripperProfileAtlasList · list view",
         "publicClosing": "TripperProfileClosing",
         "publicFaq": "TripperProfileFaq",
-        "publicGallery": "TripperProfileGalleryCarousel · photos enlarge",
         "publicHeroFull": "TripperProfileHero · complete",
-        "publicHeroMinimal": "TripperProfileHero · no portrait or note",
-        "publicJourneysAll": "TripperProfileJourneyCards · three types",
+        "publicHeroMinimal": "TripperProfileHero · no portrait or archetype",
+        "publicJourneysAll": "TripperProfileJourneyCards · six types",
         "publicJourneysTwo": "TripperProfileJourneyCards · two types",
         "publicMediaCarousel": "TripperProfileMediaCarousel · one player at a time",
         "publicMobileCta": "TripperProfileMobileCta · bottom bar on mobile",
@@ -980,7 +974,9 @@
         "publicStoriesEditorial": "TripperProfileStories · Randomtrip editorial picks",
         "publicStoriesTripper": "TripperProfileStories · own stories",
         "publicStrip": "TripperProfileExpertiseStrip",
-        "publicSubnav": "TripperProfileSubnav"
+        "publicSubnav": "TripperProfileSubnav",
+        "stepHeader": "ProfileEditorStepHeader",
+        "placeListEmpty": "AtlasPlaceList · empty"
       },
       "sampleCardBody": "Each step's content lives inside these cards.",
       "sampleHint": "A short helper text.",
@@ -993,7 +989,7 @@
         "progress": {
           "nav": "Progress",
           "title": "Step by step",
-          "description": "Navigation across the six steps with the essentials counter. Vertical on desktop, scrollable on mobile."
+          "description": "Navigation between the six steps with the completed-steps counter. Vertical on desktop, scrollable on mobile."
         },
         "structure": {
           "nav": "Structure",
@@ -1008,27 +1004,27 @@
         "imageInputs": {
           "nav": "Images",
           "title": "Images and ordering",
-          "description": "Image picker with its aspect ratio, and controls to move or remove items in a list."
+          "description": "Image picker with its aspect ratio and framing, and controls to move or remove list items."
         },
         "identity": {
           "nav": "Identity",
           "title": "Identity and photos",
-          "description": "Name, residence, public link, intro line, portrait and cover with its accessible description."
+          "description": "Name, residence, public link, intro line, portrait and cover with their framing, and the travel archetype."
         },
         "perspective": {
           "nav": "Perspective",
           "title": "Your perspective",
-          "description": "Title, intro, bio with a minimum length, anecdote and up to three affinities."
+          "description": "Title, introduction, bio with a minimum, anecdote and up to three affinities, suggested or their own."
         },
         "travelerTypes": {
           "nav": "Travelers",
           "title": "How you travel",
-          "description": "SOLUM, BOND and CREW: each type is switched on separately, with its photo and invitation."
+          "description": "The six travel types: each one is switched on separately, with its photo."
         },
         "atlas": {
           "nav": "Map",
           "title": "Your map",
-          "description": "First-visit guidance, guided place entry and the atlas list with each place's related story."
+          "description": "Adding countries and places, and the map list grouped by country."
         },
         "media": {
           "nav": "Media",
@@ -1484,6 +1480,10 @@
       "emailCampaigns": "Email campaigns"
     },
     "pageHeadings": {
+      "tripperProfiles": {
+        "title": "Tripper profiles",
+        "description": "Review profiles before they are published."
+      },
       "packages": {
         "title": "Packages",
         "description": "The platform's travel packages."
@@ -1912,6 +1912,7 @@
         "heading": "Pending actions",
         "experiencesReview": "Experiences awaiting review",
         "tripsDestination": "Trips needing destination assignment",
+        "tripperProfilesReview": "Tripper profiles awaiting review",
         "reviewsApproval": "Reviews awaiting approval"
       }
     },
@@ -6620,6 +6621,7 @@
       "blogs": "My Blog",
       "blogsSub": "Manage blog",
       "newPost": "New Post",
+      "profile": "My Profile",
       "settings": "Settings",
       "settingsSub": "Manage your profile",
       "dashboard": "My Dashboard",
@@ -7502,6 +7504,11 @@
         "referralCommissionLabel": "Referral earning percentage",
         "referralCommissionHint": "What this Tripper earns, on margin, from bookings of the Trippers they referred."
       },
+      "publicProfile": {
+        "cta": "Edit public profile",
+        "hint": "Fill in or correct the profile travelers see. You can prepare it before the person is a Tripper.",
+        "label": "Public profile"
+      },
       "tripperUrl": {
         "label": "Public Tripper URL",
         "placeholder": "first-last",
@@ -8227,146 +8234,200 @@
     "checkoutDisclaimer": "Charges are made in US dollars (USD). Amounts in other currencies are approximate, and your bank sets the final exchange rate.",
     "cardTaxesNote": "Your card issuer may add taxes and fees (e.g. Argentine percepciones)."
   },
+  "tripperProfileReview": {
+    "archetypes": {
+      "visualChronicler": "Visual chronicler",
+      "imageStoryteller": "Storyteller in images",
+      "creativeObserver": "Creative observer",
+      "flavorExplorer": "Flavor explorer",
+      "foodChronicler": "Food chronicler",
+      "tableTraveler": "Long-table traveler",
+      "natureExplorer": "Nature explorer",
+      "trailWalker": "Trail walker",
+      "wildlifeObserver": "Wildlife observer",
+      "culturalExplorer": "Cultural explorer",
+      "urbanChronicler": "Urban chronicler",
+      "storyDiscoverer": "Story discoverer",
+      "independentAdventurer": "Independent adventurer",
+      "intrepidExplorer": "Intrepid explorer",
+      "peakHunter": "Peak hunter",
+      "curiousTraveler": "Curious traveler",
+      "pathExplorer": "Path explorer",
+      "momentCollector": "Collector of moments"
+    },
+    "backToUser": "Back to the user",
+    "cancel": "Cancel",
+    "descriptions": {
+      "APPROVED": "The draft matches the latest published version.",
+      "CHANGES_REQUESTED": "We asked for changes and it hasn't been sent again yet.",
+      "DRAFT": "Not submitted for review yet.",
+      "PENDING_REVIEW": "Waiting for your decision."
+    },
+    "errors": {
+      "changed": "The Tripper or another admin changed this profile while you were reviewing it. Your decision was not saved. Reload the page.",
+      "failed": "We couldn't save the decision. Try again.",
+      "notSaved": "We couldn't save your changes. Close this window to see why."
+    },
+    "header": {
+      "eyebrow": "Tripper profile",
+      "subtitle": "Complete it or correct it, then publish it. You work on the same draft the Tripper sees."
+    },
+    "notice": {
+      "changesRequested": "You asked for these changes: {{note}}",
+      "notTripper": "{{name}} is not a Tripper yet. If you publish this profile, it will show once they are.",
+      "waiting": "{{name}} submitted this profile and can't edit it until you publish it, ask for changes, or they withdraw it."
+    },
+    "publish": {
+      "body": "It replaces the published profile, if there is one. {{name}} gets a notification and an email.",
+      "bodyPrivate": "{{name}} is not a Tripper yet. The profile will show once they are, and that's when they get the notification and the email.",
+      "confirm": "Publish",
+      "cta": "Publish",
+      "done": "Profile published.",
+      "donePrivate": "Done. It will show once they are a Tripper.",
+      "noteLabel": "Note for the Tripper (optional)",
+      "notePlaceholder": "Example: we picked another cover photo.",
+      "rightsLabel": "I confirm we can use these images, texts and links.",
+      "saving": "Publishing…",
+      "title": "Publish this profile?",
+      "unsentWarning": "{{name}} didn't submit this version for review. If they left unfinished changes in the draft, those will be published too."
+    },
+    "queue": {
+      "back": "Back to the list",
+      "empty": "No profiles are waiting for review.",
+      "eyebrow": "Profiles",
+      "headers": {
+        "actions": "Actions",
+        "submitted": "Submitted",
+        "tripper": "Tripper"
+      },
+      "review": "Review",
+      "title": "Waiting for review"
+    },
+    "requestChanges": {
+      "body": "{{name}} gets this comment in a notification and an email, and can edit the profile again.",
+      "confirm": "Send comment",
+      "cta": "Ask for changes",
+      "done": "Comment sent to the Tripper.",
+      "noteLabel": "What the Tripper should change",
+      "notePlaceholder": "Example: the cover photo looks blurry.",
+      "saving": "Sending…",
+      "title": "Ask for changes"
+    },
+    "savedByOwner": "{{name}} saved changes · {{time}}"
+  },
   "tripperProfileEditor": {
     "aside": {
       "reviewNoteBody": "Only the approved version reaches your public profile.",
       "reviewNoteTitle": "You save. Randomtrip reviews.",
       "tips": {
-        "identity": {
-          "title": "A first impression, on purpose.",
-          "body": "Your portrait shows the person. Your cover opens the door to your world."
-        },
-        "perspective": {
-          "title": "Write the way you talk.",
-          "body": "Your story says more than a list of credentials."
-        },
-        "travelerTypes": {
-          "title": "Who it's for, before what it is.",
-          "body": "Only the formats you pick appear. Experiences are created separately."
-        },
         "atlas": {
-          "title": "A map that grows over time.",
-          "body": "Tell the places you've passed through apart from the ones you know up close."
+          "body": "A country can be on your map without making it an area of expertise.",
+          "title": "Visiting and knowing are different things."
+        },
+        "identity": {
+          "body": "Your portrait shows the person. Your landscape opens the door to their world.",
+          "title": "A first impression, on purpose."
         },
         "media": {
-          "title": "A selection, not an endless feed.",
-          "body": "A video, a door to Instagram and a few of your own photos. Just enough to get to know you."
+          "body": "A video, a door to Instagram and a few of your own photos. Just enough to get to know you.",
+          "title": "A selection, not an endless feed."
+        },
+        "perspective": {
+          "body": "Your bio and your affinities help the people who connect with your perspective find you.",
+          "title": "The way you travel has a voice."
         },
         "stories": {
-          "title": "Your voice, clearly yours.",
-          "body": "Your stories come first. Until then, Randomtrip's editorial picks keep you company, credited to their authors."
+          "body": "Your stories come first. Until then, Randomtrip's editorial picks keep you company, credited to their authors.",
+          "title": "Your voice, clearly yours."
+        },
+        "travelerTypes": {
+          "body": "Only the formats you pick appear. The active catalog defines what can be offered.",
+          "title": "Company changes the story."
         }
       }
     },
     "atlas": {
       "addCta": "Add to my map",
       "addMeta": "Guided selection",
-      "addTitle": "Add a place",
+      "added": "Added to your map.",
       "city": {
         "hint": "You can add just the country.",
-        "label": "City or town",
-        "placeholder": "Pick a country first"
+        "label": "City or town you've visited",
+        "placeholder": "Type: Oaxaca, Lisbon…"
       },
       "country": {
-        "label": "Country or territory",
-        "placeholder": "Pick a country"
+        "label": "Country you've visited",
+        "placeholder": "Type: Mexico, Spain…"
       },
-      "countryOnly": "Whole country",
+      "countMany": "{{count}} places",
+      "countOne": "{{count}} place",
+      "countryOnly": "No specific places.",
       "duplicate": "That place is already on your map.",
+      "duplicateCountry": "That country is already there. You can add a place in it.",
       "eyebrow": "04 / Your map",
-      "lead": "Keep the places you've been apart from the ones you know in depth.",
-      "listEmpty": "No places yet. You can submit your profile without this step.",
-      "listTitle": "Your personal atlas",
-      "localExpert": {
-        "hint": "I can share local knowledge, beyond having visited.",
-        "label": "I know this place up close"
-      },
-      "localExpertBadge": "Know it up close",
-      "storyLabel": "Related story",
-      "storyNone": "No story",
-      "storyPending": "Pending: fill this in once you publish on My blog.",
-      "timeline": [
-        {
-          "title": "Complete your profile",
-          "body": "You can submit it without routes or blog posts."
-        },
-        {
-          "title": "Add experiences",
-          "body": "In the Experiences section of Tripper OS."
-        },
-        {
-          "title": "Publish blog posts, if you like",
-          "body": "From My blog. It's optional."
-        },
-        {
-          "title": "Come back to this map",
-          "body": "Link each place to a story you've published."
-        }
-      ],
-      "timelineEyebrow": "This grows over time",
-      "timelineFootnote": "For now you can add your places and leave “Related story” pending.",
-      "timelineTitle": "Today you build your profile. Later, you link your stories.",
-      "title": "The places that stay with you.",
-      "visitedBadge": "Been there"
+      "lead": "Add the countries and places you've visited.",
+      "listEmpty": "No places yet. Your map is optional.",
+      "pickCountry": "Pick a country from the list before adding it.",
+      "title": "Countries and places visited",
+      "total": "{{countries}} countries · {{places}} places"
     },
     "common": {
       "idealSize": "Ideal: {{width}} × {{height}} px.",
       "imageFormats": "JPG, PNG or WebP · up to 8 MB",
       "moveDown": "Move later",
       "moveUp": "Move earlier",
-      "overLimit": "Over the limit. Trim it before submitting.",
+      "pickCountry": "Pick a country from the list.",
       "remove": "Remove",
-      "requiredHint": "* Essential fields"
+      "requiredHint": "* required fields",
+      "uploading": "Uploading…"
     },
     "footer": {
-      "next": {
-        "identity": "Next: my perspective",
-        "perspective": "Next: how I travel",
-        "travelerTypes": "Next: my map",
-        "atlas": "Next: photos and channels",
-        "media": "Next: your stories",
-        "stories": "Review and submit"
-      },
+      "next": "Next: {{step}}",
       "previous": "Back",
+      "review": "Review and submit",
       "stepOf": "{{current}} of {{total}}"
     },
     "header": {
-      "eyebrow": "Your space / My public profile",
+      "eyebrow": "Account settings",
       "previewCta": "Preview",
-      "previewUnavailable": "Preview becomes available once your profile has a public link.",
+      "submitChangesCta": "Submit changes for review",
       "submitCta": "Submit for review",
-      "subtitle": "Say who you are. Show how you travel. We'll take care of the rest.",
-      "title": "Your way of seeing deserves its own place."
+      "submittedCta": "In review",
+      "subtitle": "Your way of seeing deserves its own place. Say who you are. Show how you travel.",
+      "title": "My profile"
     },
     "identity": {
+      "archetype": {
+        "empty": "Complete your bio in “About you” to see the options.",
+        "hint": "Pick one of the three phrases suggested from your bio. The one you pick appears on your cover.",
+        "label": "Your travel archetype *"
+      },
       "city": {
         "hint": "The city you live in.",
-        "label": "City you live in *"
+        "label": "City you live in *",
+        "placeholder": "Type: Mendoza, Seville…"
       },
       "country": {
         "label": "Country you live in *",
-        "placeholder": "Pick a country"
+        "placeholder": "Type: Argentina, Spain…"
       },
       "cover": {
-        "change": "Change cover",
+        "change": "Change cover photo",
+        "crop": "Frame landscape",
         "hint": "A landscape you connect with.",
-        "upload": "Upload cover"
+        "upload": "Upload cover photo"
       },
-      "coverAlt": {
-        "help": "Describe what's in the picture for anyone who can't see it.",
-        "hint": "Accessible description; it isn't shown as a title.",
-        "label": "Cover image description *"
-      },
-      "coverCaption": {
-        "hint": "A short note to go with your cover.",
-        "label": "Cover note"
+      "crop": {
+        "apply": "Apply framing",
+        "cancel": "Cancel",
+        "hint": "Click or tap an image to frame it.",
+        "instructions": "Drag the image or use the arrow keys to frame it."
       },
       "eyebrow": "01 / Identity and photos",
       "headline": {
         "hint": "A short line about what makes you travel.",
         "label": "Your intro line *"
       },
-      "imagesTitle": "Your face and your landscape",
       "lead": "Your name, your spot on the map and two images that speak for you.",
       "name": {
         "hint": "Your name appears at the top of your profile.",
@@ -8374,187 +8435,251 @@
       },
       "portrait": {
         "change": "Change portrait",
+        "crop": "Frame portrait",
         "hint": "A photo of you, in natural light.",
         "upload": "Upload portrait"
       },
-      "presentationTitle": "Your introduction",
       "slug": {
-        "hint": "Your link is confirmed before publishing.",
+        "failed": "We couldn't save your link. Try again.",
         "invalid": "Use only lowercase letters, numbers and hyphens.",
         "label": "Your public link *",
         "prefix": "getrandomtrip.com/trippers/",
-        "rules": "Use lowercase letters, numbers and hyphens. The final link is checked before publishing."
+        "rules": "Use lowercase letters, numbers and hyphens. The change applies right away, without review.",
+        "save": "Save link",
+        "saved": "Your public link was updated.",
+        "saving": "Saving…",
+        "taken": "That link is already taken. Try another one.",
+        "warning": "Links you already shared with the previous address will stop working."
       },
-      "title": "First, let them meet you."
+      "title": "How people will meet you"
+    },
+    "issues": {
+      "fields": {
+        "affinities": "Pick between one and three affinities.",
+        "archetype": "Pick your travel archetype.",
+        "bioBody": "Your bio needs at least 80 characters.",
+        "bioLead": "Check the introduction of your bio.",
+        "bioMore": "Check the additional information of your bio.",
+        "bioTitle": "Give your story a title.",
+        "city": "Tell us which city you see the world from.",
+        "countryCode": "Pick the country you live in.",
+        "cover": "Add your cover photo.",
+        "featuredStoryIds": "Pick up to three featured stories.",
+        "gallery": "Check the photos and videos in your notebook.",
+        "headline": "Add a line of at least 15 characters.",
+        "linkedinUrl": "Check your LinkedIn link: it has to start with https://.",
+        "mediaItems": "Check the visible items: a title of 1 to 60 characters and a valid link or video.",
+        "name": "Write a name of at least 2 characters.",
+        "places": "Check the places on your map.",
+        "portrait": "Add your portrait.",
+        "travelTypes": "Pick at least one travel type.",
+        "websiteUrl": "Check your website link: it has to start with https://."
+      },
+      "saveTitle": "We didn't save the draft. Check these details:",
+      "submitTitle": "Before submitting, check these details:",
+      "tooLong": "{{step}}: a text is over the character limit. Shorten it before saving."
+    },
+    "launchNotice": "Your new profile will show when we launch the new public page for Trippers. Until then, travelers still see your current page.",
+    "language": {
+      "done": "Translation ready. Check it before submitting.",
+      "failed": "We couldn't translate your texts. Try again.",
+      "hint": "Write your profile in one language and fill in the other with the translation. Where it's missing, the original shows.",
+      "languages": {
+        "en": "English",
+        "es": "Spanish"
+      },
+      "nothing": "There is nothing to translate.",
+      "original": "{{language}} · original",
+      "sourceLabel": "I write my profile in",
+      "tabs": "Text language",
+      "translate": "Translate with AI",
+      "translateAgain": "Translate everything again",
+      "translating": "Translating…",
+      "translation": "{{language}} · translation"
     },
     "media": {
       "addCta": "Add",
       "addLabel": "What do you want to add?",
       "eyebrow": "05 / Photos and channels",
-      "gallery": {
-        "addHint": "You can pick several files",
-        "addTitle": "Add photos or videos to your notebook",
-        "after": "Later",
-        "before": "Earlier",
-        "captionLabel": "Caption / description",
-        "captionPlaceholder": "What's happening in this picture?",
-        "full": "Your notebook is full. Remove an item to add another.",
-        "intro": "A gallery of up to eight photos or videos, in the order you choose. It shows as a carousel on your profile.",
-        "meta": "{{count}} / {{max}} items",
-        "orientationNote": "Landscape and portrait both work. Each photo's caption doubles as its accessible description.",
-        "photoLabel": "Photo",
-        "specsPhotos": "Photos: JPG, PNG or WebP · up to 8 MB. Ideal 1,600 × 1,200 px, 4:3.",
-        "specsVideos": "Videos: MP4 or WebM · up to 25 MB. Ideal 1,280 × 720 px or 720 × 1,280 px; 15–90 s clips.",
-        "title": "Your notebook in pictures",
-        "videoLabel": "Video"
-      },
       "item": {
         "collapse": "Collapse",
         "expand": "Edit",
         "invalidUrl": "Check the link: it has to be a public post from this platform.",
         "posterChange": "Change cover",
         "posterHint": "Ideal 1,280 × 720 px, 16:9. JPG, PNG or WebP · up to 8 MB.",
+        "replaceVideo": "Replace video",
         "show": "Show on my profile",
         "titleHint": "Keep it short so the carousel cards stay balanced.",
         "titleLabel": "Title on your profile",
-        "untitled": "Untitled",
-        "uploadVideo": "Upload video",
+        "untitled": "New content",
+        "uploadVideo": "Choose video",
         "urlHints": {
-          "youtube": "Videos, Shorts and youtu.be links work.",
           "instagram": "Paste the URL of a public post or Reel. Profiles show as a link.",
           "tiktok": "Use the full video URL, with its ID. Short links don't work.",
-          "upload": "MP4 or WebM · up to 25 MB."
+          "upload": "MP4 or WebM · up to 25 MB. Ideal 1,280 × 720 or 720 × 1,280 px. We recommend 15–90 s clips.",
+          "youtube": "Videos, Shorts and youtu.be links work."
         },
         "urlLabels": {
-          "youtube": "Public YouTube link",
-          "instagram": "Post or Reel link",
-          "tiktok": "TikTok video link",
-          "upload": "Video from your device"
+          "instagram": "Public Instagram link",
+          "tiktok": "Public TikTok link",
+          "upload": "Video from your device",
+          "youtube": "Public YouTube link"
         }
       },
-      "itemsEmpty": "No videos or posts yet.",
-      "itemsFootnote": "If a piece can't load, a link to the original is always there.",
+      "itemsEmpty": "Your first piece can be a video, a post or a moment you want to share.",
+      "itemsFootnote": "Instagram profiles show as links; to embed a piece, paste the URL of a public post or Reel. If it can't load, a link to the original is always there.",
       "itemsIntro": "Add as much as you like and put it in order. Public YouTube, Instagram and TikTok links play inside your profile when the platform allows it.",
-      "itemsMeta": "{{count}} items · no limit",
-      "itemsTitle": "Videos and posts",
+      "itemsMeta": "{{count}} items",
       "lead": "Add videos, posts and moments. Visitors browse them in carousels on your profile.",
-      "linkedin": {
-        "label": "LinkedIn",
-        "placeholder": "https://www.linkedin.com/in/..."
-      },
-      "otherTitle": "Your other spaces",
       "providers": {
-        "youtube": "YouTube",
         "instagram": "Instagram post or Reel",
         "tiktok": "TikTok",
-        "upload": "Video from your device"
+        "upload": "Video from your device",
+        "youtube": "YouTube"
       },
-      "title": "Your world has more than one window.",
-      "website": {
-        "label": "Website or personal blog",
-        "placeholder": "https://..."
-      }
+      "title": "Your audiovisual world"
     },
     "nav": {
       "completeLabel": "Complete",
-      "essentialsCount": "{{done}} of {{total}}",
-      "essentialsHint": "The rest adds your way of seeing the world.",
-      "essentialsLabel": "essentials complete",
+      "completedCount": "{{done}} of {{total}}",
+      "completedLabel": "steps complete",
       "eyebrow": "Your profile, step by step",
       "incompleteLabel": "Pending",
+      "message": {
+        "active": "Step {{current}} of {{total}} · {{step}}: {{status}}.",
+        "allDone": "You completed every step!",
+        "missing": "Still missing: {{steps}}.",
+        "optional": "{{step}} (optional)",
+        "optionalStep": "You can add content or continue without it."
+      },
+      "optionalLabel": "Pending (optional)",
       "scopeNote": "Your profile presents your perspective. Experiences are managed separately.",
       "steps": {
-        "identity": {
-          "title": "Identity and photos",
-          "subtitle": "How people will meet you"
-        },
-        "perspective": {
-          "title": "Your perspective",
-          "subtitle": "Your story and affinities"
-        },
-        "travelerTypes": {
-          "title": "How you travel",
-          "subtitle": "Who you curate for"
-        },
         "atlas": {
-          "title": "Your map",
-          "subtitle": "Countries and places"
+          "subtitle": "Countries and places visited",
+          "title": "Your map"
+        },
+        "identity": {
+          "subtitle": "How people will meet you",
+          "title": "Identity and photos"
         },
         "media": {
-          "title": "Photos and channels",
-          "subtitle": "Your audiovisual world"
+          "subtitle": "Your audiovisual world",
+          "title": "Photos and channels"
+        },
+        "perspective": {
+          "subtitle": "Your story and affinities",
+          "title": "About you"
         },
         "stories": {
-          "title": "Your stories",
-          "subtitle": "From your blog to your profile"
+          "subtitle": "From your blog to your profile",
+          "title": "Your stories"
+        },
+        "travelerTypes": {
+          "subtitle": "Travel types",
+          "title": "How you travel"
         }
       }
     },
     "perspective": {
-      "affinitiesHint": "The themes that run through the way you travel. They're not the same as traveler types.",
-      "affinitiesMeta": "Pick up to three",
-      "affinitiesTitle": "Your affinities *",
+      "affinities": {
+        "add": "Add",
+        "added": "Affinity added.",
+        "count": "{{count}} of {{max}} affinities selected",
+        "customLabel": "Add your own affinity",
+        "customPlaceholder": "E.g. Travel photography",
+        "duplicate": "That affinity is already selected.",
+        "empty": "Write an affinity to add it.",
+        "full": "You already picked three. Remove one to add another.",
+        "hint": "We suggest affinities from your bio and your intro line. Pick the ones that represent you or add your own.",
+        "label": "Chosen and suggested affinities",
+        "meta": "Pick up to three",
+        "noSuggestions": "Tell us a bit more about how you travel to get suggestions, or add your own affinity.",
+        "onlyChosen": "Only the affinities you pick are published.",
+        "translationLabel": "Translation of “{{affinity}}”"
+      },
       "affinityOptions": {
         "backRoads": "Back roads",
-        "localTables": "Local tables",
-        "slowTravel": "Slow travel",
-        "natureMountains": "Nature and mountains",
-        "designCulture": "Design and culture",
         "cityLife": "City life",
-        "seaCoast": "Sea and coast",
+        "designCulture": "Design and culture",
+        "hikesTrails": "Hikes and trails",
+        "historyTradition": "History and tradition",
+        "localEncounters": "Local encounters",
+        "localTables": "Local tables",
+        "musicFestivals": "Music and festivals",
+        "natureMountains": "Nature and mountains",
         "outdoorAdventure": "Outdoor adventure",
-        "wellnessPause": "Wellness and pause"
+        "responsibleTravel": "Responsible travel",
+        "roadTrips": "Road trips",
+        "seaCoast": "Sea and coast",
+        "slowTravel": "Slow travel",
+        "travelPhotography": "Travel photography",
+        "wellnessPause": "Wellness and pause",
+        "winesWineries": "Wines and wineries"
       },
       "bioBody": {
-        "hint": "Where you see the world from, what you look for and what you bring as a Tripper.",
-        "label": "Your bio *",
-        "minHint": "At least {{min}} characters."
+        "hint": "Where you see the world from, what you look for and what you bring as a Tripper. At least {{min}} characters.",
+        "label": "Your bio *"
       },
       "bioLead": {
-        "hint": "A short intro to the way you travel.",
+        "hint": "A brief introduction to the way you travel.",
         "label": "What defines you, in a few words"
       },
       "bioMore": {
-        "hint": "Shown inside “A bit more about me”.",
-        "label": "An anecdote, a ritual or something you always carry"
+        "hint": "It becomes part of the “About you” text.",
+        "label": "An anecdote, a ritual or something you always carry",
+        "note": "Shown as part of your bio, not hidden behind a toggle.",
+        "toggle": "Additional information (optional)"
       },
       "bioTitle": {
         "hint": "A short title, ideally two or three lines.",
         "label": "A title for your story *"
       },
-      "cardTitle": "Your way of seeing travel",
-      "eyebrow": "02 / Your perspective",
-      "lead": "Write the way you talk. Your story says more than a list of credentials.",
-      "title": "The best guide starts with a person."
+      "eyebrow": "03 / About you",
+      "lead": "Tell us what inspires you and what connects you with Randomtrip.",
+      "title": "Your story and affinities"
+    },
+    "preview": {
+      "badge": "Preview",
+      "desktop": "Desktop",
+      "devices": "Preview size",
+      "expand": "Enlarge",
+      "heading": "How it will look",
+      "mobile": "Mobile",
+      "open": "Open the full profile preview",
+      "subtitle": "Draft preview",
+      "title": "Your public profile"
+    },
+    "review": {
+      "noteFooter": "Make the changes and submit a new version.",
+      "noteTitle": "The team left you a note.",
+      "lockedBody": "You can't edit it while we review it. If you want to change something, we'll withdraw the submission and you can send it again when it's ready.",
+      "lockedTitle": "Your profile is in review.",
+      "publishedChanges": "Your draft has changes that aren't approved yet.",
+      "withdraw": "Keep editing"
     },
     "status": {
       "descriptions": {
-        "DRAFT": "Not submitted for review yet.",
-        "PENDING_REVIEW": "The team is reviewing the version you sent. You can keep editing your draft.",
+        "APPROVED": "Your draft matches the latest approved version.",
         "CHANGES_REQUESTED": "The team asked for a few changes before publishing.",
-        "APPROVED": "Your public profile matches the latest approved version."
+        "DRAFT": "Not submitted for review yet.",
+        "PENDING_REVIEW": "The team is reviewing your profile."
       },
       "labels": {
-        "DRAFT": "Draft",
-        "PENDING_REVIEW": "In review",
+        "APPROVED": "Approved",
         "CHANGES_REQUESTED": "Changes requested",
-        "APPROVED": "Published"
+        "DRAFT": "Draft",
+        "PENDING_REVIEW": "In review"
       },
       "notSavedYet": "Not saved yet",
       "saveDraft": "Save draft",
       "saved": "Saved · {{time}}",
+      "savedByRandomtrip": "Randomtrip updated your profile · {{time}}",
       "saving": "Saving…",
+      "unapprovedChanges": "The draft has changes that aren't approved yet.",
       "unsaved": "Unsaved changes"
     },
-    "stepBadges": {
-      "essential": "Essential",
-      "optional": "Optional"
-    },
     "stories": {
-      "cardTitle": "Stories from your blog",
-      "emptyBody": "First complete your profile and add your experiences. If you later want to share a story or a guide, write it in My blog. Once it's published it shows up here, ready to search, feature and link to a place on your map.",
-      "emptyCta": "Go to My blog",
-      "emptyTitle": "Your first story is still waiting to be written.",
       "eyebrow": "06 / Your stories",
       "finalBody": "Check how it looks, save your draft and send the version you want the Randomtrip team to see.",
       "finalCta": "See my full profile",
@@ -8566,58 +8691,74 @@
       "maxReached": "You've picked three. Remove one to feature another.",
       "meta": "{{count}} / {{max}} featured",
       "next": "Next page",
-      "noResults": "No posts match your search.",
+      "noResults": "We couldn't find posts for that search.",
+      "orderTitle": "Order of your featured stories",
       "pageInfo": "{{from}}–{{to}} of {{total}} posts · page {{page}}/{{pages}}",
       "previous": "Previous page",
       "searchLabel": "Search your published posts",
       "searchPlaceholder": "Title, theme or place…",
-      "title": "When you have stories, come back here."
+      "title": "From your blog to your profile"
     },
     "submitModal": {
-      "body": "We'll send a copy of your profile exactly as it is now. You can keep working on a draft while the team reviews it.",
+      "body": "We'll send your profile exactly as it is now. You won't be able to edit it while the team reviews it, unless you withdraw the submission.",
       "cancel": "Keep editing",
       "confirmLabel": "I confirm I can use these images, texts and links.",
       "eyebrow": "Version for review",
-      "submit": "Submit this version for review",
+      "submit": "Submit for review",
       "submitting": "Submitting…",
       "title": "One last look. Then we'll go through it together."
     },
     "toasts": {
       "draftSaved": "Draft saved.",
       "fileTooLarge": "The file is over the size limit.",
-      "galleryFull": "Only the items that fit in your notebook were added.",
       "invalidFileType": "That format isn't supported.",
-      "submitted": "Your profile was sent for review.",
+      "saveConflict": "Someone saved a newer version of this profile. We did not replace it. Copy your changes and reload the page to see it.",
       "saveFailed": "We couldn't save your draft. Please try again.",
+      "saveInvalid": "Some fields need fixing. We didn't save the draft.",
+      "saveLocked": "Your profile is in review, so we didn't save this change. Copy your text and reload the page to continue.",
       "submitFailed": "We couldn't submit your profile. Please try again.",
-      "uploadFailed": "We couldn't upload the file. Please try again."
+      "submitted": "Your profile was sent for review.",
+      "uploadFailed": "We couldn't upload the file. Please try again.",
+      "withdrawFailed": "We couldn't withdraw the submission. Please try again."
     },
     "travelerTypes": {
-      "eyebrow": "03 / How you travel",
+      "eyebrow": "02 / How you travel",
       "image": {
-        "hint": "Ideal 1,080 × 1,350 px, 4:5. JPG, PNG or WebP · up to 8 MB.",
-        "upload": "Upload photo"
+        "change": "Change this format's photo",
+        "hint": "Portrait 4:5 · ideal 1,080 × 1,350 px. JPG, PNG or WebP · up to 8 MB."
       },
-      "lead": "Only the formats you select and that are active will appear on your profile.",
-      "scopeNote": "This presents your profile. Creating and validating bookable experiences is a separate step.",
-      "show": "Show on my profile",
-      "text": {
-        "hint": "A short invitation, one or two lines.",
-        "label": "Your invitation"
-      },
-      "title": "Who do you curate experiences for?",
+      "lead": "Your profile only shows the formats you pick and that are active.",
+      "title": "Travel types",
       "types": {
-        "solo": {
-          "label": "Solo",
-          "product": "SOLUM"
-        },
         "couple": {
-          "label": "Couple",
-          "product": "BOND"
+          "label": "As a couple",
+          "product": "BOND",
+          "tagline": "A secret for two"
+        },
+        "family": {
+          "label": "With family",
+          "product": "KIN",
+          "tagline": "Adventures for everyone"
         },
         "group": {
-          "label": "Friends",
-          "product": "CREW"
+          "label": "In a group",
+          "product": "CREW",
+          "tagline": "From group chat to the road"
+        },
+        "honeymoon": {
+          "label": "Honeymoon",
+          "product": "NUPTIA",
+          "tagline": "The perfect beginning"
+        },
+        "paws": {
+          "label": "With your pet",
+          "product": "PAWS",
+          "tagline": "They travel too"
+        },
+        "solo": {
+          "label": "Solo",
+          "product": "SOLUM",
+          "tagline": "Your pace"
         }
       }
     }
@@ -8625,32 +8766,26 @@
   "tripperPublicProfile": {
     "about": {
       "affinitiesLabel": "Affinities",
-      "eyebrow": "02 / Before the destination, a perspective",
-      "more": "A bit more about me",
-      "notebookCaption": "{{name}} / Notes of a curious mind",
-      "notebookLabel": "Randomtrip / Travel notebook"
+      "eyebrow": "About {{name}}"
     },
     "atlas": {
-      "aside": "A map of where I've been. And of the places I know up close.",
+      "articles": "See articles ({{count}})",
+      "countMany": "{{count}} places",
+      "countOne": "1 place",
+      "placesHint": "The dots are towns and cities.",
+      "readArticle": "Read article",
+      "aside": "A map of where I've been.",
       "disclaimer": "This map shows {{name}}'s personal travels. It doesn't show availability or hint at the destination of a surprise trip.",
       "empty": "No places in this view yet.",
-      "eyebrow": "03 / My map",
-      "filters": {
-        "expert": "Know it up close",
-        "visited": "Been there"
-      },
+      "eyebrow": "My map",
       "listTitle": "All places",
-      "localExpert": "Know it up close",
       "mapLabel": "Map of {{name}}'s travels",
-      "noPins": "Some places don't have a map location yet; you'll find them in the list.",
-      "story": "Read the story",
       "summary": "{{countries}} countries · {{places}} places",
-      "title": "Some places stay with you.",
+      "title": "Countries and places visited",
       "views": {
         "list": "List",
         "map": "Map"
       },
-      "visited": "Been there",
       "wholeCountry": "Whole country",
       "allCountries": "See all countries",
       "atlasEyebrow": "My personal atlas",
@@ -8672,7 +8807,7 @@
       "cta": "Start it with {{name}}",
       "eyebrow": "A perspective that connects with yours.",
       "payoff": "Wonder. Wander. Repeat.",
-      "title": "The next story doesn't have a destination yet."
+      "title": "The next story\ndoesn't have a destination yet."
     },
     "faq": {
       "aside": "The destination is the secret. Everything important is taken care of.",
@@ -8693,46 +8828,39 @@
       ],
       "title": "Surprise, with confidence."
     },
-    "gallery": {
-      "aside": "A notebook of photos and videos, to browse without hurry.",
-      "close": "Close",
-      "enlarge": "Enlarge photo",
-      "eyebrow": "My notebook in pictures",
-      "fallbackCaption": "From {{name}}'s notebook",
-      "title": "Small things. Big stories."
-    },
     "hero": {
       "aboutLink": "See how I travel",
       "collection": "Collection {{number}}",
       "cta": "Find your starting point",
       "eyebrow": "Tripper",
-      "mapLabel": "My spot on the map",
+      "coverAlt": "Landscape {{name}} chose for their profile cover",
       "portraitAlt": "Portrait of {{name}}"
     },
     "journeys": {
-      "aside": "Who you travel with changes the trip. So does the way I curate it.",
+      "aside": "Who you travel with changes the trip.\nSo does the way I curate it.",
+      "byTripper": "By Tripper",
       "ctas": {
         "solo": "Start your trip",
         "couple": "Start your trip",
-        "group": "Start your story"
+        "group": "Start your story",
+        "family": "Start your adventure",
+        "honeymoon": "Start your trip",
+        "paws": "Start your trip"
       },
-      "eyebrow": "01 / The trip starts with you",
+      "eyebrow": "YOUR NEXT TRIP by {{name}}",
       "taglines": {
-        "solo": "Your pace. Your story.",
-        "couple": "A secret for two.",
-        "group": "From group chat to the road."
+        "solo": "A one-of-a-kind trip",
+        "couple": "Romantic getaways",
+        "group": "Shared experiences",
+        "family": "Adventures for everyone",
+        "honeymoon": "The perfect beginning",
+        "paws": "They travel too"
       },
-      "title": "Find the perfect starting point for your next trip.",
-      "trust": [
-        "Human curation",
-        "Clear price before you confirm",
-        "Destination revealed 48 h before",
-        "Randomtrip support"
-      ]
+      "title": "Plan your Randomtrip with {{name}}."
     },
     "media": {
       "aside": "Videos and posts to get to know how I travel.",
-      "eyebrow": "From my notebook",
+      "eyebrow": "Social media",
       "openProfile": "Open profile",
       "original": "See original on {{provider}}",
       "play": "Play",
@@ -8744,23 +8872,25 @@
         "upload": "Video"
       },
       "stop": "Close player",
-      "title": "My world has more than one window."
+      "title": "Posts and videos by {{name}}."
     },
     "stories": {
-      "aside": "Ideas to see things differently. No rush to the next chapter.",
+      "aside": "Ideas to see things differently.\nNo rush to the next chapter.",
       "byline": "By {{author}}",
       "editorialAside": "An editorial selection while {{name}} prepares their next stories.",
-      "editorialEyebrow": "04 / Tripper's Inspiration",
+      "editorialEyebrow": "Tripper's Inspiration",
       "editorialTitle": "More stories from Randomtrip.",
-      "eyebrow": "04 / First-person stories",
+      "eyebrow": "First-person stories",
       "read": "Read story",
       "title": "From my notebook to yours.",
       "minutes": "{{minutes}} min"
     },
     "strip": {
       "atlasLink": "My map",
+      "atlasText": "See the places I've been.",
       "label": "I design experiences for",
-      "promise": "{{name}}'s perspective. Randomtrip's logistics and support."
+      "promise": "{{name}}'s perspective. Randomtrip's logistics and support.",
+      "promiseTitle": "Support"
     },
     "subnav": {
       "cta": "Travel with {{name}}",

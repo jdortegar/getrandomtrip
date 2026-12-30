@@ -5,6 +5,7 @@ import { DEFAULT_MAX_DIMENSIONS, optimizeImage } from "@/lib/images/optimizeImag
 import { authOptions } from "@/lib/auth";
 import { parseCropPayload } from "@/lib/images/crop";
 import { bakeCrop } from "@/lib/images/bake";
+import { isReservedProfileFeature } from "@/lib/tripper-profile/media-urls";
 import { blobEtag, blobResponse } from "@/lib/upload/blobCaching";
 import {
   deleteMediaBlob,
@@ -73,7 +74,10 @@ export async function DELETE(request: NextRequest) {
     }
 
     // Ownership check: key must start with the requesting user's id
-    if (!key.startsWith(`${session.user.id}/`)) {
+    if (
+      !key.startsWith(`${session.user.id}/`) ||
+      isReservedProfileFeature(key.split("/")[1])
+    ) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
@@ -135,6 +139,9 @@ export async function POST(request: NextRequest) {
       !/^[a-zA-Z0-9_-]{1,64}$/.test(rawFeature)
     ) {
       return NextResponse.json({ error: "Invalid feature" }, { status: 400 });
+    }
+    if (isReservedProfileFeature(rawFeature)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 
     // Presence of the `crop` field is the sole opt-in switch to the

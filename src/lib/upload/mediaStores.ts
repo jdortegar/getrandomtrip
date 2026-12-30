@@ -72,6 +72,14 @@ export async function getMediaArrayBuffer(key: string, feature?: string) {
   return null;
 }
 
+/** Whether a file is in the feature store or its legacy twin, without downloading it. */
+export async function mediaBlobExists(key: string, feature?: string): Promise<boolean> {
+  for (const name of storeNamesFor(resolveStoreName(feature))) {
+    if (await openStore(name).getMetadata(key)) return true;
+  }
+  return false;
+}
+
 /** Deletes a key from the feature store and its legacy twin. The shared store
  * is production's, so non-production may only delete its own `dev-` uploads
  * there — never a production blob that happens to share a user id. */

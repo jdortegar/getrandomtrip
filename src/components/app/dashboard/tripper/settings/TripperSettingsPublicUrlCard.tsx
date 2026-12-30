@@ -24,6 +24,7 @@ interface TripperSettingsPublicUrlCardProps {
   slug: string;
 }
 
+/** @deprecated Replaced by My Profile (`/dashboard/tripper/profile`). Do not add changes here. */
 export function TripperSettingsPublicUrlCard({
   canToggleVisibility,
   copy,

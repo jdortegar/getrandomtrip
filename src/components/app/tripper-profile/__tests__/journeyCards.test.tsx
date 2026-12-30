@@ -1,0 +1,54 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { tripperProfileViewFixture } from "@/components/app/design-system/fixtures/tripperProfileEditorFixture";
+import { TripperProfileJourneyCards } from "@/components/app/tripper-profile/TripperProfileJourneyCards";
+import en from "@/dictionaries/en.json";
+import es from "@/dictionaries/es.json";
+
+const HREFS = { couple: "/c", family: "/f", group: "/g", honeymoon: "/h", paws: "/p", solo: "/s" };
+
+function render(locale: "en" | "es", ratings?: { solo: string }) {
+  const dict = locale === "en" ? en : es;
+  const view = tripperProfileViewFixture(locale);
+  const root = document.createElement("div");
+  root.innerHTML = renderToStaticMarkup(
+    <TripperProfileJourneyCards
+      cards={view.travelTypes}
+      copy={dict.tripperPublicProfile.journeys}
+      hrefs={HREFS}
+      name="Nico Aranda"
+      portrait={view.identity.portrait}
+      ratings={ratings}
+      typeCopy={dict.tripperProfileEditor.travelerTypes.types}
+    />,
+  );
+  return root;
+}
+
+describe("TripperProfileJourneyCards", () => {
+  it("names the Tripper in the heading", () => {
+    expect(render("es").querySelector("header")?.textContent).toContain("TU PRÓXIMO VIAJE by Nico Aranda");
+    expect(render("es").querySelector("h2")?.textContent).toBe("Planifica tu Randomtrip con Nico.");
+    expect(render("en").querySelector("h2")?.textContent).toBe("Plan your Randomtrip with Nico.");
+  });
+
+  it("shows product, author, type, description and action on each card, linked to its journey", () => {
+    const card = render("es").querySelector('a[href="/s"]');
+
+    expect([...(card?.querySelectorAll("[data-part]") ?? [])].map((part) => part.textContent)).toEqual([
+      "SOLUM",
+      "By TripperNico Aranda",
+      "Solo",
+      "Un viaje único",
+      "Empieza tu viaje",
+    ]);
+  });
+
+  it("shows a rating only for the types that have one", () => {
+    expect(render("es").querySelectorAll("[data-component=ReviewBadge]")).toHaveLength(0);
+
+    const rated = render("es", { solo: "4.9" });
+    expect(rated.querySelectorAll("[data-component=ReviewBadge]")).toHaveLength(1);
+    expect(rated.querySelector('a[href="/s"] [data-component=ReviewBadge]')?.textContent).toBe("4.9");
+  });
+});
