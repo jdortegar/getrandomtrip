@@ -4337,8 +4337,6 @@ export interface TripperProfileEditorDict {
     submitTitle: string;
     tooLong: string;
   };
-  /** Shown until the new public page launches. */
-  launchNotice: string;
   language: {
     done: string;
     failed: string;
@@ -4564,6 +4562,8 @@ export interface TripperPublicProfileDict {
   };
   journeys: {
     aside: string;
+    /** Before "Randomtrip", on a type the Tripper has no active experience for. */
+    byRandomtrip: string;
     byTripper: string;
     ctas: Record<TripperProfileTravelerType, string>;
     /** Takes {{name}}, the full name. */

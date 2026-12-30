@@ -16,6 +16,8 @@ interface ProfilePreviewFrameProps {
   editorialStories: TripperProfileStoryOption[];
   /** Language the profile is shown in. */
   locale: Locale;
+  /** Types with an active experience; the others are signed by Randomtrip. */
+  offeredTypes?: TripperProfileTravelerType[];
   /** Scrolls to the part of the profile this step fills. */
   step?: TripperProfileStepId;
   stories: TripperProfileStoryOption[];
@@ -78,6 +80,7 @@ export function ProfilePreviewFrame({
   content,
   editorialStories,
   locale,
+  offeredTypes,
   step,
   stories,
   style,
@@ -137,6 +140,7 @@ export function ProfilePreviewFrame({
                 editorialStories={editorialStories}
                 journeyHrefs={NO_HREFS}
                 locale={locale}
+                offeredTypes={offeredTypes}
                 stories={stories}
                 typeCopy={typeCopy}
                 view={view}

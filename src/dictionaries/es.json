@@ -8479,7 +8479,6 @@
       "submitTitle": "Antes de enviar, revisa estos detalles:",
       "tooLong": "{{step}}: un texto supera el máximo de caracteres. Acórtalo antes de guardar."
     },
-    "launchNotice": "Tu perfil nuevo se mostrará cuando lancemos la nueva página pública de los Trippers. Hasta entonces, los viajeros siguen viendo tu página actual.",
     "language": {
       "done": "Traducción lista. Revísala antes de enviar.",
       "failed": "No pudimos traducir tus textos. Intenta de nuevo.",
@@ -8838,6 +8837,7 @@
     },
     "journeys": {
       "aside": "La compañía cambia el viaje.\nMi forma de curarlo, también.",
+      "byRandomtrip": "By",
       "byTripper": "By Tripper",
       "ctas": {
         "solo": "Empieza tu viaje",

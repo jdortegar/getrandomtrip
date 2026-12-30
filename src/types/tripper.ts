@@ -774,6 +774,9 @@ export interface TripperProfileStepProgress {
 }
 
 /** Who wrote the stories shown on the public profile. */
+/** Sections of the public profile that its links lead to. */
+export type TripperProfileSectionId = "about" | "atlas" | "journeys" | "stories";
+
 export type TripperProfileStorySource = "tripper" | "editorial";
 
 /** Places sharing a country, for the public atlas list. */

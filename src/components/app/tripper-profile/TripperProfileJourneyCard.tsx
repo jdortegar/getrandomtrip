@@ -12,7 +12,8 @@ interface TripperProfileJourneyCardProps {
   description: string;
   href: string;
   imageUrl: string;
-  portrait: TripperProfileFramedImage;
+  /** The Tripper's; none on a card signed by Randomtrip. */
+  portrait?: TripperProfileFramedImage;
   product: string;
   /** Average of real reviews out of 5, e.g. "4.9"; no badge without it. */
   rating?: string;
@@ -63,7 +64,7 @@ export function TripperProfileJourneyCard({
           className="flex items-center gap-3 font-barlow-condensed font-bold uppercase leading-[1.05]"
           data-part="author"
         >
-          {portrait.url ? (
+          {portrait?.url ? (
             <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border-2 border-white/65">
               <Img
                 alt=""

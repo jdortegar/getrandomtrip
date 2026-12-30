@@ -80,11 +80,6 @@ async function type(id: string, value: string) {
     input.dispatchEvent(new Event("input", { bubbles: true }));
   });
 }
-it("says when the profile will be public", async () => {
-  await render();
-  expect(container.textContent).toContain(copy.launchNotice);
-});
-
 it("stops saying the draft matches the approved profile once it has changes", async () => {
   await render({ status: "APPROVED" });
   expect(container.textContent).toContain(copy.status.descriptions.APPROVED);

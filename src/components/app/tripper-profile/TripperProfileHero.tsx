@@ -12,12 +12,14 @@ interface TripperProfileHeroProps {
   /** Editorial collection number, e.g. "014"; the label is hidden without it. */
   collectionNumber?: string;
   copy: TripperPublicProfileDict["hero"];
+  /** False when the page has no "about" section to go to. */
+  hasAbout?: boolean;
   identity: TripperProfileView["identity"];
   locale: string;
 }
 
 /** Name, residence, intro line and CTA beside the cover photo, which carries the archetype and the portrait card. */
-export function TripperProfileHero({ collectionNumber, copy, identity, locale }: TripperProfileHeroProps) {
+export function TripperProfileHero({ collectionNumber, copy, hasAbout = true, identity, locale }: TripperProfileHeroProps) {
   const location = [identity.city, identity.countryCode ? countryLabel(identity.countryCode, locale) : ""]
     .filter(Boolean)
     .join(", ");
@@ -48,16 +50,20 @@ export function TripperProfileHero({ collectionNumber, copy, identity, locale }:
             {location}
           </p>
         ) : null}
-        <p className="mt-6 max-w-md whitespace-pre-line text-lg leading-normal text-ink">{identity.headline}</p>
+        {identity.headline ? (
+          <p className="mt-6 max-w-md whitespace-pre-line text-lg leading-normal text-ink">{identity.headline}</p>
+        ) : null}
         <Button asChild className="mt-6 min-h-12 px-[18px] text-xs">
           <a href={`#${TRIPPER_PROFILE_ANCHORS.journeys}`}>{copy.cta}</a>
         </Button>
-        <a
-          className="group mt-2 flex min-h-11 items-center text-[13px] text-ink transition-colors hover:text-primary"
-          href={`#${TRIPPER_PROFILE_ANCHORS.about}`}
-        >
-          <span className="border-b border-ink pb-1 transition-colors group-hover:border-primary">{copy.aboutLink}</span>
-        </a>
+        {hasAbout ? (
+          <a
+            className="group mt-2 flex min-h-11 items-center text-[13px] text-ink transition-colors hover:text-primary"
+            href={`#${TRIPPER_PROFILE_ANCHORS.about}`}
+          >
+            <span className="border-b border-ink pb-1 transition-colors group-hover:border-primary">{copy.aboutLink}</span>
+          </a>
+        ) : null}
       </div>
 
       <div className="relative pb-8 lg:pb-0">

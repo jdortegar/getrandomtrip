@@ -15,6 +15,7 @@ interface TripperProfileAboutProps {
 
 /** Portrait with the affinities over it, beside the bio with the anecdote at the end. */
 export function TripperProfileAbout({ bio, copy, name, portrait }: TripperProfileAboutProps) {
+  const eyebrow = interpolateTemplate(copy.eyebrow, { name });
   const paragraphs = `${bio.body}\n\n${bio.more}`.split(/\n{2,}/).filter((paragraph) => paragraph.trim());
 
   return (
@@ -63,12 +64,12 @@ export function TripperProfileAbout({ bio, copy, name, portrait }: TripperProfil
         </div>
 
         <div>
-          <p className="text-[11px] uppercase tracking-[0.16em] text-ink">{interpolateTemplate(copy.eyebrow, { name })}</p>
+          {bio.title ? <p className="text-[11px] uppercase tracking-[0.16em] text-ink">{eyebrow}</p> : null}
           <h2
             className="mt-3 font-barlow-condensed text-[34px] font-bold leading-[1.05] tracking-[-0.01em] text-ink md:text-[42px]"
             id="tripper-about-title"
           >
-            {bio.title}
+            {bio.title || eyebrow}
           </h2>
           {bio.lead ? <p className="mt-[22px] text-lg leading-[1.4] text-ink md:text-xl">{bio.lead}</p> : null}
           <div className="mt-[18px] flex flex-col gap-4 leading-[1.55] text-neutral-600">

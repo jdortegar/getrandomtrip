@@ -6,6 +6,7 @@ import { ButtonV2 } from "@/components/ui/ButtonV2";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { cn } from "@/lib/utils";
 import type { TripperPublicProfileDict } from "@/lib/types/dictionary";
+import type { TripperProfileSectionId } from "@/types/tripper";
 
 export const TRIPPER_PROFILE_ANCHORS = {
   about: "mirada",
@@ -20,12 +21,14 @@ const LINK_ORDER = ["journeys", "about", "atlas", "stories"] as const;
 interface TripperProfileSubnavProps {
   copy: TripperPublicProfileDict["subnav"];
   firstName: string;
+  /** Sections marked false are not on the page, so they get no link. */
+  hasContent?: Partial<Record<TripperProfileSectionId, boolean>>;
 }
 
 /** Sticky bar under the site navbar: "TRIPPER / Name", section anchors (a menu on mobile) and the travel CTA. */
-export function TripperProfileSubnav({ copy, firstName }: TripperProfileSubnavProps) {
+export function TripperProfileSubnav({ copy, firstName, hasContent }: TripperProfileSubnavProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const links = LINK_ORDER.map((key) => [key, TRIPPER_PROFILE_ANCHORS[key]] as const);
+  const links = LINK_ORDER.filter((key) => hasContent?.[key] !== false).map((key) => [key, TRIPPER_PROFILE_ANCHORS[key]] as const);
   const linkClass = cn(
     "text-sm text-primary transition-colors",
     "hover:text-primary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",

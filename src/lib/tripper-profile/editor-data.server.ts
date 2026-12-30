@@ -1,18 +1,21 @@
-import { getTripperPublishedBlogs } from "@/lib/db/tripper-queries";
 import type { Locale } from "@/lib/i18n/config";
+import { activeExperiencesOf } from "@/lib/pricing/tripper-price-overrides.server";
 import { prisma } from "@/lib/prisma";
 import { getProfileDraft } from "@/lib/tripper-profile/drafts.server";
-import type { TripperProfileStoryOption } from "@/types/tripper";
+import { getEditorialStories, getTripperStories } from "@/lib/tripper-profile/stories.server";
+import { offeredTravelerTypes } from "@/lib/tripper-profile/view";
+import type { TripperProfileStoryOption, TripperProfileTravelerType } from "@/types/tripper";
 import type { TripperProfileDraftResponse } from "@/types/tripperProfile";
 
-/** Upper bound of published posts offered in the story picker. */
-const STORY_OPTIONS_LIMIT = 60;
-
 interface ProfileEditorData {
+  /** Randomtrip's picks, which the page shows while the profile features no stories. */
+  editorialStories: TripperProfileStoryOption[];
   initial: TripperProfileDraftResponse;
   isTripper: boolean;
   /** Name of the account, which can differ from the one on the profile. */
   name: string;
+  /** Types with an active experience; the page signs the others as Randomtrip. */
+  offeredTypes: TripperProfileTravelerType[];
   slug: string;
   stories: TripperProfileStoryOption[];
 }
@@ -22,23 +25,21 @@ interface ProfileEditorData {
  * such account. It checks no permission: the page decides who may ask.
  */
 export async function getProfileEditorData(userId: string, locale: Locale): Promise<ProfileEditorData | null> {
-  const [initial, user, blogs] = await Promise.all([
+  const [initial, user, stories, editorialStories, experiences] = await Promise.all([
     getProfileDraft(userId),
     prisma.user.findUnique({ select: { name: true, roles: true, tripperSlug: true }, where: { id: userId } }),
-    getTripperPublishedBlogs(userId, STORY_OPTIONS_LIMIT, locale),
+    getTripperStories(userId, locale),
+    getEditorialStories(locale),
+    activeExperiencesOf(userId),
   ]);
   if (!initial || !user) return null;
   return {
+    editorialStories,
     initial,
     isTripper: user.roles.includes("TRIPPER"),
     name: user.name,
+    offeredTypes: offeredTravelerTypes(experiences.flatMap(({ type }) => type)),
     slug: user.tripperSlug ?? "",
-    stories: blogs.map((blog) => ({
-      category: blog.category,
-      href: blog.href,
-      id: blog.id,
-      imageUrl: blog.image,
-      title: blog.title,
-    })),
+    stories,
   };
 }

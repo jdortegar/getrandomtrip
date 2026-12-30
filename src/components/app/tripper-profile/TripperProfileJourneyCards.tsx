@@ -13,18 +13,21 @@ interface TripperProfileJourneyCardsProps {
   /** Where each card starts the booking flow (with the Tripper attributed). */
   hrefs: Record<TripperProfileTravelerType, string>;
   name: string;
+  /** Types with an active experience; the others are signed by Randomtrip. Without it, all are the Tripper's. */
+  offeredTypes?: TripperProfileTravelerType[];
   portrait: TripperProfileView["identity"]["portrait"];
   /** Averages of real reviews out of 5; a type without one shows no rating. */
   ratings?: Partial<Record<TripperProfileTravelerType, string>>;
   typeCopy: TripperProfileEditorDict["travelerTypes"]["types"];
 }
 
-/** One photo card per active traveler type, signed by the Tripper. */
+/** One photo card per travel type, signed by the Tripper or, without an active experience, by Randomtrip. */
 export function TripperProfileJourneyCards({
   cards,
   copy,
   hrefs,
   name,
+  offeredTypes,
   portrait,
   ratings,
   typeCopy,
@@ -45,22 +48,25 @@ export function TripperProfileJourneyCards({
         title={interpolateTemplate(copy.title, { name: firstName })}
       />
       <ul className={cn("grid grid-cols-1 gap-5", "sm:grid-cols-2 lg:grid-cols-3 lg:gap-6")}>
-        {cards.map(({ imageUrl, type }) => (
-          <li key={type}>
-            <TripperProfileJourneyCard
-              authorLabel={copy.byTripper}
-              authorName={name}
-              cta={copy.ctas[type]}
-              description={copy.taglines[type]}
-              href={hrefs[type]}
-              imageUrl={imageUrl}
-              portrait={portrait}
-              product={typeCopy[type].product}
-              rating={ratings?.[type]}
-              title={typeCopy[type].label}
-            />
-          </li>
-        ))}
+        {cards.map(({ imageUrl, type }) => {
+          const isByTripper = offeredTypes?.includes(type) ?? true;
+          return (
+            <li key={type}>
+              <TripperProfileJourneyCard
+                authorLabel={isByTripper ? copy.byTripper : copy.byRandomtrip}
+                authorName={isByTripper ? name : "Randomtrip"}
+                cta={copy.ctas[type]}
+                description={copy.taglines[type]}
+                href={hrefs[type]}
+                imageUrl={imageUrl}
+                portrait={isByTripper ? portrait : undefined}
+                product={typeCopy[type].product}
+                rating={ratings?.[type]}
+                title={typeCopy[type].label}
+              />
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

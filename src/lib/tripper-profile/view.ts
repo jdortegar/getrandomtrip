@@ -1,8 +1,9 @@
-import { getTravelerTypeOptions } from "@/lib/data/traveler-types";
+import { TRAVELER_TYPE_SLUGS, getPublicTravelerTypeSlugs, getTravelerTypeOptions } from "@/lib/data/traveler-types";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocalizedText } from "@/lib/tripper-profile/content";
-import type { TripperProfileAffinity } from "@/types/tripper";
+import { isTypeOffered } from "@/lib/utils/traveler-card";
+import type { TripperProfileAffinity, TripperProfileTravelerType } from "@/types/tripper";
 import type {
   LocalizedText,
   TripperProfileArchetype,
@@ -15,6 +16,17 @@ export interface ProfileViewLabels {
   archetypes: Record<TripperProfileArchetype, string>;
   /** Description of the cover for those who cannot see it; takes `{{name}}`. */
   coverAlt: string;
+}
+
+/** Types among those of the Tripper's active experiences, which can be stored in any case. */
+export function offeredTravelerTypes(experienceTypes: string[] | null | undefined): TripperProfileTravelerType[] {
+  return TRAVELER_TYPE_SLUGS.filter((type) => isTypeOffered(experienceTypes, type));
+}
+
+/** The selected types; all the available ones if there are none, so the page always offers a way to book. */
+function shownTravelTypes({ travelTypes }: TripperProfileContent) {
+  const selected = travelTypes.filter((card) => card.isSelected);
+  return selected.length > 0 ? selected : getPublicTravelerTypeSlugs().map((type) => ({ imageUrl: "", type }));
 }
 
 /** The profile as a visitor reads it in one language. */
@@ -54,9 +66,10 @@ export function toProfileView(
       ...(city ? { city } : {}),
       ...(coordinates ? { coordinates } : {}),
     })),
-    travelTypes: content.travelTypes
-      .filter((card) => card.isSelected)
-      .map(({ imageUrl, type }) => ({ imageUrl: imageUrl || (defaultPhotos.get(type) ?? ""), type })),
+    travelTypes: shownTravelTypes(content).map(({ imageUrl, type }) => ({
+      imageUrl: imageUrl || (defaultPhotos.get(type) ?? ""),
+      type,
+    })),
     websiteUrl: content.websiteUrl,
   };
 }

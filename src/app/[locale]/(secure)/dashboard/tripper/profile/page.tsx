@@ -25,9 +25,10 @@ export default async function TripperProfileEditorPage(props: {
   return (
     <TripperProfileEditorShell
       copy={dict.tripperProfileEditor}
-      editorialStories={[]}
+      editorialStories={data.editorialStories}
       initial={data.initial}
       locale={locale}
+      offeredTypes={data.offeredTypes}
       slug={data.slug}
       stories={data.stories}
       userId={userId}

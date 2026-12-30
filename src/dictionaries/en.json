@@ -8479,7 +8479,6 @@
       "submitTitle": "Before submitting, check these details:",
       "tooLong": "{{step}}: a text is over the character limit. Shorten it before saving."
     },
-    "launchNotice": "Your new profile will show when we launch the new public page for Trippers. Until then, travelers still see your current page.",
     "language": {
       "done": "Translation ready. Check it before submitting.",
       "failed": "We couldn't translate your texts. Try again.",
@@ -8838,6 +8837,7 @@
     },
     "journeys": {
       "aside": "Who you travel with changes the trip.\nSo does the way I curate it.",
+      "byRandomtrip": "By",
       "byTripper": "By Tripper",
       "ctas": {
         "solo": "Start your trip",

@@ -4,7 +4,7 @@ import { ProfilePreviewFrame } from "@/components/app/dashboard/tripper/profile-
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n/config";
 import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
-import type { TripperProfileStepId, TripperProfileStoryOption } from "@/types/tripper";
+import type { TripperProfileStepId, TripperProfileStoryOption, TripperProfileTravelerType } from "@/types/tripper";
 import type { TripperProfileContent } from "@/types/tripperProfile";
 
 interface ProfilePreviewPanelProps {
@@ -12,6 +12,7 @@ interface ProfilePreviewPanelProps {
   copy: TripperProfileEditorDict["preview"];
   editorialStories: TripperProfileStoryOption[];
   locale: Locale;
+  offeredTypes?: TripperProfileTravelerType[];
   onExpand: () => void;
   slug: string;
   step: TripperProfileStepId;

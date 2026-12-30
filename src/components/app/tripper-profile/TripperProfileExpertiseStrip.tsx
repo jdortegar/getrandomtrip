@@ -8,6 +8,8 @@ import type { TripperPublicProfileDict } from "@/lib/types/dictionary";
 interface TripperProfileExpertiseStripProps {
   copy: TripperPublicProfileDict["strip"];
   firstName: string;
+  /** False when the page has no map to go to. */
+  hasAtlas?: boolean;
   /** Localized labels of the enabled traveler types, e.g. ["Solo", "Pareja"]. */
   typeLabels: string[];
 }
@@ -20,13 +22,14 @@ const TITLE_CLASS = cn(
 );
 
 /** Under the hero: the travel types, who stands behind the trip, and the way to the map. */
-export function TripperProfileExpertiseStrip({ copy, firstName, typeLabels }: TripperProfileExpertiseStripProps) {
+export function TripperProfileExpertiseStrip({ copy, firstName, hasAtlas = true, typeLabels }: TripperProfileExpertiseStripProps) {
   return (
     <div className="rt-container" data-component="TripperProfileExpertiseStrip">
       <div
         className={cn(
           "grid grid-cols-1 gap-6 border-y border-gray-200 py-6",
-          "md:grid-cols-3 md:items-center md:gap-8 md:py-8",
+          hasAtlas ? "md:grid-cols-3" : "md:grid-cols-2",
+          "md:items-center md:gap-8 md:py-8",
           "lg:gap-11",
         )}
       >
@@ -47,19 +50,21 @@ export function TripperProfileExpertiseStrip({ copy, firstName, typeLabels }: Tr
             <p className={TEXT_CLASS}>{interpolateTemplate(copy.promise, { name: firstName })}</p>
           </div>
         </div>
-        <a
-          className={cn(
-            ITEM_CLASS,
-            "group rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4",
-          )}
-          href={`#${TRIPPER_PROFILE_ANCHORS.atlas}`}
-        >
-          <TripperProfileStripIcon name="map" />
-          <div>
-            <h2 className={cn(TITLE_CLASS, "transition-colors group-hover:text-primary")}>{copy.atlasLink}</h2>
-            <p className={TEXT_CLASS}>{copy.atlasText}</p>
-          </div>
-        </a>
+        {hasAtlas ? (
+          <a
+            className={cn(
+              ITEM_CLASS,
+              "group rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4",
+            )}
+            href={`#${TRIPPER_PROFILE_ANCHORS.atlas}`}
+          >
+            <TripperProfileStripIcon name="map" />
+            <div>
+              <h2 className={cn(TITLE_CLASS, "transition-colors group-hover:text-primary")}>{copy.atlasLink}</h2>
+              <p className={TEXT_CLASS}>{copy.atlasText}</p>
+            </div>
+          </a>
+        ) : null}
       </div>
     </div>
   );
