@@ -112,8 +112,9 @@ Provider discovery alone is not an end-to-end OAuth success check.
   destination-reveal job, see "Scheduled jobs on develop" below.
 - Credentials login requires the private nonproduction auth secret and an
   **approved, verified test account**. The empty database's site gate defaults to enabled; keep it
-  enabled through the first deployment and account bootstrap below. Never copy
-  production users or weaken verification.
+  enabled through the first deployment and account bootstrap below. Never weaken
+  verification, and never leave a raw production copy in this database: see
+  "Copying production data" below.
 - Nonproduction setup does not apply schema changes or seed data.
   `npm run db:seed` is a no-op, and `npm run db:migrate` runs `prisma db push`.
   Do not use either as an environment-setup shortcut. A merge to `main` is the
@@ -151,6 +152,22 @@ After independent review and deployment approval:
 
 Do not call the environment ready until the approved database-host guard, private
 auth secret, approved account bootstrap, and hosted smoke checks are complete.
+
+## Copying production data
+
+A production copy must be anonymized before anyone else can reach develop or a
+preview. Both scripts connect only to the develop host.
+
+1. `npx tsx scripts/anonymize-nonprod-database.ts --keep=you@example.com` is a
+   dry run: it prints row counts and saves nothing. List every account that must
+   keep working, separated by commas. Add `--apply` to save. This cannot be undone.
+2. `npx tsx scripts/check-nonprod-personal-data.ts` is read-only and prints
+   counts, never values. After anonymizing, only the kept accounts should remain
+   under real-looking emails. Placeholder birth dates are still counted.
+
+Names written inside experience or blog text are not detected, and uploaded files
+are not touched. A test fails when the schema gains a table that the anonymizing
+script does not cover; review new personal columns in existing tables by hand.
 
 ## Scheduled jobs on develop
 
