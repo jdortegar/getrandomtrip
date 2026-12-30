@@ -227,24 +227,19 @@ it("starts the row on the left when asked and every slide fits", () => {
   vi.unstubAllGlobals();
 });
 
-it("labels its arrows and dots in the page's language and reports slide changes", () => {
-  const listeners: Record<string, Array<() => void>> = {};
+it("labels its arrows and dots in the page's language", () => {
   const snaps = [0, 1];
   const api = {
     canScrollNext: () => true,
     canScrollPrev: () => false,
     off: vi.fn(() => api),
-    on: vi.fn((event: string, listener: () => void) => {
-      (listeners[event] ??= []).push(listener);
-      return api;
-    }),
+    on: vi.fn(() => api),
     scrollSnapList: () => snaps,
     selectedScrollSnap: () => 0,
   };
   vi.mocked(useEmblaCarousel).mockReturnValue([viewportRef, api] as unknown as ReturnType<typeof useEmblaCarousel>);
-  const onSlideChange = vi.fn();
   harness.render(
-    <EmblaCarousel onSlideChange={onSlideChange}>
+    <EmblaCarousel>
       {[1, 2, 3, 4].map((index) => (
         <article key={index}>Slide {index}</article>
       ))}
@@ -253,7 +248,4 @@ it("labels its arrows and dots in the page's language and reports slide changes"
 
   const labels = [...harness.container.querySelectorAll("button")].map((button) => button.getAttribute("aria-label"));
   expect(labels).toEqual(["Anterior", "Siguiente", "Ir a la tarjeta 1", "Ir a la tarjeta 2"]);
-  expect(onSlideChange).not.toHaveBeenCalled();
-  listeners.select.forEach((listener) => listener());
-  expect(onSlideChange).toHaveBeenCalledOnce();
 });

@@ -712,6 +712,9 @@ export interface TripperProfilePlace {
 
 export type TripperProfileMediaProvider = "youtube" | "instagram" | "tiktok" | "upload";
 
+/** Shape of the player: wide video, vertical video, social post or own file. */
+export type TripperProfileMediaFormat = "landscape" | "portrait" | "post" | "upload";
+
 export interface TripperProfileMediaItem {
   id: string;
   isVisible: boolean;

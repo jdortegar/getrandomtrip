@@ -16,7 +16,6 @@ const PANEL_CLASS = "overflow-hidden bg-ground px-0 pb-0";
 
 export function ProfileCatalogPublicMedia({ catalog, locale, publicCopy }: ProfileCatalogExampleProps) {
   const [view] = useState(() => tripperProfileViewFixture(locale));
-  const [activeId, setActiveId] = useState<string | null>(null);
   const [youtube, instagram] = view.mediaItems;
   const cards: { item: TripperProfileMediaItem; panel: keyof typeof catalog.panels }[] = [
     { item: youtube!, panel: "publicMediaPoster" },
@@ -32,10 +31,7 @@ export function ProfileCatalogPublicMedia({ catalog, locale, publicCopy }: Profi
             <TripperProfileMediaCard
               copy={publicCopy.media}
               index={1}
-              isActive={activeId === item.id}
               item={item}
-              onActivate={() => setActiveId(item.id)}
-              onStop={() => setActiveId(null)}
             />
           </GalleryPanel>
         ))}

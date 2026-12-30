@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useMemo, useRef } from "react";
 import { EmblaOptionsType } from "embla-carousel";
 import WheelGestures from "embla-carousel-wheel-gestures";
 import useEmblaCarousel from "embla-carousel-react";
@@ -24,8 +24,6 @@ type EmblaCarouselProps = {
   /** Keep the left edge clipped; a full-width ancestor must clip rightward overflow. */
   bleedRight?: boolean;
   children: React.ReactNode;
-  /** Fires when the carousel moves to another slide, e.g. to stop a player that scrolled away. */
-  onSlideChange?: () => void;
   options?: EmblaOptionsType;
   overflow?: OverflowSide;
   slideClassName?: string;
@@ -48,7 +46,6 @@ const EmblaCarousel = ({
   accentColor,
   bleedRight = false,
   children,
-  onSlideChange,
   options,
   overflow,
   slideClassName,
@@ -80,14 +77,6 @@ const EmblaCarousel = ({
     },
     [wheelGestures],
   );
-
-  useEffect(() => {
-    if (!emblaApi || !onSlideChange) return;
-    emblaApi.on("select", onSlideChange);
-    return () => {
-      emblaApi.off("select", onSlideChange);
-    };
-  }, [emblaApi, onSlideChange]);
 
   const { selectedIndex, scrollSnaps, onDotButtonClick } =
     useDotButton(emblaApi);
