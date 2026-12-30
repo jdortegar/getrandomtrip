@@ -94,47 +94,45 @@ export default async function Page(props: {
 
   return (
     <DashboardNavbarPrimaryLayout>
-      <main>
-        <JsonLd
-          schema={buildWebPageSchema({
-            breadcrumbs: [
-              { name: schemaPageName(dict.trippers.meta.title), path: "/trippers" },
-              { name, path },
-            ],
-            description: view.bio.body || undefined,
-            homeLabel: dict.structuredData.breadcrumbHome,
-            locale,
-            mainEntity: asNestedSchema(
-              buildPersonSchema(
-                {
-                  avatarUrl: portrait.url || null,
-                  bio: view.bio.body || null,
-                  heroImage: cover.url || null,
-                  name,
-                  slug: tripper.tripperSlug,
-                },
-                locale,
-              ),
+      <JsonLd
+        schema={buildWebPageSchema({
+          breadcrumbs: [
+            { name: schemaPageName(dict.trippers.meta.title), path: "/trippers" },
+            { name, path },
+          ],
+          description: view.bio.body || undefined,
+          homeLabel: dict.structuredData.breadcrumbHome,
+          locale,
+          mainEntity: asNestedSchema(
+            buildPersonSchema(
+              {
+                avatarUrl: portrait.url || null,
+                bio: view.bio.body || null,
+                heroImage: cover.url || null,
+                name,
+                slug: tripper.tripperSlug,
+              },
+              locale,
             ),
-            name,
-            path,
-            type: "ProfilePage",
-          })}
-        />
-        <TripperPublicProfile
-          copy={dict.tripperPublicProfile}
-          locale={locale}
-          testimonials={
-            <Testimonials
-              testimonials={testimonials}
-              title={dict.blogPage.detail.testimonials.replace("{name}", name)}
-            />
-          }
-          typeCopy={dict.tripperProfileEditor.travelerTypes.types}
-          view={view}
-          {...profile}
-        />
-      </main>
+          ),
+          name,
+          path,
+          type: "ProfilePage",
+        })}
+      />
+      <TripperPublicProfile
+        copy={dict.tripperPublicProfile}
+        locale={locale}
+        testimonials={
+          <Testimonials
+            testimonials={testimonials}
+            title={dict.blogPage.detail.testimonials.replace("{name}", name)}
+          />
+        }
+        typeCopy={dict.tripperProfileEditor.travelerTypes.types}
+        view={view}
+        {...profile}
+      />
     </DashboardNavbarPrimaryLayout>
   );
 }

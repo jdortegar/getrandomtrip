@@ -54,6 +54,13 @@ describe("getPublicProfile", () => {
     expect(view.travelTypes.length).toBeGreaterThanOrEqual(3);
   });
 
+  it("shows a Randomtrip photo, not described as the Tripper's, for an account without a cover", async () => {
+    const { identity } = (await getPublicProfile({ ...tripper, avatarUrl: null, heroImage: null }, "es")).view;
+    expect(identity.cover.url).toBe("/images/brand-book/van-overlook.jpg");
+    expect(identity.coverAlt).toBe("");
+    expect(identity.portrait.url).toBe("");
+  });
+
   it("sends every card to that Tripper's landing, in the language of the page", async () => {
     const { journeyHrefs } = await getPublicProfile(tripper, "en");
     expect(journeyHrefs.couple).toBe("/en/experiences/by-type/couple?tripper=ana-ruiz");

@@ -13,6 +13,9 @@ import { offeredTravelerTypes, toProfileView } from "@/lib/tripper-profile/view"
 import type { TripperProfile, TripperProfileStoryOption, TripperProfileTravelerType } from "@/types/tripper";
 import type { TripperProfileContent, TripperProfileView } from "@/types/tripperProfile";
 
+/** Randomtrip's photo, for an account that never uploaded a cover. */
+const DEFAULT_COVER = "/images/brand-book/van-overlook.jpg";
+
 export type ProfileRatings = Partial<Record<TripperProfileTravelerType, string>>;
 
 interface PublicProfile {
@@ -40,7 +43,7 @@ function accountProfile(tripper: TripperProfile, stories: TripperProfileStoryOpt
     name: tripper.name,
     nickname: null,
   });
-  content.cover.url = normalizeUploadUrl(tripper.heroImage) ?? "";
+  content.cover.url = normalizeUploadUrl(tripper.heroImage) || DEFAULT_COVER;
   content.portrait.url = normalizeUploadUrl(tripper.avatarUrl) ?? "";
   content.featuredStoryIds = stories.slice(0, TRIPPER_PROFILE_MAX_FEATURED_STORIES).map(({ id }) => id);
   return content;
@@ -74,7 +77,10 @@ export const getPublicProfileContent = cache(async (tripper: TripperProfile, loc
     getTripperStories(tripper.id, locale),
   ]);
   const content = published ?? accountProfile(tripper, stories);
-  return { stories, view: toProfileView(content, locale, PROFILE_TEXTS[locale].viewLabels) };
+  const view = toProfileView(content, locale, PROFILE_TEXTS[locale].viewLabels);
+  // The description says the Tripper chose the photo.
+  if (content.cover.url === DEFAULT_COVER) view.identity.coverAlt = "";
+  return { stories, view };
 });
 
 /** Everything `/trippers/[slug]` shows about an active Tripper. */
