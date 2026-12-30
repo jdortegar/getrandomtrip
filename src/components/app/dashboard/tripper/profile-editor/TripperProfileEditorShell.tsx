@@ -23,6 +23,7 @@ import { useTripperProfileDraft } from "@/hooks/useTripperProfileDraft";
 import { TRIPPER_PROFILE_FIELD_IDS } from "@/lib/constants/TRIPPER_PROFILE_FIELD_IDS";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { hasLocale, type Locale } from "@/lib/i18n/config";
+import { pathForLocale } from "@/lib/i18n/pathForLocale";
 import { changeTripperProfileUrl, uploadTripperProfileFile } from "@/lib/tripper-profile/client";
 import { findMissingProfileFields } from "@/lib/tripper-profile/content";
 import { TRIPPER_PROFILE_STEPS, getProfileProgress, issueField, issueStep } from "@/lib/tripper-profile/progress";
@@ -226,6 +227,7 @@ export function TripperProfileEditorShell({
               />
             ) : null}
             <TripperProfileEditorStep
+              blogHref={admin ? undefined : pathForLocale(locale, "/dashboard/tripper/blog")}
               content={content}
               copy={copy}
               locale={locale}

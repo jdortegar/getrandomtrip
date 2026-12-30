@@ -8656,6 +8656,9 @@
       "unsaved": "Cambios sin guardar"
     },
     "stories": {
+      "emptyBody": "Cuando publiques uno, podrás destacarlo aquí. Mientras tanto, tu perfil muestra una selección de Randomtrip.",
+      "emptyCta": "Ir a mi blog",
+      "emptyTitle": "Todavía no tienes artículos publicados.",
       "eyebrow": "06 / Tus historias",
       "finalBody": "Revisa cómo se ve, guarda tu borrador y envía la versión que quieras presentar al equipo de Randomtrip.",
       "finalCta": "Ver mi perfil completo",

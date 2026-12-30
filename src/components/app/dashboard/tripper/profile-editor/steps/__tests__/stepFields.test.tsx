@@ -14,11 +14,12 @@ let content: TripperProfileContent;
 let onContent: (content: TripperProfileContent) => void;
 const onFile = vi.fn();
 
-function Step({ step, stories }: { step: TripperProfileStepId; stories: TripperProfileStoryOption[] }) {
+function Step({ blogHref, step, stories }: { blogHref?: string; step: TripperProfileStepId; stories: TripperProfileStoryOption[] }) {
   const [value, setValue] = useState(content);
   useEffect(() => onContent(value), [value]);
   return (
     <TripperProfileEditorStep
+      blogHref={blogHref}
       content={value}
       copy={copy}
       locale="es"
@@ -163,8 +164,17 @@ describe("the fields of each step, as in the prototype", () => {
     expect(order).not.toContain(-1);
   });
 
-  it("stories: without posts, only the last look is left", () => {
+  it("stories: without posts, says so and links to the blog", () => {
+    dom.render(<Step blogHref="/dashboard/tripper/blog" step="stories" stories={[]} />);
+    expect(dom.container.textContent).toContain(copy.stories.emptyTitle);
+    const link = dom.container.querySelector("a");
+    expect([link?.textContent, link?.getAttribute("href"), link?.target]).toEqual([copy.stories.emptyCta, "/dashboard/tripper/blog", "_blank"]);
+  });
+
+  it("stories: an admin sees the notice without a link to their own blog", () => {
     show("stories");
+    expect(dom.container.textContent).toContain(copy.stories.emptyTitle);
+    expect(dom.container.querySelector("a")).toBeNull();
     expect(fields()).toEqual([]);
     expect(dom.container.textContent).not.toContain(copy.stories.growNoteTitle);
     expect(dom.container.textContent).toContain(copy.stories.finalTitle);

@@ -8656,6 +8656,9 @@
       "unsaved": "Unsaved changes"
     },
     "stories": {
+      "emptyBody": "Once you publish one, you'll be able to feature it here. Until then, your profile shows a selection by Randomtrip.",
+      "emptyCta": "Go to my blog",
+      "emptyTitle": "You don't have any published articles yet.",
       "eyebrow": "06 / Your stories",
       "finalBody": "Check how it looks, save your draft and send the version you want the Randomtrip team to see.",
       "finalCta": "See my full profile",

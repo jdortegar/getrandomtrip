@@ -19,6 +19,8 @@ import type { TripperProfileStoryOption } from "@/types/tripper";
 import type { ProfileStepProps } from "@/types/tripperProfile";
 
 interface StoriesStepProps extends Pick<ProfileStepProps, "content" | "copy" | "onChange"> {
+  /** The Tripper's blog, offered while there is nothing to pick; absent when an admin edits. */
+  blogHref?: string;
   onPreview: () => void;
   /** The Tripper's published posts. */
   stories: TripperProfileStoryOption[];
@@ -30,7 +32,7 @@ const PAGE_BUTTON_CLASS = cn(
   "disabled:cursor-not-allowed disabled:text-neutral-300 disabled:hover:border-gray-200",
 );
 
-export function StoriesStep({ content, copy: editorCopy, onChange, onPreview, stories }: StoriesStepProps) {
+export function StoriesStep({ blogHref, content, copy: editorCopy, onChange, onPreview, stories }: StoriesStepProps) {
   const { common, stories: copy } = editorCopy;
   const featured = content.featuredStoryIds.flatMap((id) => stories.find((story) => story.id === id) ?? []);
   const featuredIds = featured.map((story) => story.id);
@@ -199,7 +201,21 @@ export function StoriesStep({ content, copy: editorCopy, onChange, onPreview, st
             </p>
           </div>
         </PanelCard>
-      ) : null}
+      ) : (
+        <PanelCard>
+          <div className="flex flex-col items-start gap-3">
+            <h3 className="font-barlow-condensed text-[26px] font-bold leading-tight text-ink">{copy.emptyTitle}</h3>
+            <p className="max-w-xl text-[13px] text-neutral-600">{copy.emptyBody}</p>
+            {blogHref ? (
+              <Button asChild className="mt-2 text-sm" size="md" variant="secondary">
+                <a href={blogHref} rel="noopener" target="_blank">
+                  {copy.emptyCta}
+                </a>
+              </Button>
+            ) : null}
+          </div>
+        </PanelCard>
+      )}
       <section className="flex flex-col items-start gap-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-200 sm:p-6">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">{copy.finalEyebrow}</p>
         <h3 className="font-barlow-condensed text-[26px] font-bold leading-tight text-ink">{copy.finalTitle}</h3>

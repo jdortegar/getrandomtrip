@@ -4457,6 +4457,9 @@ export interface TripperProfileEditorDict {
     unsaved: string;
   };
   stories: {
+    emptyBody: string;
+    emptyCta: string;
+    emptyTitle: string;
     eyebrow: string;
     finalBody: string;
     finalCta: string;
