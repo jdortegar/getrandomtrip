@@ -172,3 +172,71 @@ describe("TripRequestDetails excuse", () => {
     expect(html).not.toContain(en.adminTripEditModal.details.refineDetails);
   });
 });
+
+describe("TripRequestDetails preferences", () => {
+  /** Label/value pairs in the order the panel shows them. */
+  const rows = (locale: "en" | "es", overrides: Partial<AdminTripRequest>) => {
+    const dictionary = locale === "en" ? en : es;
+    const container = document.createElement("div");
+    container.innerHTML = renderToStaticMarkup(
+      <TripRequestDetails
+        labels={dictionary.adminTripEditModal.details}
+        localizedAddons={dictionary.journey.addons}
+        localizedFilters={dictionary.journey.preferencesStep.filterOptions}
+        locale={locale}
+        ownCarLabel={dictionary.tripTransport.ownCar}
+        transportLabels={dictionary.journey.detailsStep.transportSelector}
+        trip={{ ...trip, type: "couple", level: "essenza", ...overrides }}
+      />,
+    );
+    return Array.from(
+      container.querySelectorAll('[data-component="TripRequestDetails"] > div'),
+    ).map((row) => Array.from(row.children).map((cell) => cell.textContent));
+  };
+
+  it.each([
+    ["en", ["Warm", "Hotel Style", "Up to 5h", "Morning", "Night"], "Travel Insurance, Seat selection ×2"],
+    ["es", ["Cálido", "Hotel Style", "Hasta 5h", "Mañana", "Noche"], "Seguro de Viaje, Selección de asiento ×2"],
+  ] as const)("shows filters, avoided destinations and add-ons in %s", (locale, values, addons) => {
+    const dictionary = locale === "en" ? en : es;
+    const filters = dictionary.journey.preferencesStep.filterOptions;
+    const labels = dictionary.adminTripEditModal.details;
+    expect(
+      rows(locale, {
+        accommodationType: "hotel-style",
+        addons: [{ id: "travel-ins-basic", qty: 1 }, { id: "seat-select", qty: 2 }],
+        arrivePref: "night",
+        avoidDestinations: ["Rosario", "Mar del Plata"],
+        climate: "warm",
+        departPref: "morning",
+        maxTravelTime: "5h",
+      }),
+    ).toEqual(
+      expect.arrayContaining([
+        [labels.avoidDestinations, "Rosario, Mar del Plata"],
+        [filters.climate.label, values[0]],
+        [filters.accommodationType.label, values[1]],
+        [filters.maxTravelTime.label, values[2]],
+        [filters.departPref.label, values[3]],
+        [filters.arrivePref.label, values[4]],
+        [labels.addons, addons],
+      ]),
+    );
+  });
+
+  it.each([["en", "None"], ["es", "Ninguno"]] as const)(
+    "says so in %s when there are no exclusions or add-ons",
+    (locale, none) => {
+      const labels = (locale === "en" ? en : es).adminTripEditModal.details;
+      expect(rows(locale, { addons: null, avoidDestinations: [] })).toEqual(
+        expect.arrayContaining([[labels.avoidDestinations, none], [labels.addons, none]]),
+      );
+    },
+  );
+
+  it("keeps an add-on that left the catalog visible", () => {
+    expect(rows("en", { addons: [{ id: "retired-addon", qty: 1 }] })).toEqual(
+      expect.arrayContaining([[en.adminTripEditModal.details.addons, "retired-addon"]]),
+    );
+  });
+});

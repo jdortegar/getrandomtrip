@@ -3958,6 +3958,8 @@ export interface TripDetailDict {
   /** "{{n}} noches" — night count in the trip-details header. */
   nightsCount: string;
   filtersTitle: string;
+  /** Shown when the traveler has no destinations to avoid saved. */
+  avoidDestinationsEmpty: string;
   avoidDestinationsLabel: string;
   cityChipLabel: string;
   addonsTitle: string;
@@ -6193,9 +6195,13 @@ export interface MarketingDictionary {
     destinationLabel: string;
     destinationPlaceholder: string;
     details: {
+      addons: string;
+      avoidDestinations: string;
       dates: string;
       excuse: string;
       nightsPax: string;
+      /** Value of the add-ons and avoided destinations rows when empty. */
+      none: string;
       origin: string;
       payment: string;
       refineDetails: string;

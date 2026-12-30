@@ -5910,7 +5910,10 @@
       "transport": "Transporte",
       "payment": "Pago",
       "excuse": "Motivo",
-      "refineDetails": "Afinar detalles"
+      "refineDetails": "Afinar detalles",
+      "avoidDestinations": "Destinos a evitar",
+      "addons": "Add-ons",
+      "none": "Ninguno"
     },
     "tripStatus": {
       "DRAFT": "Borrador",
@@ -7868,6 +7871,7 @@
     "nightsCount": "{{n}} noches",
     "filtersTitle": "Filtros y Preferencias",
     "avoidDestinationsLabel": "Destinos a evitar",
+    "avoidDestinationsEmpty": "Ninguno",
     "cityChipLabel": "Ciudad",
     "addonsTitle": "Add-ons",
     "reviewTitle": "Mi Reseña",

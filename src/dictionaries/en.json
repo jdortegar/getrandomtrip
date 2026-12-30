@@ -5910,7 +5910,10 @@
       "transport": "Transport",
       "payment": "Payment",
       "excuse": "Reason",
-      "refineDetails": "Refine details"
+      "refineDetails": "Refine details",
+      "avoidDestinations": "Destinations to avoid",
+      "addons": "Add-ons",
+      "none": "None"
     },
     "tripStatus": {
       "DRAFT": "Draft",
@@ -7868,6 +7871,7 @@
     "nightsCount": "{{n}} nights",
     "filtersTitle": "Filters & Preferences",
     "avoidDestinationsLabel": "Destinations to avoid",
+    "avoidDestinationsEmpty": "None",
     "cityChipLabel": "City",
     "addonsTitle": "Add-ons",
     "reviewTitle": "My Review",

@@ -302,7 +302,9 @@ export function AdminTripFulfillmentPageClient({
               />
               <TripRequestDetails
                 labels={dict.details}
+                localizedAddons={dictionary.journey.addons}
                 localizedExcuses={dictionary.journey.excuses}
+                localizedFilters={dictionary.journey.preferencesStep.filterOptions}
                 localizedRefineOptions={dictionary.journey.refineDetailOptions}
                 locale={locale}
                 ownCarLabel={dictionary.tripTransport.ownCar}
