@@ -344,34 +344,6 @@ export interface FeaturedTrip {
   isTemplate: boolean;
 }
 
-// Simplified Featured Trip for UI
-export interface FeaturedTripCard {
-  id: string;
-  title: string;
-  teaser: string;
-  heroImage: string;
-  type: TravellerType;
-  level: TierLevel;
-  highlights: string[];
-  tags: string[];
-  likes: number;
-  nights: number;
-  pax: number;
-  displayPrice: string;
-}
-
-// Tripper data for TripperPlanner component
-export interface TripperPlannerData {
-  tripper: {
-    id: string;
-    name: string;
-    slug: string;
-    commission: number;
-    availableTypes: TravellerType[];
-  };
-  featuredTrips: FeaturedTripCard[];
-}
-
 // Trip Like
 export interface TripLike {
   id: string;

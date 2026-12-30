@@ -3,7 +3,6 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import es from "@/dictionaries/es.json";
 import en from "@/dictionaries/en.json";
-import TripperPlanner from "@/components/tripper/TripperPlanner";
 import { JourneyPreferencesStep } from "../JourneyPreferencesStep";
 import JourneySummary from "../JourneySummary";
 
@@ -17,51 +16,6 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: nav.push, replace: nav.replace }),
   useSearchParams: () => new URLSearchParams(nav.query),
   useParams: () => ({ locale: nav.locale }),
-}));
-// Isolate remote geo lookup, not planner state, callbacks or rendered expertise.
-vi.mock("@/components/journey/CountrySelector", () => ({
-  default: ({
-    value,
-    onChange,
-    placeholder,
-  }: {
-    value: string;
-    placeholder: string;
-    onChange: (name: string, code: string) => void;
-  }) => (
-    <select
-      aria-label="Country"
-      onChange={(e) =>
-        onChange(e.target.value, e.target.value === "Argentina" ? "AR" : "CL")
-      }
-      value={value}
-    >
-      <option value="">{placeholder}</option>
-      <option>Argentina</option>
-      <option>Chile</option>
-    </select>
-  ),
-}));
-vi.mock("@/components/journey/CitySelector", () => ({
-  default: ({
-    value,
-    onChange,
-    countryCode,
-    placeholder,
-  }: {
-    value: string;
-    onChange: (value: string) => void;
-    countryCode: string;
-    placeholder: string;
-  }) => (
-    <input
-      aria-label="City"
-      placeholder={placeholder}
-      disabled={!countryCode}
-      onInput={(e) => onChange(e.currentTarget.value)}
-      value={value}
-    />
-  ),
 }));
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 const copy = en.journey.preferencesStep;
@@ -116,10 +70,6 @@ function summary() {
   )!;
   return heading.parentElement!;
 }
-function expertise(data: ComponentProps<typeof TripperPlanner>["tripperData"]) {
-  render(<TripperPlanner tripperData={data} />);
-  return [...container.querySelectorAll("li")].map((el) => el.textContent);
-}
 beforeEach(() => {
   nav.query = "";
   nav.locale = "en";
@@ -141,44 +91,6 @@ afterEach(() => {
 });
 
 describe("Journey display memo approvals", () => {
-  it("renders localized planner copy and updates fallback expertise when locale changes", () => {
-    const data = { ...tripper, name: "", availableTypes: ["family"] };
-    expertise(data);
-    expect(container.textContent).toContain(
-      "Plan your Randomtrip with this tripper",
-    );
-    for (const label of [
-      "Countries visited",
-      "Areas of expertise",
-      "Where are you traveling from?",
-      "Departure country",
-      "Departure city",
-      "Continue",
-    ])
-      expect(container.textContent).toContain(label);
-    expect(container.textContent).not.toContain("Países visitados");
-    expect(container.querySelector("select")?.textContent).toContain(
-      en.trippers.planner.countryPlaceholder,
-    );
-    expect(container.querySelector("input")?.placeholder).toBe(
-      en.trippers.planner.cityPlaceholder,
-    );
-    nav.locale = "es";
-    expertise(data);
-    expect(container.querySelector("select")?.textContent).toContain(
-      es.trippers.planner.countryPlaceholder,
-    );
-    expect(container.querySelector("input")?.placeholder).toBe(
-      es.trippers.planner.cityPlaceholder,
-    );
-    expect(container.textContent).toContain("este tripper");
-    expect(container.textContent).toContain("En Familia");
-    expect(container.textContent).toContain("Países visitados");
-    expect(expertise({ ...tripper, interests: ["Bird watching"] })).toEqual([
-      "Bird watching",
-    ]);
-  });
-
   it("retains journey pricing and edit controls without invented social proof", () => {
     nav.query = "travelType=couple&experience=essenza";
     const onEdit = vi.fn();
@@ -257,67 +169,6 @@ describe("Journey display memo approvals", () => {
     expect(section.textContent).toContain("Any transport");
     expect(section.querySelector("button")?.textContent).toBe(
       en.journey.summary.add,
-    );
-  });
-
-  it("prefers interests, then derives known and unknown type labels on refresh", () => {
-    expect(expertise({ ...tripper, interests: ["Bird watching"] })).toEqual([
-      "Bird watching",
-    ]);
-    expect(
-      expertise({
-        ...tripper,
-        interests: [],
-        availableTypes: ["solo", "custom"],
-      }),
-    ).toEqual(["Solo", "custom"]);
-    expect(expertise({ ...tripper, availableTypes: ["family"] })).toEqual([
-      "Family",
-    ]);
-  });
-
-  it.each([[], undefined])(
-    "keeps the empty or absent type fallback: %s",
-    (availableTypes) => {
-      expect(
-        expertise({ ...tripper, availableTypes: availableTypes as string[] }),
-      ).toEqual(["—"]);
-    },
-  );
-
-  it("retains origin clearing and the encoded locale-aware journey destination", () => {
-    expertise(tripper);
-    const country = container.querySelector<HTMLSelectElement>("select")!;
-    const city = container.querySelector<HTMLInputElement>("input")!;
-    const button = container.querySelector<HTMLButtonElement>("button")!;
-    expect(button.disabled).toBe(true);
-    act(() => {
-      country.value = "Argentina";
-      country.dispatchEvent(new Event("change", { bubbles: true }));
-    });
-    act(() => {
-      city.value = "   ";
-      city.dispatchEvent(new Event("input", { bubbles: true }));
-    });
-    expect(button.disabled).toBe(true);
-    act(() => {
-      city.value = "Buenos Aires";
-      city.dispatchEvent(new Event("input", { bubbles: true }));
-    });
-    expect(button.disabled).toBe(false);
-    act(() => {
-      country.value = "Chile";
-      country.dispatchEvent(new Event("change", { bubbles: true }));
-    });
-    expect(city.value).toBe("");
-    expect(button.disabled).toBe(true);
-    act(() => {
-      city.value = "Viña del Mar";
-      city.dispatchEvent(new Event("input", { bubbles: true }));
-    });
-    act(() => button.click());
-    expect(nav.push).toHaveBeenCalledExactlyOnceWith(
-      "/en/journey?tripper=ana+%26+friends&originCity=Vi%C3%B1a+del+Mar&originCountry=Chile",
     );
   });
 

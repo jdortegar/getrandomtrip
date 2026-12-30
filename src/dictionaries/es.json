@@ -3378,20 +3378,6 @@
     "travelTypeTitle": "Por tipo de viajero"
   },
   "trippers": {
-    "planner": {
-      "title": "Planifica tu Randomtrip con {{name}}",
-      "description": "{{name}} se especializa en crear experiencias inolvidables. Sigue estos pasos para empezar a construir tu próximo gran viaje.",
-      "fallbackName": "este tripper",
-      "visitedCountries": "Países visitados",
-      "expertise": "Áreas de expertise",
-      "originTitle": "¿Desde dónde viajas?",
-      "originDescription": "{{name}} diseñará tu experiencia desde tu ciudad de origen",
-      "countryLabel": "País de salida",
-      "cityLabel": "Ciudad de salida",
-      "countryPlaceholder": "Selecciona tu país",
-      "cityPlaceholder": "Selecciona una ciudad",
-      "continueLabel": "Continuar →"
-    },
     "hero": {
       "description": "Explora perfiles de viajeros expertos que curan experiencias auténticas y memorables.",
       "subtitle": "Conoce al equipo",
@@ -3432,17 +3418,6 @@
       "title": "Este perfil no está disponible",
       "description": "{name} pausó su perfil por ahora. Puedes explorar otros trippers mientras tanto.",
       "ctaLabel": "Ver todos los trippers"
-    },
-    "blogSection": {
-      "title": "Inspiración de {name}",
-      "subtitle": "Notas, guías y momentos que inspiran de este tripper.",
-      "viewAllTitle": "Ver todo",
-      "viewAllSubtitle": "Explora más contenido"
-    },
-    "travelerTypesSection": {
-      "eyebrow": "Tipos de viajero",
-      "title": "Viajes con {name}",
-      "subtitle": "Explora los paquetes de {name} por tipo de viajero"
     }
   },
   "blogPage": {

@@ -5152,20 +5152,6 @@ export interface MarketingDictionary {
     travelTypeTitle: string;
   };
   trippers: {
-    planner: {
-      title: string;
-      description: string;
-      fallbackName: string;
-      visitedCountries: string;
-      expertise: string;
-      originTitle: string;
-      originDescription: string;
-      countryLabel: string;
-      cityLabel: string;
-      countryPlaceholder: string;
-      cityPlaceholder: string;
-      continueLabel: string;
-    };
     hero: {
       description: string;
       subtitle: string;
@@ -5208,26 +5194,6 @@ export interface MarketingDictionary {
       ctaLabel: string;
       /** Contains a literal "{name}" placeholder interpolated at render time. */
       description: string;
-      title: string;
-    };
-    blogSection: {
-      /** Contains `{name}`. */
-      title: string;
-      subtitle: string;
-      viewAllTitle: string;
-      viewAllSubtitle: string;
-    };
-    /**
-     * `TripperTravelerTypesSection` copy (review finding #2) — the section
-     * always renders now (even with zero available types, to show fallback
-     * cards), so it can no longer hide hardcoded-locale text behind an
-     * early-return guard.
-     */
-    travelerTypesSection: {
-      eyebrow: string;
-      /** Contains a literal "{name}" placeholder interpolated at render time. */
-      subtitle: string;
-      /** Contains a literal "{name}" placeholder interpolated at render time. */
       title: string;
     };
   };
