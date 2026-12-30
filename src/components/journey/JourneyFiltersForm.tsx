@@ -129,6 +129,7 @@ export interface JourneyFiltersFormLabels {
 export interface JourneyFiltersFormProps {
   accommodationType: string | undefined;
   arrivePref: string | undefined;
+  avoidDestinations: string[];
   climate: string | undefined;
   departPref: string | undefined;
   experience?: string;
@@ -136,6 +137,7 @@ export interface JourneyFiltersFormProps {
   maxTravelTime: string | undefined;
   onAccommodationTypeChange: (value: string) => void;
   onArrivePrefChange: (value: string) => void;
+  onAvoidDestinationsChange: (cities: string[]) => void;
   /** Optional; footer is commented out — filters sync via URL (see JourneyMainContent). */
   onClear?: () => void;
   onClimateChange: (value: string) => void;
@@ -149,6 +151,7 @@ export interface JourneyFiltersFormProps {
 export function JourneyFiltersForm({
   accommodationType,
   arrivePref,
+  avoidDestinations,
   climate,
   departPref,
   experience,
@@ -156,6 +159,7 @@ export function JourneyFiltersForm({
   maxTravelTime,
   onAccommodationTypeChange,
   onArrivePrefChange,
+  onAvoidDestinationsChange,
   onClimateChange,
   onDepartPrefChange,
   onMaxTravelTimeChange,
@@ -286,6 +290,7 @@ export function JourneyFiltersForm({
         </h3>
         <p className="text-sm text-gray-500">{labelsProp.avoidHint}</p>
         <AvoidGrid
+          avoidDestinations={avoidDestinations}
           experienceLevel={experience}
           labels={{
             loading: labelsProp.avoidGridLoading,
@@ -293,6 +298,7 @@ export function JourneyFiltersForm({
             otherDestinationsButton: labelsProp.avoidGridButton,
             searchModal: labelsProp.avoidSearchModal,
           }}
+          onAvoidDestinationsChange={onAvoidDestinationsChange}
           originCity={originCity}
           originCountry={originCountry}
           showImages={false}

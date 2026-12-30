@@ -1,10 +1,7 @@
 "use client";
 
 import Img from "@/components/common/Img";
-import { useSearchParams } from "next/navigation";
-import { useQuerySync } from "@/hooks/useQuerySync";
 import { Check } from "lucide-react";
-import { avoidCityLabelsEqual } from "@/lib/helpers/avoid-destinations";
 
 interface AvoidSuggestion {
   slug: string;
@@ -16,6 +13,8 @@ interface AvoidSuggestion {
 }
 
 interface DestinationCardProps {
+  isSelected: boolean;
+  onToggle: () => void;
   suggestion: AvoidSuggestion;
   variant?: "chip" | "image";
 }
@@ -25,37 +24,11 @@ interface DestinationCardProps {
 const FALLBACK_IMAGE = "/images/placeholder/placeholder.jpg";
 
 export default function DestinationCard({
+  isSelected,
+  onToggle,
   suggestion,
   variant = "image",
 }: DestinationCardProps) {
-  const searchParams = useSearchParams();
-  const updateQuery = useQuerySync();
-
-  const raw = searchParams.get("avoidDestinations");
-  const selected = raw
-    ? raw
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean)
-    : [];
-
-  const isSelected = selected.some((n) =>
-    avoidCityLabelsEqual(n, suggestion.city),
-  );
-
-  const toggle = () => {
-    let next: string[];
-    if (isSelected) {
-      next = selected.filter((n) => !avoidCityLabelsEqual(n, suggestion.city));
-    } else {
-      if (selected.length >= 15) return;
-      next = [...selected, suggestion.city];
-    }
-    updateQuery({
-      avoidDestinations: next.length > 0 ? next : undefined,
-    });
-  };
-
   if (variant === "chip") {
     return (
       <button
@@ -63,7 +36,7 @@ export default function DestinationCard({
         className={`group relative h-[80px] w-full cursor-pointer overflow-hidden rounded-sm border-[3px] bg-neutral-300 p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gray-400 focus-visible:ring-offset-2 ${
           isSelected ? "border-primary" : "border-transparent"
         }`}
-        onClick={toggle}
+        onClick={onToggle}
         type="button" data-component="DestinationCard"
       >
         <Img
@@ -95,7 +68,7 @@ export default function DestinationCard({
       className={`relative aspect-square cursor-pointer overflow-hidden rounded-sm bg-white text-left shadow-sm ring-1 ring-neutral-200 group ${
         isSelected ? "ring-2 ring-primary" : ""
       }`}
-      onClick={toggle}
+      onClick={onToggle}
       type="button" data-component="DestinationCard"
     >
       <div className="absolute inset-0 bg-linear-to-b from-neutral-200 to-neutral-400" />

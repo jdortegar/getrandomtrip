@@ -1,3 +1,6 @@
+/** Most cities a traveler can exclude. */
+export const MAX_AVOID_DESTINATIONS = 15;
+
 /**
  * Avoid list is stored as comma-separated city labels. Grid cards persist
  * {@link canonicalAvoidCityLabel} (city name); the modal must use the same

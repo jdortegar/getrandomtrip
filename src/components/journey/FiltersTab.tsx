@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo } from "react";
-import { useSearchParams } from "next/navigation";
+import { useOptimisticQuerySync } from "@/hooks/useQuerySync";
+import { useJourneySearchParams } from "@/hooks/useJourneySearchParams";
 import { useStore } from "@/store/store";
 import { countOptionalFilters } from "@/lib/helpers/journey";
 import { useRouter } from "next/navigation";
@@ -19,7 +19,8 @@ interface FiltersTabProps {
 
 export default function FiltersTab({ avoidGridLabels }: FiltersTabProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const { searchParams, updateQuery } = useOptimisticQuerySync();
+  const { avoidDestinations } = useJourneySearchParams(searchParams);
   const {
     filters,
     setPartial,
@@ -31,15 +32,7 @@ export default function FiltersTab({ avoidGridLabels }: FiltersTabProps) {
   const originCountry = searchParams.get("originCountry") ?? "";
   const experience = searchParams.get("experience") ?? undefined;
 
-  const avoidCount = useMemo(() => {
-    const raw = searchParams.get("avoidDestinations");
-    return raw
-      ? raw
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean).length
-      : 0;
-  }, [searchParams]);
+  const avoidCount = avoidDestinations.length;
 
   const handleFilterChange = <K extends keyof typeof filters>(
     key: K,
@@ -82,8 +75,12 @@ export default function FiltersTab({ avoidGridLabels }: FiltersTabProps) {
       {/* Other filters will go here */}
 
       <AvoidGrid
+        avoidDestinations={avoidDestinations}
         experienceLevel={experience}
         labels={avoidGridLabels}
+        onAvoidDestinationsChange={(cities) =>
+          updateQuery({ avoidDestinations: cities })
+        }
         originCity={originCity}
         originCountry={originCountry}
         tripperExperienceDestinations={_tripperExperienceDestinations}
