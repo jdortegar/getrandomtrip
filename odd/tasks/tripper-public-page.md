@@ -20,14 +20,20 @@ Tests: `npx vitest run <paths>`, `npm run typecheck`, `npm run lint`.
 
 ## Tasks
 
-- [ ] T1 (S1, S2, S4, S6, S7) Data for the page: published content or the account, cards, ratings, stories. Inline.
-- [ ] T2 (S3, S5) Components: hide empty sections and their links, sign Randomtrip cards. Inline.
-- [ ] T3 (S1, S6-S10, S12) The page and the preview use it. Inline.
-- [ ] T4 (S11) Launch texts. Inline.
-- [ ] T5 (S8) Delete the components nothing uses. Inline.
+- [x] T1 (S1, S2, S4, S6, S7) Data for the page: published content or the account, cards, ratings, stories. Inline.
+- [x] T2 (S3, S5) Components: hide empty sections and their links, sign Randomtrip cards. Inline.
+- [x] T3 (S1, S6-S10, S12) The page and the preview use it. Inline.
+- [x] T4 (S11) Launch texts. Inline.
+- [x] T5 (S8) Delete the components nothing uses. Inline.
 
 ## Log
 
 - L1 2026-12-30, request: "merge it, close related isssues and continue with tripper page implementation". Limits from the first request still apply: ask before pushing, opening a PR, merging, deploying or migrating a shared database.
 - L2 Design for S2: no data migration. Until a Tripper has a published profile, the page is built from their account (name, bio, photo, cover, location, destinations), in the new design. Copying the account into approved versions would point them at the account photo, whose file is deleted when the avatar changes, and Trippers added later would still need a page. The account data is already public today, so nothing new is shown. Replaces the acceptance criterion about checking a migration.
 - L3 Every card links to `/experiences/by-type/<type>?tripper=<slug>`. That page already uses base prices for a type or level without an active experience, and keeps the Tripper's credit.
+- L4 A travel type without an active experience is signed "By Randomtrip". All cards lead to the Tripper's landing. When no type is selected, "available" means the types the site lists publicly (production: solo, couple, group). A type the Tripper selected always shows, also family, honeymoon and pets, which the rest of the production site still marks as coming soon.
+- L5 A profile without featured stories shows Randomtrip's editorial picks, as the editor promises: recent posts by different authors, signed by them. A page built from the account shows the Tripper's latest posts, as before.
+- L6 An account without a cover shows a Randomtrip photo. The old page's planner, featured trips, benefits section and blog list are gone; their components, texts and query are deleted.
+- L7 The listing at `/trippers`, the "by Tripper" page and the banner still use the account's name, photo and bio, not the published profile.
+- L8 2026-12-30, checks. Full suite, lint, types and production build clean. In a browser with a throwaway local database: published, account-only, empty, inactive and unknown Trippers at 1440 and 360 px, no sideways scrolling or script errors, draft text never in the page. From the cards: own price on an offered type, base price on the others, and draft bookings saved with that Tripper's credit in the three cases. Emails previewed, none sent.
+- L9 Not checked: real data on the shared develop database. Risk: none of the high-risk items (pricing and attribution code did not change).
