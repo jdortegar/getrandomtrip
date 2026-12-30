@@ -7,13 +7,13 @@ import es from "@/dictionaries/es.json";
 
 const HREFS = { couple: "/c", family: "/f", group: "/g", honeymoon: "/h", paws: "/p", solo: "/s" };
 
-function render(locale: "en" | "es", ratings?: { solo: string }) {
+function render(locale: "en" | "es", ratings?: { solo: string }, count?: number) {
   const dict = locale === "en" ? en : es;
   const view = tripperProfileViewFixture(locale);
   const root = document.createElement("div");
   root.innerHTML = renderToStaticMarkup(
     <TripperProfileJourneyCards
-      cards={view.travelTypes}
+      cards={view.travelTypes.slice(0, count)}
       copy={dict.tripperPublicProfile.journeys}
       hrefs={HREFS}
       name="Nico Aranda"
@@ -42,6 +42,17 @@ describe("TripperProfileJourneyCards", () => {
       "Un viaje único",
       "Empieza tu viaje",
     ]);
+  });
+
+  it("puts more than three travel types in a carousel and keeps up to three in a grid", () => {
+    for (const count of [1, 3]) {
+      const grid = render("es", undefined, count);
+      expect(grid.querySelector("[data-component=EmblaCarousel]")).toBeNull();
+      expect(grid.querySelectorAll("ul > li > a")).toHaveLength(count);
+    }
+
+    const carousel = render("es", undefined, 4).querySelector("[data-component=EmblaCarousel]");
+    expect(carousel?.querySelectorAll("[data-component=TripperProfileJourneyCard]")).toHaveLength(4);
   });
 
   it("shows a rating only for the types that have one", () => {

@@ -1,11 +1,17 @@
+"use client";
+
 import { TripperProfileJourneyCard } from "@/components/app/tripper-profile/TripperProfileJourneyCard";
 import { TripperProfileSectionHeading } from "@/components/app/tripper-profile/TripperProfileSectionHeading";
 import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
+import EmblaCarousel from "@/components/EmblaCarousel/EmblaCarousel";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { cn } from "@/lib/utils";
 import type { TripperProfileEditorDict, TripperPublicProfileDict } from "@/lib/types/dictionary";
 import type { TripperProfileTravelerType } from "@/types/tripper";
 import type { TripperProfileView } from "@/types/tripperProfile";
+
+/** One row on desktop; with more travel types the cards become a carousel. */
+const GRID_LIMIT = 3;
 
 interface TripperProfileJourneyCardsProps {
   cards: TripperProfileView["travelTypes"];
@@ -33,41 +39,52 @@ export function TripperProfileJourneyCards({
   typeCopy,
 }: TripperProfileJourneyCardsProps) {
   const firstName = name.trim().split(/\s+/)[0] ?? name;
+  const title = interpolateTemplate(copy.title, { name: firstName });
+  const items = cards.map(({ imageUrl, type }) => {
+    const isByTripper = offeredTypes?.includes(type) ?? true;
+    return (
+      <TripperProfileJourneyCard
+        authorLabel={isByTripper ? copy.byTripper : copy.byRandomtrip}
+        authorName={isByTripper ? name : "Randomtrip"}
+        cta={copy.ctas[type]}
+        description={copy.taglines[type]}
+        href={hrefs[type]}
+        imageUrl={imageUrl}
+        key={type}
+        portrait={isByTripper ? portrait : undefined}
+        product={typeCopy[type].product}
+        rating={ratings?.[type]}
+        title={typeCopy[type].label}
+      />
+    );
+  });
 
   return (
     <section
       aria-labelledby="tripper-journeys-title"
-      className="rt-container scroll-mt-32 py-12 md:py-16"
+      className="scroll-mt-32 py-12 md:py-16"
       data-component="TripperProfileJourneyCards"
       id={TRIPPER_PROFILE_ANCHORS.journeys}
     >
-      <TripperProfileSectionHeading
-        aside={copy.aside}
-        eyebrow={<span className="normal-case">{interpolateTemplate(copy.eyebrow, { name })}</span>}
-        id="tripper-journeys-title"
-        title={interpolateTemplate(copy.title, { name: firstName })}
-      />
-      <ul className={cn("grid grid-cols-1 gap-5", "sm:grid-cols-2 lg:grid-cols-3 lg:gap-6")}>
-        {cards.map(({ imageUrl, type }) => {
-          const isByTripper = offeredTypes?.includes(type) ?? true;
-          return (
-            <li key={type}>
-              <TripperProfileJourneyCard
-                authorLabel={isByTripper ? copy.byTripper : copy.byRandomtrip}
-                authorName={isByTripper ? name : "Randomtrip"}
-                cta={copy.ctas[type]}
-                description={copy.taglines[type]}
-                href={hrefs[type]}
-                imageUrl={imageUrl}
-                portrait={isByTripper ? portrait : undefined}
-                product={typeCopy[type].product}
-                rating={ratings?.[type]}
-                title={typeCopy[type].label}
-              />
-            </li>
-          );
-        })}
-      </ul>
+      <div className="rt-container">
+        <TripperProfileSectionHeading
+          aside={copy.aside}
+          eyebrow={<span className="normal-case">{interpolateTemplate(copy.eyebrow, { name })}</span>}
+          id="tripper-journeys-title"
+          title={title}
+        />
+      </div>
+      {cards.length > GRID_LIMIT ? (
+        <EmblaCarousel overflow="both" slidesPerView={GRID_LIMIT}>
+          {items}
+        </EmblaCarousel>
+      ) : (
+        <ul className={cn("rt-container grid grid-cols-1 gap-5", "sm:grid-cols-2 lg:grid-cols-3 lg:gap-6")}>
+          {items.map((item) => (
+            <li key={item.key}>{item}</li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
