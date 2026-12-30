@@ -29,7 +29,6 @@ type AtlasView = "map" | "list";
 export function TripperProfileAtlas({ copy, firstName, locale, places, stories }: TripperProfileAtlasProps) {
   const [view, setView] = useState<AtlasView>("map");
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
-  const [isInteractive, setIsInteractive] = useState(false);
 
   const countries = groupPlacesByCountry(places).length;
   const placesWithStories = useMemo(() => atlasPlaces(places, stories), [places, stories]);
@@ -62,27 +61,15 @@ export function TripperProfileAtlas({ copy, firstName, locale, places, stories }
               <TripperProfileAtlasList copy={copy} locale={locale} places={placesWithStories} selectedCountry={selectedCountry} />
             ) : (
               <div className="relative flex flex-col bg-secondary-100">
-                <div className="relative z-10 flex items-center justify-between gap-3 px-5 pt-[18px]">
+                <div className="relative z-10 px-5 pt-[18px]">
                   <p className="text-[11px] uppercase tracking-[0.1em] text-ink">
                     {interpolateTemplate(copy.summary, { countries: String(countries), places: String(places.length) })}
                   </p>
-                  <button
-                    aria-pressed={isInteractive}
-                    className={cn(
-                      "min-h-9 rounded border border-secondary bg-ground/85 px-2.5 text-[11px] text-ink transition-colors",
-                      "hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                    )}
-                    onClick={() => setIsInteractive((current) => !current)}
-                    type="button"
-                  >
-                    {isInteractive ? copy.disableMove : copy.enableMove}
-                  </button>
                 </div>
                 <div className="relative z-0 h-[264px] lg:-mt-2 lg:h-[420px]">
                   <TripperProfileAtlasMap
                     copy={copy}
                     countryName={(code) => countryLabel(code, locale)}
-                    isInteractive={isInteractive}
                     label={interpolateTemplate(copy.mapLabel, { name: firstName })}
                     onSelectCountry={setSelectedCountry}
                     places={places}

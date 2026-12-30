@@ -8767,8 +8767,6 @@
       "wholeCountry": "Whole country",
       "allCountries": "See all countries",
       "atlasEyebrow": "My personal atlas",
-      "disableMove": "Turn off map movement",
-      "enableMove": "Turn on map movement",
       "mapHint": "Tap a country to zoom in. Numbers count places.",
       "countryMarker": "{{country}}: {{count}} places",
       "credit": "Cartography: Natural Earth",

@@ -8767,8 +8767,6 @@
       "wholeCountry": "Todo el país",
       "allCountries": "Ver todos los países",
       "atlasEyebrow": "Mi atlas personal",
-      "disableMove": "Desactivar movimiento",
-      "enableMove": "Activar movimiento",
       "mapHint": "Toca un país para acercarte. Los números cuentan lugares.",
       "countryMarker": "{{country}}: {{count}} lugares",
       "credit": "Cartografía: Natural Earth",

@@ -4527,9 +4527,7 @@ export interface TripperPublicProfileDict {
     countOne: string;
     countryMarker: string;
     credit: string;
-    disableMove: string;
     disclaimer: string;
-    enableMove: string;
     mapHint: string;
     empty: string;
     eyebrow: string;

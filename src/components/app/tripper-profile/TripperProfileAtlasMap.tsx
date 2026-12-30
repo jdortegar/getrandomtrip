@@ -20,8 +20,6 @@ import type { TripperProfilePlace } from "@/types/tripper";
 interface TripperProfileAtlasMapProps {
   copy: TripperPublicProfileDict["atlas"];
   countryName: (countryCode: string) => string;
-  /** Turns on drag-to-pan and wheel zoom; off by default so the page scrolls past the map. */
-  isInteractive: boolean;
   label: string;
   onSelectCountry: (countryCode: string) => void;
   places: TripperProfilePlace[];
@@ -35,15 +33,18 @@ const MARKER_RADIUS = { few: 20, many: 14 } as const;
 const MANY_COUNTRIES = 10;
 
 const clampZoom = (k: number) => Math.min(ATLAS_MAX_ZOOM, Math.max(1, k));
+/** Keeps the centre of the view on the map, so it can't be dragged out of sight. */
+const clampTo = (value: number, max: number) => Math.min(max, Math.max(0, value));
 
 /**
  * Prototype atlas: Natural Earth outlines in a static SVG (no map tiles or
  * keys), visited countries shaded with their number, zooming into the chosen one.
+ * Dragging moves it; the page keeps the plain wheel and, while the whole world
+ * shows, vertical swipes, so the map never traps the scroll.
  */
 export function TripperProfileAtlasMap({
   copy,
   countryName,
-  isInteractive,
   label,
   onSelectCountry,
   places,
@@ -52,6 +53,8 @@ export function TripperProfileAtlasMap({
   const [mapData, setMapData] = useState<WorldMapData | null>(null);
   const [manualCamera, setManualCamera] = useState<AtlasCamera | null>(null);
   const [size, setSize] = useState({ height: 0, width: 0 });
+  const [isDragging, setIsDragging] = useState(false);
+  const svgRef = useRef<SVGSVGElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ camera: AtlasCamera; pointerX: number; pointerY: number } | null>(null);
 
@@ -110,6 +113,19 @@ export function TripperProfileAtlasMap({
     };
   }, []);
 
+  // React's wheel listener is passive; only a native one can stop the browser's own zoom.
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    function handleWheel(event: WheelEvent) {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      setManualCamera({ ...camera, k: clampZoom(camera.k * (event.deltaY < 0 ? 1.1 : 1 / 1.1)) });
+    }
+    svg.addEventListener("wheel", handleWheel, { passive: false });
+    return () => svg.removeEventListener("wheel", handleWheel);
+  }, [camera]);
+
   function zoomBy(factor: number) {
     setManualCamera({ ...camera, k: clampZoom(camera.k * factor) });
   }
@@ -119,20 +135,28 @@ export function TripperProfileAtlasMap({
   }
 
   function handlePointerDown(event: PointerEvent<SVGSVGElement>) {
-    if (!isInteractive || (event.target as Element).closest("[data-marker]")) return;
+    if (!event.isPrimary || (event.target as Element).closest("[data-marker]")) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     dragRef.current = { camera, pointerX: event.clientX, pointerY: event.clientY };
+    setIsDragging(true);
   }
 
   function handlePointerMove(event: PointerEvent<SVGSVGElement>) {
     const drag = dragRef.current;
     if (!drag) return;
-    const { dx, dy } = toViewBoxDelta(event.clientX - drag.pointerX, event.clientY - drag.pointerY);
-    setManualCamera({ ...drag.camera, x: drag.camera.x - dx / drag.camera.k, y: drag.camera.y - dy / drag.camera.k });
+    // A vertical swipe over the whole map scrolls the page, so it must not nudge the map too.
+    const isPageSwipe = event.pointerType === "touch" && drag.camera.k <= 1;
+    const { dx, dy } = toViewBoxDelta(event.clientX - drag.pointerX, isPageSwipe ? 0 : event.clientY - drag.pointerY);
+    setManualCamera({
+      ...drag.camera,
+      x: clampTo(drag.camera.x - dx / drag.camera.k, WORLD_MAP_SIZE.width),
+      y: clampTo(drag.camera.y - dy / drag.camera.k, WORLD_MAP_SIZE.height),
+    });
   }
 
   function handlePointerUp() {
     dragRef.current = null;
+    setIsDragging(false);
   }
 
   function handleMarkerKey(event: KeyboardEvent<SVGGElement>, countryCode: string) {
@@ -146,20 +170,18 @@ export function TripperProfileAtlasMap({
     <div className="relative h-full w-full" data-component="TripperProfileAtlasMap" ref={wrapperRef}>
       <svg
         aria-label={label}
-        className={isInteractive ? "h-full w-full cursor-grab touch-none active:cursor-grabbing" : "h-full w-full"}
+        className={cn("h-full w-full cursor-grab active:cursor-grabbing", camera.k > 1 ? "touch-none" : "touch-pan-y")}
         onPointerCancel={handlePointerUp}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        onWheel={(event) => {
-          if (isInteractive) zoomBy(event.deltaY < 0 ? 1.25 : 0.8);
-        }}
         preserveAspectRatio="xMidYMid meet"
+        ref={svgRef}
         role="group"
         viewBox={`0 0 ${WORLD_MAP_SIZE.width} ${WORLD_MAP_SIZE.height}`}
       >
         <g
-          className="transition-transform duration-500 ease-out motion-reduce:transition-none"
+          className={cn(!isDragging && "transition-transform duration-500 ease-out motion-reduce:transition-none")}
           transform={`translate(${WORLD_MAP_SIZE.width / 2} ${WORLD_MAP_SIZE.height / 2}) scale(${camera.k}) translate(${-camera.x} ${-camera.y})`}
         >
           <g aria-hidden className="stroke-secondary-50" strokeWidth={0.65 * px}>
