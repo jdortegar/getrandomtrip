@@ -6,6 +6,16 @@ export type { TripRequestStatus };
 
 export type StatusFilterValue = TripRequestStatus | "ALL";
 
+/** An experience an admin can assign to a trip, with what the reveal preview shows. */
+export interface AssignableExperience {
+  destinationCity: string;
+  destinationCountry: string;
+  heroImage: string | null;
+  id: string;
+  teaser: string;
+  title: string;
+}
+
 export interface AdminTripExperience {
   excuseKey: string[];
   id: string;
@@ -52,7 +62,8 @@ export interface AdminTripRequest {
   nights: number;
   originCity: string;
   originCountry: string;
-  experience: AdminTripExperience | null;
+  /** The destination fields are only sent by `GET /api/admin/trip-requests/[id]`. */
+  experience: (AdminTripExperience & Partial<AssignableExperience>) | null;
   pax: number;
   paxDetails: unknown;
   payment: AdminTripPayment | null;

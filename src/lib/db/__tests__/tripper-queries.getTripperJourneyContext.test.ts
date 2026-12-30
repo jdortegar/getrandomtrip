@@ -82,6 +82,7 @@ describe("getTripperJourneyContext — three-way discriminated result", () => {
       isActive: true,
       tripperPriceOverrides: { couple: { essenza: 999 } },
     });
+    findManyMock.mockResolvedValue([{ type: ["couple"], level: "essenza" }]);
 
     const result = await getTripperJourneyContext("david");
 
@@ -94,6 +95,47 @@ describe("getTripperJourneyContext — three-way discriminated result", () => {
         couple: { essenza: 999 },
       });
     }
+  });
+
+  it("keeps only the overrides of types and levels with an active experience", async () => {
+    findUniqueMock.mockResolvedValue({
+      id: "u5",
+      name: "Partial",
+      avatarUrl: null,
+      location: null,
+      isActive: true,
+      tripperPriceOverrides: {
+        couple: { essenza: 999, atelier: 5000 },
+        solo: { essenza: 888 },
+      },
+    });
+    findManyMock.mockResolvedValue([{ type: ["Couple"], level: "essenza" }]);
+
+    const result = await getTripperJourneyContext("partial");
+
+    expect(findManyMock.mock.calls[0][0].where).toEqual({
+      isActive: true,
+      ownerId: "u5",
+      status: "ACTIVE",
+    });
+    expect(result.status === "ok" && result.context.priceOverrides).toEqual({
+      couple: { essenza: 999 },
+    });
+  });
+
+  it("sells at Randomtrip prices when the tripper has no active experience", async () => {
+    findUniqueMock.mockResolvedValue({
+      id: "u6",
+      name: "Empty",
+      avatarUrl: null,
+      location: null,
+      isActive: true,
+      tripperPriceOverrides: { couple: { essenza: 999 } },
+    });
+
+    const result = await getTripperJourneyContext("empty");
+
+    expect(result.status === "ok" && result.context.priceOverrides).toEqual({});
   });
 
   it("re-throws (does not swallow into not_found) when the DB call itself throws (review finding #7 — cache() must not memoize a false not_found)", async () => {

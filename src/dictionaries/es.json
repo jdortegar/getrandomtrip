@@ -5909,6 +5909,14 @@
     "experienceLabel": "Experiencia",
     "experiencePlaceholder": "Seleccionar experiencia…",
     "noTripperNotice": "No hay tripper atribuido — asignación de experiencia no disponible",
+    "revealPreview": {
+      "action": "Ver revelación",
+      "close": "Cerrar",
+      "description": "La revelación del destino tal como la verá el viajero.",
+      "replay": "Ver de nuevo",
+      "title": "Vista previa",
+      "unsaved": "Sin guardar"
+    },
     "statusLabel": "Estado del viaje",
     "sectionDanger": "Zona de riesgo",
     "deleteHint": "Elimina de forma permanente esta solicitud de viaje y el pago vinculado. No se puede deshacer.",

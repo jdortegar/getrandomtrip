@@ -22,7 +22,7 @@ vi.mock("@/lib/prisma", () => ({
       update: vi.fn(),
       create: vi.fn(),
     },
-    experience: { findUnique: vi.fn() },
+    experience: { findMany: vi.fn(), findUnique: vi.fn() },
   },
 }));
 
@@ -133,6 +133,7 @@ describe("POST /api/trip-requests — family-scoped upsert", () => {
   beforeEach(async () => {
     vi.resetAllMocks();
     mockAuthed();
+    vi.mocked(prisma.experience.findMany).mockResolvedValue([]);
     (prisma.user.findFirst as ReturnType<typeof vi.fn>).mockResolvedValue(
       null,
     );

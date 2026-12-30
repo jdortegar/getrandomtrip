@@ -5909,6 +5909,14 @@
     "experienceLabel": "Experience",
     "experiencePlaceholder": "Select experience…",
     "noTripperNotice": "No tripper attributed — experience assignment unavailable",
+    "revealPreview": {
+      "action": "Preview reveal",
+      "close": "Close",
+      "description": "The destination reveal as the traveler will see it.",
+      "replay": "Play again",
+      "title": "Preview",
+      "unsaved": "Not saved yet"
+    },
     "statusLabel": "Trip status",
     "sectionDanger": "Danger zone",
     "deleteHint": "Permanently remove this trip request and its linked payment record. This cannot be undone.",

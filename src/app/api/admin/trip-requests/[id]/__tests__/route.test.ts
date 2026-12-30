@@ -161,6 +161,17 @@ describe("GET /api/admin/trip-requests/[id]", () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.experienceItinerary.title).toBe("Andes Trek");
+    // The admin reveal preview needs the hero data of the saved experience.
+    expect(prisma.experience.findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({
+        select: expect.objectContaining({
+          destinationCity: true,
+          destinationCountry: true,
+          heroImage: true,
+          teaser: true,
+        }),
+      }),
+    );
     expect(body.documents).toHaveLength(1);
     expect(body.documents[0].href).toBe("/api/trips/trip-1/documents/doc-1");
     expect(JSON.stringify(body)).not.toContain("storageKey");
