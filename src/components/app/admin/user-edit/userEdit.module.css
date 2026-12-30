@@ -39,11 +39,12 @@
   color: var(--neutral-900);
 }
 
-.root a {
+/* Links with `data-slot` are `Button`s and keep their variant's colors. */
+.root a:not([data-slot]) {
   color: var(--cyan);
   text-decoration: none;
 }
-.root a:hover {
+.root a:not([data-slot]):hover {
   color: var(--cyan-600);
 }
 
