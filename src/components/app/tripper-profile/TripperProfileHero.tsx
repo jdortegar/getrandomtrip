@@ -1,3 +1,4 @@
+import { TripperProfileEyebrow } from "@/components/app/tripper-profile/TripperProfileEyebrow";
 import Img from "@/components/common/Img";
 import { Button } from "@/components/ui/Button";
 import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
@@ -32,11 +33,11 @@ export function TripperProfileHero({ collectionNumber, copy, hasAbout = true, id
       data-component="TripperProfileHero"
     >
       <div className="flex flex-col items-start">
-        <p className="flex items-center gap-3 text-[11px] uppercase tracking-[0.18em] text-primary">
+        <TripperProfileEyebrow className="flex items-center gap-3">
           <span aria-hidden className="h-px w-6 bg-ink" />
           {copy.eyebrow}
           {collectionNumber ? ` · ${interpolateTemplate(copy.collection, { number: collectionNumber })}` : null}
-        </p>
+        </TripperProfileEyebrow>
         <h1
           className="mt-8 font-barlow-condensed text-[76px] font-bold uppercase leading-[0.88] tracking-[-0.025em] text-ink md:text-[88px] md:leading-[0.9]"
           id="tripper-profile-name"

@@ -69,7 +69,7 @@ export function TripperProfileJourneyCards({
       <div className="rt-container">
         <TripperProfileSectionHeading
           aside={copy.aside}
-          eyebrow={<span className="normal-case">{interpolateTemplate(copy.eyebrow, { name })}</span>}
+          eyebrow={interpolateTemplate(copy.eyebrow, { name })}
           id="tripper-journeys-title"
           title={title}
         />

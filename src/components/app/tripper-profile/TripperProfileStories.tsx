@@ -1,5 +1,6 @@
 "use client";
 
+import { TripperProfileEyebrow } from "@/components/app/tripper-profile/TripperProfileEyebrow";
 import { TripperProfileStoryCard } from "@/components/app/tripper-profile/TripperProfileStoryCard";
 import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
 import EmblaCarousel from "@/components/EmblaCarousel/EmblaCarousel";
@@ -46,9 +47,9 @@ export function TripperProfileStories({
         )}
       >
         <header>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-primary">
+          <TripperProfileEyebrow>
             {isEditorial ? copy.editorialEyebrow : copy.eyebrow}
-          </p>
+          </TripperProfileEyebrow>
           <h2
             className={cn(
               "mt-[18px] font-barlow-condensed text-4xl font-bold uppercase leading-[1.02] tracking-[-0.01em] text-ink",

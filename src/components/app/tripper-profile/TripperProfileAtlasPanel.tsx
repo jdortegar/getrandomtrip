@@ -1,6 +1,7 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
+import { TripperProfileEyebrow } from "@/components/app/tripper-profile/TripperProfileEyebrow";
 import { TripperProfilePlaceArticles } from "@/components/app/tripper-profile/TripperProfilePlaceArticles";
 import { ButtonV2 } from "@/components/ui/ButtonV2";
 import { countryLabel } from "@/lib/geo/countryOptions";
@@ -33,7 +34,7 @@ export function TripperProfileAtlasPanel({
 
   return (
     <div className="flex min-h-0 flex-col gap-4 p-5 lg:absolute lg:inset-0" data-component="TripperProfileAtlasPanel">
-      <p className="text-[11px] uppercase tracking-[0.18em] text-primary">{copy.atlasEyebrow}</p>
+      <TripperProfileEyebrow>{copy.atlasEyebrow}</TripperProfileEyebrow>
       <ul className="flex flex-wrap gap-2 lg:grid lg:grid-cols-2">
         {groups.map((group) => {
           const isSelected = selectedCountry === group.countryCode;

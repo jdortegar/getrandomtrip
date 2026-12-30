@@ -1,3 +1,4 @@
+import { TripperProfileEyebrow } from "@/components/app/tripper-profile/TripperProfileEyebrow";
 import Img from "@/components/common/Img";
 import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
@@ -64,7 +65,7 @@ export function TripperProfileAbout({ bio, copy, name, portrait }: TripperProfil
         </div>
 
         <div>
-          {bio.title ? <p className="text-[11px] uppercase tracking-[0.16em] text-primary">{eyebrow}</p> : null}
+          {bio.title ? <TripperProfileEyebrow>{eyebrow}</TripperProfileEyebrow> : null}
           <h2
             className="mt-3 font-barlow-condensed text-[34px] font-bold leading-[1.05] tracking-[-0.01em] text-ink md:text-[42px]"
             id="tripper-about-title"

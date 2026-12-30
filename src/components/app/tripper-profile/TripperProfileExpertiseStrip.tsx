@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { TripperProfileEyebrow } from "@/components/app/tripper-profile/TripperProfileEyebrow";
 import { TripperProfileStripIcon } from "@/components/app/tripper-profile/TripperProfileStripIcon";
 import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
@@ -34,7 +35,7 @@ export function TripperProfileExpertiseStrip({ copy, firstName, hasAtlas = true,
         )}
       >
         <div>
-          <p className="text-[11px] uppercase tracking-[0.14em] text-primary">{copy.label}</p>
+          <TripperProfileEyebrow>{copy.label}</TripperProfileEyebrow>
           <p className={cn(TITLE_CLASS, "mt-2.5")}>
             {typeLabels.map((label, index) => (
               <Fragment key={label}>

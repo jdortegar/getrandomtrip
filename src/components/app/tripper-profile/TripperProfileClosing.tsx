@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { TripperProfileEyebrow } from "@/components/app/tripper-profile/TripperProfileEyebrow";
 import { ButtonV2 } from "@/components/ui/ButtonV2";
 import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
@@ -35,7 +36,7 @@ export function TripperProfileClosing({ copy, firstName }: TripperProfileClosing
         )}
       >
         <div className="flex flex-col items-start">
-          <p className="text-[10px] uppercase tracking-[0.18em] text-white/75">{copy.eyebrow}</p>
+          <TripperProfileEyebrow className="text-white/75">{copy.eyebrow}</TripperProfileEyebrow>
           <h2
             className="mt-4 max-w-md whitespace-pre-line font-barlow-condensed text-[40px] font-bold leading-[1.05] tracking-[-0.025em] md:text-5xl"
             id="tripper-closing-title"
