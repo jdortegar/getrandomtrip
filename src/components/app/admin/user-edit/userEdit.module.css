@@ -351,9 +351,11 @@
     font-size: 26px;
   }
   .headerActions {
+    flex-wrap: wrap;
     width: 100%;
   }
   .headerActions > button {
-    flex: 1;
+    flex: 1 0 auto;
+    white-space: nowrap;
   }
 }
