@@ -69,7 +69,7 @@ export function TripperProfileAtlas({ copy, firstName, locale, places, stories }
                   <button
                     aria-pressed={isInteractive}
                     className={cn(
-                      "min-h-9 rounded border border-secondary-300 bg-ground/85 px-2.5 text-[11px] text-ink transition-colors",
+                      "min-h-9 rounded border border-secondary bg-ground/85 px-2.5 text-[11px] text-ink transition-colors",
                       "hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                     )}
                     onClick={() => setIsInteractive((current) => !current)}

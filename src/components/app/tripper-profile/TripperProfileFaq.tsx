@@ -18,7 +18,7 @@ export function TripperProfileFaq({ copy }: TripperProfileFaqProps) {
       data-component="TripperProfileFaq"
     >
       <div>
-        <p className="text-[11px] uppercase tracking-[0.18em] text-ink">{copy.eyebrow}</p>
+        <p className="text-[11px] uppercase tracking-[0.18em] text-primary">{copy.eyebrow}</p>
         <h2 className="mt-3 font-barlow-condensed text-[34px] font-bold leading-[1.02] tracking-[-0.025em] text-ink md:max-w-xs md:text-[42px] md:leading-none" id="tripper-faq-title">
           {copy.title}
         </h2>

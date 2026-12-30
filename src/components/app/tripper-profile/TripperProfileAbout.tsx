@@ -64,7 +64,7 @@ export function TripperProfileAbout({ bio, copy, name, portrait }: TripperProfil
         </div>
 
         <div>
-          {bio.title ? <p className="text-[11px] uppercase tracking-[0.16em] text-ink">{eyebrow}</p> : null}
+          {bio.title ? <p className="text-[11px] uppercase tracking-[0.16em] text-primary">{eyebrow}</p> : null}
           <h2
             className="mt-3 font-barlow-condensed text-[34px] font-bold leading-[1.05] tracking-[-0.01em] text-ink md:text-[42px]"
             id="tripper-about-title"

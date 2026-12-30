@@ -166,7 +166,7 @@ export function TripperProfileAtlasMap({
             {mapData?.paths.map((path, index) => (
               <path
                 className={cn(
-                  "fill-secondary-300/75",
+                  "fill-secondary/75",
                   visited.has(path.id) && "fill-secondary-400",
                   path.id === selectedCountry && "fill-secondary-500",
                 )}

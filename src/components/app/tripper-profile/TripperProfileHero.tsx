@@ -32,7 +32,7 @@ export function TripperProfileHero({ collectionNumber, copy, hasAbout = true, id
       data-component="TripperProfileHero"
     >
       <div className="flex flex-col items-start">
-        <p className="flex items-center gap-3 text-[11px] uppercase tracking-[0.18em] text-ink">
+        <p className="flex items-center gap-3 text-[11px] uppercase tracking-[0.18em] text-primary">
           <span aria-hidden className="h-px w-6 bg-ink" />
           {copy.eyebrow}
           {collectionNumber ? ` · ${interpolateTemplate(copy.collection, { number: collectionNumber })}` : null}

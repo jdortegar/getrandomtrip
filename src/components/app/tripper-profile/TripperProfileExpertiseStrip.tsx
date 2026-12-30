@@ -34,7 +34,7 @@ export function TripperProfileExpertiseStrip({ copy, firstName, hasAtlas = true,
         )}
       >
         <div>
-          <p className="text-[11px] uppercase tracking-[0.14em] text-ink">{copy.label}</p>
+          <p className="text-[11px] uppercase tracking-[0.14em] text-primary">{copy.label}</p>
           <p className={cn(TITLE_CLASS, "mt-2.5")}>
             {typeLabels.map((label, index) => (
               <Fragment key={label}>

@@ -224,23 +224,13 @@ export function AdminUserEditPageClient({
             <p className={styles.pageSubtitle}>{copy.subtitle}</p>
           </div>
           <div className={styles.headerActions}>
-            <button
-              className={`${styles.btn} ${styles.btnSecondary}`}
-              disabled={saving}
-              onClick={goBackToUsers}
-              type="button"
-            >
+            <Button disabled={saving} onClick={goBackToUsers} type="button" variant="secondary">
               {copy.cancel}
-            </button>
-            <button
-              className={`${styles.btn} ${styles.btnPrimary}`}
-              disabled={!canSave}
-              onClick={() => void handleSave()}
-              type="button"
-            >
-              <Check className="h-4 w-4" />
+            </Button>
+            <Button disabled={!canSave} onClick={() => void handleSave()} type="button">
+              <Check />
               {saving ? copy.saving : copy.save}
-            </button>
+            </Button>
           </div>
         </div>
 

@@ -33,7 +33,7 @@ export function TripperProfileAtlasPanel({
 
   return (
     <div className="flex min-h-0 flex-col gap-4 p-5 lg:absolute lg:inset-0" data-component="TripperProfileAtlasPanel">
-      <p className="text-[11px] uppercase tracking-[0.18em] text-ink">{copy.atlasEyebrow}</p>
+      <p className="text-[11px] uppercase tracking-[0.18em] text-primary">{copy.atlasEyebrow}</p>
       <ul className="flex flex-wrap gap-2 lg:grid lg:grid-cols-2">
         {groups.map((group) => {
           const isSelected = selectedCountry === group.countryCode;

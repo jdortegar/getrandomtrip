@@ -7459,7 +7459,7 @@
   "adminUsers": {
     "editPage": {
       "eyebrow": "Admin · Gestión de Usuarios",
-      "subtitle": "Administrá el rol, las ganancias y los precios de experiencias de este usuario.",
+      "subtitle": "Administra el rol, las ganancias y los precios de experiencias de este usuario.",
       "backToUsers": "Volver a Usuarios",
       "save": "Guardar cambios",
       "saving": "Guardando…",
