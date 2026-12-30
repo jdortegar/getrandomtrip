@@ -386,6 +386,8 @@
   flex: none;
 }
 .factValue {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 13.5px;
   font-weight: 600;
   color: var(--neutral-900);

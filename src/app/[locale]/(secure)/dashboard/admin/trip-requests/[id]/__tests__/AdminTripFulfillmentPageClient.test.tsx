@@ -2,15 +2,22 @@ import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/dictionaries/en.json";
+import es from "@/dictionaries/es.json";
+import type { AdminTripRequest } from "@/lib/admin/types";
 import { AdminTripFulfillmentPageClient } from "../AdminTripFulfillmentPageClient";
 import type { AdminBookingTravelerWithDocuments } from "@/types/traveler";
 import type { TripDocumentSourceSelection } from "@/lib/types/TripDocumentSource";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
-vi.mock("@/components/app/admin/TripRequestDetails", () => ({
-  TripRequestDetails: ({ locale }: { locale: string }) => (
-    <span data-details-locale>{locale}</span>
-  ),
-}));
+vi.mock("@/components/app/admin/TripRequestDetails", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/components/app/admin/TripRequestDetails")>();
+  return {
+    TripRequestDetails: (props: Parameters<typeof actual.TripRequestDetails>[0]) => (
+      <div data-details-locale={props.locale}>
+        <actual.TripRequestDetails {...props} />
+      </div>
+    ),
+  };
+});
 vi.mock(
   "@/components/app/admin/trip-fulfillment/TripFulfillmentHeader",
   () => ({ TripFulfillmentHeader: () => null }),
@@ -50,6 +57,15 @@ vi.mock("@/components/app/admin/trip-fulfillment/DocumentDraftPanel", () => ({
 ).IS_REACT_ACT_ENVIRONMENT = true;
 const trip = {
   id: "trip",
+  avoidDestinations: [] as AdminTripRequest["avoidDestinations"],
+  originCity: "Test city",
+  originCountry: "Test country",
+  startDate: "2026-10-03T00:00:00.000Z",
+  endDate: "2026-10-05T00:00:00.000Z",
+  nights: 2,
+  transport: "plane",
+  excuseKey: null,
+  refineDetails: [],
   experienceId: "A" as string | null,
   status: "PENDING_PAYMENT",
   type: "couple",
@@ -92,10 +108,11 @@ const buyer: AdminBookingTravelerWithDocuments = {
 };
 let bookingTravelers: AdminBookingTravelerWithDocuments[];
 function page(tripId = "trip", locale = "en") {
+  const dictionary = locale === "es" ? es : en;
   return (
     <AdminTripFulfillmentPageClient
-      dict={en.adminTripEditModal}
-      fulfillmentDict={en.adminTripFulfillment}
+      dict={dictionary.adminTripEditModal}
+      fulfillmentDict={dictionary.adminTripFulfillment}
       locale={locale}
       paymentStatusLabels={{}}
       tripId={tripId}
@@ -159,7 +176,33 @@ function button(text: string) {
 }
 it("passes the selected locale to booking details", async () => {
   await act(async () => root.render(page("trip", "es")));
-  expect(host.querySelector("[data-details-locale]")?.textContent).toBe("es");
+  expect(host.querySelector("[data-details-locale]")?.getAttribute("data-details-locale")).toBe("es");
+});
+
+it("shows saved exclusions before reveal, on reopened requests and after refresh", async () => {
+  const details = () =>
+    host.querySelector('[data-component="TripRequestDetails"]')?.textContent;
+  expect(details()).toContain(en.adminTripEditModal.details.noAvoidDestinations);
+  savedTrip = {
+    ...trip,
+    experienceId: null,
+    avoidDestinations: ["Ciudad de México, México", "São Paulo, Brasil"],
+  };
+  await act(async () => root.render(page("excluded", "es")));
+  expect(details()).toContain(es.adminTripEditModal.details.avoidDestinations);
+  expect(details()).toContain("Ciudad de México, México · São Paulo, Brasil");
+  expect(details()).not.toContain(es.adminTripEditModal.details.noAvoidDestinations);
+
+  await act(async () => root.unmount());
+  root = createRoot(host);
+  await act(async () => root.render(page("excluded", "es")));
+  expect(details()).toContain("Ciudad de México, México · São Paulo, Brasil");
+
+  savedTrip = { ...trip, avoidDestinations: undefined };
+  await act(async () => root.render(page("legacy", "es")));
+  expect(details()).toContain(es.adminTripEditModal.details.avoidDestinationsUnavailable);
+  expect(details()).not.toContain(es.adminTripEditModal.details.noAvoidDestinations);
+  expect(fetchMock.mock.calls.some(([, init]) => init?.method === "PATCH")).toBe(false);
 });
 it("previews local selection and new PDF candidates without PATCH while retaining manual PDF state", async () => {
   act(() => button("Edit PDF").click());

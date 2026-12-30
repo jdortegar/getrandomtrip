@@ -6227,9 +6227,12 @@ export interface MarketingDictionary {
     destinationLabel: string;
     destinationPlaceholder: string;
     details: {
+      avoidDestinations: string;
+      avoidDestinationsUnavailable: string;
       dates: string;
       excuse: string;
       nightsPax: string;
+      noAvoidDestinations: string;
       origin: string;
       payment: string;
       refineDetails: string;

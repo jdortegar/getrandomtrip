@@ -63,6 +63,18 @@ export function TripRequestDetails({
     localizedExcuses,
     localizedRefineOptions,
   });
+  const avoidDestinations = trip.avoidDestinations;
+  // The API may omit this field on an older response. An unavailable value
+  // is not evidence that the traveler chose no exclusions.
+  const exclusions =
+    Array.isArray(avoidDestinations) &&
+    avoidDestinations.every(
+      (destination) => typeof destination === "string" && destination.trim() !== "",
+    )
+      ? avoidDestinations.length > 0
+        ? avoidDestinations.join(" · ")
+        : labels.noAvoidDestinations
+      : labels.avoidDestinationsUnavailable;
   return (
     <div className={styles.factList} data-component="TripRequestDetails">
       <DetailRow
@@ -91,6 +103,7 @@ export function TripRequestDetails({
           value={excuse.refineDetails.map((detail) => detail.label).join(", ")}
         />
       ) : null}
+      <DetailRow label={labels.avoidDestinations} value={exclusions} />
       {trip.payment ? (
         <DetailRow
           label={labels.payment}

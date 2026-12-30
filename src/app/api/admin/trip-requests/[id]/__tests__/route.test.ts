@@ -42,6 +42,7 @@ vi.mock("@/lib/email", () => ({
 import { NextRequest } from "next/server";
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
+import { attachAdminTripRequestRelations } from "@/lib/admin/trip-requests";
 import { sendTripCompleted } from "@/lib/email";
 import { notifyRevealedTrip } from "@/lib/trips/revealNotifications";
 
@@ -93,6 +94,48 @@ describe("GET /api/admin/trip-requests/[id]", () => {
       params: Promise.resolve({ id: "trip-1" }),
     });
     expect(res.status).toBe(403);
+    expect(prisma.tripRequest.findUnique).not.toHaveBeenCalled();
+    expect(await res.json()).toEqual({ error: "Forbidden" });
+  });
+
+
+  it.each([
+    ["multiple", ["Ciudad de México, México", "São Paulo, Brasil"]],
+    ["empty", []],
+    ["unavailable", undefined],
+  ])("returns %s saved exclusions unchanged before reveal", async (_name, avoidDestinations) => {
+    vi.mocked(getServerSession).mockResolvedValue(mockSession("admin-1") as Awaited<ReturnType<typeof getServerSession>>);
+    vi.mocked(prisma.user.findUnique)
+      .mockResolvedValueOnce(mockAdminUser("admin-1") as Awaited<ReturnType<typeof prisma.user.findUnique>>)
+      .mockResolvedValueOnce({
+        id: "user-1",
+        name: "Test traveler",
+        email: "traveler@example.test",
+        locale: "es",
+      } as Awaited<ReturnType<typeof prisma.user.findUnique>>);
+    (prisma.tripRequest.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
+      id: "trip-1",
+      userId: "user-1",
+      experienceId: null,
+      status: "CONFIRMED",
+      destinationRevealedAt: null,
+      avoidDestinations,
+    });
+    vi.mocked(prisma.payment.findUnique).mockResolvedValue(null);
+    vi.mocked(prisma.tripDocument.findMany).mockResolvedValue([]);
+    const actual = await vi.importActual<typeof import("@/lib/admin/trip-requests")>("@/lib/admin/trip-requests");
+    // This regression specifically exercises the real relation serializer.
+    vi.mocked(attachAdminTripRequestRelations).mockImplementationOnce(actual.attachAdminTripRequestRelations);
+
+    const mod = (await import("../route")) as RouteModule;
+    const res = await mod.GET(makeGetRequest("trip-1"), {
+      params: Promise.resolve({ id: "trip-1" }),
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Cache-Control")).toContain("no-store");
+    const { tripRequest } = await res.json();
+    expect(tripRequest.avoidDestinations).toEqual(avoidDestinations);
+    expect(tripRequest.destinationRevealedAt).toBeNull();
   });
 
   it("returns 404 when the trip does not exist", async () => {

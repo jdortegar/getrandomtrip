@@ -5935,7 +5935,10 @@
       "transport": "Transport",
       "payment": "Payment",
       "excuse": "Reason",
-      "refineDetails": "Refine details"
+      "refineDetails": "Refine details",
+      "avoidDestinations": "Destinations to avoid",
+      "noAvoidDestinations": "No exclusions saved",
+      "avoidDestinationsUnavailable": "Unavailable"
     },
     "tripStatus": {
       "DRAFT": "Draft",

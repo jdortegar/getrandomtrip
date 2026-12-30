@@ -172,3 +172,37 @@ describe("TripRequestDetails excuse", () => {
     expect(html).not.toContain(en.adminTripEditModal.details.refineDetails);
   });
 });
+
+describe("TripRequestDetails saved destination exclusions", () => {
+  it.each([
+    ["en", en],
+    ["es", es],
+  ] as const)("shows the persisted values and distinguishes unavailable data in %s", (locale, dictionary) => {
+    const labels = dictionary.adminTripEditModal.details;
+    const render = (avoidDestinations: AdminTripRequest["avoidDestinations"]) =>
+      renderToStaticMarkup(
+        <TripRequestDetails
+          labels={labels}
+          locale={locale}
+          ownCarLabel={dictionary.tripTransport.ownCar}
+          transportLabels={dictionary.journey.detailsStep.transportSelector}
+          trip={{ ...trip, avoidDestinations }}
+        />,
+      );
+
+    const populated = render(["Ciudad de México, México", "São Paulo, Brasil"]);
+    expect(populated).toContain(labels.avoidDestinations);
+    expect(populated).toContain("Ciudad de México, México · São Paulo, Brasil");
+    expect(populated).not.toContain(labels.noAvoidDestinations);
+
+    const empty = render([]);
+    expect(empty).toContain(labels.noAvoidDestinations);
+    expect(empty).not.toContain(labels.avoidDestinationsUnavailable);
+
+    for (const unavailable of [undefined, null]) {
+      const missing = render(unavailable);
+      expect(missing).toContain(labels.avoidDestinationsUnavailable);
+      expect(missing).not.toContain(labels.noAvoidDestinations);
+    }
+  });
+});

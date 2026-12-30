@@ -43,7 +43,8 @@ export interface AdminTripRequest {
   actualDestination: string | null;
   addons: unknown;
   arrivePref: string;
-  avoidDestinations: string[];
+  /** Persisted exclusions; absent/null means unavailable, not necessarily empty. */
+  avoidDestinations?: string[] | null;
   climate: string;
   completedAt: string | null;
   createdAt: string;
