@@ -1,4 +1,4 @@
-import { WORLD_MAP_SIZE, groupPlacesByCountry } from "@/lib/helpers/tripperPublicProfile";
+import { WORLD_MAP_SIZE } from "@/lib/helpers/tripperPublicProfile";
 import { normalizeWords } from "@/lib/tripper-profile/suggestions";
 import type { TripperProfilePlace, TripperProfileStoryOption } from "@/types/tripper";
 import type { TripperProfileAtlasPlace } from "@/types/tripperProfile";
@@ -26,44 +26,32 @@ export const ATLAS_HOME: AtlasCamera = { k: 1, x: WORLD_MAP_SIZE.width / 2, y: W
 const cityKey = (city?: string) => normalizeWords(city ?? "");
 
 /**
- * The visited places, by country, with the articles about each one. Articles
- * about a visited country, or about a city of it that is not listed, go under
- * the whole country so none is lost.
+ * The places of the map with the articles about each one: the visited places,
+ * plus those only an article mentions. A country without cities gives way to
+ * its cities, unless an article is about the whole country.
  */
 export function atlasPlaces(
   places: TripperProfilePlace[],
   stories: TripperProfileStoryOption[],
 ): TripperProfileAtlasPlace[] {
-  const wholeCountries = new Map<string, TripperProfileAtlasPlace>();
-  for (const { countryCode, places: inCountry } of groupPlacesByCountry(places)) {
-    const cities = new Set(inCountry.map(({ city }) => cityKey(city)));
-    const unlisted = stories.filter((story) =>
-      story.destinations?.some((to) => to.countryCode === countryCode && !(to.city && cities.has(cityKey(to.city)))),
-    );
-    if (unlisted.length > 0 && !cities.has("")) {
-      wholeCountries.set(countryCode, {
-        countryCode,
-        id: `country-${countryCode}`,
-        isLocalExpert: false,
-        stories: unlisted,
-      });
+  const all: TripperProfileAtlasPlace[] = places.map((place) => ({ ...place, stories: [] }));
+  for (const story of stories) {
+    for (const { city, countryCode } of story.destinations ?? []) {
+      const key = cityKey(city);
+      let place = all.find((item) => item.countryCode === countryCode && cityKey(item.city) === key);
+      if (!place) {
+        place = { ...(city ? { city } : {}), countryCode, id: `story-${countryCode}-${key}`, isLocalExpert: false, stories: [] };
+        all.push(place);
+      }
+      if (!place.stories.includes(story)) place.stories.push(story);
     }
   }
+  return all.filter((place) => place.stories.length > 0 || !isCountryWithCities(place, all));
+}
 
-  const lastOf = new Map(places.map((place) => [place.countryCode, place.id]));
-  return places.flatMap((place) => {
-    const listed = new Set(
-      places.filter(({ countryCode }) => countryCode === place.countryCode).map(({ city }) => cityKey(city)),
-    );
-    const own = stories.filter((story) =>
-      story.destinations?.some((to) => {
-        if (to.countryCode !== place.countryCode) return false;
-        return place.city ? cityKey(to.city) === cityKey(place.city) : !to.city || !listed.has(cityKey(to.city));
-      }),
-    );
-    const extra = lastOf.get(place.countryCode) === place.id ? wholeCountries.get(place.countryCode) : undefined;
-    return [{ ...place, stories: own }, ...(extra ? [extra] : [])];
-  });
+/** "The whole country" next to its cities: a row for articles, not one more place to count. */
+export function isCountryWithCities(place: TripperProfilePlace, places: TripperProfilePlace[]): boolean {
+  return !place.city && places.some(({ city, countryCode }) => city && countryCode === place.countryCode);
 }
 
 /** Moves overlapping numbers apart (e.g. Argentina and Chile) so all of them can be read. */

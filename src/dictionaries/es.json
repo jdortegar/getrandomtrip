@@ -6257,6 +6257,24 @@
       "tripperNoteOptional": "(opcional)",
       "tripperNotePlaceholder": "Cualquier cosa que el revisor deba saber sobre este post…",
       "tripperNoteHint": "Visible para el admin que revise este post.",
+      "destinations": {
+        "add": "Agregar destino",
+        "city": {
+          "hint": "Opcional. Sin ciudad, el artículo queda en todo el país.",
+          "label": "Ciudad",
+          "placeholder": "Escribe: Oaxaca, Lisboa…"
+        },
+        "country": {
+          "label": "País",
+          "placeholder": "Escribe: México, España…"
+        },
+        "duplicate": "Ese destino ya está en la lista.",
+        "hint": "Opcional. El artículo aparece en estos lugares del mapa del perfil. Puedes cambiarlos sin una nueva revisión.",
+        "label": "Destinos",
+        "limit": "Puedes agregar hasta 10 destinos.",
+        "pickCountry": "Elige un país de la lista antes de agregarlo.",
+        "remove": "Quitar"
+      },
       "changedFieldsBanner": {
         "prefix": "El admin propuso cambios en: ",
         "peekShowOriginal": "Ver contenido original",
@@ -6277,6 +6295,7 @@
           "tags": "Etiquetas",
           "travelType": "Tipo de viajero",
           "excuseKey": "Excusa",
+          "destinations": "Destinos",
           "level": "Nivel",
           "label": "Etiqueta",
           "translations": "Inglés"

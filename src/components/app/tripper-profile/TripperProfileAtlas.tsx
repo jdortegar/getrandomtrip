@@ -8,7 +8,7 @@ import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/Trippe
 import { countryLabel } from "@/lib/geo/countryOptions";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { groupPlacesByCountry } from "@/lib/helpers/tripperPublicProfile";
-import { atlasPlaces } from "@/lib/tripper-profile/atlas";
+import { atlasPlaces, isCountryWithCities } from "@/lib/tripper-profile/atlas";
 import { cn } from "@/lib/utils";
 import type { TripperPublicProfileDict } from "@/lib/types/dictionary";
 import type { TripperProfilePlace, TripperProfileStoryOption } from "@/types/tripper";
@@ -21,13 +21,17 @@ interface TripperProfileAtlasProps {
   stories: TripperProfileStoryOption[];
 }
 
-/** Places the Tripper has visited: the map and, beside it, the countries. */
+/** Places the Tripper has visited or written about: the map and, beside it, the countries. */
 export function TripperProfileAtlas({ copy, firstName, locale, places, stories }: TripperProfileAtlasProps) {
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
 
-  const countries = groupPlacesByCountry(places).length;
   const placesWithStories = useMemo(() => atlasPlaces(places, stories), [places, stories]);
-  const hasDots = places.some((place) => place.countryCode === selectedCountry && place.coordinates);
+  const mapPlaces = useMemo(
+    () => placesWithStories.filter((place) => !isCountryWithCities(place, placesWithStories)),
+    [placesWithStories],
+  );
+  const countries = groupPlacesByCountry(mapPlaces).length;
+  const hasDots = mapPlaces.some((place) => place.countryCode === selectedCountry && place.coordinates);
 
   return (
     <section
@@ -43,7 +47,7 @@ export function TripperProfileAtlas({ copy, firstName, locale, places, stories }
             <div className="relative flex flex-col bg-secondary-100">
               <div className="relative z-10 px-5 pt-[18px]">
                 <p className="text-[11px] uppercase tracking-[0.1em] text-ink">
-                  {interpolateTemplate(copy.summary, { countries: String(countries), places: String(places.length) })}
+                  {interpolateTemplate(copy.summary, { countries: String(countries), places: String(mapPlaces.length) })}
                 </p>
               </div>
               <div className="relative z-0 h-[264px] lg:-mt-2 lg:h-[420px]">
@@ -52,7 +56,7 @@ export function TripperProfileAtlas({ copy, firstName, locale, places, stories }
                   countryName={(code) => countryLabel(code, locale)}
                   label={interpolateTemplate(copy.mapLabel, { name: firstName })}
                   onSelectCountry={setSelectedCountry}
-                  places={places}
+                  places={mapPlaces}
                   selectedCountry={selectedCountry}
                 />
               </div>

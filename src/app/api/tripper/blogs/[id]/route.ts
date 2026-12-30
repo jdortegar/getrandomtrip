@@ -1,3 +1,4 @@
+import { normalizeBlogDestinations } from "@/lib/blog/destinations";
 import { equalBlogJson } from "@/lib/blog/equal-json";
 import { ZodError } from "zod";
 // ============================================================================
@@ -198,6 +199,7 @@ export async function PATCH(
       coverUrl,
       travelType,
       excuseKey,
+      destinations,
       level,
       label,
       tripperNote,
@@ -267,6 +269,10 @@ export async function PATCH(
     if (excuseKey !== undefined) {
       updateData.excuseKey = normalizeStringArray(excuseKey);
     }
+    // Not in `contentChanged`: moving a post on the map needs no new review.
+    if (destinations !== undefined) {
+      updateData.destinations = normalizeBlogDestinations(destinations);
+    }
     if (levelValue !== undefined) updateData.level = levelValue;
     if (labelValue !== undefined) updateData.label = labelValue;
     if (coverUrl !== undefined) updateData.coverUrl = coverUrl || null;
@@ -312,6 +318,7 @@ export async function PATCH(
           tags: true,
           travelType: true,
           excuseKey: true,
+          destinations: true,
           level: true,
           label: true,
           format: true,

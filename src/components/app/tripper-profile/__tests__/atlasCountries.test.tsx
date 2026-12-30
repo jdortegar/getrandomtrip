@@ -54,3 +54,22 @@ it("closes the open country when the whole map is shown again", () => {
   harness.click(harness.container.querySelector(`[aria-label="${copy.zoomReset}"]`)!);
   expect(openRows()).toEqual([false, false]);
 });
+
+it("adds the place of an article to the map with a link to read it", () => {
+  harness.render(
+    <TripperProfileAtlas
+      copy={copy}
+      firstName="Ana"
+      locale="es"
+      places={[{ city: "Oaxaca", countryCode: "MX", id: "1", isLocalExpert: false }]}
+      stories={[
+        { category: "", destinations: [{ city: "Salta", countryCode: "AR" }], href: "/blog/salta", id: "a", imageUrl: "", title: "Salta" },
+      ]}
+    />,
+  );
+  expect(rows()).toHaveLength(2);
+  expect(harness.container.textContent).toContain("2 países · 2 lugares");
+  const link = rows()[1].querySelector("a")!;
+  expect(link.textContent).toBe(copy.readArticle);
+  expect(link.getAttribute("href")).toBe("/blog/salta");
+});

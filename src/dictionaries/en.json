@@ -6257,6 +6257,24 @@
       "tripperNoteOptional": "(optional)",
       "tripperNotePlaceholder": "Anything the reviewer should know about this post…",
       "tripperNoteHint": "Visible to the admin reviewing this post.",
+      "destinations": {
+        "add": "Add destination",
+        "city": {
+          "hint": "Optional. Without a city, the article covers the whole country.",
+          "label": "City",
+          "placeholder": "Type: Oaxaca, Lisbon…"
+        },
+        "country": {
+          "label": "Country",
+          "placeholder": "Type: Mexico, Spain…"
+        },
+        "duplicate": "That destination is already on the list.",
+        "hint": "Optional. The article appears at these places on the profile map. You can change them without a new review.",
+        "label": "Destinations",
+        "limit": "You can add up to 10 destinations.",
+        "pickCountry": "Choose a country from the list before adding it.",
+        "remove": "Remove"
+      },
       "changedFieldsBanner": {
         "prefix": "Admin proposed changes to: ",
         "peekShowOriginal": "Click to see original content",
@@ -6277,6 +6295,7 @@
           "tags": "Tags",
           "travelType": "Traveler type",
           "excuseKey": "Excuse",
+          "destinations": "Destinations",
           "level": "Level",
           "label": "Label",
           "translations": "English"

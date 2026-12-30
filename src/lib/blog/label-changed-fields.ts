@@ -9,6 +9,7 @@ const SHARED_FIELD_KEYS = [
   "tags",
   "travelType",
   "excuseKey",
+  "destinations",
   "level",
   "label",
 ] as const;

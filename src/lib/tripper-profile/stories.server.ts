@@ -14,8 +14,9 @@ const EDITORIAL_POOL = 30;
 /** The Tripper's own published posts, newest first. */
 export async function getTripperStories(userId: string, locale: Locale): Promise<TripperProfileStoryOption[]> {
   const blogs = await getTripperPublishedBlogs(userId, OWN_STORIES_LIMIT, locale);
-  return blogs.map(({ category, href, id, image, title }) => ({
+  return blogs.map(({ category, destinations, href, id, image, title }) => ({
     category,
+    destinations,
     href: pathForLocale(locale, href),
     id,
     imageUrl: image,

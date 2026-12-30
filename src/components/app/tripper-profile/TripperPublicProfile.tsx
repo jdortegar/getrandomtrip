@@ -55,7 +55,7 @@ export function TripperPublicProfile({
   const { affinities, body, lead, more, title } = view.bio;
   const hasContent: Record<TripperProfileSectionId, boolean> = {
     about: affinities.length > 0 || [body, lead, more, title].some((text) => text.trim()),
-    atlas: view.places.length > 0,
+    atlas: view.places.length > 0 || stories.some(({ destinations }) => destinations?.length),
     journeys: travelTypes.length > 0,
     stories: featured.stories.length > 0,
   };

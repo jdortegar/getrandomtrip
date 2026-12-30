@@ -954,6 +954,17 @@ export interface TripperBlogFormDict {
   tripperNoteOptional: string;
   tripperNotePlaceholder: string;
   tripperNoteHint: string;
+  destinations: {
+    add: string;
+    city: { hint: string; label: string; placeholder: string };
+    country: { label: string; placeholder: string };
+    duplicate: string;
+    hint: string;
+    label: string;
+    limit: string;
+    pickCountry: string;
+    remove: string;
+  };
   changedFieldsBanner: {
     prefix: string;
     peekShowOriginal: string;
@@ -974,6 +985,7 @@ export interface TripperBlogFormDict {
       tags: string;
       travelType: string;
       excuseKey: string;
+      destinations: string;
       level: string;
       label: string;
       translations: string;

@@ -26,7 +26,11 @@ describe("profile stories", () => {
   });
 
   it("links the Tripper's own posts in the language of the page", async () => {
-    getTripperPublishedBlogs.mockResolvedValue([{ category: "Mesa", href: "/blog/a", id: "a", image: "/a.jpg", title: "A" }]);
-    expect((await getTripperStories("t1", "en"))[0]).toMatchObject({ href: "/en/blog/a", imageUrl: "/a.jpg" });
+    getTripperPublishedBlogs.mockResolvedValue([{ category: "Mesa", href: "/blog/a", id: "a", image: "/a.jpg", title: "A", destinations: [{ city: "Salta", countryCode: "AR" }] }]);
+    expect((await getTripperStories("t1", "en"))[0]).toMatchObject({
+      destinations: [{ city: "Salta", countryCode: "AR" }],
+      href: "/en/blog/a",
+      imageUrl: "/a.jpg",
+    });
   });
 });
