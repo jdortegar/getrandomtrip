@@ -8776,11 +8776,6 @@
       "zoomOut": "Zoom out",
       "zoomReset": "Show the whole map"
     },
-    "carousel": {
-      "next": "Next",
-      "position": "{{from}}–{{to}} / {{total}}",
-      "previous": "Previous"
-    },
     "closing": {
       "cta": "Start it with {{name}}",
       "eyebrow": "A perspective that connects with yours.",

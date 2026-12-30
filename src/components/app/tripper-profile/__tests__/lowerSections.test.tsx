@@ -26,7 +26,7 @@ function parse(node: React.ReactElement) {
 
 describe("lower public profile sections", () => {
   it("links each story card with its byline and a call to read it", () => {
-    const root = parse(<TripperProfileStories copy={copy.stories} carouselCopy={copy.carousel} firstName="Nico" name="Nico Aranda" source="tripper" stories={STORIES} />);
+    const root = parse(<TripperProfileStories copy={copy.stories} firstName="Nico" name="Nico Aranda" source="tripper" stories={STORIES} />);
     const cards = [...root.querySelectorAll("a")];
 
     expect(cards.map((card) => card.getAttribute("href"))).toEqual(["/blog/uno", "/blog/dos"]);

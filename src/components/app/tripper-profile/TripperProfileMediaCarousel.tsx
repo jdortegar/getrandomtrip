@@ -1,23 +1,24 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { TripperProfileCarousel } from "@/components/app/tripper-profile/TripperProfileCarousel";
 import { TripperProfileMediaCard } from "@/components/app/tripper-profile/TripperProfileMediaCard";
 import { TripperProfileSectionHeading } from "@/components/app/tripper-profile/TripperProfileSectionHeading";
+import EmblaCarousel from "@/components/EmblaCarousel/EmblaCarousel";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { getVisibleMediaItems } from "@/lib/helpers/tripperPublicProfile";
 import type { TripperPublicProfileDict } from "@/lib/types/dictionary";
 import type { TripperProfileMediaItem } from "@/types/tripper";
 
 interface TripperProfileMediaCarouselProps {
-  carouselCopy: TripperPublicProfileDict["carousel"];
   copy: TripperPublicProfileDict["media"];
   items: TripperProfileMediaItem[];
   name: string;
 }
 
+const START_ALIGNED = { align: "start" } as const;
+
 /** "Social media": visible videos/posts; one player at a time. */
-export function TripperProfileMediaCarousel({ carouselCopy, copy, items, name }: TripperProfileMediaCarouselProps) {
+export function TripperProfileMediaCarousel({ copy, items, name }: TripperProfileMediaCarouselProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const stop = useCallback(() => setActiveId(null), []);
   const visible = getVisibleMediaItems(items);
@@ -25,9 +26,18 @@ export function TripperProfileMediaCarousel({ carouselCopy, copy, items, name }:
   const title = interpolateTemplate(copy.title, { name });
 
   return (
-    <section aria-labelledby="tripper-media-title" className="rt-container py-12 md:py-16" data-component="TripperProfileMediaCarousel">
-      <TripperProfileSectionHeading aside={copy.aside} eyebrow={copy.eyebrow} id="tripper-media-title" title={title} />
-      <TripperProfileCarousel ariaLabel={title} copy={carouselCopy} onSlideChange={stop}>
+    <section aria-labelledby="tripper-media-title" className="py-12 md:py-16" data-component="TripperProfileMediaCarousel">
+      <div className="rt-container">
+        <TripperProfileSectionHeading aside={copy.aside} eyebrow={copy.eyebrow} id="tripper-media-title" title={title} />
+      </div>
+      <EmblaCarousel
+        onSlideChange={stop}
+        options={START_ALIGNED}
+        overflow="both"
+        slideClassName="self-stretch"
+        slidesPerView={3}
+        staticAlign="start"
+      >
         {visible.map((item, index) => (
           <TripperProfileMediaCard
             copy={copy}
@@ -39,7 +49,7 @@ export function TripperProfileMediaCarousel({ carouselCopy, copy, items, name }:
             onStop={stop}
           />
         ))}
-      </TripperProfileCarousel>
+      </EmblaCarousel>
     </section>
   );
 }

@@ -41,10 +41,10 @@ export function ProfileCatalogPublicMedia({ catalog, locale, publicCopy }: Profi
         ))}
       </div>
       <GalleryPanel className={PANEL_CLASS} title={catalog.panels.publicMediaCarousel}>
-        <TripperProfileMediaCarousel carouselCopy={publicCopy.carousel} copy={publicCopy.media} items={view.mediaItems} name={view.identity.name} />
+        <TripperProfileMediaCarousel copy={publicCopy.media} items={view.mediaItems} name={view.identity.name} />
       </GalleryPanel>
       <UsageExample
-        code={`<TripperProfileMediaCarousel carouselCopy={copy.carousel} copy={copy.media} items={view.mediaItems} name={view.identity.name} />`}
+        code={`<TripperProfileMediaCarousel copy={copy.media} items={view.mediaItems} name={view.identity.name} />`}
         label={catalog.panels.publicMediaCarousel}
       />
     </div>

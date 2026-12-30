@@ -4545,7 +4545,6 @@ export interface TripperPublicProfileDict {
     zoomOut: string;
     zoomReset: string;
   };
-  carousel: { next: string; position: string; previous: string };
   closing: { cta: string; eyebrow: string; payoff: string; title: string };
   faq: {
     aside: string;

@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { EmblaOptionsType } from "embla-carousel";
 import WheelGestures from "embla-carousel-wheel-gestures";
 import useEmblaCarousel from "embla-carousel-react";
@@ -9,15 +9,23 @@ import {
 } from "./EmblaCarouselArrowButtons";
 import { DotButton, useDotButton } from "./EmblaCarouselDotButton";
 import { useCarouselCapacity } from "@/hooks/useCarouselCapacity";
+import { useLocale } from "@/hooks/useDictionary";
 import { cn } from "@/lib/utils";
 
 type OverflowSide = "left" | "right" | "both";
+
+const LABELS: Record<string, { goTo: string; next: string; previous: string }> = {
+  en: { goTo: "Go to slide", next: "Next slide", previous: "Previous slide" },
+  es: { goTo: "Ir a la tarjeta", next: "Siguiente", previous: "Anterior" },
+};
 
 type EmblaCarouselProps = {
   accentColor?: string;
   /** Keep the left edge clipped; a full-width ancestor must clip rightward overflow. */
   bleedRight?: boolean;
   children: React.ReactNode;
+  /** Fires when the carousel moves to another slide, e.g. to stop a player that scrolled away. */
+  onSlideChange?: () => void;
   options?: EmblaOptionsType;
   overflow?: OverflowSide;
   slideClassName?: string;
@@ -25,6 +33,8 @@ type EmblaCarouselProps = {
   slideWidth?: number;
   slidesPerView?: 2 | 3 | 4;
   arrowsClassName?: string;
+  /** Where the row sits when every slide fits without scrolling. */
+  staticAlign?: "center" | "start";
   wrapperClassName?: string;
 };
 
@@ -38,14 +48,18 @@ const EmblaCarousel = ({
   accentColor,
   bleedRight = false,
   children,
+  onSlideChange,
   options,
   overflow,
   slideClassName,
   slideWidth,
   slidesPerView = 3,
+  staticAlign = "center",
   arrowsClassName,
   wrapperClassName,
 }: EmblaCarouselProps) => {
+  const locale = useLocale();
+  const labels = LABELS[locale.slice(0, 2)] ?? LABELS.es;
   const slides = React.Children.toArray(children);
   // When every slide already fits in view there's nothing to scroll — Embla's
   // own "center" align only centers the current snap's slide, not the group
@@ -67,6 +81,14 @@ const EmblaCarousel = ({
     [wheelGestures],
   );
 
+  useEffect(() => {
+    if (!emblaApi || !onSlideChange) return;
+    emblaApi.on("select", onSlideChange);
+    return () => {
+      emblaApi.off("select", onSlideChange);
+    };
+  }, [emblaApi, onSlideChange]);
+
   const { selectedIndex, scrollSnaps, onDotButtonClick } =
     useDotButton(emblaApi);
   const {
@@ -83,11 +105,13 @@ const EmblaCarousel = ({
   const arrows = (!prevBtnDisabled || !nextBtnDisabled) && (
     <div className="flex items-center justify-end gap-2.5 mb-6">
       <PrevButton
+        aria-label={labels.previous}
         disabled={prevBtnDisabled}
         onClick={onPrevButtonClick}
         style={accentStyle}
       />
       <NextButton
+        aria-label={labels.next}
         disabled={nextBtnDisabled}
         onClick={onNextButtonClick}
         style={accentStyle}
@@ -100,6 +124,7 @@ const EmblaCarousel = ({
       {scrollSnaps.map((_, i) => (
         <DotButton
           key={i}
+          aria-label={`${labels.goTo} ${i + 1}`}
           index={i}
           selected={i === selectedIndex}
           className={cn(
@@ -158,7 +183,7 @@ const EmblaCarousel = ({
           <div
             className={cn(
               "flex min-w-0 w-full touch-[pan-y_pinch-zoom] items-start gap-3",
-              { "justify-center": isStatic },
+              { "justify-center": isStatic && staticAlign === "center" },
             )}
           >
             {slides.map((child, index) => (

@@ -91,11 +91,11 @@ export function TripperPublicProfile({
       {hasContent.about ? (
         <TripperProfileAbout bio={view.bio} copy={copy.about} name={identity.name} portrait={identity.portrait} />
       ) : null}
-      <TripperProfileMediaCarousel carouselCopy={copy.carousel} copy={copy.media} items={view.mediaItems} name={identity.name} />
+      <TripperProfileMediaCarousel copy={copy.media} items={view.mediaItems} name={identity.name} />
       {hasContent.atlas ? (
         <TripperProfileAtlas copy={copy.atlas} firstName={firstName} locale={locale} places={view.places} stories={stories} />
       ) : null}
-      <TripperProfileStories carouselCopy={copy.carousel} copy={copy.stories} firstName={firstName} name={identity.name} source={featured.source} stories={featured.stories} />
+      <TripperProfileStories copy={copy.stories} firstName={firstName} name={identity.name} source={featured.source} stories={featured.stories} />
       {testimonials}
       <TripperProfileFaq copy={copy.faq} />
       <TripperProfileClosing copy={copy.closing} firstName={firstName} />
