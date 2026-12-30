@@ -30,7 +30,7 @@ function user(overrides: Partial<AdminUser> = {}): AdminUser {
 let container: HTMLDivElement;
 let root: Root;
 
-function render(overrides: { error?: string | null; isLoading?: boolean } = {}) {
+function render(overrides: { error?: string | null; isLoading?: boolean; users?: AdminUser[] } = {}) {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
@@ -50,7 +50,7 @@ function render(overrides: { error?: string | null; isLoading?: boolean } = {}) 
         onToggleBulkSelect={vi.fn()}
         onToggleSelectAll={vi.fn()}
         selectAllRef={createRef<HTMLInputElement>()}
-        users={[user()]}
+        users={overrides.users ?? [user()]}
       />,
     );
   });
@@ -89,5 +89,22 @@ describe("UsersTable — loading overlay and inline error", () => {
   it("renders no banner when error is null", () => {
     render();
     expect(container.querySelector('[role="alert"]')).toBeNull();
+  });
+});
+
+describe("UsersTable — public profile shortcut", () => {
+  const PROFILE_LINK = 'a[href*="/dashboard/admin/tripper-profiles/"]';
+
+  it("opens a Tripper's public profile editor from the row", () => {
+    render({ users: [user({ roles: ["TRAVELER", "TRIPPER"] })] });
+    const link = container.querySelector(PROFILE_LINK);
+    expect(link?.getAttribute("href")).toBe("/es/dashboard/admin/tripper-profiles/u1");
+    expect(link?.getAttribute("aria-label")).toBe(copy.editPage.publicProfile.cta);
+  });
+
+  it("does not show the shortcut for someone who is not a Tripper", () => {
+    render({ users: [user(), user({ id: "u2", roles: ["TRAVELER", "ADMIN"] })] });
+    expect(container.querySelector(PROFILE_LINK)).toBeNull();
+    expect(container.querySelectorAll('a[href$="/edit"]')).toHaveLength(2);
   });
 });
