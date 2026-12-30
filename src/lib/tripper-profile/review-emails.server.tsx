@@ -40,14 +40,14 @@ export async function sendProfileSubmittedEmail(input: {
 }
 
 export async function sendProfilePublishedEmail(
-  owner: ProfileOwner,
+  owner: ProfileOwner & { tripperSlug: string | null },
   publication: { isUpdatedByRandomtrip: boolean; note: string | null },
 ): Promise<void> {
   const locale = owner.locale === "en" ? "en" : "es";
   await logFailure("published", () =>
     sendMail({
       content: {
-        react: <TripperProfileApproved {...publication} locale={locale} tripperName={owner.name} />,
+        react: <TripperProfileApproved {...publication} locale={locale} slug={owner.tripperSlug} tripperName={owner.name} />,
       },
       subject: (publication.isUpdatedByRandomtrip ? updatedSubjects : approvedSubjects)[locale],
       to: owner.email,
