@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 import { TripperProfileEyebrow } from "@/components/app/tripper-profile/TripperProfileEyebrow";
 import { ButtonV2 } from "@/components/ui/ButtonV2";
-import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { cn } from "@/lib/utils";
 import type { TripperPublicProfileDict } from "@/lib/types/dictionary";
@@ -44,7 +43,7 @@ export function TripperProfileClosing({ copy, firstName }: TripperProfileClosing
             {copy.title}
           </h2>
           <ButtonV2 asChild className="mt-8 bg-feature text-ink hover:bg-feature/90" variant="light">
-            <a href={`#${TRIPPER_PROFILE_ANCHORS.journeys}`}>
+            <a href="#journeys">
               {interpolateTemplate(copy.cta, { name: firstName })}
             </a>
           </ButtonV2>

@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import { TripperProfileAtlasMap } from "@/components/app/tripper-profile/TripperProfileAtlasMap";
 import { TripperProfileAtlasPanel } from "@/components/app/tripper-profile/TripperProfileAtlasPanel";
 import { TripperProfileSectionHeading } from "@/components/app/tripper-profile/TripperProfileSectionHeading";
-import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
 import { countryLabel } from "@/lib/geo/countryOptions";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { groupPlacesByCountry } from "@/lib/helpers/tripperPublicProfile";
@@ -38,7 +37,7 @@ export function TripperProfileAtlas({ copy, firstName, locale, places, stories }
       aria-labelledby="tripper-atlas-title"
       className="scroll-mt-32 bg-secondary-100 py-12 md:py-16"
       data-component="TripperProfileAtlas"
-      id={TRIPPER_PROFILE_ANCHORS.atlas}
+      id="atlas"
     >
       <div className="rt-container">
         <TripperProfileSectionHeading aside={copy.aside} eyebrow={copy.eyebrow} id="tripper-atlas-title" title={copy.title} />

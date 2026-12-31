@@ -1,7 +1,6 @@
 import { Fragment } from "react";
 import { TripperProfileEyebrow } from "@/components/app/tripper-profile/TripperProfileEyebrow";
 import { TripperProfileStripIcon } from "@/components/app/tripper-profile/TripperProfileStripIcon";
-import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { cn } from "@/lib/utils";
 import type { TripperPublicProfileDict } from "@/lib/types/dictionary";
@@ -57,7 +56,7 @@ export function TripperProfileExpertiseStrip({ copy, firstName, hasAtlas = true,
               ITEM_CLASS,
               "group rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4",
             )}
-            href={`#${TRIPPER_PROFILE_ANCHORS.atlas}`}
+            href="#atlas"
           >
             <TripperProfileStripIcon name="map" />
             <div>

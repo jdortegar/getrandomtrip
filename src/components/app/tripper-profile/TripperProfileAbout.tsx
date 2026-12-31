@@ -1,6 +1,5 @@
 import { TripperProfileEyebrow } from "@/components/app/tripper-profile/TripperProfileEyebrow";
 import Img from "@/components/common/Img";
-import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { framingStyle, isLocalUrl } from "@/lib/tripper-profile/framing";
 import { cn } from "@/lib/utils";
@@ -24,7 +23,7 @@ export function TripperProfileAbout({ bio, copy, name, portrait }: TripperProfil
       aria-labelledby="tripper-about-title"
       className="rt-container scroll-mt-32 py-12 md:py-16"
       data-component="TripperProfileAbout"
-      id={TRIPPER_PROFILE_ANCHORS.about}
+      id="about"
     >
       <div
         className={cn(
