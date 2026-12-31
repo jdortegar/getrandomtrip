@@ -2,8 +2,8 @@
 
 import { TripperProfileJourneyCard } from "@/components/app/tripper-profile/TripperProfileJourneyCard";
 import { TripperProfileSectionHeading } from "@/components/app/tripper-profile/TripperProfileSectionHeading";
-import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
 import EmblaCarousel from "@/components/EmblaCarousel/EmblaCarousel";
+import { PREVIEW_TRAVELER_TYPES } from "@/lib/data/traveler-types";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { cn } from "@/lib/utils";
 import type { TripperProfileEditorDict, TripperPublicProfileDict } from "@/lib/types/dictionary";
@@ -41,14 +41,15 @@ export function TripperProfileJourneyCards({
   const firstName = name.trim().split(/\s+/)[0] ?? name;
   const title = interpolateTemplate(copy.title, { name: firstName });
   const items = cards.map(({ imageUrl, type }) => {
+    const isComingSoon = PREVIEW_TRAVELER_TYPES.includes(type);
     const isByTripper = offeredTypes?.includes(type) ?? true;
     return (
       <TripperProfileJourneyCard
         authorLabel={isByTripper ? copy.byTripper : copy.byRandomtrip}
         authorName={isByTripper ? name : "Randomtrip"}
-        cta={copy.ctas[type]}
+        cta={isComingSoon ? copy.comingSoon : copy.ctas[type]}
         description={copy.taglines[type]}
-        href={hrefs[type]}
+        href={isComingSoon ? undefined : hrefs[type]}
         imageUrl={imageUrl}
         key={type}
         portrait={isByTripper ? portrait : undefined}
@@ -64,7 +65,7 @@ export function TripperProfileJourneyCards({
       aria-labelledby="tripper-journeys-title"
       className="scroll-mt-32 py-12 md:py-16"
       data-component="TripperProfileJourneyCards"
-      id={TRIPPER_PROFILE_ANCHORS.journeys}
+      id="journeys"
     >
       <div className="rt-container">
         <TripperProfileSectionHeading

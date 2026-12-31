@@ -62,4 +62,19 @@ describe("TripperProfileJourneyCards", () => {
     expect(rated.querySelectorAll("[data-component=ReviewBadge]")).toHaveLength(1);
     expect(rated.querySelector('a[href="/s"] [data-component=ReviewBadge]')?.textContent).toBe("4.9");
   });
+
+  it("announces the types the site has not launched, without a link, as the home does", () => {
+    for (const [locale, label] of [["es", "Próximamente"], ["en", "Coming soon"]] as const) {
+      const root = render(locale);
+      for (const href of [HREFS.family, HREFS.honeymoon, HREFS.paws]) {
+        expect(root.querySelector(`a[href="${href}"]`)).toBeNull();
+      }
+      const cards = [...root.querySelectorAll("[data-component=TripperProfileJourneyCard]")];
+      const unlaunched = cards.filter((card) => card.tagName !== "A");
+      expect(unlaunched).toHaveLength(cards.length - root.querySelectorAll("a[data-component=TripperProfileJourneyCard]").length);
+      expect(unlaunched.length).toBeGreaterThan(0);
+      for (const card of unlaunched) expect(card.querySelector("[data-part=cta]")?.textContent).toBe(label);
+      expect(root.querySelector('a[href="/s"] [data-part=cta]')?.textContent).not.toBe(label);
+    }
+  });
 });

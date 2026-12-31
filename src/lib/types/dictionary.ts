@@ -4574,6 +4574,8 @@ export interface TripperPublicProfileDict {
     /** Before "Randomtrip", on a type the Tripper has no active experience for. */
     byRandomtrip: string;
     byTripper: string;
+    /** In place of the action, on a type the site has not launched yet. */
+    comingSoon: string;
     ctas: Record<TripperProfileTravelerType, string>;
     /** Takes {{name}}, the full name. */
     eyebrow: string;
