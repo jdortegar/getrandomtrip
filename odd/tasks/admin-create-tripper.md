@@ -31,3 +31,4 @@ Tests: `npx vitest run <paths>`, `npm run typecheck`, `npm run lint`.
 - L7 Known and left: a waiting-list invitation sent to a prepared account activates it without the Tripper role; sending the activation link afterwards fixes it. Accounts made by the seed script have no password and no verified email, so they show as "Sin invitar".
 - L8 The native review was offered for this change and declined.
 - L9 2026-12-31: column added to the shared nonproduction database with `prisma db execute`, after approval. 30 accounts, none hidden, none without both a password and a verified email.
+- L10 2026-12-31, "flow works perfect": the owner activated a prepared account on the local site from a real activation email, following the steps for signing in with Google. This was the only path not tested before. The whole flow (create, prepare, send, activate, submit, publish) also passed in a browser with a throwaway database and a password.
