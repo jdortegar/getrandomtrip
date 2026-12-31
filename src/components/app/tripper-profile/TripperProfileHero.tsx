@@ -1,7 +1,6 @@
 import { TripperProfileEyebrow } from "@/components/app/tripper-profile/TripperProfileEyebrow";
 import Img from "@/components/common/Img";
 import { Button } from "@/components/ui/Button";
-import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
 import { countryLabel } from "@/lib/geo/countryOptions";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { framingStyle, isLocalUrl } from "@/lib/tripper-profile/framing";
@@ -55,12 +54,12 @@ export function TripperProfileHero({ collectionNumber, copy, hasAbout = true, id
           <p className="mt-6 max-w-md whitespace-pre-line text-lg leading-normal text-ink">{identity.headline}</p>
         ) : null}
         <Button asChild className="mt-6 min-h-12 px-[18px] text-xs">
-          <a href={`#${TRIPPER_PROFILE_ANCHORS.journeys}`}>{copy.cta}</a>
+          <a href="#journeys">{copy.cta}</a>
         </Button>
         {hasAbout ? (
           <a
             className="group mt-2 flex min-h-11 items-center text-[13px] text-ink transition-colors hover:text-primary"
-            href={`#${TRIPPER_PROFILE_ANCHORS.about}`}
+            href="#about"
           >
             <span className="border-b border-ink pb-1 transition-colors group-hover:border-primary">{copy.aboutLink}</span>
           </a>

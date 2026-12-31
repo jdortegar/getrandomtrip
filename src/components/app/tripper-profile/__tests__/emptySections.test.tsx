@@ -42,28 +42,38 @@ describe("sections without content", () => {
       mediaItems: [],
       places: [],
     });
-    for (const anchor of ["mirada", "recorrido", "historias"]) {
+    for (const anchor of ["about", "atlas", "stories"]) {
       expect(root.querySelector(`#${anchor}`)).toBeNull();
       expect(links(root, anchor)).toBe(0);
     }
     expect(root.querySelector("#tripper-media-title")).toBeNull();
-    expect(root.querySelector("#como-viajar")).not.toBeNull();
+    expect(root.querySelector("#journeys")).not.toBeNull();
     expect([...root.querySelectorAll("p, h1, h2")].filter((node) => !node.textContent?.trim())).toEqual([]);
   });
 
   it("keeps every link to a section that is there", () => {
     const root = render("es", tripperProfileViewFixture("es"), { stories: tripperProfileStoriesFixture("es") });
-    for (const anchor of ["mirada", "recorrido", "historias"]) {
+    for (const anchor of ["about", "atlas", "stories"]) {
       expect(root.querySelector(`#${anchor}`)).not.toBeNull();
       expect(links(root, anchor)).toBeGreaterThan(0);
     }
+  });
+
+  it("leads every link to a section of the page", () => {
+    const root = render("es", tripperProfileViewFixture("es"), { stories: tripperProfileStoriesFixture("es") });
+    const targets = [...root.querySelectorAll('a[href^="#"]')]
+      .map((link) => link.getAttribute("href") ?? "")
+      // The sample stories link to "#".
+      .filter((href) => href !== "#");
+    expect(new Set(targets)).toEqual(new Set(["#about", "#atlas", "#journeys", "#stories"]));
+    for (const target of targets) expect(root.querySelectorAll(target)).toHaveLength(1);
   });
 
   it("a bio without its own title is headed with the name", () => {
     const view = tripperProfileViewFixture("es");
     const root = render("es", { ...view, bio: { affinities: [], body: "Vivo en Lima.", lead: "", more: "", title: "" } });
     expect(root.querySelector("#tripper-about-title")?.textContent).toBe(`Acerca de ${view.identity.name}`);
-    expect(root.querySelector("#mirada")?.textContent).toBe(`Acerca de ${view.identity.name}Vivo en Lima.`);
+    expect(root.querySelector("#about")?.textContent).toBe(`Acerca de ${view.identity.name}Vivo en Lima.`);
   });
 });
 

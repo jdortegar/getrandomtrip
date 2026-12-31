@@ -8,15 +8,8 @@ import { cn } from "@/lib/utils";
 import type { TripperPublicProfileDict } from "@/lib/types/dictionary";
 import type { TripperProfileSectionId } from "@/types/tripper";
 
-export const TRIPPER_PROFILE_ANCHORS = {
-  about: "mirada",
-  atlas: "recorrido",
-  journeys: "como-viajar",
-  stories: "historias",
-} as const;
-
 /** Display order of the anchor links, as in the prototype. */
-const LINK_ORDER = ["journeys", "about", "atlas", "stories"] as const;
+const LINK_ORDER: TripperProfileSectionId[] = ["journeys", "about", "atlas", "stories"];
 
 interface TripperProfileSubnavProps {
   copy: TripperPublicProfileDict["subnav"];
@@ -28,7 +21,7 @@ interface TripperProfileSubnavProps {
 /** Sticky bar under the site navbar: "TRIPPER / Name", section anchors (a menu on mobile) and the travel CTA. */
 export function TripperProfileSubnav({ copy, firstName, hasContent }: TripperProfileSubnavProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const links = LINK_ORDER.filter((key) => hasContent?.[key] !== false).map((key) => [key, TRIPPER_PROFILE_ANCHORS[key]] as const);
+  const links = LINK_ORDER.filter((key) => hasContent?.[key] !== false);
   const linkClass = cn(
     "text-sm text-primary transition-colors",
     "hover:text-primary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
@@ -42,9 +35,9 @@ export function TripperProfileSubnav({ copy, firstName, hasContent }: TripperPro
         </p>
         <nav aria-label={copy.navLabel} className="hidden min-w-0 md:block">
           <ul className="flex gap-7">
-            {links.map(([key, anchor]) => (
+            {links.map((key) => (
               <li key={key}>
-                <a className={cn(linkClass, "flex min-h-11 items-center")} href={`#${anchor}`}>
+                <a className={cn(linkClass, "flex min-h-11 items-center")} href={`#${key}`}>
                   {copy.links[key]}
                 </a>
               </li>
@@ -52,7 +45,7 @@ export function TripperProfileSubnav({ copy, firstName, hasContent }: TripperPro
           </ul>
         </nav>
         <ButtonV2 asChild className="hidden md:inline-flex" size="sm">
-          <a href={`#${TRIPPER_PROFILE_ANCHORS.journeys}`}>{interpolateTemplate(copy.cta, { name: firstName })}</a>
+          <a href="#journeys">{interpolateTemplate(copy.cta, { name: firstName })}</a>
         </ButtonV2>
         <ButtonV2
           aria-controls="tripper-profile-menu"
@@ -67,11 +60,16 @@ export function TripperProfileSubnav({ copy, firstName, hasContent }: TripperPro
         </ButtonV2>
       </div>
       {isOpen ? (
-        <nav aria-label={copy.navLabel} className="border-t border-gray-200 md:hidden" id="tripper-profile-menu">
+        // Over the page: in the flow, closing it would move the section the link just scrolled to.
+        <nav
+          aria-label={copy.navLabel}
+          className="absolute inset-x-0 top-full border-y border-gray-200 bg-ground shadow-sm md:hidden"
+          id="tripper-profile-menu"
+        >
           <ul className="rt-container flex flex-col py-2">
-            {links.map(([key, anchor]) => (
+            {links.map((key) => (
               <li key={key}>
-                <a className={cn(linkClass, "flex min-h-11 items-center")} href={`#${anchor}`} onClick={() => setIsOpen(false)}>
+                <a className={cn(linkClass, "flex min-h-11 items-center")} href={`#${key}`} onClick={() => setIsOpen(false)}>
                   {copy.links[key]}
                 </a>
               </li>

@@ -10,7 +10,8 @@ interface TripperProfileJourneyCardProps {
   authorName: string;
   cta: string;
   description: string;
-  href: string;
+  /** None on a type the site has not launched yet: the card is not a link. */
+  href?: string;
   imageUrl: string;
   /** The Tripper's; none on a card signed by Randomtrip. */
   portrait?: TripperProfileFramedImage;
@@ -20,7 +21,7 @@ interface TripperProfileJourneyCardProps {
   title: string;
 }
 
-/** Photo card that starts a journey of one travel type with this Tripper. */
+/** Photo card that starts a journey of one travel type with this Tripper, or announces it without `href`. */
 export function TripperProfileJourneyCard({
   authorLabel,
   authorName,
@@ -33,19 +34,19 @@ export function TripperProfileJourneyCard({
   rating,
   title,
 }: TripperProfileJourneyCardProps) {
-  return (
-    <Link
-      className={cn(
-        "group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-2xl bg-deep-teal-dark p-6 text-white",
-        "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40",
-      )}
-      data-component="TripperProfileJourneyCard"
-      href={href}
-    >
+  const className = cn(
+    "group relative flex aspect-[4/5] flex-col justify-between overflow-hidden rounded-2xl bg-deep-teal-dark p-6 text-white",
+    "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40",
+  );
+  const content = (
+    <>
       {imageUrl ? (
         <Img
           alt=""
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+          className={cn(
+            "absolute inset-0 h-full w-full object-cover",
+            href && "transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none",
+          )}
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           src={imageUrl}
           unoptimized={isLocalUrl(imageUrl)}
@@ -92,14 +93,26 @@ export function TripperProfileJourneyCard({
         </span>
         <span
           className={cn(
-            "mt-10 rounded-[5px] border-2 border-white px-5 py-[11px] text-[13px] font-semibold uppercase leading-[1.2] tracking-[1px] transition-colors",
-            "group-hover:bg-white group-hover:text-primary",
+            "mt-10 rounded-[5px] border-2 px-5 py-[11px] text-[13px] font-semibold uppercase leading-[1.2] tracking-[1px]",
+            href
+              ? "border-white transition-colors group-hover:bg-white group-hover:text-primary"
+              : "border-transparent bg-black/50",
           )}
           data-part="cta"
         >
           {cta}
         </span>
       </span>
+    </>
+  );
+
+  return href ? (
+    <Link className={className} data-component="TripperProfileJourneyCard" href={href}>
+      {content}
     </Link>
+  ) : (
+    <div className={className} data-component="TripperProfileJourneyCard">
+      {content}
+    </div>
   );
 }

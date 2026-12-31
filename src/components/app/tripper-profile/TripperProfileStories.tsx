@@ -2,7 +2,6 @@
 
 import { TripperProfileEyebrow } from "@/components/app/tripper-profile/TripperProfileEyebrow";
 import { TripperProfileStoryCard } from "@/components/app/tripper-profile/TripperProfileStoryCard";
-import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
 import EmblaCarousel from "@/components/EmblaCarousel/EmblaCarousel";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { cn } from "@/lib/utils";
@@ -38,7 +37,7 @@ export function TripperProfileStories({
       aria-labelledby="tripper-stories-title"
       className="scroll-mt-32 overflow-x-clip py-12 md:py-16"
       data-component="TripperProfileStories"
-      id={TRIPPER_PROFILE_ANCHORS.stories}
+      id="stories"
     >
       <div
         className={cn(

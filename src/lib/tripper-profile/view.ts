@@ -1,7 +1,7 @@
 import { TRAVELER_TYPE_SLUGS, getPublicTravelerTypeSlugs, getTravelerTypeOptions } from "@/lib/data/traveler-types";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import type { Locale } from "@/lib/i18n/config";
-import { getLocalizedText } from "@/lib/tripper-profile/content";
+import { getLocalizedText, splitCountry } from "@/lib/tripper-profile/content";
 import { isTypeOffered } from "@/lib/utils/traveler-card";
 import type { TripperProfileAffinity, TripperProfileTravelerType } from "@/types/tripper";
 import type {
@@ -35,6 +35,8 @@ export function toProfileView(
   locale: Locale,
   labels: ProfileViewLabels,
 ): TripperProfileView {
+  // Profiles saved before the country had its own field can carry it in the city too.
+  const split = splitCountry(content.city);
   const text = (value: LocalizedText) => getLocalizedText(value, locale, content.sourceLocale);
   const defaultPhotos = new Map(getTravelerTypeOptions(locale).map(({ img, key }) => [key, img]));
 
@@ -51,7 +53,7 @@ export function toProfileView(
     featuredStoryIds: content.featuredStoryIds,
     identity: {
       archetype: content.archetype ? labels.archetypes[content.archetype] : "",
-      city: content.city,
+      city: split.countryCode === content.countryCode ? split.city : content.city,
       countryCode: content.countryCode,
       cover: content.cover,
       coverAlt: interpolateTemplate(labels.coverAlt, { name: content.name }),

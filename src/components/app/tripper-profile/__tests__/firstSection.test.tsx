@@ -61,6 +61,6 @@ describe("first section of the public profile", () => {
     expect(root.textContent).toContain(`${copy.label}Solo · En pareja`);
     expect([...root.querySelectorAll("h2")].map((title) => title.textContent)).toEqual([copy.promiseTitle, copy.atlasLink]);
     expect(root.textContent).toContain(promise);
-    expect(root.querySelector('a[href="#recorrido"]')?.textContent).toBe(`${copy.atlasLink}${copy.atlasText}`);
+    expect(root.querySelector('a[href="#atlas"]')?.textContent).toBe(`${copy.atlasLink}${copy.atlasText}`);
   });
 });

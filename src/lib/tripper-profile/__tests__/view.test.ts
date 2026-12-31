@@ -48,4 +48,17 @@ describe("toProfileView", () => {
     expect(travelTypes.map(({ type }) => type)).toEqual(getPublicTravelerTypeSlugs());
     expect(travelTypes.every(({ imageUrl }) => imageUrl.length > 0)).toBe(true);
   });
+
+  it("does not repeat the country when the city already carries it", () => {
+    const cityOf = (city: string, countryCode: string) => {
+      const content = { ...completeContent(), city, countryCode };
+      return toProfileView(content, "es", labels(es)).identity.city;
+    };
+    expect(cityOf("Buenos Aires, Argentina", "AR")).toBe("Buenos Aires");
+    expect(cityOf("Lima, Peru", "PE")).toBe("Lima");
+    expect(cityOf("La Plata, Buenos Aires, Argentina", "AR")).toBe("La Plata, Buenos Aires");
+    expect(cityOf("Atlanta, Georgia", "US")).toBe("Atlanta, Georgia");
+    expect(cityOf("Mendoza", "AR")).toBe("Mendoza");
+    expect(cityOf("Panamá", "PA")).toBe("Panamá");
+  });
 });
