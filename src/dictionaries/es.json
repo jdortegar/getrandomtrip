@@ -3140,6 +3140,17 @@
     "registerSuccessTitle": "¡Cuenta creada!",
     "registerSuccessBody": "Te enviamos un email para verificar tu cuenta. Confírmalo y después inicia sesión.",
     "registerErrorGeneric": "No pudimos crear tu cuenta. Intenta de nuevo.",
+    "activate": {
+      "eyebrow": "Tu acceso",
+      "title": "Activa tu acceso",
+      "subtitle": "{name}, tu cuenta y tu perfil de Tripper ya están preparados. Elige una contraseña para entrar y revisarlos.",
+      "emailNote": "Este es el email de tu cuenta.",
+      "submit": "Activar y ver mi perfil",
+      "submitting": "Activando…",
+      "error": "No pudimos activar tu cuenta. Intenta de nuevo.",
+      "grantedBody": "Tu acceso está activo. Revisa tu perfil, cambia lo que quieras y envíalo a aprobación.",
+      "profileCta": "Ver mi perfil"
+    },
     "siteAccess": {
       "grantedTitle": "¡Listo, ya tienes acceso!",
       "grantedBody": "Activamos tu acceso al sitio. Inicia sesión para empezar a explorar Randomtrip.",
@@ -7577,12 +7588,30 @@
       "TRIPPER": "Tripper"
     },
     "usersCount": "{count} usuarios",
+    "createTripper": {
+      "cta": "Crear Tripper",
+      "title": "Crear Tripper",
+      "description": "Crea la cuenta de la persona para preparar su perfil. No le enviaremos nada hasta que tú le envíes el enlace de activación.",
+      "nameLabel": "Nombre completo",
+      "emailLabel": "Email",
+      "submit": "Crear y preparar perfil",
+      "submitting": "Creando…",
+      "cancel": "Cancelar",
+      "errors": {
+        "generic": "No pudimos crear la cuenta. Intenta de nuevo.",
+        "invalid_email": "Ingresa un email válido.",
+        "invalid_name": "Ingresa el nombre de la persona.",
+        "user_exists": "Ya existe una cuenta con este email. Búscala en la lista e invítala como Tripper."
+      }
+    },
     "invite": {
+      "activate": "Enviar enlace de activación",
       "inviteTripper": "Invitar como Tripper",
       "inviting": "Invitando…",
       "resend": "Reenviar invitación"
     },
     "inviteStatus": {
+      "notSent": "Sin invitar",
       "invited": "Invitado",
       "expired": "Expirado"
     },

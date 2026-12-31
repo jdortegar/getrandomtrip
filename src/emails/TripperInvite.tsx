@@ -5,10 +5,13 @@ import EmailHeading from "./components/EmailHeading";
 import EmailLayout from "./components/EmailLayout";
 import EmailText from "./components/EmailText";
 
+/** `PREPARED_ACCOUNT`: a Tripper invitation for an account an admin already set up. */
+export type InviteEmailKind = AccessInviteKind | "PREPARED_ACCOUNT";
+
 interface TripperInviteProps {
   inviteUrl: string;
   locale: "es" | "en";
-  kind: AccessInviteKind;
+  kind: InviteEmailKind;
 }
 
 /**
@@ -18,7 +21,7 @@ interface TripperInviteProps {
  * both kinds — only these strings differ.
  */
 const copy: Record<
-  AccessInviteKind,
+  InviteEmailKind,
   Record<
     "es" | "en",
     {
@@ -49,6 +52,24 @@ const copy: Record<
       cta: "Accept invitation",
     },
   },
+  PREPARED_ACCOUNT: {
+    es: {
+      preview: "Activa tu acceso y revisa el perfil que preparamos para ti.",
+      eyebrow: "Tu acceso",
+      heading: "Tu perfil de Tripper está listo para revisar",
+      body: "Preparamos tu cuenta y tu perfil de Tripper en Randomtrip. Activa tu acceso para revisarlo, cambiar lo que quieras y enviarlo a aprobación. No será público hasta que esté aprobado.",
+      subtext: "Este enlace es personal y vence en 7 días.",
+      cta: "Activar mi acceso",
+    },
+    en: {
+      preview: "Activate your access and review the profile we prepared for you.",
+      eyebrow: "Your access",
+      heading: "Your Tripper profile is ready to review",
+      body: "We prepared your account and your Tripper profile on Randomtrip. Activate your access to review it, change anything you like and send it for approval. It won't be public until it is approved.",
+      subtext: "This link is personal and expires in 7 days.",
+      cta: "Activate my access",
+    },
+  },
   SITE_ACCESS: {
     es: {
       preview: "Te invitamos a sumarte a Randomtrip.",
@@ -69,10 +90,14 @@ const copy: Record<
   },
 };
 
-export const subjects: Record<AccessInviteKind, Record<"es" | "en", string>> = {
+export const subjects: Record<InviteEmailKind, Record<"es" | "en", string>> = {
   TRIPPER: {
     es: "Te invitamos a ser Tripper en Randomtrip",
     en: "You're invited to become a Tripper on Randomtrip",
+  },
+  PREPARED_ACCOUNT: {
+    es: "Activa tu acceso de Tripper en Randomtrip",
+    en: "Activate your Tripper access on Randomtrip",
   },
   SITE_ACCESS: {
     es: "Te invitamos a Randomtrip",

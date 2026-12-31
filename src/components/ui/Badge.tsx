@@ -50,6 +50,7 @@ const INVITATION_STYLES: Record<string, string> = {
   alreadyMember: T.ground.badge,
   expired: T.ochre.badge,
   invited: T.sage.badge,
+  notSent: T.ground.badge,
 };
 const LEVEL_STYLES: Record<string, string> = {
   atelier: "bg-rose-500",

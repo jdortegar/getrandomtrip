@@ -3928,6 +3928,18 @@ export interface TripperInviteAcceptDict {
   registerSuccessTitle: string;
   registerSuccessBody: string;
   registerErrorGeneric: string;
+  /** Opening an account an admin prepared. `{name}` in `subtitle`. */
+  activate: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    emailNote: string;
+    submit: string;
+    submitting: string;
+    error: string;
+    grantedBody: string;
+    profileCta: string;
+  };
   siteAccess: {
     grantedTitle: string;
     grantedBody: string;
@@ -6167,12 +6179,25 @@ export interface MarketingDictionary {
       TRIPPER: string;
     };
     usersCount: string;
+    createTripper: {
+      cta: string;
+      title: string;
+      description: string;
+      nameLabel: string;
+      emailLabel: string;
+      submit: string;
+      submitting: string;
+      cancel: string;
+      /** Keyed by the error the API answers with. */
+      errors: { generic: string; invalid_email: string; invalid_name: string; user_exists: string };
+    };
     invite: {
+      activate: string;
       inviteTripper: string;
       inviting: string;
       resend: string;
     };
-    inviteStatus: { invited: string; expired: string };
+    inviteStatus: { notSent: string; invited: string; expired: string };
     searchPlaceholder: string;
     selectAll: string;
     selectRow: string;

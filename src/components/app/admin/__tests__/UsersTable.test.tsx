@@ -108,3 +108,31 @@ describe("UsersTable — public profile shortcut", () => {
     expect(container.querySelectorAll('a[href$="/edit"]')).toHaveLength(2);
   });
 });
+
+describe("UsersTable — accounts an admin prepared", () => {
+  const titles = () => [...container.querySelectorAll("tbody [aria-label]")].map((el) => el.getAttribute("aria-label"));
+
+  it("offers the activation link and the profile, and says the person was not invited yet", () => {
+    render({ users: [user({ isAwaitingActivation: true })] });
+    expect(titles()).toEqual(expect.arrayContaining([copy.invite.activate, copy.editPage.publicProfile.cta]));
+    expect(container.textContent).toContain(copy.inviteStatus.notSent);
+  });
+
+  it("can send the link again, also if an admin gave the role by hand", () => {
+    render({ users: [user({ inviteStatus: "expired", isAwaitingActivation: true, roles: ["TRAVELER", "TRIPPER"] })] });
+    expect(titles()).toContain(copy.invite.resend);
+    expect(container.textContent).toContain(copy.inviteStatus.expired);
+  });
+
+  it("changes nothing for a traveler with their own access", () => {
+    render({ users: [user()] });
+    expect(titles()).toContain(copy.invite.inviteTripper);
+    expect(titles()).not.toContain(copy.editPage.publicProfile.cta);
+    expect(container.textContent).not.toContain(copy.inviteStatus.notSent);
+  });
+
+  it("does not invite a Tripper who already has their own access", () => {
+    render({ users: [user({ roles: ["TRAVELER", "TRIPPER"] })] });
+    expect(titles()).not.toContain(copy.invite.inviteTripper);
+  });
+});

@@ -125,6 +125,12 @@ export async function publishProfile({
       versionId = created.id;
     }
 
+    // An account an admin prepared gets its public page with this first publication.
+    await tx.user.updateMany({
+      data: { hiddenUntilProfileApproved: false },
+      where: { hiddenUntilProfileApproved: true, id: userId },
+    });
+
     const isUpdatedByRandomtrip = !isAsSubmitted && profile.draftUpdatedById !== userId;
     const publication: Publication = { isUpdatedByRandomtrip, note: note || null };
     const isTripper = profile.user.roles.includes("TRIPPER");

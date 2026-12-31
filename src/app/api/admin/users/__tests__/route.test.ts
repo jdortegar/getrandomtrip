@@ -65,6 +65,18 @@ describe("GET /api/admin/users", () => {
     expect(res.status).toBe(403);
   });
 
+  it("says who has not opened a prepared account yet, without sending the password hash", async () => {
+    (prisma.user.findMany as ReturnType<typeof vi.fn>).mockResolvedValue([
+      { email: "ana@example.com", emailVerified: null, id: "ana", password: null },
+      { email: "bob@example.com", emailVerified: null, id: "bob", password: "secret-hash" },
+    ]);
+    const { getAccessInviteStatuses } = await import("@/lib/auth/accessInviteTokens");
+    vi.mocked(getAccessInviteStatuses).mockResolvedValue(new Map());
+    const body = await (await GET(makeRequest())).text();
+    expect(body).not.toContain("secret-hash");
+    expect(JSON.parse(body).users.map((u: { isAwaitingActivation: boolean }) => u.isAwaitingActivation)).toEqual([true, false]);
+  });
+
   it("paginates with page/limit and returns total, no filter by default", async () => {
     (prisma.user.count as ReturnType<typeof vi.fn>).mockResolvedValue(64);
 

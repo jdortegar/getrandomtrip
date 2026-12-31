@@ -1,6 +1,9 @@
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import { hasLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { peekAccessInvite } from "@/lib/auth/accessInviteTokens";
+import { isAwaitingActivation } from "@/lib/auth/preparedAccount";
 import { prisma } from "@/lib/prisma";
 import Navbar from "@/components/Navbar";
 import TripperInviteClient, {
@@ -35,15 +38,21 @@ export default async function TripperInvitePage({
     if (!peek.ok) {
       resolution = { ok: false, reason: peek.reason };
     } else {
-      const existing = await prisma.user.findUnique({
-        where: { email: peek.email },
-        select: { id: true },
-      });
+      const [existing, session] = await Promise.all([
+        prisma.user.findUnique({
+          where: { email: peek.email },
+          select: { emailVerified: true, id: true, name: true, password: true },
+        }),
+        getServerSession(authOptions),
+      ]);
       resolution = {
         ok: true,
         email: peek.email,
         hasAccount: !!existing,
+        isAwaitingActivation: !!existing && isAwaitingActivation(existing),
+        isSignedIn: !!existing && session?.user?.id === existing.id,
         kind: peek.kind,
+        name: existing?.name,
       };
     }
   }
