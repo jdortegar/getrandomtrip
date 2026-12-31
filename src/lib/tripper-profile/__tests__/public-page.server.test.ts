@@ -45,7 +45,7 @@ describe("getPublicProfile", () => {
 
   it("without a published profile, uses the account: name, bio, photo, cover, places and latest stories", async () => {
     const { view } = await getPublicProfile(tripper, "en");
-    expect(view.identity).toMatchObject({ archetype: "", city: "Lima, Perú", headline: "", name: "Ana Ruiz" });
+    expect(view.identity).toMatchObject({ archetype: "", city: "Lima", countryCode: "PE", headline: "", name: "Ana Ruiz" });
     expect(view.identity.portrait.url).toBe(tripper.avatarUrl);
     expect(view.identity.cover.url).toBe("/api/upload/owner_1/hero/cover.webp");
     expect(view.bio.body).toBe("Vivo en Lima.");

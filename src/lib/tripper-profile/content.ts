@@ -58,6 +58,14 @@ export interface ProfileSeedUser {
   nickname: string | null;
 }
 
+/** "Buenos Aires, Argentina" → city and country apart. Two-letter endings stay: "CA" can be a state. */
+export function splitCountry(location: string): Pick<TripperProfileContent, "city" | "countryCode"> {
+  const comma = location.lastIndexOf(",");
+  const ending = location.slice(comma + 1).trim();
+  const countryCode = comma > 0 && ending.length > 2 ? resolveCountryCode(ending) : null;
+  return countryCode ? { city: location.slice(0, comma).trim(), countryCode } : { city: location, countryCode: "" };
+}
+
 /**
  * First draft of someone who never saved one, so they do not start from a
  * blank profile. Long texts are kept whole: the limits flag them on save.
@@ -72,7 +80,7 @@ export function seedProfileContent(user: ProfileSeedUser): TripperProfileContent
   );
 
   content.bio.body[sourceLocale] = user.bio ?? "";
-  content.city = user.location ?? "";
+  Object.assign(content, splitCountry(user.location ?? ""));
   content.name = user.nickname || user.name;
   content.places = [...countryCodes].map(
     (countryCode): TripperProfileStoredPlace => ({
