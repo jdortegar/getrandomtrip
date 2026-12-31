@@ -3140,6 +3140,17 @@
     "registerSuccessTitle": "Account created!",
     "registerSuccessBody": "We sent you an email to verify your account. Confirm it, then sign in.",
     "registerErrorGeneric": "We couldn't create your account. Please try again.",
+    "activate": {
+      "eyebrow": "Your access",
+      "title": "Activate your access",
+      "subtitle": "{name}, your account and your Tripper profile are ready. Choose a password to sign in and review them.",
+      "emailNote": "This is the email of your account.",
+      "submit": "Activate my access",
+      "submitting": "Activating…",
+      "error": "We couldn't activate your account. Please try again.",
+      "grantedBody": "Your access is active. Review your profile, change anything you like and send it for approval.",
+      "profileCta": "See my profile"
+    },
     "siteAccess": {
       "grantedTitle": "You're in!",
       "grantedBody": "We activated your site access. Sign in to start exploring Randomtrip.",
@@ -7577,12 +7588,30 @@
       "TRIPPER": "Tripper"
     },
     "usersCount": "{count} users",
+    "createTripper": {
+      "cta": "Create Tripper",
+      "title": "Create Tripper",
+      "description": "Create the person's account to prepare their profile. We won't send them anything until you send the activation link.",
+      "nameLabel": "Full name",
+      "emailLabel": "Email",
+      "submit": "Create and prepare profile",
+      "submitting": "Creating…",
+      "cancel": "Cancel",
+      "errors": {
+        "generic": "We couldn't create the account. Please try again.",
+        "invalid_email": "Enter a valid email.",
+        "invalid_name": "Enter the person's name.",
+        "user_exists": "An account with this email already exists. Find it in the list and invite it as a Tripper."
+      }
+    },
     "invite": {
+      "activate": "Send activation link",
       "inviteTripper": "Invite as Tripper",
       "inviting": "Inviting…",
       "resend": "Resend invite"
     },
     "inviteStatus": {
+      "notSent": "Not invited",
       "invited": "Invited",
       "expired": "Expired"
     },

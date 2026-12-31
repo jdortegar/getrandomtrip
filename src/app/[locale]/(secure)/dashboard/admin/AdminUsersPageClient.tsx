@@ -9,6 +9,7 @@ import { useCurrentTableRefresh } from "@/hooks/useCurrentTableRefresh";
 import { useTableRequestGuard } from "@/hooks/useTableRequestGuard";
 import LoadingSpinner from "@/components/layout/LoadingSpinner";
 import { BulkDeleteUsersModal } from "@/components/app/admin/BulkDeleteUsersModal";
+import { CreateTripperButton } from "@/components/app/admin/CreateTripperButton";
 import { DeleteUserModal } from "@/components/app/admin/DeleteUserModal";
 import { UsersTable } from "@/components/app/admin/UsersTable";
 import { Button } from "@/components/ui/Button";
@@ -239,18 +240,21 @@ export function AdminUsersPageClient({ copy }: AdminUsersPageClientProps) {
     <div className="space-y-10">
       <TableFilterToolbar
         actions={
-          <Button
-            className="h-11 rounded-sm border-2 border-red-600 bg-red-600 px-6 text-sm font-semibold uppercase tracking-[1.5px] text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400"
-            disabled={bulkSelectedIds.size === 0}
-            onClick={() => setBulkDeleteOpen(true)}
-            type="button"
-          >
-            <Trash2 className="mr-2 h-4 w-4" />
-            {copy.bulkActions.deleteSelected.replace(
-              "{count}",
-              String(bulkSelectedIds.size),
-            )}
-          </Button>
+          <div className="flex flex-wrap gap-3">
+            <CreateTripperButton copy={copy.createTripper} locale={locale} />
+            <Button
+              className="h-11 rounded-sm border-2 border-red-600 bg-red-600 px-6 text-sm font-semibold uppercase tracking-[1.5px] text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400"
+              disabled={bulkSelectedIds.size === 0}
+              onClick={() => setBulkDeleteOpen(true)}
+              type="button"
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              {copy.bulkActions.deleteSelected.replace(
+                "{count}",
+                String(bulkSelectedIds.size),
+              )}
+            </Button>
+          </div>
         }
         copy={filterCopy}
         filters={[]}

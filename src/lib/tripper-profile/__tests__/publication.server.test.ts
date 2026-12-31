@@ -5,6 +5,7 @@ const db = vi.hoisted(() => ({
   notification: { create: vi.fn(), findFirst: vi.fn() },
   tripperProfile: { findUniqueOrThrow: vi.fn(), updateMany: vi.fn() },
   tripperProfileVersion: { create: vi.fn(), findFirst: vi.fn(), updateMany: vi.fn() },
+  user: { updateMany: vi.fn() },
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: db }));
 const sendEmail = vi.hoisted(() => vi.fn());
@@ -44,6 +45,14 @@ describe("publishProfile", () => {
     expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining(owner), { isUpdatedByRandomtrip: true, note: "Nueva portada" });
   });
 
+  it("gives a prepared account its public page with the first publication", async () => {
+    await publish();
+    expect(db.user.updateMany).toHaveBeenCalledWith({
+      data: { hiddenUntilProfileApproved: false },
+      where: { hiddenUntilProfileApproved: true, id: "owner_1" },
+    });
+  });
+
   it("approves the submitted version as it is when nothing changed", async () => {
     db.tripperProfileVersion.findFirst.mockResolvedValue({ id: "v1", revision: 5 });
     expect(await publish("v1")).toEqual({ ok: true });
@@ -72,6 +81,7 @@ describe("publishProfile", () => {
   ])("publishes nothing when %s", async (_why, seen, waiting) => {
     db.tripperProfileVersion.findFirst.mockResolvedValue(waiting);
     expect(await publish(seen)).toEqual({ ok: false, reason: "review_changed" });
+    expect(db.user.updateMany).not.toHaveBeenCalled();
     expect(db.tripperProfileVersion.create).not.toHaveBeenCalled();
     expect(db.tripperProfileVersion.updateMany).not.toHaveBeenCalled();
     expect(sendEmail).not.toHaveBeenCalled();

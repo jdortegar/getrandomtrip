@@ -36,7 +36,8 @@ import { EXPERIENCE_TRIP_REQUEST_COUNT_SELECT, withCanDelete } from "@/lib/exper
 
 /**
  * Get tripper profile by slug with a three-way discriminated result:
- * - not_found: no User row matches the slug
+ * - not_found: no User row matches the slug, or an admin prepared the account
+ *   and its first profile is not published yet
  * - inactive: User exists but isActive is false (render unavailable state, not 404)
  * - ok: User is active and the profile is ready to render
  *
@@ -52,6 +53,7 @@ export async function getTripperBySlug(
       where: {
         tripperSlug: slug,
         roles: { has: "TRIPPER" },
+        hiddenUntilProfileApproved: false,
       },
       select: {
         id: true,
@@ -157,6 +159,7 @@ export async function getActiveTripperSlugsAndNames(): Promise<
         roles: { has: "TRIPPER" },
         tripperSlug: { not: null },
         isActive: true,
+        hiddenUntilProfileApproved: false,
       },
       select: { tripperSlug: true, name: true },
       orderBy: { name: "asc" },
@@ -182,6 +185,7 @@ export async function getAllTrippers(): Promise<TripperListItem[]> {
         roles: { has: "TRIPPER" },
         tripperSlug: { not: null },
         isActive: true,
+        hiddenUntilProfileApproved: false,
       },
       select: {
         id: true,
@@ -411,6 +415,7 @@ export const getTripperJourneyContext = cache(
         where: {
           tripperSlug: slug,
           roles: { has: "TRIPPER" },
+          hiddenUntilProfileApproved: false,
         },
         select: {
           id: true,
