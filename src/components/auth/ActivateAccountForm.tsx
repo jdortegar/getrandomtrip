@@ -119,7 +119,7 @@ export function ActivateAccountForm({ authCopy, copy, email, locale, name, token
           type="password"
           value={password}
         />
-        <Button className="w-full" disabled={pending !== null} size="lg" type="submit">
+        <Button className="w-full whitespace-nowrap px-3 text-sm sm:text-base" disabled={pending !== null} size="lg" type="submit">
           {pending === "password" ? text.submitting : text.submit}
         </Button>
       </form>

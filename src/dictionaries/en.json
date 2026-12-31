@@ -3145,7 +3145,7 @@
       "title": "Activate your access",
       "subtitle": "{name}, your account and your Tripper profile are ready. Choose a password to sign in and review them.",
       "emailNote": "This is the email of your account.",
-      "submit": "Activate and see my profile",
+      "submit": "Activate my access",
       "submitting": "Activating…",
       "error": "We couldn't activate your account. Please try again.",
       "grantedBody": "Your access is active. Review your profile, change anything you like and send it for approval.",

@@ -3145,7 +3145,7 @@
       "title": "Activa tu acceso",
       "subtitle": "{name}, tu cuenta y tu perfil de Tripper ya están preparados. Elige una contraseña para entrar y revisarlos.",
       "emailNote": "Este es el email de tu cuenta.",
-      "submit": "Activar y ver mi perfil",
+      "submit": "Activar mi acceso",
       "submitting": "Activando…",
       "error": "No pudimos activar tu cuenta. Intenta de nuevo.",
       "grantedBody": "Tu acceso está activo. Revisa tu perfil, cambia lo que quieras y envíalo a aprobación.",

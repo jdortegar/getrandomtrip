@@ -62,7 +62,7 @@ export function CreateTripperButton({ copy, locale }: CreateTripperButtonProps) 
   return (
     <>
       <Button className="h-11" onClick={() => setIsOpen(true)} type="button">
-        <UserPlus aria-hidden className="mr-2 h-4 w-4" />
+        <UserPlus aria-hidden className="h-4 w-4" />
         {copy.cta}
       </Button>
       <Modal className="max-w-md sm:max-w-md" onOpenChange={handleOpenChange} open={isOpen} showCloseButton>
@@ -70,7 +70,7 @@ export function CreateTripperButton({ copy, locale }: CreateTripperButtonProps) 
           <DialogTitle className="text-xl font-semibold text-ink">{copy.title}</DialogTitle>
           <DialogDescription className="text-sm text-neutral-600">{copy.description}</DialogDescription>
         </DialogHeader>
-        <form className="space-y-4" noValidate onSubmit={(event) => void handleSubmit(event)}>
+        <form className="mt-2 space-y-4" noValidate onSubmit={(event) => void handleSubmit(event)}>
           <FormField
             id="create-tripper-name"
             label={copy.nameLabel}

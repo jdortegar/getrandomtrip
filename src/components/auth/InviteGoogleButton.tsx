@@ -15,7 +15,7 @@ export function InviteGoogleButton({ copy, disabled, isLoading, onClick }: Invit
     <>
       <Button
         aria-busy={isLoading}
-        className="mt-6 h-14 w-full bg-[#f2f3f8] text-base text-neutral-800 hover:bg-[#e9ebf3] border-neutral-200"
+        className="mt-6 h-14 w-full whitespace-nowrap bg-[#f2f3f8] px-3 text-sm sm:text-base text-neutral-800 hover:bg-[#e9ebf3] border-neutral-200"
         disabled={disabled || isLoading}
         onClick={onClick}
         size="lg"
