@@ -30,3 +30,4 @@ Tests: `npx vitest run <paths>`, `npm run typecheck`, `npm run lint`.
 - L6 Independent verification: S1-S5, S7 and S8 pass. S6 failed: the sign-up picker named and preselected a Tripper who was not published yet when a visitor came through their link. An unpublished Tripper is now treated like an inactive one there, in sign-up credit and in new trips.
 - L7 Known and left: a waiting-list invitation sent to a prepared account activates it without the Tripper role; sending the activation link afterwards fixes it. Accounts made by the seed script have no password and no verified email, so they show as "Sin invitar".
 - L8 The native review was offered for this change and declined.
+- L9 2026-12-31: column added to the shared nonproduction database with `prisma db execute`, after approval. 30 accounts, none hidden, none without both a password and a verified email.
