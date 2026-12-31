@@ -1,9 +1,10 @@
 "use client";
 
-import { Play, X } from "lucide-react";
+import { useRef, useState } from "react";
+import { Play } from "lucide-react";
+import { TripperProfileMediaModal } from "@/components/app/tripper-profile/TripperProfileMediaModal";
 import Img from "@/components/common/Img";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
-import { getMediaEmbedUrl } from "@/lib/helpers/tripperPublicProfile";
 import { cn } from "@/lib/utils";
 import type { TripperPublicProfileDict } from "@/lib/types/dictionary";
 import type { TripperProfileMediaItem } from "@/types/tripper";
@@ -12,10 +13,7 @@ interface TripperProfileMediaCardProps {
   copy: TripperPublicProfileDict["media"];
   /** 1-based position shown in the card header ("YOUTUBE / 01"). */
   index: number;
-  isActive: boolean;
   item: TripperProfileMediaItem;
-  onActivate: () => void;
-  onStop: () => void;
 }
 
 function isLocalUrl(url: string) {
@@ -23,13 +21,14 @@ function isLocalUrl(url: string) {
 }
 
 /**
- * One social/video piece. External players load only after "Play" (no
- * third-party requests on page load); own videos use native controls and never
- * autoplay. Every external piece keeps a link to the original.
+ * One social/video piece: a poster that opens it in a modal. Nothing is
+ * requested from the provider until then. External pieces keep a link to the
+ * original.
  */
-export function TripperProfileMediaCard({ copy, index, isActive, item, onActivate, onStop }: TripperProfileMediaCardProps) {
+export function TripperProfileMediaCard({ copy, index, item }: TripperProfileMediaCardProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const provider = copy.providers[item.provider];
-  const embedUrl = getMediaEmbedUrl(item);
   const isExternal = item.provider !== "upload";
   const title = item.title.trim();
 
@@ -41,6 +40,8 @@ export function TripperProfileMediaCard({ copy, index, isActive, item, onActivat
       src={item.posterUrl}
       unoptimized={isLocalUrl(item.posterUrl)}
     />
+  ) : item.provider === "upload" && item.url ? (
+    <video aria-hidden className="absolute inset-0 h-full w-full object-cover" muted playsInline preload="metadata" src={item.url} tabIndex={-1} />
   ) : null;
   const overlayClass = cn(
     "group absolute inset-0 flex items-center justify-center",
@@ -60,44 +61,20 @@ export function TripperProfileMediaCard({ copy, index, isActive, item, onActivat
         {provider} / {String(index).padStart(2, "0")}
       </p>
       <div className="relative h-[330px] bg-ink lg:h-[340px]">
-        {item.provider === "upload" ? (
-          <video className="absolute inset-0 h-full w-full object-cover" controls poster={item.posterUrl || undefined} preload="metadata" src={item.url || undefined} />
-        ) : isActive && embedUrl ? (
-          <>
-            <iframe
-              allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-              allowFullScreen
-              className="absolute inset-0 h-full w-full border-0 bg-white"
-              loading="lazy"
-              referrerPolicy="strict-origin-when-cross-origin"
-              src={embedUrl}
-              title={interpolateTemplate(copy.playerTitle, { provider, title: title || provider })}
-            />
-            <button
-              aria-label={copy.stop}
-              className="absolute right-2 top-2 z-10 flex h-9 w-9 items-center justify-center bg-white/90 text-ink shadow"
-              onClick={onStop}
-              type="button"
-            >
-              <X aria-hidden className="h-4 w-4" />
-            </button>
-          </>
-        ) : embedUrl ? (
-          <button aria-label={`${copy.play}: ${title || provider}`} className={overlayClass} onClick={onActivate} type="button">
-            {poster}
-            <span className={boxClass}>
-              {copy.play}
-              <Play aria-hidden className="h-3.5 w-3.5 fill-current" />
-            </span>
-          </button>
-        ) : (
-          <a className={overlayClass} href={item.url} rel="noopener noreferrer" target="_blank">
-            {poster}
-            <span className={boxClass}>
-              {copy.openProfile}
-            </span>
-          </a>
-        )}
+        <button
+          aria-haspopup="dialog"
+          aria-label={`${copy.play}: ${title || provider}`}
+          className={overlayClass}
+          onClick={() => setIsOpen(true)}
+          ref={triggerRef}
+          type="button"
+        >
+          {poster}
+          <span className={boxClass}>
+            {copy.play}
+            <Play aria-hidden className="h-3.5 w-3.5 fill-current" />
+          </span>
+        </button>
       </div>
       <div className="flex flex-1 flex-col gap-4 p-4">
         {title ? (
@@ -114,6 +91,7 @@ export function TripperProfileMediaCard({ copy, index, isActive, item, onActivat
           </a>
         ) : null}
       </div>
+      <TripperProfileMediaModal copy={copy} item={item} onOpenChange={setIsOpen} open={isOpen} triggerRef={triggerRef} />
     </article>
   );
 }

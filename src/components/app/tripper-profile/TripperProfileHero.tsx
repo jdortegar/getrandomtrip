@@ -1,6 +1,6 @@
+import { TripperProfileEyebrow } from "@/components/app/tripper-profile/TripperProfileEyebrow";
 import Img from "@/components/common/Img";
 import { Button } from "@/components/ui/Button";
-import { TRIPPER_PROFILE_ANCHORS } from "@/components/app/tripper-profile/TripperProfileSubnav";
 import { countryLabel } from "@/lib/geo/countryOptions";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { framingStyle, isLocalUrl } from "@/lib/tripper-profile/framing";
@@ -12,12 +12,14 @@ interface TripperProfileHeroProps {
   /** Editorial collection number, e.g. "014"; the label is hidden without it. */
   collectionNumber?: string;
   copy: TripperPublicProfileDict["hero"];
+  /** False when the page has no "about" section to go to. */
+  hasAbout?: boolean;
   identity: TripperProfileView["identity"];
   locale: string;
 }
 
 /** Name, residence, intro line and CTA beside the cover photo, which carries the archetype and the portrait card. */
-export function TripperProfileHero({ collectionNumber, copy, identity, locale }: TripperProfileHeroProps) {
+export function TripperProfileHero({ collectionNumber, copy, hasAbout = true, identity, locale }: TripperProfileHeroProps) {
   const location = [identity.city, identity.countryCode ? countryLabel(identity.countryCode, locale) : ""]
     .filter(Boolean)
     .join(", ");
@@ -30,11 +32,11 @@ export function TripperProfileHero({ collectionNumber, copy, identity, locale }:
       data-component="TripperProfileHero"
     >
       <div className="flex flex-col items-start">
-        <p className="flex items-center gap-3 text-[11px] uppercase tracking-[0.18em] text-ink">
+        <TripperProfileEyebrow className="flex items-center gap-3">
           <span aria-hidden className="h-px w-6 bg-ink" />
           {copy.eyebrow}
           {collectionNumber ? ` · ${interpolateTemplate(copy.collection, { number: collectionNumber })}` : null}
-        </p>
+        </TripperProfileEyebrow>
         <h1
           className="mt-8 font-barlow-condensed text-[76px] font-bold uppercase leading-[0.88] tracking-[-0.025em] text-ink md:text-[88px] md:leading-[0.9]"
           id="tripper-profile-name"
@@ -48,16 +50,20 @@ export function TripperProfileHero({ collectionNumber, copy, identity, locale }:
             {location}
           </p>
         ) : null}
-        <p className="mt-6 max-w-md whitespace-pre-line text-lg leading-normal text-ink">{identity.headline}</p>
+        {identity.headline ? (
+          <p className="mt-6 max-w-md whitespace-pre-line text-lg leading-normal text-ink">{identity.headline}</p>
+        ) : null}
         <Button asChild className="mt-6 min-h-12 px-[18px] text-xs">
-          <a href={`#${TRIPPER_PROFILE_ANCHORS.journeys}`}>{copy.cta}</a>
+          <a href="#journeys">{copy.cta}</a>
         </Button>
-        <a
-          className="group mt-2 flex min-h-11 items-center text-[13px] text-ink transition-colors hover:text-primary"
-          href={`#${TRIPPER_PROFILE_ANCHORS.about}`}
-        >
-          <span className="border-b border-ink pb-1 transition-colors group-hover:border-primary">{copy.aboutLink}</span>
-        </a>
+        {hasAbout ? (
+          <a
+            className="group mt-2 flex min-h-11 items-center text-[13px] text-ink transition-colors hover:text-primary"
+            href="#about"
+          >
+            <span className="border-b border-ink pb-1 transition-colors group-hover:border-primary">{copy.aboutLink}</span>
+          </a>
+        ) : null}
       </div>
 
       <div className="relative pb-8 lg:pb-0">

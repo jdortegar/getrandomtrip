@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/Badge";
-import { Loader2, Pencil, Trash2, UserPlus } from "lucide-react";
+import { CircleUserRound, Loader2, Pencil, Trash2, UserPlus } from "lucide-react";
 import { TableIconButton, TableIconLink } from "@/components/ui/TableIconButton";
 import type { MarketingDictionary } from "@/lib/types/dictionary";
 import { toCommissionPercent } from "@/lib/tripper/commission";
@@ -127,6 +127,14 @@ export function UsersTableRow({
           >
             <Pencil className="h-4 w-4" />
           </TableIconLink>
+          {user.roles.includes("TRIPPER") && (
+            <TableIconLink
+              href={`/${locale}/dashboard/admin/tripper-profiles/${user.id}`}
+              title={copy.editPage.publicProfile.cta}
+            >
+              <CircleUserRound className="h-4 w-4" />
+            </TableIconLink>
+          )}
           <TableIconButton
             danger
             onClick={() => onDelete(user.id)}

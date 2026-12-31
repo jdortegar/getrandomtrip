@@ -32,7 +32,7 @@ export function ProfileEditorStepNav({ activeStep, copy, onSelect, progress }: P
   return (
     <nav aria-label={copy.eyebrow} className="flex flex-col gap-6" data-component="ProfileEditorStepNav">
       <div className="flex flex-col gap-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">{copy.eyebrow}</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">{copy.eyebrow}</p>
         <p className="flex items-baseline gap-2">
           <span className="font-barlow-condensed text-3xl font-bold leading-none text-ink">
             {interpolateTemplate(copy.completedCount, { done: String(done), total: String(progress.length) })}

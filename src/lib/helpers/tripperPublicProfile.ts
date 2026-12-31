@@ -1,6 +1,7 @@
 import { TRIPPER_PROFILE_MAX_FEATURED_STORIES } from "@/lib/constants/TRIPPER_PROFILE_LIMITS";
 import type {
   TripperProfileCountryGroup,
+  TripperProfileMediaFormat,
   TripperProfileMediaItem,
   TripperProfilePlace,
   TripperProfileStoryOption,
@@ -13,7 +14,7 @@ const TIKTOK_VIDEO = /tiktok\.com\/@[\w.-]+\/video\/(\d+)/i;
 
 /**
  * Embeddable player URL for a public post, or null when the link can't be
- * embedded (e.g. an Instagram profile) — the card then links to the original.
+ * embedded (e.g. an Instagram profile) — the modal then links to the original.
  * Uploads play in a native <video>, so they have no embed URL either.
  */
 export function getMediaEmbedUrl(item: Pick<TripperProfileMediaItem, "provider" | "url">): string | null {
@@ -31,10 +32,24 @@ export function getMediaEmbedUrl(item: Pick<TripperProfileMediaItem, "provider" 
     }
     case "tiktok": {
       const id = TIKTOK_VIDEO.exec(url)?.[1];
-      return id ? `https://www.tiktok.com/embed/v2/${id}` : null;
+      return id ? `https://www.tiktok.com/player/v1/${id}?autoplay=1&rel=0` : null;
     }
     case "upload":
       return null;
+  }
+}
+
+/** The player shape that fits what the provider shows. */
+export function getMediaFormat(item: Pick<TripperProfileMediaItem, "provider" | "url">): TripperProfileMediaFormat {
+  switch (item.provider) {
+    case "youtube":
+      return /youtube\.com\/shorts\//i.test(item.url) ? "portrait" : "landscape";
+    case "instagram":
+      return "post";
+    case "tiktok":
+      return "portrait";
+    case "upload":
+      return "upload";
   }
 }
 

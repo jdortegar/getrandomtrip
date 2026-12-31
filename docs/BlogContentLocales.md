@@ -53,8 +53,8 @@ shape and call `writeTranslationsFromEditor`.
 
 ## Contract (T7)
 
-`prisma/rollouts/blog-post-translations-contract.sql` is written and **not
-applied**. It drops BlogPost localized columns (`title`, `subtitle`, `tagline`,
+`prisma/rollouts/blog-post-translations-contract.sql` was applied to the
+nonproduction database on 2026-12-30; **production is unverified**. It drops BlogPost localized columns (`title`, `subtitle`, `tagline`,
 `content`, `blocks`, `faq`, `seo`, `translations`, `slug`) after code that no
 longer reads or writes them is deployed, and only on an explicitly approved
 database. Translation rows are the only localized store. Dual-write

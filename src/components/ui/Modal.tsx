@@ -10,6 +10,8 @@ type DialogContentProps = ComponentProps<typeof DialogContent>;
 export interface ModalProps {
   children: React.ReactNode;
   className?: DialogContentProps["className"];
+  /** Where focus goes on close; needed when the opener isn't a `DialogTrigger`. */
+  onCloseAutoFocus?: DialogContentProps["onCloseAutoFocus"];
   onOpenChange: (open: boolean) => void;
   open: boolean;
   overlayClassName?: string;
@@ -20,6 +22,7 @@ export interface ModalProps {
 export function Modal({
   children,
   className,
+  onCloseAutoFocus,
   onOpenChange,
   open,
   overlayClassName = "z-1100",
@@ -32,6 +35,7 @@ export function Modal({
           "z-1100 gap-0 rounded-2xl border-gray-100 bg-white shadow-xl",
           className,
         )}
+        onCloseAutoFocus={onCloseAutoFocus}
         overlayClassName={overlayClassName}
         showCloseButton={showCloseButton}
       >

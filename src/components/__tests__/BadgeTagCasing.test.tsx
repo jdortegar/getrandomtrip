@@ -5,8 +5,6 @@ import Chip from "@/components/Chip";
 import RemovableTag from "@/components/RemovableTag";
 import { StatusIndicatorBadge } from "@/components/common/StatusIndicatorBadge";
 import { ChipListInput } from "@/components/ui/ChipListInput";
-import TripperInspirationGallery from "@/components/tripper/TripperInspirationGallery";
-import type { FeaturedTripCard } from "@/types/tripper";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -25,45 +23,6 @@ afterEach(() => {
 });
 
 describe("badge and tag casing", () => {
-  it("uppercases inspiration type, tier, and hashtag badges without changing prose or tags", () => {
-    const trip: FeaturedTripCard = {
-      displayPrice: "$100",
-      heroImage: "/images/trip.jpg",
-      highlights: [],
-      id: "trip-1",
-      level: "essenza",
-      likes: 1,
-      nights: 2,
-      pax: 2,
-      tags: ["family"],
-      teaser: "A family escape",
-      title: "Family trip",
-      type: "couple",
-    };
-    act(() =>
-      root.render(
-        <TripperInspirationGallery tripperName="Alex" trips={[trip]} />,
-      ),
-    );
-
-    const tag = Array.from(container.querySelectorAll("span")).find(
-      (element) => element.textContent === "#family",
-    )!;
-    expect(tag.classList.contains("uppercase")).toBe(true);
-    expect(trip.tags).toEqual(["family"]);
-    const tier = Array.from(container.querySelectorAll("span")).find(
-      (element) => element.textContent === "Essenza",
-    )!;
-    expect(tier.classList.contains("uppercase")).toBe(true);
-    expect(tier.previousElementSibling?.classList.contains("uppercase")).toBe(
-      true,
-    );
-    const title = Array.from(container.querySelectorAll("h3")).find(
-      (element) => element.textContent === trip.title,
-    )!;
-    expect(title.closest(".uppercase")).toBeNull();
-  });
-
   it.each(["default", "outline", "primary"] as const)(
     "keeps %s toggle chip text in its original casing without changing selection behavior",
     (variant) => {

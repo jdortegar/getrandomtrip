@@ -9,6 +9,7 @@ interface TripSetupSummaryProps {
   avoidDestinations: string[];
   copy: Pick<
     TripDetailDict,
+    | "avoidDestinationsEmpty"
     | "avoidDestinationsLabel"
     | "excuseLabel"
     | "filtersTitle"
@@ -62,16 +63,14 @@ export function TripSetupSummary({
       });
     }
   }
-  const preferences =
-    avoidDestinations.length > 0
-      ? [
-          ...filters,
-          {
-            label: copy.avoidDestinationsLabel,
-            value: avoidDestinations.join(", "),
-          },
-        ]
-      : filters;
+  // Always shown: an empty list must be visible, so a lost selection is noticed.
+  const preferences = [
+    ...filters,
+    {
+      label: copy.avoidDestinationsLabel,
+      value: avoidDestinations.join(", ") || copy.avoidDestinationsEmpty,
+    },
+  ];
 
   return (
     <PanelCard>
@@ -87,14 +86,12 @@ export function TripSetupSummary({
           <SetupGrid rows={basics} />
         </div>
 
-        {preferences.length > 0 && (
-          <div className="mt-6 border-t border-gray-200 pt-6">
-            <h3 className="mb-4 text-sm font-semibold text-ink">
-              {copy.filtersTitle}
-            </h3>
-            <SetupGrid rows={preferences} />
-          </div>
-        )}
+        <div className="mt-6 border-t border-gray-200 pt-6">
+          <h3 className="mb-4 text-sm font-semibold text-ink">
+            {copy.filtersTitle}
+          </h3>
+          <SetupGrid rows={preferences} />
+        </div>
       </div>
     </PanelCard>
   );

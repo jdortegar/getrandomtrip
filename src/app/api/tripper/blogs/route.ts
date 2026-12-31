@@ -1,3 +1,4 @@
+import { normalizeBlogDestinations } from "@/lib/blog/destinations";
 import { ZodError } from "zod";
 // ============================================================================
 // GET /api/tripper/blogs - Get all blogs for tripper
@@ -193,6 +194,7 @@ export async function POST(request: NextRequest) {
       coverUrl,
       travelType,
       excuseKey,
+      destinations,
       level,
       label,
     } = body;
@@ -238,6 +240,7 @@ export async function POST(request: NextRequest) {
           createdById: user.id,
           tags: tags || [],
           excuseKey: excuseKeyValue,
+          destinations: normalizeBlogDestinations(destinations) as unknown as Prisma.InputJsonValue,
           travelType: travelTypeValue,
           level: levelValue,
           label: normalizeBlogLabel(label) ?? null,
@@ -254,6 +257,7 @@ export async function POST(request: NextRequest) {
           tags: true,
           travelType: true,
           excuseKey: true,
+          destinations: true,
           level: true,
           label: true,
           format: true,

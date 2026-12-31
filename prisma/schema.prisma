@@ -775,6 +775,9 @@ model BlogPost {
   level      String? // one of EXPERIENCE_LEVELS values (src/lib/constants/packages.ts); XSED is a level, not a travelType
   label      String? // display ID shown on the XSED grid, e.g. "XSED Nº1 (AR)"
 
+  // Places the post is about: [{ countryCode, city? }]. They put it on its author's map.
+  destinations Json @default("[]")
+
   // Timestamps
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt

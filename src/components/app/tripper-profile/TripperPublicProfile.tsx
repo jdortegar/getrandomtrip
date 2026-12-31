@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { TripperProfileAbout } from "@/components/app/tripper-profile/TripperProfileAbout";
 import { TripperProfileAtlas } from "@/components/app/tripper-profile/TripperProfileAtlas";
 import { TripperProfileClosing } from "@/components/app/tripper-profile/TripperProfileClosing";
@@ -11,7 +12,7 @@ import { TripperProfileStories } from "@/components/app/tripper-profile/TripperP
 import { TripperProfileSubnav } from "@/components/app/tripper-profile/TripperProfileSubnav";
 import { resolveProfileStories } from "@/lib/helpers/tripperPublicProfile";
 import type { TripperProfileEditorDict, TripperPublicProfileDict } from "@/lib/types/dictionary";
-import type { TripperProfileStoryOption, TripperProfileTravelerType } from "@/types/tripper";
+import type { TripperProfileSectionId, TripperProfileStoryOption, TripperProfileTravelerType } from "@/types/tripper";
 import type { TripperProfileView } from "@/types/tripperProfile";
 
 interface TripperPublicProfileProps {
@@ -21,8 +22,14 @@ interface TripperPublicProfileProps {
   editorialStories: TripperProfileStoryOption[];
   journeyHrefs: Record<TripperProfileTravelerType, string>;
   locale: string;
+  /** Types with an active experience; the others are signed by Randomtrip. Without it, all are the Tripper's. */
+  offeredTypes?: TripperProfileTravelerType[];
+  /** Averages of real reviews; a type without them shows no rating. */
+  ratings?: Partial<Record<TripperProfileTravelerType, string>>;
   /** The Tripper's own published stories (featured ones are picked by id). */
   stories: TripperProfileStoryOption[];
+  /** Reviews of real travelers, before the questions. */
+  testimonials?: ReactNode;
   /** Traveler-type names, shared with the editor. */
   typeCopy: TripperProfileEditorDict["travelerTypes"]["types"];
   view: TripperProfileView;
@@ -35,49 +42,61 @@ export function TripperPublicProfile({
   editorialStories,
   journeyHrefs,
   locale,
+  offeredTypes,
+  ratings,
   stories,
+  testimonials,
   typeCopy,
   view,
 }: TripperPublicProfileProps) {
   const { identity, travelTypes } = view;
   const firstName = identity.name.trim().split(/\s+/)[0] ?? identity.name;
   const featured = resolveProfileStories(view.featuredStoryIds, stories, editorialStories);
+  const { affinities, body, lead, more, title } = view.bio;
+  const hasContent: Record<TripperProfileSectionId, boolean> = {
+    about: affinities.length > 0 || [body, lead, more, title].some((text) => text.trim()),
+    atlas: view.places.length > 0 || stories.some(({ destinations }) => destinations?.length),
+    journeys: travelTypes.length > 0,
+    stories: featured.stories.length > 0,
+  };
 
   return (
     <div className="bg-ground text-ink" data-component="TripperPublicProfile">
-      <TripperProfileSubnav copy={copy.subnav} firstName={firstName} />
+      <TripperProfileSubnav copy={copy.subnav} firstName={firstName} hasContent={hasContent} />
       <TripperProfileHero
         collectionNumber={collectionNumber}
         copy={copy.hero}
+        hasAbout={hasContent.about}
         identity={identity}
         locale={locale}
       />
       <TripperProfileExpertiseStrip
         copy={copy.strip}
         firstName={firstName}
+        hasAtlas={hasContent.atlas}
         typeLabels={travelTypes.map(({ type }) => typeCopy[type].label)}
       />
-      {travelTypes.length > 0 ? (
+      {hasContent.journeys ? (
         <TripperProfileJourneyCards
           cards={travelTypes}
           copy={copy.journeys}
           hrefs={journeyHrefs}
           name={identity.name}
+          offeredTypes={offeredTypes}
           portrait={identity.portrait}
+          ratings={ratings}
           typeCopy={typeCopy}
         />
       ) : null}
-      <TripperProfileAbout
-        bio={view.bio}
-        copy={copy.about}
-        name={identity.name}
-        portrait={identity.portrait}
-      />
-      <TripperProfileMediaCarousel carouselCopy={copy.carousel} copy={copy.media} items={view.mediaItems} name={identity.name} />
-      {view.places.length > 0 ? (
+      {hasContent.about ? (
+        <TripperProfileAbout bio={view.bio} copy={copy.about} name={identity.name} portrait={identity.portrait} />
+      ) : null}
+      <TripperProfileMediaCarousel copy={copy.media} items={view.mediaItems} name={identity.name} />
+      {hasContent.atlas ? (
         <TripperProfileAtlas copy={copy.atlas} firstName={firstName} locale={locale} places={view.places} stories={stories} />
       ) : null}
-      <TripperProfileStories carouselCopy={copy.carousel} copy={copy.stories} firstName={firstName} name={identity.name} source={featured.source} stories={featured.stories} />
+      <TripperProfileStories copy={copy.stories} firstName={firstName} name={identity.name} source={featured.source} stories={featured.stories} />
+      {testimonials}
       <TripperProfileFaq copy={copy.faq} />
       <TripperProfileClosing copy={copy.closing} firstName={firstName} />
       <TripperProfileMobileCta copy={copy.mobileCta} firstName={firstName} />

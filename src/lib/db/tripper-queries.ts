@@ -21,9 +21,7 @@ import type { BlogTeaserPost } from "@/lib/types/BlogIndexPost";
 import { effectiveCommission } from "@/lib/tripper/commission";
 import { loadTripperCommissions } from "@/lib/tripper/tripper-commissions.server";
 import type {
-  ActivityEntry,
   FeaturedTrip,
-  FeaturedTripCard,
   TripperBySlugResult,
   TripperJourneyContext,
   TripperListItem,
@@ -140,86 +138,6 @@ export async function generateUniqueTripperSlug(
   }
 
   return candidate;
-}
-
-/**
- * Get tripper's featured trips (for inspiration gallery)
- */
-export async function getTripperFeaturedTrips(
-  tripperSlug: string,
-  limit: number = 3,
-): Promise<FeaturedTripCard[]> {
-  try {
-    const tripper = await prisma.user.findUnique({
-      where: { tripperSlug, roles: { has: "TRIPPER" }, isActive: true },
-    });
-
-    if (!tripper) return [];
-
-
-    const trips = (await (prisma.experience.findMany as any)({
-      where: {
-        ownerId: tripper.id,
-        isActive: true,
-        isFeatured: true,
-        status: "ACTIVE", // Only show active packages
-      },
-      orderBy: { likes: "desc" },
-      take: limit,
-      select: {
-        id: true,
-        title: true,
-        teaser: true,
-        heroImage: true,
-        type: true,
-        level: true,
-        activities: true,
-        tags: true,
-        likes: true,
-        minNights: true,
-        maxNights: true,
-        minPax: true,
-        maxPax: true,
-        pricingByType: true,
-      },
-    })) as Array<{
-      id: string;
-      title: string;
-      teaser: string;
-      heroImage: string;
-      type: string[];
-      level: string;
-      activities: unknown;
-      tags: string[];
-      likes: number;
-      minNights: number;
-      minPax: number;
-      pricingByType: Record<string, number> | null;
-    }>;
-
-    // Map to FeaturedTripCard with defaults
-    return trips.map((trip) => ({
-      id: trip.id,
-      title: trip.title || "Aventura Sorpresa",
-      teaser: trip.teaser || "Una experiencia única diseñada por tu tripper.",
-      heroImage: trip.heroImage || "/images/fallback.jpg",
-      type: trip.type as any,
-      level: trip.level as any,
-      highlights: (trip.activities as ActivityEntry[])
-        .slice(0, 3)
-        .map((a) => a.name),
-      tags: trip.tags,
-      likes: trip.likes,
-      nights: trip.minNights,
-      pax: trip.minPax,
-      displayPrice: trip.pricingByType
-        ? `USD ${Math.min(...Object.values(trip.pricingByType)).toLocaleString()}`
-        : "",
-    }));
-  } catch (error) {
-    console.error("Error fetching tripper featured trips:", error);
-    return [];
-  }
 }
 
 /**
@@ -968,6 +886,7 @@ async function queryPublishedBlogs({
 
     return blogs.map((blog) => ({
       category: blog.tags[0] ?? fallbackCategory,
+      destinations: blog.destinations,
       href: `/blog/${blog.slug}`,
       id: blog.id,
       image: blog.coverUrl!,

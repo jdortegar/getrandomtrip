@@ -281,7 +281,7 @@ export function BlogFormContent({
         <TranslateBlogCopy
           canSave={canSaveCopy}
           copy={copy.translate}
-          draft={sourceDraft ?? { sourceLocale: contentLocale ?? "es", translations: {}, status: draft.status, coverUrl: draft.coverUrl, gallery: draft.gallery, travelType: draft.travelType, excuseKey: draft.excuseKey, level: draft.level, label: draft.label }}
+          draft={sourceDraft ?? { sourceLocale: contentLocale ?? "es", translations: {}, status: draft.status, coverUrl: draft.coverUrl, gallery: draft.gallery, travelType: draft.travelType, excuseKey: draft.excuseKey, destinations: draft.destinations ?? [], level: draft.level, label: draft.label }}
           isSaving={isSavingCopy}
           languageSlot={contentLanguageSlot}
           locale={contentLocale}

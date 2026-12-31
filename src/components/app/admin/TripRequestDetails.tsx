@@ -1,5 +1,6 @@
 import { formatAdminAmount } from "@/lib/admin/format";
 import type { AdminTripRequest } from "@/lib/admin/types";
+import { ADDONS } from "@/lib/data/shared/addons-catalog";
 import { formatTripCalendarDate } from "@/lib/helpers/formatTripCalendarDate";
 import { travelerTypeOf } from "@/lib/db/tripRequestFamily";
 import {
@@ -15,6 +16,32 @@ import type { MarketingDictionary } from "@/lib/types/dictionary";
 import styles from "./trip-fulfillment/fulfillment.module.css";
 
 type DetailLabels = MarketingDictionary["adminTripEditModal"]["details"];
+type LocalizedAddons = MarketingDictionary["journey"]["addons"];
+type LocalizedFilters =
+  MarketingDictionary["journey"]["preferencesStep"]["filterOptions"];
+
+/** Transport has its own row: it is a ranking, not a single option. */
+const FILTER_KEYS = [
+  "climate",
+  "accommodationType",
+  "maxTravelTime",
+  "departPref",
+  "arrivePref",
+] as const;
+
+/** Add-on titles with quantities; an id no longer in the catalog stays visible. */
+function addonTitles(addons: unknown, localized: LocalizedAddons): string {
+  if (!Array.isArray(addons)) return "";
+  return (addons as { id: string; qty?: number }[])
+    .map(({ id, qty }) => {
+      const title =
+        localized?.[id]?.title ??
+        ADDONS.find((addon) => addon.id === id)?.title ??
+        id;
+      return qty && qty > 1 ? `${title} ×${qty}` : title;
+    })
+    .join(", ");
+}
 
 interface DetailRowProps {
   label: string;
@@ -36,8 +63,12 @@ function DetailRow({ label, value, variant }: DetailRowProps) {
 
 interface TripRequestDetailsProps {
   labels: DetailLabels;
+  /** Localized add-on copy (journey.addons). */
+  localizedAddons?: LocalizedAddons;
   /** Localized excuse titles (journey.excuses). */
   localizedExcuses?: readonly LocalizedExcuseTitle[];
+  /** Localized filter labels and options (journey.preferencesStep.filterOptions). */
+  localizedFilters?: LocalizedFilters;
   /** Localized refine options (journey.refineDetailOptions). */
   localizedRefineOptions?: LocalizedRefineOptions;
   locale: string;
@@ -49,7 +80,9 @@ interface TripRequestDetailsProps {
 
 export function TripRequestDetails({
   labels,
+  localizedAddons,
   localizedExcuses,
+  localizedFilters,
   localizedRefineOptions,
   locale,
   ownCarLabel,
@@ -81,6 +114,25 @@ export function TripRequestDetails({
       <DetailRow
         label={labels.transport}
         value={formatTripTransport(trip, transportLabels, ownCarLabel)}
+      />
+      {FILTER_KEYS.map((key) => (
+        <DetailRow
+          key={key}
+          label={localizedFilters?.[key].label ?? key}
+          value={
+            localizedFilters?.[key].options.find(
+              (option) => option.key === trip[key],
+            )?.label ?? trip[key]
+          }
+        />
+      ))}
+      <DetailRow
+        label={labels.avoidDestinations}
+        value={trip.avoidDestinations.join(", ") || labels.none}
+      />
+      <DetailRow
+        label={labels.addons}
+        value={addonTitles(trip.addons, localizedAddons) || labels.none}
       />
       {excuse ? (
         <DetailRow label={labels.excuse} value={excuse.title} />

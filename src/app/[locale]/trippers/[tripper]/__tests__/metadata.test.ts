@@ -2,29 +2,11 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // ── Mocks ──────────────────────────────────────────────────────────────────────
 
-vi.mock("@/lib/db/tripper-queries", () => ({
-  getTripperBySlug: vi.fn(),
-  getTripperFeaturedTrips: vi.fn(),
-  getTripperExperiencesByTypeAndLevel: vi.fn(),
-  getTripperPublishedBlogs: vi.fn(),
-}));
-
-vi.mock("@/content/trippers", () => ({
-  TRIPPERS: [],
-}));
-
-vi.mock("next/navigation", () => ({
-  notFound: vi.fn(),
-  redirect: vi.fn(),
-}));
-
-vi.mock("@/lib/i18n/dictionaries", () => ({
-  getDictionary: vi.fn(),
-}));
-
-vi.mock("@/lib/helpers/Tripper", () => ({
-  getAllTestimonialsForTripper: vi.fn().mockResolvedValue([]),
-}));
+vi.mock("@/lib/db/tripper-queries", () => ({ getAllTrippers: vi.fn(), getTripperBySlug: vi.fn() }));
+const profile = vi.hoisted(() => ({ getPublicProfile: vi.fn(), getPublicProfileContent: vi.fn() }));
+vi.mock("@/lib/tripper-profile/public-page.server", () => profile);
+vi.mock("next/navigation", () => ({ notFound: vi.fn(), redirect: vi.fn() }));
+vi.mock("@/lib/helpers/Tripper", () => ({ getAllTestimonialsForTripper: vi.fn().mockResolvedValue([]) }));
 
 // ── Imports (after mocks) ──────────────────────────────────────────────────────
 import { getTripperBySlug } from "@/lib/db/tripper-queries";
@@ -45,32 +27,18 @@ function extractOgImageUrl(metadata: Awaited<ReturnType<PageModule["generateMeta
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
 
-const BASE_TRIPPER_PROFILE = {
-  avatarUrl: "https://example.com/avatar.jpg",
-  availableTypes: [] as string[],
-  bio: "Travel guide",
-  commission: 0,
-  createdAt: new Date("2024-01-01"),
-  destinations: [] as string[],
-  email: "jane@example.com",
-  heroImage: null as string | null,
-  heroImageOriginal: null as string | null,
-  id: "tripper-1",
-  interests: [] as string[],
-  isActive: true,
-  location: null as string | null,
-  name: "Jane Doe",
-  role: "TRIPPER" as const,
-  tierLevel: null as string | null,
-  tripperSlug: "jane-doe",
-  updatedAt: new Date("2024-01-01"),
-};
+const found = { status: "ok", tripper: { id: "tripper-1", tripperSlug: "jane-doe" } };
 
-const BASE_TRIPPER = { status: "ok" as const, tripper: BASE_TRIPPER_PROFILE };
+function showProfile({ body = "Travel guide", cover = "", portrait = "" }) {
+  vi.mocked(getTripperBySlug).mockResolvedValue(found as never);
+  profile.getPublicProfileContent.mockResolvedValue({
+    view: { bio: { body }, identity: { cover: { url: cover }, name: "Jane D.", portrait: { url: portrait } } },
+  });
+}
 
 // ── Tests ──────────────────────────────────────────────────────────────────────
 
-describe("generateMetadata — tripper hero-image OG fallback", () => {
+describe("generateMetadata of a Tripper's page", () => {
   let generateMetadata: PageModule["generateMetadata"];
 
   beforeEach(async () => {
@@ -78,57 +46,33 @@ describe("generateMetadata — tripper hero-image OG fallback", () => {
     ({ generateMetadata } = await import("../page"));
   });
 
-  it("uses heroImage as og:image when heroImage is set", async () => {
-    const heroUrl = "https://example.com/hero.jpg";
-    vi.mocked(getTripperBySlug).mockResolvedValue({
-      status: "ok",
-      tripper: { ...BASE_TRIPPER_PROFILE, heroImage: heroUrl },
-    });
+  const load = (locale?: string) => generateMetadata({ params: Promise.resolve({ locale, tripper: "jane-doe" }) });
 
-    const metadata = await generateMetadata({
-      params: Promise.resolve({ tripper: "jane-doe" }),
-    });
-
-    expect(extractOgImageUrl(metadata)).toBe(heroUrl);
+  it("uses the name and bio of the profile being shown", async () => {
+    showProfile({});
+    const metadata = await load();
+    expect(metadata.title).toBe("Jane D. | Randomtrip");
+    expect(metadata.description).toBe("Travel guide");
   });
 
-  it("falls back to avatarUrl when heroImage is null but avatarUrl is set", async () => {
-    vi.mocked(getTripperBySlug).mockResolvedValue({
-      status: "ok",
-      tripper: {
-        ...BASE_TRIPPER_PROFILE,
-        avatarUrl: "https://example.com/avatar.jpg",
-        heroImage: null,
-      },
-    });
-
-    const metadata = await generateMetadata({
-      params: Promise.resolve({ tripper: "jane-doe" }),
-    });
-
-    expect(extractOgImageUrl(metadata)).toBe("https://example.com/avatar.jpg");
+  it("describes a profile without a bio in the language of the page", async () => {
+    showProfile({ body: "" });
+    expect((await load("en")).description).toContain("Meet Jane D.");
+    expect((await load("es")).description).toContain("Conoce a Jane D.");
   });
 
-  it("falls back to /images/opengraph.png when both heroImage and avatarUrl are null", async () => {
-    vi.mocked(getTripperBySlug).mockResolvedValue({
-      status: "ok",
-      tripper: { ...BASE_TRIPPER_PROFILE, avatarUrl: null, heroImage: null },
-    });
-
-    const metadata = await generateMetadata({
-      params: Promise.resolve({ tripper: "jane-doe" }),
-    });
-
-    expect(extractOgImageUrl(metadata)).toBe("/images/opengraph.png");
+  it.each([
+    ["the cover", { cover: "/cover.webp", portrait: "/me.webp" }, "/cover.webp"],
+    ["the portrait without a cover", { portrait: "/me.webp" }, "/me.webp"],
+    ["Randomtrip's image without photos", {}, "/images/opengraph.png"],
+  ])("shares %s", async (_case, photos, expected) => {
+    showProfile(photos);
+    expect(extractOgImageUrl(await load())).toBe(expected);
   });
 
   it("returns minimal metadata when tripper is not found", async () => {
     vi.mocked(getTripperBySlug).mockResolvedValue({ status: "not_found" });
-
-    const metadata = await generateMetadata({
-      params: Promise.resolve({ tripper: "unknown" }),
-    });
-
+    const metadata = await load();
     expect(metadata.title).toBe("Randomtrip");
     expect(metadata.openGraph).toBeUndefined();
   });

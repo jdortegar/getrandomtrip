@@ -532,6 +532,10 @@ export default function JourneyMainContent({
     updateQuery({ accommodationType: value });
   };
 
+  const handleAvoidDestinationsChange = (cities: string[]) => {
+    updateQuery({ avoidDestinations: cities });
+  };
+
   const handleAddonsChange = (value: string | undefined) => {
     updateQuery({ addons: value });
   };
@@ -791,6 +795,7 @@ export default function JourneyMainContent({
             addons={url.addons}
             addonLabels={addonLabels}
             arrivePref={draftPrefs.effectiveArrivePref}
+            avoidDestinations={url.avoidDestinations}
             climate={draftPrefs.effectiveClimate}
             departPref={draftPrefs.effectiveDepartPref}
             experience={url.experience}
@@ -800,6 +805,7 @@ export default function JourneyMainContent({
             onAddonsChange={handleAddonsChange}
             onAfterAddonsSave={scrollToJourneyBar}
             onArrivePrefChange={handleArrivePrefChange}
+            onAvoidDestinationsChange={handleAvoidDestinationsChange}
             onClimateChange={handleClimateChange}
             onDepartPrefChange={handleDepartPrefChange}
             onMaxTravelTimeChange={handleMaxTravelTimeChange}

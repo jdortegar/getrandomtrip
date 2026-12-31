@@ -7,6 +7,7 @@ import { ArrowLeft, Check } from "lucide-react";
 import { RoleAccessPanel } from "@/components/app/admin/user-edit/RoleAccessPanel";
 import { TripperUrlField } from "@/components/app/admin/user-edit/TripperUrlField";
 import { PriceOverrideGrid } from "@/components/app/admin/user-edit/PriceOverrideGrid";
+import { Button } from "@/components/ui/Button";
 import {
   gridStateFromOverrides,
   isGridStateDirty,
@@ -223,23 +224,13 @@ export function AdminUserEditPageClient({
             <p className={styles.pageSubtitle}>{copy.subtitle}</p>
           </div>
           <div className={styles.headerActions}>
-            <button
-              className={`${styles.btn} ${styles.btnSecondary}`}
-              disabled={saving}
-              onClick={goBackToUsers}
-              type="button"
-            >
+            <Button disabled={saving} onClick={goBackToUsers} type="button" variant="secondary">
               {copy.cancel}
-            </button>
-            <button
-              className={`${styles.btn} ${styles.btnPrimary}`}
-              disabled={!canSave}
-              onClick={() => void handleSave()}
-              type="button"
-            >
-              <Check className="h-4 w-4" />
+            </Button>
+            <Button disabled={!canSave} onClick={() => void handleSave()} type="button">
+              <Check />
               {saving ? copy.saving : copy.save}
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -277,12 +268,11 @@ export function AdminUserEditPageClient({
           <div className={styles.fieldGroup}>
             <div>
               <span className={styles.label}>{copy.publicProfile.label}</span>
-              <Link
-                className={`${styles.btn} ${styles.btnSecondary}`}
-                href={`/${locale}/dashboard/admin/tripper-profiles/${user.id}`}
-              >
-                {copy.publicProfile.cta}
-              </Link>
+              <Button asChild className="w-fit" variant="secondary">
+                <Link href={`/${locale}/dashboard/admin/tripper-profiles/${user.id}`}>
+                  {copy.publicProfile.cta}
+                </Link>
+              </Button>
               <p className="mt-2 text-sm text-neutral-600">{copy.publicProfile.hint}</p>
             </div>
           </div>

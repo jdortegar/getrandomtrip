@@ -27,6 +27,7 @@ import {
   coerceEditorDraft,
   emptyBlogEditorDraft,
   emptyBlogLocaleDraft,
+  onlyDestinationsChanged,
   ensureLocaleGallery,
   getBlogLocaleView,
   isBlogTabComplete,
@@ -130,6 +131,8 @@ export function NewBlogPostShell({
         : emptyBlogEditorDraft(defaultSource),
     ),
   );
+  /** The post as it was opened, whatever has been saved since. */
+  const [openedSignature] = useState(savedSignature);
   const isDirty = blogEditorDraftSignature(draft) !== savedSignature;
 
   useLayoutEffect(() => {
@@ -285,6 +288,7 @@ export function NewBlogPostShell({
           gallery: prev.gallery,
           travelType: prev.travelType,
           excuseKey: prev.excuseKey,
+          destinations: prev.destinations,
           level: prev.level,
           label: prev.label,
           tripperNote: prev.tripperNote,
@@ -304,6 +308,13 @@ export function NewBlogPostShell({
   // NewExperienceShell's isEditingLiveRandomtrip.
   const isEditingLiveRandomtrip =
     !!isAdminProp && source === "RANDOMTRIP" && draft.status === "published";
+  // Moving a published post on the map needs no new review either. Compared with
+  // the opened post: content saved meanwhile already took it back to draft.
+  const isMovingLivePost =
+    mode === "tripper" &&
+    draft.status === "published" &&
+    onlyDestinationsChanged(openedSignature, blogEditorDraftSignature(draft));
+  const savesLive = isEditingLiveRandomtrip || isMovingLivePost;
 
   // Submitting for review is the sole finalize action in the wizard, for
   // both a brand-new post and editing an existing DRAFT — mirrors
@@ -313,10 +324,10 @@ export function NewBlogPostShell({
   // submit route itself is DRAFT-only and would 409 otherwise.
   const canFinalize =
     (mode === "tripper" || mode === "adminCreate") &&
-    !isEditingLiveRandomtrip &&
+    !savesLive &&
     !isFinishing &&
     !isReadOnly;
-  const canSaveChanges = isEditingLiveRandomtrip && !isFinishing && !isReadOnly;
+  const canSaveChanges = savesLive && !isFinishing && !isReadOnly;
 
   function handleRequestSubmit() {
     if (!canFinalize && !canSaveChanges) return;
@@ -336,7 +347,7 @@ export function NewBlogPostShell({
       if (!await persistDraft(finalDraft)) throw new Error("Failed to save draft");
       if (!draftIdRef.current) throw new Error("Failed to save draft");
 
-      if (isEditingLiveRandomtrip) {
+      if (savesLive) {
         router.push(resolveBlogPublishRedirectPath(mode, locale, source));
         return;
       }
@@ -435,21 +446,21 @@ export function NewBlogPostShell({
   // defaults unless an override (e.g. adminCreate's "Publish") is passed.
   // Editing an already-live RANDOMTRIP post swaps in "Save Changes" copy
   // instead — there is nothing left to "publish".
-  const resolvedFinalizeCopy = isEditingLiveRandomtrip
+  const resolvedFinalizeCopy = savesLive
     ? {
         submitLabel: dict.editSubmit,
         confirmTitle: dict.saveChangesConfirmTitle,
         confirmBody: dict.saveChangesConfirmBody,
       }
     : resolveFinalizeCopy(dict, finalizeCopy);
-  const effectiveDict = finalizeCopy || isEditingLiveRandomtrip
+  const effectiveDict = finalizeCopy || savesLive
     ? {
         ...dict,
         actionBar: { ...dict.actionBar, submitForReview: resolvedFinalizeCopy.submitLabel },
       }
     : dict;
   const showTripperNoteField =
-    shouldShowTripperNoteField(mode, source) && !isEditingLiveRandomtrip;
+    shouldShowTripperNoteField(mode, source) && !savesLive;
 
   return (
     <div className="bg-gray-50" data-component="NewBlogPostShell">

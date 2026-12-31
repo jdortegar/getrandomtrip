@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import type { TripperBlogFormDict } from "@/lib/types/dictionary";
 import type { BlogFormDraft, BlogFormDraftOnChange } from "@/types/blog";
 import type { FieldPeek } from "@/components/ui/field-peek";
+import { BlogDestinationsField } from "./BlogDestinationsField";
 import type { BlogImageState } from "../useBlogEditorImages";
 
 interface Props {
@@ -145,6 +146,14 @@ export function TitleImageStep({ contentLanguageSlot, copy, draft, onChange, ima
             triggerClassName={ch("excuseKey")}
           />
         </div>
+
+        <BlogDestinationsField
+          className={ch("destinations")}
+          copy={copy.destinations}
+          locale={locale}
+          onChange={(destinations) => onChange("destinations", destinations)}
+          value={draft.destinations ?? []}
+        />
 
         {/* Cover image */}
         <div className="space-y-2">

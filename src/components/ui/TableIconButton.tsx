@@ -62,6 +62,7 @@ export function TableIconLink({ children, href, onClick, title }: TableIconLinkP
   return (
     <div className="group relative" data-component="TableIconLink">
       <Link
+        aria-label={title}
         className={`${BASE} hover:border-gray-300 hover:bg-neutral-100 hover:text-ink`}
         href={href}
         onClick={onClick}

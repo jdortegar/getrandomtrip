@@ -6,7 +6,6 @@ import { ProfileAdminNotice } from "@/components/app/admin/tripper-profiles/Prof
 import { ProfileDecisionModal, type ProfileDecision } from "@/components/app/admin/tripper-profiles/ProfileDecisionModal";
 import { ProfileEditorAside } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorAside";
 import { ProfileEditorFooterNav } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorFooterNav";
-import { ProfileLaunchNotice } from "@/components/app/dashboard/tripper/profile-editor/ProfileLaunchNotice";
 import { ProfileEditorHeader, type ProfileSubmitState } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorHeader";
 import { ProfileEditorProblems } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorProblems";
 import { ProfileEditorStatusBar } from "@/components/app/dashboard/tripper/profile-editor/ProfileEditorStatusBar";
@@ -24,13 +23,14 @@ import { useTripperProfileDraft } from "@/hooks/useTripperProfileDraft";
 import { TRIPPER_PROFILE_FIELD_IDS } from "@/lib/constants/TRIPPER_PROFILE_FIELD_IDS";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { hasLocale, type Locale } from "@/lib/i18n/config";
+import { pathForLocale } from "@/lib/i18n/pathForLocale";
 import { changeTripperProfileUrl, uploadTripperProfileFile } from "@/lib/tripper-profile/client";
 import { findMissingProfileFields } from "@/lib/tripper-profile/content";
 import { TRIPPER_PROFILE_STEPS, getProfileProgress, issueField, issueStep } from "@/lib/tripper-profile/progress";
 import { changeSourceLocale, otherLocale } from "@/lib/tripper-profile/translation";
 import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
 import { cn } from "@/lib/utils";
-import type { TripperProfileStepId, TripperProfileStoryOption } from "@/types/tripper";
+import type { TripperProfileStepId, TripperProfileStoryOption, TripperProfileTravelerType } from "@/types/tripper";
 import type { TripperProfileDraftResponse, TripperProfileEditorAdmin, TripperProfileIssue } from "@/types/tripperProfile";
 
 interface TripperProfileEditorShellProps {
@@ -41,6 +41,8 @@ interface TripperProfileEditorShellProps {
   editorialStories: TripperProfileStoryOption[];
   initial: TripperProfileDraftResponse;
   locale: Locale;
+  /** Types with an active experience; in the preview the others are signed by Randomtrip. */
+  offeredTypes?: TripperProfileTravelerType[];
   /** The public URL in use; empty when there is none yet. */
   slug: string;
   /** The Tripper's own published blog posts. */
@@ -58,6 +60,7 @@ export function TripperProfileEditorShell({
   editorialStories,
   initial,
   locale,
+  offeredTypes,
   slug: initialSlug,
   stories,
   userId,
@@ -139,7 +142,7 @@ export function TripperProfileEditorShell({
   if (!admin && draft.savedBy === "randomtrip") savedByOther = copy.status.savedByRandomtrip;
   let submitState: ProfileSubmitState = review.isPublished ? "published" : "first";
   if (!canSubmit) submitState = draft.isLocked ? "waiting" : "upToDate";
-  const previewProps = { content, copy: copy.preview, editorialStories, locale: textLocale, stories };
+  const previewProps = { content, copy: copy.preview, editorialStories, locale: textLocale, offeredTypes, stories };
 
   return (
     <div
@@ -182,10 +185,7 @@ export function TripperProfileEditorShell({
           status={review.status}
         />
       ) : (
-        <>
-          <ProfileLaunchNotice>{copy.launchNotice}</ProfileLaunchNotice>
-          <ProfileReviewBanner copy={copy.review} {...review} isWithdrawing={draft.isWithdrawing} onWithdraw={() => void draft.withdraw()} />
-        </>
+        <ProfileReviewBanner copy={copy.review} {...review} isWithdrawing={draft.isWithdrawing} onWithdraw={() => void draft.withdraw()} />
       )}
 
       <div
@@ -227,6 +227,7 @@ export function TripperProfileEditorShell({
               />
             ) : null}
             <TripperProfileEditorStep
+              blogHref={admin ? undefined : pathForLocale(locale, "/dashboard/tripper/blog")}
               content={content}
               copy={copy}
               locale={locale}
