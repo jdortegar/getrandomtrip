@@ -16,9 +16,9 @@ Tests: `npx vitest run <paths>`, `npm run typecheck`, `npm run lint`.
 
 ## Tasks
 
-- [ ] T1 (S1, S3-S7) Backend: column, creation, activation, visibility, email. Inline.
-- [ ] T2 (S1-S4, S8) Screens: form in Users, activation page. Inline.
-- [ ] T3 Independent verification (security, stored data).
+- [x] T1 (S1, S3-S7) Backend: column, creation, activation, visibility, email. Inline.
+- [x] T2 (S1-S4, S8) Screens: form in Users, activation page. Inline.
+- [x] T3 Independent verification (security, stored data).
 
 ## Log
 
@@ -26,3 +26,7 @@ Tests: `npx vitest run <paths>`, `npm run typecheck`, `npm run lint`.
 - L2 Nobody has proven the address of a prepared account, so it has neither `password` nor `emailVerified`. That pair means "waiting for activation"; no status column is needed.
 - L3 `User.hiddenUntilProfileApproved` is true only on accounts created this way, and the first publication clears it. `isActive` was not reused: it is the Tripper's own visibility switch, so they could show an unapproved page with it.
 - L4 The role still arrives with the invitation, as in every other route. Until then the account is a traveler nobody can sign in to.
+- L5 2026-12-31, checks: production build in a browser with a throwaway database and a local fake mail server: create, refuse a repeated email, invite, resend, activate with a password on a phone, land signed in on the profile, publish, appear in public. Not checked: a real Google sign-in; the column on the shared database.
+- L6 Independent verification: S1-S5, S7 and S8 pass. S6 failed: the sign-up picker named and preselected a Tripper who was not published yet when a visitor came through their link. An unpublished Tripper is now treated like an inactive one there, in sign-up credit and in new trips.
+- L7 Known and left: a waiting-list invitation sent to a prepared account activates it without the Tripper role; sending the activation link afterwards fixes it. Accounts made by the seed script have no password and no verified email, so they show as "Sin invitar".
+- L8 The native review was offered for this change and declined.

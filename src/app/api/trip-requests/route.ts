@@ -109,7 +109,7 @@ async function resolveLandingTripperId(
   const slug = typeof body.tripper === "string" ? body.tripper.trim() : "";
   if (!slug) return null;
   const tripperUser = await prisma.user.findFirst({
-    where: { tripperSlug: slug, roles: { has: "TRIPPER" }, isActive: true },
+    where: { tripperSlug: slug, roles: { has: "TRIPPER" }, isActive: true, hiddenUntilProfileApproved: false },
     select: { id: true },
   });
   return tripperUser?.id ?? null;
