@@ -4276,6 +4276,10 @@ export interface TripperProfileEditorDict {
     addCta: string;
     addMeta: string;
     added: string;
+    cancelEdit: string;
+    edit: string;
+    pickCity: string;
+    updateCta: string;
     city: { hint: string; label: string; placeholder: string };
     country: { label: string; placeholder: string };
     countMany: string;

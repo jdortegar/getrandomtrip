@@ -189,6 +189,39 @@ describe("CitySelector keyboard and screen readers", () => {
     error.mockRestore();
   });
 
+  it("does not announce no results until the debounced request finishes", async () => {
+    params.locale = "en";
+    const fetchMock = vi.fn(async () => ({ ok: true, json: async () => ({ results: [] }) }));
+    vi.stubGlobal("fetch", fetchMock);
+    act(() => root.render(<City onSelect={vi.fn()} />));
+    act(() => input().focus());
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    act(() => {
+      setter.call(input(), "Zz");
+      input().dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(container.textContent).not.toContain("No cities found.");
+    await act(async () => { await vi.advanceTimersByTimeAsync(150); });
+    expect(container.textContent).toContain("No cities found.");
+  });
+
+  it("keeps old suggestions from being picked for the new search", async () => {
+    const onSelect = vi.fn();
+    act(() => root.render(<City onSelect={onSelect} />));
+    await type("Ba");
+    expect(options()).toHaveLength(2);
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    act(() => {
+      setter.call(input(), "Zz");
+      input().dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(options()).toHaveLength(0);
+    key("ArrowDown");
+    key("Enter");
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
   it("still picks a city with the mouse", async () => {
     const onSelect = vi.fn();
     act(() => root.render(<City onSelect={onSelect} />));

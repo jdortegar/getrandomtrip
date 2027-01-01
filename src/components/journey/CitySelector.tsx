@@ -27,6 +27,8 @@ const PLACEHOLDER_COPY: Record<
   },
 };
 
+const EMPTY_CITIES: CityResult[] = [];
+
 interface CitySelectorProps {
   className?: string;
   /** Classes for the outer wrapper (e.g. flex sizing in a parent row) — className above targets the input itself. */
@@ -67,57 +69,51 @@ export default function CitySelector({
   const params = useParams();
   const lang = (params?.locale as string)?.startsWith("en") ? "en" : "es";
 
-  const [cities, setCities] = useState<CityResult[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<{ key: string; cities: CityResult[] } | null>(null);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   const isScoped = countryCode !== undefined;
   const hasCountry = !isScoped || Boolean(countryCode);
+  const queryKey = JSON.stringify([lang, countryCode, value]);
+  const canSearch = value.length >= 2 && hasCountry;
+  // Results belong only to the query (including language/country) that produced them.
+  // Until the debounced request finishes, show progress, not an empty result or stale option.
+  const loading = canSearch && result?.key !== queryKey;
+  const cities = canSearch && result?.key === queryKey ? result.cities : EMPTY_CITIES;
 
   const fetchCities = useCallback(
-    async (query: string) => {
-      if (query.length < 2) {
-        setCities([]);
-        return;
-      }
-
-      if (isScoped && !countryCode) {
-        setCities([]);
-        return;
-      }
-
-      setLoading(true);
+    async (query: string, key: string, signal: AbortSignal) => {
       try {
         const params = new URLSearchParams({ q: query, lang });
         if (countryCode) {
           params.set("countryCode", countryCode);
         }
-        const res = await fetch(`/api/geo/cities?${params.toString()}`);
-        if (!res.ok) {
-          setCities([]);
-          return;
-        }
-        const data = (await res.json()) as { results: CityResult[] };
-        setCities(data.results ?? []);
+        const res = await fetch(`/api/geo/cities?${params.toString()}`, { signal });
+        const data = res.ok ? (await res.json()) as { results: CityResult[] } : { results: [] };
+        if (!signal.aborted) setResult({ key, cities: data.results ?? [] });
       } catch (error) {
+        if (signal.aborted) return;
         console.error("Error searching cities:", error);
-        setCities([]);
-      } finally {
-        setLoading(false);
+        setResult({ key, cities: [] });
       }
     },
-    [countryCode, isScoped, lang],
+    [countryCode, lang],
   );
 
-  // Debounced search — 100ms
+  // Debounced search — 100ms. Ignore any response from an obsolete request.
   useEffect(() => {
+    if (!canSearch) return;
+    const controller = new AbortController();
     const timeoutId = setTimeout(() => {
-      fetchCities(value);
+      fetchCities(value, queryKey, controller.signal);
     }, 100);
 
-    return () => clearTimeout(timeoutId);
-  }, [value, fetchCities]);
+    return () => {
+      clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, [canSearch, value, queryKey, fetchCities]);
 
   // Click outside handler
   useEffect(() => {

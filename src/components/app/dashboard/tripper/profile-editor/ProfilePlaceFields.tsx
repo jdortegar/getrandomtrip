@@ -8,6 +8,7 @@ import { formControlSizes, type FormControlSize } from "@/components/ui/formCont
 import { useHydrated } from "@/hooks/useHydrated";
 import { TRIPPER_PROFILE_TEXT_LIMITS } from "@/lib/constants/TRIPPER_PROFILE_LIMITS";
 import { countryLabel, isIsoCountryCode } from "@/lib/geo/countryOptions";
+import type { CityResult } from "@/lib/geo/types";
 import { findCountryCode } from "@/lib/tripper-profile/places";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +27,7 @@ interface ProfilePlaceFieldsProps extends ProfilePlace {
   idPrefix: string;
   locale: string;
   onChange: (place: ProfilePlace) => void;
+  onCitySelect?: (city: CityResult) => void;
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
   /** Shown while the typed country is not one from the list. */
   pickCountryHint: string;
@@ -44,7 +46,7 @@ const selectorSizeClass: Record<FormControlSize, string> = {
   sm: "h-11 rounded-lg sm:text-[15px] md:text-[15px]",
 };
 
-/** Country and city with the Journey's search. A city missing from the search can still be typed. */
+/** Country and city with the Journey's search; callers can require an explicit city selection. */
 export function ProfilePlaceFields({
   city,
   copy,
@@ -52,6 +54,7 @@ export function ProfilePlaceFields({
   idPrefix,
   locale,
   onChange,
+  onCitySelect,
   onKeyDown,
   pickCountryHint,
   size = "sm",
@@ -103,6 +106,7 @@ export function ProfilePlaceFields({
           id={`${idPrefix}-city`}
           onChange={(value) => onChange({ city: value.slice(0, TRIPPER_PROFILE_TEXT_LIMITS.city), countryCode })}
           onKeyDown={onKeyDown}
+          onSelect={onCitySelect}
           placeholder={copy.city.placeholder}
           value={city}
         />
