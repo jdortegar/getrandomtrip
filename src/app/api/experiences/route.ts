@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import type { Prisma } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
@@ -170,6 +171,7 @@ export async function POST(request: NextRequest) {
       data: experienceData,
     });
 
+    refreshPublicContent();
     return NextResponse.json({ experience: newExperience }, { status: 201 });
   } catch (error) {
     console.error("Error creating experience:", error);

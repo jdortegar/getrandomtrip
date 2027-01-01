@@ -1,3 +1,4 @@
+import { cachePublicRead } from "@/lib/cache/publicContent";
 import { listPublished } from "@/lib/blog/blogRepository";
 import { isContentLocale } from "@/lib/blog/locales";
 import { isPublicXsedExperience, PUBLIC_XSED_EXPERIENCE_WHERE } from "@/lib/xsed/publication";
@@ -138,6 +139,11 @@ function toDropEntry(drop: XsedListRow, locale: string): DropEntry {
   };
 }
 
+const readPublicXsedExperiences = cachePublicRead(
+  "xsed-experiences",
+  findPublicXsedExperiences,
+);
+
 export interface CurrentXsedDrop {
   id: string;
   number: number;
@@ -146,10 +152,7 @@ export interface CurrentXsedDrop {
   totalSlots: number;
 }
 
-export async function getCurrentXsedDrop(): Promise<CurrentXsedDrop | null> {
-  const upcoming = await findUpcomingActiveXsedExperiences();
-  const current = upcoming[0] ?? (await findLatestActiveXsedExperience());
-
+function toCurrentXsedDrop(current: XsedListRow | null): CurrentXsedDrop | null {
   if (!current) return null;
 
   return {
@@ -159,6 +162,28 @@ export async function getCurrentXsedDrop(): Promise<CurrentXsedDrop | null> {
     soldCount: current._count.tripRequests,
     totalSlots: current.maxSpots ?? 10,
   };
+}
+
+/** Live read. The booking page uses it, so it must not be cached. */
+export async function getCurrentXsedDrop(): Promise<CurrentXsedDrop | null> {
+  const upcoming = await findUpcomingActiveXsedExperiences();
+  return toCurrentXsedDrop(
+    upcoming[0] ?? (await findLatestActiveXsedExperience()),
+  );
+}
+
+/**
+ * Same drop for the XSED landing pages, from the public cache. `soldCount` can
+ * lag behind bookings there: live inventory comes from the sold-count API.
+ */
+export async function getCachedCurrentXsedDrop(
+  now = new Date(),
+): Promise<CurrentXsedDrop | null> {
+  // Latest trip first. The date check stays outside the cache so a drop stops
+  // being current as soon as its trip date passes.
+  const drops = await readPublicXsedExperiences();
+  const upcoming = drops.findLast((drop) => drop.tripDate && drop.tripDate >= now);
+  return toCurrentXsedDrop(upcoming ?? drops[0] ?? null);
 }
 
 export async function getXsedDropsForGrid(

@@ -1,3 +1,4 @@
+import { cachePublicRead, refreshPublicContent } from "@/lib/cache/publicContent";
 import { prisma } from "@/lib/prisma";
 import { getXsedCampaignWeek } from "@/lib/xsed/campaign";
 
@@ -20,18 +21,22 @@ export async function getSiteSettings() {
   });
 }
 
+/** Same row for public pages and the proxy's maintenance check, which runs on every page request. */
+const readPublicSiteSettings = cachePublicRead("site-settings", getSiteSettings);
+
 export async function isGateEnabled(): Promise<boolean> {
-  const settings = await getSiteSettings();
+  const settings = await readPublicSiteSettings();
   return settings.gateEnabled;
 }
 
+/** Live read: it decides whether the booking page sells. */
 export async function isXsedWindowEnforcementEnabled(): Promise<boolean> {
   const settings = await getSiteSettings();
   return settings.xsedWindowEnforcementEnabled;
 }
 
 export async function getXsedCampaignCounter(now = new Date()) {
-  const settings = await getSiteSettings();
+  const settings = await readPublicSiteSettings();
   const startDate = settings.xsedCampaignStartDate.toISOString().slice(0, 10);
   return { startDate, weekNumber: getXsedCampaignWeek(startDate, now) };
 }
@@ -44,9 +49,11 @@ export interface SiteSettingsPatch {
 
 /** Partial update of the singleton settings row — only the provided keys change. */
 export async function updateSiteSettings(patch: SiteSettingsPatch) {
-  return prisma.siteSetting.upsert({
+  const settings = await prisma.siteSetting.upsert({
     where: { id: SITE_SETTINGS_ID },
     update: patch,
     create: { id: SITE_SETTINGS_ID, ...patch },
   });
+  refreshPublicContent();
+  return settings;
 }

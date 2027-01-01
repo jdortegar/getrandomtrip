@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { Prisma } from "@prisma/client";
@@ -130,6 +131,7 @@ export async function PATCH(request: NextRequest) {
       where: { email: session.user.email },
     });
 
+    refreshPublicContent();
     return NextResponse.json({
       success: true,
       user: {

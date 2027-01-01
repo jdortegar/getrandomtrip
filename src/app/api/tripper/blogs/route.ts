@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { ZodError } from "zod";
 // ============================================================================
 // GET /api/tripper/blogs - Get all blogs for tripper
@@ -289,6 +290,7 @@ export async function POST(request: NextRequest) {
       publishedAt: blog.publishedAt?.toISOString(),
     };
 
+    refreshPublicContent();
     return NextResponse.json({ blog: transformedBlog }, { status: 201 });
   } catch (error) {
     if (error instanceof EditorWriteError) {

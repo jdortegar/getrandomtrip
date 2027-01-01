@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { nextXsedDropSlug } from "@/lib/xsed/publish";
 import { XSED_EXPERIENCE_WHERE } from "@/lib/experiences/xsedExperience";
 import { NextResponse } from "next/server";
@@ -149,6 +150,7 @@ export async function POST(req: Request): Promise<NextResponse> {
         },
       });
 
+      refreshPublicContent();
       return NextResponse.json({ id: drop.id }, { status: 201 });
     } catch (dbError: unknown) {
       if (

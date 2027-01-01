@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prisma } from "@/lib/prisma";
-import { findPublicXsedExperiences, getCurrentXsedDrop } from "../xsed";
+import {
+  findPublicXsedExperiences,
+  getCachedCurrentXsedDrop,
+  getCurrentXsedDrop,
+} from "../xsed";
 import { PUBLIC_XSED_EXPERIENCE_WHERE } from "@/lib/xsed/publication";
 
 vi.mock("@/lib/prisma", () => ({
@@ -94,5 +98,22 @@ describe("public XSED publication boundary", () => {
   it("returns no current drop when every record is unpublished/incomplete", async () => {
     vi.mocked(prisma.experience.findMany).mockResolvedValue(hidden as never);
     expect(await getCurrentXsedDrop()).toBeNull();
+  });
+  it("picks the same current drop for the landing pages from the full list", async () => {
+    // Latest trip first, as the query returns them.
+    const later = { ...canonical, id: "later", tripDate: new Date("2030-12-10") };
+    const past = { ...legacy, id: "past", tripDate: new Date("2029-01-01") };
+    vi.mocked(prisma.experience.findMany).mockResolvedValue([
+      ...hidden,
+      later,
+      legacy,
+      past,
+    ] as never);
+    const pick = async (now: string) =>
+      (await getCachedCurrentXsedDrop(new Date(now)))?.id;
+
+    expect(await pick("2030-01-01")).toBe("legacy");
+    expect(await pick("2030-11-01")).toBe("later");
+    expect(await pick("2031-01-01")).toBe("later");
   });
 });

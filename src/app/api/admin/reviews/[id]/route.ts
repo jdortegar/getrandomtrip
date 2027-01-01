@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -113,6 +114,7 @@ export async function PATCH(
       sendReviewApprovedForTripper(review.tripperId, review.id);
     }
 
+    refreshPublicContent();
     return NextResponse.json({ review });
   } catch (error) {
     console.error("[admin/reviews/[id]] PATCH", error);

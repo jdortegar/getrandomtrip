@@ -5,6 +5,7 @@
 // Auth: admin role only
 // ============================================================================
 
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -134,6 +135,7 @@ export async function POST(
       }
     })();
 
+    refreshPublicContent();
     return NextResponse.json({ changedFields });
   } catch (error) {
     console.error("[admin/blogs/send-to-tripper] POST", error);

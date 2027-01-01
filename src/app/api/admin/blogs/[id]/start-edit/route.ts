@@ -7,6 +7,7 @@
 // Auth: admin role only
 // ============================================================================
 
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -151,6 +152,7 @@ export async function POST(
       );
     }
 
+    refreshPublicContent();
     return NextResponse.json(
       { copyId: result.copyId },
       { status: result.created ? 201 : 200 },

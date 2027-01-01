@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { xsedPublicationData } from "@/lib/xsed/publish";
 import { XSED_EXPERIENCE_WHERE } from "@/lib/experiences/xsedExperience";
 import { NextResponse } from "next/server";
@@ -184,6 +185,7 @@ export async function PUT(req: Request, ctx: RouteContext): Promise<NextResponse
         data: updateData,
       });
 
+      refreshPublicContent();
       return NextResponse.json({ drop: updated });
     } catch (dbError: unknown) {
       if (
@@ -231,6 +233,7 @@ export async function DELETE(_req: Request, ctx: RouteContext): Promise<NextResp
 
     await prisma.experience.delete({ where: { id } });
 
+    refreshPublicContent();
     return new NextResponse(null, { status: 204 });
   } catch (error) {
     console.error("[admin/xsed/[id]] DELETE", error);

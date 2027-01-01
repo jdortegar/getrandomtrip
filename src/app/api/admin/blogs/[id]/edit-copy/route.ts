@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { ZodError } from "zod";
 // ============================================================================
 // PATCH /api/admin/blogs/[id]/edit-copy
@@ -146,6 +147,7 @@ export async function PATCH(
       return rows ? { ...written, translations: rows } : written;
     });
 
+    refreshPublicContent();
     return NextResponse.json({ blog: updated });
   } catch (error) {
     if (error instanceof EditorWriteError) {

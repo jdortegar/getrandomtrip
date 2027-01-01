@@ -1,3 +1,4 @@
+import { cachePublicRead } from "@/lib/cache/publicContent";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type {
@@ -180,86 +181,92 @@ async function redirectTo(
 
 /** Resolves a public blog URL param in `locale`: a live slug, a retired slug
  * (301), another locale's slug (301 only when translated), or a legacy id. */
-export async function findPublishedBySlug(
-  locale: ContentLocale,
-  param: string,
-): Promise<PublicBlogLookup> {
-  const live = await prisma.blogPostTranslation.findFirst({
-    where: {
-      locale,
-      slug: param,
-      isComplete: true,
-      post: PUBLIC_POST_WHERE,
-    },
-    select: DETAIL_SELECT,
-  });
-  if (live) return { kind: "found", post: toDetail(live) };
-
-  const retired = await prisma.blogPostSlugHistory.findFirst({
-    where: { locale, slug: param },
-    select: { translation: { select: { postId: true } } },
-  });
-  if (retired) return redirectTo(retired.translation.postId, locale, param);
-
-  const otherLive = await prisma.blogPostTranslation.findFirst({
-    where: { locale: { not: locale }, slug: param },
-    select: { postId: true },
-  });
-  if (otherLive) return redirectTo(otherLive.postId, locale, param);
-
-  const otherRetired = await prisma.blogPostSlugHistory.findFirst({
-    where: { locale: { not: locale }, slug: param },
-    select: { translation: { select: { postId: true } } },
-  });
-  if (otherRetired)
-    return redirectTo(otherRetired.translation.postId, locale, param);
-
-  if (isCuid(param)) {
-    const byId = await prisma.blogPostTranslation.findFirst({
+export const findPublishedBySlug = cachePublicRead(
+  "blog-by-slug",
+  async (
+    locale: ContentLocale,
+    param: string,
+  ): Promise<PublicBlogLookup> => {
+    const live = await prisma.blogPostTranslation.findFirst({
       where: {
-        postId: param,
         locale,
+        slug: param,
         isComplete: true,
         post: PUBLIC_POST_WHERE,
       },
       select: DETAIL_SELECT,
     });
-    if (!byId) return { kind: "not_found" };
-    return byId.slug
-      ? { kind: "redirect", slug: byId.slug }
-      : { kind: "found", post: toDetail(byId) };
-  }
+    if (live) return { kind: "found", post: toDetail(live) };
 
-  return { kind: "not_found" };
-}
+    const retired = await prisma.blogPostSlugHistory.findFirst({
+      where: { locale, slug: param },
+      select: { translation: { select: { postId: true } } },
+    });
+    if (retired) return redirectTo(retired.translation.postId, locale, param);
+
+    const otherLive = await prisma.blogPostTranslation.findFirst({
+      where: { locale: { not: locale }, slug: param },
+      select: { postId: true },
+    });
+    if (otherLive) return redirectTo(otherLive.postId, locale, param);
+
+    const otherRetired = await prisma.blogPostSlugHistory.findFirst({
+      where: { locale: { not: locale }, slug: param },
+      select: { translation: { select: { postId: true } } },
+    });
+    if (otherRetired)
+      return redirectTo(otherRetired.translation.postId, locale, param);
+
+    if (isCuid(param)) {
+      const byId = await prisma.blogPostTranslation.findFirst({
+        where: {
+          postId: param,
+          locale,
+          isComplete: true,
+          post: PUBLIC_POST_WHERE,
+        },
+        select: DETAIL_SELECT,
+      });
+      if (!byId) return { kind: "not_found" };
+      return byId.slug
+        ? { kind: "redirect", slug: byId.slug }
+        : { kind: "found", post: toDetail(byId) };
+    }
+
+    return { kind: "not_found" };
+  },
+);
 
 /** Public posts with a complete translation in `locale`, newest first. */
-export async function listPublished(
-  locale: ContentLocale,
-  filters: PublicBlogListFilters = {},
-): Promise<PublicBlogSummary[]> {
-  const post: Prisma.BlogPostWhereInput = { ...PUBLIC_POST_WHERE };
-  if (Array.isArray(filters.authorId)) post.authorId = { in: filters.authorId };
-  else if (filters.authorId) post.authorId = filters.authorId;
-  if (filters.level) post.level = filters.level;
-  if (filters.travelType) post.travelType = { has: filters.travelType };
-  if (filters.excuseKey) post.excuseKey = { has: filters.excuseKey };
-  if (filters.requireCover) post.coverUrl = { not: null };
+export const listPublished = cachePublicRead(
+  "blog-list",
+  async (
+    locale: ContentLocale,
+    filters: PublicBlogListFilters = {},
+  ): Promise<PublicBlogSummary[]> => {
+    const post: Prisma.BlogPostWhereInput = { ...PUBLIC_POST_WHERE };
+    if (Array.isArray(filters.authorId)) post.authorId = { in: filters.authorId };
+    else if (filters.authorId) post.authorId = filters.authorId;
+    if (filters.level) post.level = filters.level;
+    if (filters.travelType) post.travelType = { has: filters.travelType };
+    if (filters.excuseKey) post.excuseKey = { has: filters.excuseKey };
+    if (filters.requireCover) post.coverUrl = { not: null };
 
-  const search = filters.search?.trim();
-  const rows = await prisma.blogPostTranslation.findMany({
-    where: {
-      locale,
-      isComplete: true,
-      ...(search ? { title: { contains: search, mode: "insensitive" } } : {}),
-      post,
-    },
-    orderBy: { post: { [filters.orderBy ?? "publishedAt"]: "desc" } },
-    ...(typeof filters.take === "number" ? { take: filters.take } : {}),
-    select: SUMMARY_SELECT,
-  });
-  return rows.map(toSummary);
-}
+    const search = filters.search?.trim();
+    const rows = await prisma.blogPostTranslation.findMany({
+      where: {
+        locale,
+        isComplete: true,
+        ...(search ? { title: { contains: search, mode: "insensitive" } } : {}),
+        post,
+      },
+      orderBy: { post: { [filters.orderBy ?? "publishedAt"]: "desc" } },
+      ...(typeof filters.take === "number" ? { take: filters.take } : {}),
+      select: SUMMARY_SELECT,
+    });
+    return rows.map(toSummary);
+  },
+);
 
 /** Locales with a complete translation, from loaded rows or by public post id. */
 export async function availableLocales(
@@ -275,27 +282,30 @@ export async function availableLocales(
 }
 
 /** Every public post's complete locale slugs (sitemap / hreflang). */
-export async function listPublishedLocaleSlugs(): Promise<
-  { id: string; updatedAt: Date; localeSlugs: BlogLocaleSlugs }[]
-> {
-  const posts = await prisma.blogPost.findMany({
-    where: PUBLIC_POST_WHERE,
-    select: {
-      id: true,
-      updatedAt: true,
-      translationRows: {
-        where: { isComplete: true },
-        select: { locale: true, slug: true },
+export const listPublishedLocaleSlugs = cachePublicRead(
+  "blog-locale-slugs",
+  async (): Promise<
+    { id: string; updatedAt: Date; localeSlugs: BlogLocaleSlugs }[]
+  > => {
+    const posts = await prisma.blogPost.findMany({
+      where: PUBLIC_POST_WHERE,
+      select: {
+        id: true,
+        updatedAt: true,
+        translationRows: {
+          where: { isComplete: true },
+          select: { locale: true, slug: true },
+        },
       },
-    },
-  });
-  return posts.flatMap((post) => {
-    const localeSlugs = toLocaleSlugs(post.translationRows, post.id);
-    return localesOf(localeSlugs).length
-      ? [{ id: post.id, updatedAt: post.updatedAt, localeSlugs }]
-      : [];
-  });
-}
+    });
+    return posts.flatMap((post) => {
+      const localeSlugs = toLocaleSlugs(post.translationRows, post.id);
+      return localesOf(localeSlugs).length
+        ? [{ id: post.id, updatedAt: post.updatedAt, localeSlugs }]
+        : [];
+    });
+  },
+);
 
 // ── Writes: translation rows are the only localized store ──
 
