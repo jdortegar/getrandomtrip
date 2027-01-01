@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { cache } from "react";
 import {
   getTripperBySlug,
   getTripperExperiencesByTypeAndLevel,
@@ -18,6 +19,9 @@ import { pathForLocale } from "@/lib/i18n/pathForLocale";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildWebPageSchema, schemaPageName } from "@/lib/seo/schemas";
 import { canonicalUrl } from "@/lib/seo/urls";
+
+/** Shared by the metadata and the page within one request. */
+const loadTripper = cache(getTripperBySlug);
 
 // Helper function to get duration and activity ranges based on level
 function getLevelInfo(level: string | null) {
@@ -65,7 +69,7 @@ export async function generateMetadata(props: {
   const params = await props.params;
   const locale = hasLocale(params.locale) ? params.locale : "es";
   const [result, dict] = await Promise.all([
-    getTripperBySlug(params.tripper),
+    loadTripper(params.tripper),
     getDictionary(locale),
   ]);
 
@@ -103,7 +107,7 @@ export default async function Page(props: {
   }
 
   // Fetch from database — three-way discriminated result
-  const tripperResult = await getTripperBySlug(params.tripper);
+  const tripperResult = await loadTripper(params.tripper);
 
   // status !== "ok" lumps not_found and inactive together — bare 404, no
   // unavailable state on this secondary page (out of behavioral scope).
