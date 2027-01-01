@@ -16,6 +16,9 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
+const refreshPublicContent = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/cache/publicContent", () => ({ refreshPublicContent }));
+
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { POST } from "../route";
@@ -97,6 +100,7 @@ describe("POST /api/user/deactivate", () => {
 
     expect(response.status).toBe(409);
     expect(body.reasons).toEqual(["OWNED_EXPERIENCES"]);
+    expect(refreshPublicContent).not.toHaveBeenCalled();
     expect(updateMock).not.toHaveBeenCalled();
   });
 
@@ -115,5 +119,6 @@ describe("POST /api/user/deactivate", () => {
     expect(callArgs.where).toEqual({ id: "u4" });
     expect(callArgs.data.isActive).toBe(false);
     expect(callArgs.data.deactivatedAt).toBeInstanceOf(Date);
+    expect(refreshPublicContent).toHaveBeenCalledOnce();
   });
 });

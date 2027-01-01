@@ -18,8 +18,6 @@ import {
   DELETE as deleteDrop,
 } from "@/app/api/admin/xsed/[id]/route";
 import {
-  findUpcomingActiveXsedExperiences,
-  findLatestActiveXsedExperience,
   findPublicXsedExperiences,
   findAllCompletedXsedTripRequestsForTestimonials,
 } from "@/lib/data/xsed";
@@ -238,19 +236,7 @@ describe("canonical shared XSED writes", () => {
 });
 
 describe("canonical and legacy XSED reads", () => {
-  it("combines publication and upcoming dates without clobbering classification", async () => {
-    const now = new Date("2026-09-23T00:00:00Z");
-    await findUpcomingActiveXsedExperiences(now);
-    expect(prisma.experience.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: {
-          AND: [PUBLIC_XSED_EXPERIENCE_WHERE, { tripDate: { gte: now } }],
-        },
-      }),
-    );
-  });
-  it("uses both representations in latest, public, and testimonial queries", async () => {
-    await findLatestActiveXsedExperience();
+  it("uses both representations in public and testimonial queries", async () => {
     await findPublicXsedExperiences();
     await findAllCompletedXsedTripRequestsForTestimonials();
     expect(prisma.experience.findMany).toHaveBeenCalledWith(

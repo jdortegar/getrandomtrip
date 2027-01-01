@@ -182,9 +182,26 @@ async function redirectTo(
     : { kind: "not_found" };
 }
 
-/** Resolves a public blog URL param in `locale`: a live slug, a retired slug
- * (301), another locale's slug (301 only when translated), or a legacy id. */
-export const findPublishedBySlug = cachePublicRead(
+/** Every value a blog URL can carry: slugs in use, retired slugs and post ids. */
+const readKnownBlogParams = cachePublicRead(
+  "blog-params",
+  async (): Promise<string[]> => {
+    const [translations, retired] = await Promise.all([
+      prisma.blogPostTranslation.findMany({
+        where: { post: PUBLIC_POST_WHERE },
+        select: { postId: true, slug: true },
+      }),
+      prisma.blogPostSlugHistory.findMany({
+        where: { translation: { post: PUBLIC_POST_WHERE } },
+        select: { slug: true },
+      }),
+    ]);
+    const params = translations.flatMap(({ postId, slug }) => [postId, slug ?? postId]);
+    return [...new Set([...params, ...retired.map(({ slug }) => slug)])];
+  },
+);
+
+const readPublishedBySlug = cachePublicRead(
   "blog-by-slug",
   async (
     locale: ContentLocale,
@@ -240,36 +257,52 @@ export const findPublishedBySlug = cachePublicRead(
   },
 );
 
-/** Public posts with a complete translation in `locale`, newest first. */
-export const listPublished = cachePublicRead(
-  "blog-list",
-  async (
-    locale: ContentLocale,
-    filters: PublicBlogListFilters = {},
-  ): Promise<PublicBlogSummary[]> => {
-    const post: Prisma.BlogPostWhereInput = { ...PUBLIC_POST_WHERE };
-    if (Array.isArray(filters.authorId)) post.authorId = { in: filters.authorId };
-    else if (filters.authorId) post.authorId = filters.authorId;
-    if (filters.level) post.level = filters.level;
-    if (filters.travelType) post.travelType = { has: filters.travelType };
-    if (filters.excuseKey) post.excuseKey = { has: filters.excuseKey };
-    if (filters.requireCover) post.coverUrl = { not: null };
+/** Resolves a public blog URL param in `locale`: a live slug, a retired slug
+ * (301), another locale's slug (301 only when translated), or a legacy id.
+ * Anything else is answered without a query. */
+export async function findPublishedBySlug(
+  locale: ContentLocale,
+  param: string,
+): Promise<PublicBlogLookup> {
+  if (!(await readKnownBlogParams()).includes(param)) return { kind: "not_found" };
+  return readPublishedBySlug(locale, param);
+}
 
-    const search = filters.search?.trim();
+const readPublished = cachePublicRead(
+  "blog-list",
+  async (locale: ContentLocale): Promise<PublicBlogSummary[]> => {
     const rows = await prisma.blogPostTranslation.findMany({
-      where: {
-        locale,
-        isComplete: true,
-        ...(search ? { title: { contains: search, mode: "insensitive" } } : {}),
-        post,
-      },
-      orderBy: { post: { [filters.orderBy ?? "publishedAt"]: "desc" } },
-      ...(typeof filters.take === "number" ? { take: filters.take } : {}),
+      where: { locale, isComplete: true, post: PUBLIC_POST_WHERE },
+      orderBy: { post: { publishedAt: "desc" } },
       select: SUMMARY_SELECT,
     });
     return rows.map(toSummary);
   },
 );
+
+/** Public posts with a complete translation in `locale`, newest first. Filters
+ * run here and not in the query: visitors can send any value, and each one
+ * would be a query and a cache entry. */
+export async function listPublished(
+  locale: ContentLocale,
+  filters: PublicBlogListFilters = {},
+): Promise<PublicBlogSummary[]> {
+  const { authorId, excuseKey, level, orderBy, requireCover, take, travelType } = filters;
+  const authorIds = Array.isArray(authorId) ? authorId : authorId ? [authorId] : null;
+  const search = filters.search?.trim().toLowerCase();
+  const posts = (await readPublished(locale)).filter(
+    (post) =>
+      (!authorIds || authorIds.includes(post.authorId)) &&
+      (!level || post.level === level) &&
+      (!travelType || post.travelType.includes(travelType)) &&
+      (!excuseKey || post.excuseKey.includes(excuseKey)) &&
+      (!requireCover || post.coverUrl !== null) &&
+      (!search || post.title.toLowerCase().includes(search)),
+  );
+  if (orderBy === "createdAt")
+    posts.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  return posts.slice(0, take);
+}
 
 /** Locales with a complete translation, from loaded rows or by public post id. */
 export async function availableLocales(

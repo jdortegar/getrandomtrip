@@ -288,9 +288,9 @@ export async function PATCH(
       where: { id: params.id },
     });
 
+    refreshPublicContent();
     if (isNewTripper) await announcePreparedProfile(params.id);
 
-    refreshPublicContent();
     return NextResponse.json({ user: updated });
   } catch (error) {
     if (isUniqueConflict(error)) {

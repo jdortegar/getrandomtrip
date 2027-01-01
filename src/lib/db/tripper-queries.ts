@@ -35,6 +35,22 @@ import { slugify } from "@/lib/helpers/slugify";
 import { travelerTypeOf } from "@/lib/db/tripRequestFamily";
 import { EXPERIENCE_TRIP_REQUEST_COUNT_SELECT, withCanDelete } from "@/lib/experiences/deletion";
 
+/** Slugs with a public page, inactive Trippers included (they get their own notice). */
+const readKnownTripperSlugs = cachePublicRead(
+  "tripper-slugs",
+  async (): Promise<(string | null)[]> => {
+    const trippers = await prisma.user.findMany({
+      where: {
+        hiddenUntilProfileApproved: false,
+        roles: { has: "TRIPPER" },
+        tripperSlug: { not: null },
+      },
+      select: { tripperSlug: true },
+    });
+    return trippers.map(({ tripperSlug }) => tripperSlug);
+  },
+);
+
 const readTripperBySlug = cachePublicRead(
   "tripper-by-slug",
   async (
@@ -116,6 +132,8 @@ export async function getTripperBySlug(
   slug: string,
 ): Promise<TripperBySlugResult> {
   try {
+    // Visitors can send any slug: an unknown one must not query or store anything.
+    if (!(await readKnownTripperSlugs()).includes(slug)) return { status: "not_found" };
     return await readTripperBySlug(slug);
   } catch (error) {
     console.error("Error fetching tripper by slug:", error);

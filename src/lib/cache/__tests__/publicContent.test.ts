@@ -23,6 +23,7 @@ import { cachePublicRead, refreshPublicContent } from "../publicContent";
 beforeEach(() => {
   store.clear();
   revalidateTag.mockReset();
+  revalidateTag.mockImplementation(() => store.clear());
   vi.stubEnv("NODE_ENV", "production");
   vi.stubEnv("NEXT_RUNTIME", "nodejs");
 });
@@ -85,6 +86,23 @@ describe("cachePublicRead", () => {
 });
 
 describe("refreshPublicContent", () => {
+  it("drops a read that started before the write and finished after it", async () => {
+    let finishOldRead = (_value: string) => {};
+    const read = vi
+      .fn<() => Promise<string>>()
+      .mockImplementationOnce(() => new Promise((resolve) => (finishOldRead = resolve)))
+      .mockResolvedValue("new");
+    const cached = cachePublicRead("race", read);
+
+    const oldVisit = cached();
+    await vi.waitFor(() => expect(read).toHaveBeenCalledOnce());
+    refreshPublicContent();
+    finishOldRead("old");
+    await oldVisit;
+
+    expect(await cached()).toBe("new");
+  });
+
   it("expires public content at once", () => {
     refreshPublicContent();
     expect(revalidateTag).toHaveBeenCalledWith("public-content", { expire: 0 });

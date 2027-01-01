@@ -47,23 +47,6 @@ export type XsedListRow = Prisma.ExperienceGetPayload<{
   select: typeof xsedListSelect;
 }>;
 
-export async function findUpcomingActiveXsedExperiences(
-  now: Date = new Date(),
-): Promise<XsedListRow[]> {
-  const rows = await prisma.experience.findMany({
-    where: {
-      AND: [PUBLIC_XSED_EXPERIENCE_WHERE, { tripDate: { gte: now } }],
-    },
-    orderBy: [{ tripDate: "asc" }, { createdAt: "desc" }],
-    select: xsedListSelect,
-  });
-  return rows.filter(isPublicXsedExperience);
-}
-
-export async function findLatestActiveXsedExperience(): Promise<XsedListRow | null> {
-  return (await findPublicXsedExperiences())[0] ?? null;
-}
-
 export async function findPublicXsedExperiences(): Promise<XsedListRow[]> {
   const rows = await prisma.experience.findMany({
     where: PUBLIC_XSED_EXPERIENCE_WHERE,
@@ -164,26 +147,36 @@ function toCurrentXsedDrop(current: XsedListRow | null): CurrentXsedDrop | null 
   };
 }
 
-/** Live read. The booking page uses it, so it must not be cached. */
-export async function getCurrentXsedDrop(): Promise<CurrentXsedDrop | null> {
-  const upcoming = await findUpcomingActiveXsedExperiences();
-  return toCurrentXsedDrop(
-    upcoming[0] ?? (await findLatestActiveXsedExperience()),
+/**
+ * The next trip to depart or, when none is left, the latest one. Of two trips
+ * on the same date, the first row wins (the newest, as the query sorts them).
+ */
+function pickCurrentDrop(drops: XsedListRow[], now: Date): XsedListRow | null {
+  const time = (drop: XsedListRow) => drop.tripDate?.getTime() ?? 0;
+  const upcoming = drops.filter((drop) => time(drop) >= now.getTime());
+  if (upcoming.length > 0)
+    return upcoming.reduce((best, drop) => (time(drop) < time(best) ? drop : best));
+  return drops.reduce<XsedListRow | null>(
+    (best, drop) => (!best || time(drop) > time(best) ? drop : best),
+    null,
   );
+}
+
+/** Live read. The booking page uses it, so it must not be cached. */
+export async function getCurrentXsedDrop(now = new Date()): Promise<CurrentXsedDrop | null> {
+  return toCurrentXsedDrop(pickCurrentDrop(await findPublicXsedExperiences(), now));
 }
 
 /**
  * Same drop for the XSED landing pages, from the public cache. `soldCount` can
  * lag behind bookings there: live inventory comes from the sold-count API.
+ * The date check stays outside the cache, so a drop stops being current as soon
+ * as its trip date passes.
  */
 export async function getCachedCurrentXsedDrop(
   now = new Date(),
 ): Promise<CurrentXsedDrop | null> {
-  // Latest trip first. The date check stays outside the cache so a drop stops
-  // being current as soon as its trip date passes.
-  const drops = await readPublicXsedExperiences();
-  const upcoming = drops.findLast((drop) => drop.tripDate && drop.tripDate >= now);
-  return toCurrentXsedDrop(upcoming ?? drops[0] ?? null);
+  return toCurrentXsedDrop(pickCurrentDrop(await readPublicXsedExperiences(), now));
 }
 
 export async function getXsedDropsForGrid(

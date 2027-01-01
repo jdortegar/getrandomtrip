@@ -56,11 +56,7 @@ describe("public XSED publication boundary", () => {
       slug: "7",
     });
     expect(prisma.experience.findMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({
-          AND: expect.arrayContaining([PUBLIC_XSED_EXPERIENCE_WHERE]),
-        }),
-      }),
+      expect.objectContaining({ where: PUBLIC_XSED_EXPERIENCE_WHERE }),
     );
   });
   it("can select an eligible canonical drop", async () => {
@@ -76,10 +72,14 @@ describe("public XSED publication boundary", () => {
     });
   });
   it("keeps eligible latest fallback when no upcoming drop exists", async () => {
-    vi.mocked(prisma.experience.findMany)
-      .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([...hidden, legacy] as never);
-    expect(await getCurrentXsedDrop()).toMatchObject({ id: "legacy" });
+    const past = { ...legacy, id: "past", tripDate: new Date("2020-01-01") };
+    const older = { ...legacy, id: "older", tripDate: new Date("2019-01-01") };
+    vi.mocked(prisma.experience.findMany).mockResolvedValue([
+      ...hidden,
+      older,
+      past,
+    ] as never);
+    expect(await getCurrentXsedDrop()).toMatchObject({ id: "past" });
   });
   it("lists only eligible canonical and legacy drops", async () => {
     vi.mocked(prisma.experience.findMany).mockResolvedValue([
@@ -99,21 +99,23 @@ describe("public XSED publication boundary", () => {
     vi.mocked(prisma.experience.findMany).mockResolvedValue(hidden as never);
     expect(await getCurrentXsedDrop()).toBeNull();
   });
-  it("picks the same current drop for the landing pages from the full list", async () => {
-    // Latest trip first, as the query returns them.
+  it("picks the same drop for the booking and landing pages, whatever the row order", async () => {
     const later = { ...canonical, id: "later", tripDate: new Date("2030-12-10") };
     const past = { ...legacy, id: "past", tripDate: new Date("2029-01-01") };
-    vi.mocked(prisma.experience.findMany).mockResolvedValue([
-      ...hidden,
-      later,
-      legacy,
-      past,
-    ] as never);
-    const pick = async (now: string) =>
-      (await getCachedCurrentXsedDrop(new Date(now)))?.id;
-
-    expect(await pick("2030-01-01")).toBe("legacy");
-    expect(await pick("2030-11-01")).toBe("later");
-    expect(await pick("2031-01-01")).toBe("later");
+    const sameDay = { ...legacy, id: "same-day-older" };
+    for (const rows of [
+      [later, legacy, sameDay, past],
+      [past, legacy, sameDay, later],
+    ]) {
+      vi.mocked(prisma.experience.findMany).mockResolvedValue([...hidden, ...rows] as never);
+      for (const [now, id] of [
+        ["2030-01-01", "legacy"],
+        ["2030-11-01", "later"],
+        ["2031-01-01", "later"],
+      ]) {
+        expect((await getCurrentXsedDrop(new Date(now)))?.id).toBe(id);
+        expect((await getCachedCurrentXsedDrop(new Date(now)))?.id).toBe(id);
+      }
+    }
   });
 });

@@ -47,6 +47,9 @@ vi.mock("@/lib/tripper/ensure-slug.server", () => ({
   ensureTripperSlug: vi.fn(),
 }));
 
+const refreshPublicContent = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/cache/publicContent", () => ({ refreshPublicContent }));
+
 import { cookies } from "next/headers";
 import { ensureTripperSlug } from "@/lib/tripper/ensure-slug.server";
 import { prisma } from "@/lib/prisma";
@@ -350,6 +353,7 @@ describe("signIn() callback — reactivates a self-deactivated account on next s
       data: { deactivatedAt: null, isActive: true },
       where: { id: "user-4" },
     });
+    expect(refreshPublicContent).toHaveBeenCalledOnce();
   });
 
   it("existing user without deactivatedAt: does not call update", async () => {
@@ -367,6 +371,7 @@ describe("signIn() callback — reactivates a self-deactivated account on next s
 
     expect(result).toBe(true);
     expect(prisma.user.update).not.toHaveBeenCalled();
+    expect(refreshPublicContent).not.toHaveBeenCalled();
   });
 });
 

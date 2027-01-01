@@ -24,6 +24,13 @@ vi.mock("@/lib/db/tripper-queries", () => ({
   generateUniqueTripperSlug: vi.fn().mockResolvedValue("some-slug"),
 }));
 
+const { announcePreparedProfile, refreshPublicContent } = vi.hoisted(() => ({
+  announcePreparedProfile: vi.fn(),
+  refreshPublicContent: vi.fn(),
+}));
+vi.mock("@/lib/tripper-profile/publication.server", () => ({ announcePreparedProfile }));
+vi.mock("@/lib/cache/publicContent", () => ({ refreshPublicContent }));
+
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 
@@ -241,6 +248,19 @@ describe("PATCH /api/admin/users/[id] — tripperSince", () => {
     const updateArgs = (prisma.user.update as ReturnType<typeof vi.fn>).mock
       .calls[0][0];
     expect(updateArgs.data.tripperSince).toBeInstanceOf(Date);
+  });
+
+  it("refreshes the public pages even if announcing the profile fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    (prisma.user.findUnique as ReturnType<typeof vi.fn>)
+      .mockResolvedValueOnce(mockAdminCaller("admin-1"))
+      .mockResolvedValue({ name: "Ana", roles: ["TRAVELER"], tripperSlug: "ana" });
+    announcePreparedProfile.mockRejectedValue(new Error("email down"));
+
+    await PATCH(makeRequest({ roles: ["TRAVELER", "TRIPPER"] }), makeProps());
+
+    expect(announcePreparedProfile).toHaveBeenCalledOnce();
+    expect(refreshPublicContent).toHaveBeenCalledOnce();
   });
 
   it("does not set tripperSince when the target already has TRIPPER", async () => {
