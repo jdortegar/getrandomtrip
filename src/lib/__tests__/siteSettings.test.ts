@@ -9,6 +9,12 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
+const refreshPublicContent = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/cache/publicContent", () => ({
+  cachePublicRead: (_key: string, read: unknown) => read,
+  refreshPublicContent,
+}));
+
 import { prisma } from "@/lib/prisma";
 import {
   getSiteSettings,
@@ -106,6 +112,15 @@ describe("siteSettings", () => {
     });
 
     expect(await isXsedWindowEnforcementEnabled()).toBe(false);
+  });
+
+  it("updateSiteSettings refreshes the public pages only once the change is saved", async () => {
+    vi.mocked(prisma.siteSetting.upsert).mockRejectedValueOnce(new Error("db down"));
+    await expect(updateSiteSettings({ gateEnabled: true })).rejects.toThrow("db down");
+    expect(refreshPublicContent).not.toHaveBeenCalled();
+
+    await updateSiteSettings({ gateEnabled: true });
+    expect(refreshPublicContent).toHaveBeenCalledOnce();
   });
 
   it("updateSiteSettings upserts only the provided keys", async () => {

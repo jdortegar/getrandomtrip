@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { prisma } from "@/lib/prisma";
 import { generateUniqueTripperSlug } from "@/lib/db/tripper-queries";
 import { isUniqueConflict } from "@/lib/tripper/slug.server";
@@ -25,6 +26,7 @@ export async function ensureTripperSlug(userId: string): Promise<void> {
           where: { id: userId, tripperSlug: null },
           data: { tripperSlug },
         });
+        refreshPublicContent();
         return;
       } catch (error) {
         if (!isUniqueConflict(error) || attempt === MAX_ATTEMPTS) throw error;

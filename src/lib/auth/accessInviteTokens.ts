@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { createHash, randomBytes } from "crypto";
 import { prisma } from "@/lib/prisma";
 import { announcePreparedProfile } from "@/lib/tripper-profile/publication.server";
@@ -174,6 +175,7 @@ export async function grantAccessAndCleanup(
       },
     });
     await ensureTripperSlug(userId);
+    refreshPublicContent();
     if (isNewTripper) await announcePreparedProfile(userId);
   }
 

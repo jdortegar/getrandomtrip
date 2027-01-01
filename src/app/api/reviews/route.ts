@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
@@ -167,6 +168,7 @@ export async function POST(request: Request) {
       }
     });
 
+    refreshPublicContent();
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("[reviews] POST error:", error);

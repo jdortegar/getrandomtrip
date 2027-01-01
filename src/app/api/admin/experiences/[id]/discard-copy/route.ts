@@ -5,6 +5,7 @@
 // Auth: admin role only
 // ============================================================================
 
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -67,6 +68,7 @@ export async function POST(
       });
     });
 
+    refreshPublicContent();
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("[admin/experiences/discard-copy] POST", error);

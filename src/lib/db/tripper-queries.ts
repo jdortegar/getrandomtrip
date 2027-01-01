@@ -1,3 +1,4 @@
+import { cachePublicRead } from "@/lib/cache/publicContent";
 import { listPublished } from "@/lib/blog/blogRepository";
 // ============================================================================
 // Tripper Database Queries
@@ -34,21 +35,27 @@ import { slugify } from "@/lib/helpers/slugify";
 import { travelerTypeOf } from "@/lib/db/tripRequestFamily";
 import { EXPERIENCE_TRIP_REQUEST_COUNT_SELECT, withCanDelete } from "@/lib/experiences/deletion";
 
-/**
- * Get tripper profile by slug with a three-way discriminated result:
- * - not_found: no User row matches the slug, or an admin prepared the account
- *   and its first profile is not published yet
- * - inactive: User exists but isActive is false (render unavailable state, not 404)
- * - ok: User is active and the profile is ready to render
- *
- * A genuine DB failure (from either query) is rethrown rather than
- * collapsed into `not_found` — a 404 is a semantic claim the resource
- * does not exist, and a transient blip must not de-index a real profile.
- */
-export async function getTripperBySlug(
-  slug: string,
-): Promise<TripperBySlugResult> {
-  try {
+/** Slugs with a public page, inactive Trippers included (they get their own notice). */
+const readKnownTripperSlugs = cachePublicRead(
+  "tripper-slugs",
+  async (): Promise<(string | null)[]> => {
+    const trippers = await prisma.user.findMany({
+      where: {
+        hiddenUntilProfileApproved: false,
+        roles: { has: "TRIPPER" },
+        tripperSlug: { not: null },
+      },
+      select: { tripperSlug: true },
+    });
+    return trippers.map(({ tripperSlug }) => tripperSlug);
+  },
+);
+
+const readTripperBySlug = cachePublicRead(
+  "tripper-by-slug",
+  async (
+    slug: string,
+  ): Promise<TripperBySlugResult> => {
     const tripper = await prisma.user.findUnique({
       where: {
         tripperSlug: slug,
@@ -107,6 +114,27 @@ export async function getTripperBySlug(
         availableTypes,
       } as unknown as TripperProfile,
     };
+  },
+);
+
+/**
+ * Get tripper profile by slug with a three-way discriminated result:
+ * - not_found: no User row matches the slug, or an admin prepared the account
+ *   and its first profile is not published yet
+ * - inactive: User exists but isActive is false (render unavailable state, not 404)
+ * - ok: User is active and the profile is ready to render
+ *
+ * A genuine DB failure (from either query) is rethrown rather than
+ * collapsed into `not_found` — a 404 is a semantic claim the resource
+ * does not exist, and a transient blip must not de-index a real profile.
+ */
+export async function getTripperBySlug(
+  slug: string,
+): Promise<TripperBySlugResult> {
+  try {
+    // Visitors can send any slug: an unknown one must not query or store anything.
+    if (!(await readKnownTripperSlugs()).includes(slug)) return { status: "not_found" };
+    return await readTripperBySlug(slug);
   } catch (error) {
     console.error("Error fetching tripper by slug:", error);
     throw error;
@@ -142,18 +170,11 @@ export async function generateUniqueTripperSlug(
   return candidate;
 }
 
-/**
- * Minimal `{tripperSlug, name}` projection for the unauthenticated,
- * `force-dynamic` register-modal dropdown (`/api/trippers/active`, hit every
- * time the modal opens). Matches the exact same active-tripper filter as
- * `getAllTrippers()` (TRIPPER role, `tripperSlug` set, `isActive`) but skips
- * selecting/normalizing `bio`, `location`, `commission`, `travelerType`, and
- * `avatarUrl` — none of which that dropdown ever uses.
- */
-export async function getActiveTripperSlugsAndNames(): Promise<
-  { tripperSlug: string; name: string }[]
-> {
-  try {
+const readActiveTripperSlugsAndNames = cachePublicRead(
+  "active-tripper-names",
+  async (): Promise<
+    { tripperSlug: string; name: string }[]
+  > => {
     const trippers = await prisma.user.findMany({
       where: {
         roles: { has: "TRIPPER" },
@@ -168,18 +189,31 @@ export async function getActiveTripperSlugsAndNames(): Promise<
     return trippers.filter(
       (t): t is typeof t & { tripperSlug: string } => t.tripperSlug !== null,
     );
+  },
+);
+
+/**
+ * Minimal `{tripperSlug, name}` projection for the unauthenticated,
+ * `force-dynamic` register-modal dropdown (`/api/trippers/active`, hit every
+ * time the modal opens). Matches the exact same active-tripper filter as
+ * `getAllTrippers()` (TRIPPER role, `tripperSlug` set, `isActive`) but skips
+ * selecting/normalizing `bio`, `location`, `commission`, `travelerType`, and
+ * `avatarUrl` — none of which that dropdown ever uses.
+ */
+export async function getActiveTripperSlugsAndNames(): Promise<
+  { tripperSlug: string; name: string }[]
+> {
+  try {
+    return await readActiveTripperSlugsAndNames();
   } catch (error) {
     console.error("Error fetching active tripper slugs:", error);
     return [];
   }
 }
 
-/**
- * Get all trippers (for listings/search)
- * Only returns trippers who have completed onboarding (tripperSlug set) and are active.
- */
-export async function getAllTrippers(): Promise<TripperListItem[]> {
-  try {
+const readAllTrippers = cachePublicRead(
+  "all-trippers",
+  async (): Promise<TripperListItem[]> => {
     const trippers = await prisma.user.findMany({
       where: {
         roles: { has: "TRIPPER" },
@@ -214,6 +248,16 @@ export async function getAllTrippers(): Promise<TripperListItem[]> {
         commission: tripper.commission,
         travelerType: tripper.travelerType,
       }));
+  },
+);
+
+/**
+ * Get all trippers (for listings/search)
+ * Only returns trippers who have completed onboarding (tripperSlug set) and are active.
+ */
+export async function getAllTrippers(): Promise<TripperListItem[]> {
+  try {
+    return await readAllTrippers();
   } catch (error) {
     console.error("Error fetching all trippers:", error);
     return [];
@@ -317,12 +361,9 @@ export async function getTripById(
   }
 }
 
-/**
- * Get tripper packages organized by type and level
- * Returns packages directly without transformation - components handle the data structure
- */
-export async function getTripperExperiencesByTypeAndLevel(tripperId: string) {
-  try {
+const readTripperExperiencesByTypeAndLevel = cachePublicRead(
+  "tripper-experiences",
+  async (tripperId: string) => {
     const owner = await prisma.user.findFirst({
       where: { id: tripperId, isActive: true },
       select: { id: true },
@@ -372,6 +413,16 @@ export async function getTripperExperiencesByTypeAndLevel(tripperId: string) {
     });
 
     return packagesByType;
+  },
+);
+
+/**
+ * Get tripper packages organized by type and level
+ * Returns packages directly without transformation - components handle the data structure
+ */
+export async function getTripperExperiencesByTypeAndLevel(tripperId: string) {
+  try {
+    return await readTripperExperiencesByTypeAndLevel(tripperId);
   } catch (error) {
     console.error("Error fetching tripper packages:", error);
     return {};
@@ -821,15 +872,12 @@ export async function getTripperExperiences(
   }
 }
 
-/**
- * Get approved and public reviews for a tripper (for public profile),
- * limited to reviews written in the given UI locale.
- */
-export async function getApprovedReviewsForTripper(
-  tripperId: string,
-  locale: Locale = "es",
-) {
-  try {
+const readApprovedReviewsForTripper = cachePublicRead(
+  "tripper-reviews",
+  async (
+    tripperId: string,
+    locale: Locale,
+  ) => {
     const reviews = await prisma.review.findMany({
       where: {
         tripperId,
@@ -851,6 +899,19 @@ export async function getApprovedReviewsForTripper(
     });
 
     return reviews;
+  },
+);
+
+/**
+ * Get approved and public reviews for a tripper (for public profile),
+ * limited to reviews written in the given UI locale.
+ */
+export async function getApprovedReviewsForTripper(
+  tripperId: string,
+  locale: Locale = "es",
+) {
+  try {
+    return await readApprovedReviewsForTripper(tripperId, locale);
   } catch (error) {
     console.error("Error fetching approved reviews for tripper:", error);
     return [];
@@ -972,12 +1033,12 @@ export async function getBlogTeaserPosts(
   }
 }
 
-/** Approved and public reviews left by travelers of a given trip type ('solo', 'family', etc), in the given locale. */
-export async function getReviewsForTripType(
-  tripType: string,
-  locale: Locale = "es",
-): Promise<TestimonialData[]> {
-  try {
+const readReviewsForTripType = cachePublicRead(
+  "trip-type-reviews",
+  async (
+    tripType: string,
+    locale: Locale,
+  ): Promise<TestimonialData[]> => {
     const reviews = await prisma.review.findMany({
       where: { isApproved: true, isPublic: true, tripType, locale },
       orderBy: { createdAt: "desc" },
@@ -995,6 +1056,16 @@ export async function getReviewsForTripType(
       country: r.tripRequest?.originCountry ?? "",
       quote: r.content,
     }));
+  },
+);
+
+/** Approved and public reviews left by travelers of a given trip type ('solo', 'family', etc), in the given locale. */
+export async function getReviewsForTripType(
+  tripType: string,
+  locale: Locale = "es",
+): Promise<TestimonialData[]> {
+  try {
+    return await readReviewsForTripType(tripType, locale);
   } catch (error) {
     console.error("Error fetching trip type testimonials:", error);
     return [];
@@ -1043,11 +1114,11 @@ export async function getTripperSettingsExtras(
   };
 }
 
-/** Approved and public Randomtrip (no tripper) reviews written in the given locale. */
-export async function getHomepageTestimonials(
-  locale: Locale = "es",
-): Promise<TestimonialData[]> {
-  try {
+const readHomepageTestimonials = cachePublicRead(
+  "homepage-reviews",
+  async (
+    locale: Locale,
+  ): Promise<TestimonialData[]> => {
     const reviews = await prisma.review.findMany({
       where: { isApproved: true, isPublic: true, tripperId: null, locale },
       orderBy: { createdAt: "desc" },
@@ -1065,6 +1136,15 @@ export async function getHomepageTestimonials(
       country: r.tripRequest?.originCountry ?? "",
       quote: r.content,
     }));
+  },
+);
+
+/** Approved and public Randomtrip (no tripper) reviews written in the given locale. */
+export async function getHomepageTestimonials(
+  locale: Locale = "es",
+): Promise<TestimonialData[]> {
+  try {
+    return await readHomepageTestimonials(locale);
   } catch (error) {
     console.error("Error fetching homepage testimonials:", error);
     return [];

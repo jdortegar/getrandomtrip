@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    user: { findUnique: vi.fn() },
+    user: { findMany: vi.fn(), findUnique: vi.fn() },
     experience: { findMany: vi.fn().mockResolvedValue([]) },
   },
 }));
@@ -13,10 +13,20 @@ import { prisma } from "@/lib/prisma";
 const findUniqueMock = prisma.user.findUnique as ReturnType<typeof vi.fn>;
 const findManyMock = prisma.experience.findMany as ReturnType<typeof vi.fn>;
 
+const KNOWN_SLUGS = ["ana", "ana-lopez", "florencia-denis", "nobody", "ok-tripper", "santiago-senega", "whoever"];
+
 describe("getTripperBySlug — three-way discriminated result", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     findManyMock.mockResolvedValue([]);
+    vi.mocked(prisma.user.findMany).mockResolvedValue(
+      KNOWN_SLUGS.map((tripperSlug) => ({ tripperSlug })) as never,
+    );
+  });
+
+  it("answers a slug no Tripper has without looking it up", async () => {
+    expect(await getTripperBySlug("invented")).toEqual({ status: "not_found" });
+    expect(findUniqueMock).not.toHaveBeenCalled();
   });
 
   it("returns status: not_found when no User row matches the slug", async () => {

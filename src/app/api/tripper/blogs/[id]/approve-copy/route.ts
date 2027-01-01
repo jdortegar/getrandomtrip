@@ -6,6 +6,7 @@
 // Auth: tripper role + ownership
 // ============================================================================
 
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -89,6 +90,7 @@ export async function POST(
     // Fire-and-forget email to admin
     sendBlogCopyApproved(params.id, user.id);
 
+    refreshPublicContent();
     return NextResponse.json({ success: true });
   } catch (error) {
     if (error instanceof SourceTranslationIncompleteError) {

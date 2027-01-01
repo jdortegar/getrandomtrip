@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { cachePublicRead } from "@/lib/cache/publicContent";
 import { TRIPPER_PROFILE_MAX_FEATURED_STORIES } from "@/lib/constants/TRIPPER_PROFILE_LIMITS";
 import { TRAVELER_TYPE_SLUGS } from "@/lib/data/traveler-types";
 import type { Locale } from "@/lib/i18n/config";
@@ -49,15 +50,21 @@ function accountProfile(tripper: TripperProfile, stories: TripperProfileStoryOpt
   return content;
 }
 
+const readPublishedProfile = cachePublicRead("tripper-published-profile", getPublishedProfile);
+
+const readRatings = cachePublicRead("tripper-profile-ratings", async (tripperId: string) => {
+  const rows = await prisma.review.groupBy({
+    _avg: { rating: true },
+    by: ["tripType"],
+    where: { isApproved: true, isPublic: true, tripperId },
+  });
+  return rows.map(({ _avg, tripType }) => ({ average: _avg.rating, type: tripType?.toLowerCase() }));
+});
+
 /** Average of the approved, public reviews of each travel type, e.g. "4.7". A type without reviews has none. */
 export async function getProfileRatings(tripperId: string): Promise<ProfileRatings> {
   try {
-    const rows = await prisma.review.groupBy({
-      _avg: { rating: true },
-      by: ["tripType"],
-      where: { isApproved: true, isPublic: true, tripperId },
-    });
-    const averages = new Map(rows.map((row) => [row.tripType?.toLowerCase(), row._avg.rating]));
+    const averages = new Map((await readRatings(tripperId)).map(({ average, type }) => [type, average]));
     return Object.fromEntries(
       TRAVELER_TYPE_SLUGS.flatMap((type) => {
         const average = averages.get(type);
@@ -73,7 +80,7 @@ export async function getProfileRatings(tripperId: string): Promise<ProfileRatin
 /** The published profile in the visitor's language; the page and its metadata share one read per request. */
 export const getPublicProfileContent = cache(async (tripper: TripperProfile, locale: Locale) => {
   const [published, stories] = await Promise.all([
-    getPublishedProfile(tripper.id),
+    readPublishedProfile(tripper.id),
     getTripperStories(tripper.id, locale),
   ]);
   const content = published ?? accountProfile(tripper, stories);

@@ -1,3 +1,4 @@
+import { cachePublicRead } from "@/lib/cache/publicContent";
 import { normalizeBlogDestinations } from "@/lib/blog/destinations";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -181,87 +182,126 @@ async function redirectTo(
     : { kind: "not_found" };
 }
 
-/** Resolves a public blog URL param in `locale`: a live slug, a retired slug
- * (301), another locale's slug (301 only when translated), or a legacy id. */
-export async function findPublishedBySlug(
-  locale: ContentLocale,
-  param: string,
-): Promise<PublicBlogLookup> {
-  const live = await prisma.blogPostTranslation.findFirst({
-    where: {
-      locale,
-      slug: param,
-      isComplete: true,
-      post: PUBLIC_POST_WHERE,
-    },
-    select: DETAIL_SELECT,
-  });
-  if (live) return { kind: "found", post: toDetail(live) };
+/** Every value a blog URL can carry: slugs in use, retired slugs and post ids. */
+const readKnownBlogParams = cachePublicRead(
+  "blog-params",
+  async (): Promise<string[]> => {
+    const [translations, retired] = await Promise.all([
+      prisma.blogPostTranslation.findMany({
+        where: { post: PUBLIC_POST_WHERE },
+        select: { postId: true, slug: true },
+      }),
+      prisma.blogPostSlugHistory.findMany({
+        where: { translation: { post: PUBLIC_POST_WHERE } },
+        select: { slug: true },
+      }),
+    ]);
+    const params = translations.flatMap(({ postId, slug }) => [postId, slug ?? postId]);
+    return [...new Set([...params, ...retired.map(({ slug }) => slug)])];
+  },
+);
 
-  const retired = await prisma.blogPostSlugHistory.findFirst({
-    where: { locale, slug: param },
-    select: { translation: { select: { postId: true } } },
-  });
-  if (retired) return redirectTo(retired.translation.postId, locale, param);
-
-  const otherLive = await prisma.blogPostTranslation.findFirst({
-    where: { locale: { not: locale }, slug: param },
-    select: { postId: true },
-  });
-  if (otherLive) return redirectTo(otherLive.postId, locale, param);
-
-  const otherRetired = await prisma.blogPostSlugHistory.findFirst({
-    where: { locale: { not: locale }, slug: param },
-    select: { translation: { select: { postId: true } } },
-  });
-  if (otherRetired)
-    return redirectTo(otherRetired.translation.postId, locale, param);
-
-  if (isCuid(param)) {
-    const byId = await prisma.blogPostTranslation.findFirst({
+const readPublishedBySlug = cachePublicRead(
+  "blog-by-slug",
+  async (
+    locale: ContentLocale,
+    param: string,
+  ): Promise<PublicBlogLookup> => {
+    const live = await prisma.blogPostTranslation.findFirst({
       where: {
-        postId: param,
         locale,
+        slug: param,
         isComplete: true,
         post: PUBLIC_POST_WHERE,
       },
       select: DETAIL_SELECT,
     });
-    if (!byId) return { kind: "not_found" };
-    return byId.slug
-      ? { kind: "redirect", slug: byId.slug }
-      : { kind: "found", post: toDetail(byId) };
-  }
+    if (live) return { kind: "found", post: toDetail(live) };
 
-  return { kind: "not_found" };
+    const retired = await prisma.blogPostSlugHistory.findFirst({
+      where: { locale, slug: param },
+      select: { translation: { select: { postId: true } } },
+    });
+    if (retired) return redirectTo(retired.translation.postId, locale, param);
+
+    const otherLive = await prisma.blogPostTranslation.findFirst({
+      where: { locale: { not: locale }, slug: param },
+      select: { postId: true },
+    });
+    if (otherLive) return redirectTo(otherLive.postId, locale, param);
+
+    const otherRetired = await prisma.blogPostSlugHistory.findFirst({
+      where: { locale: { not: locale }, slug: param },
+      select: { translation: { select: { postId: true } } },
+    });
+    if (otherRetired)
+      return redirectTo(otherRetired.translation.postId, locale, param);
+
+    if (isCuid(param)) {
+      const byId = await prisma.blogPostTranslation.findFirst({
+        where: {
+          postId: param,
+          locale,
+          isComplete: true,
+          post: PUBLIC_POST_WHERE,
+        },
+        select: DETAIL_SELECT,
+      });
+      if (!byId) return { kind: "not_found" };
+      return byId.slug
+        ? { kind: "redirect", slug: byId.slug }
+        : { kind: "found", post: toDetail(byId) };
+    }
+
+    return { kind: "not_found" };
+  },
+);
+
+/** Resolves a public blog URL param in `locale`: a live slug, a retired slug
+ * (301), another locale's slug (301 only when translated), or a legacy id.
+ * Anything else is answered without a query. */
+export async function findPublishedBySlug(
+  locale: ContentLocale,
+  param: string,
+): Promise<PublicBlogLookup> {
+  if (!(await readKnownBlogParams()).includes(param)) return { kind: "not_found" };
+  return readPublishedBySlug(locale, param);
 }
 
-/** Public posts with a complete translation in `locale`, newest first. */
+const readPublished = cachePublicRead(
+  "blog-list",
+  async (locale: ContentLocale): Promise<PublicBlogSummary[]> => {
+    const rows = await prisma.blogPostTranslation.findMany({
+      where: { locale, isComplete: true, post: PUBLIC_POST_WHERE },
+      orderBy: { post: { publishedAt: "desc" } },
+      select: SUMMARY_SELECT,
+    });
+    return rows.map(toSummary);
+  },
+);
+
+/** Public posts with a complete translation in `locale`, newest first. Filters
+ * run here and not in the query: visitors can send any value, and each one
+ * would be a query and a cache entry. */
 export async function listPublished(
   locale: ContentLocale,
   filters: PublicBlogListFilters = {},
 ): Promise<PublicBlogSummary[]> {
-  const post: Prisma.BlogPostWhereInput = { ...PUBLIC_POST_WHERE };
-  if (Array.isArray(filters.authorId)) post.authorId = { in: filters.authorId };
-  else if (filters.authorId) post.authorId = filters.authorId;
-  if (filters.level) post.level = filters.level;
-  if (filters.travelType) post.travelType = { has: filters.travelType };
-  if (filters.excuseKey) post.excuseKey = { has: filters.excuseKey };
-  if (filters.requireCover) post.coverUrl = { not: null };
-
-  const search = filters.search?.trim();
-  const rows = await prisma.blogPostTranslation.findMany({
-    where: {
-      locale,
-      isComplete: true,
-      ...(search ? { title: { contains: search, mode: "insensitive" } } : {}),
-      post,
-    },
-    orderBy: { post: { [filters.orderBy ?? "publishedAt"]: "desc" } },
-    ...(typeof filters.take === "number" ? { take: filters.take } : {}),
-    select: SUMMARY_SELECT,
-  });
-  return rows.map(toSummary);
+  const { authorId, excuseKey, level, orderBy, requireCover, take, travelType } = filters;
+  const authorIds = Array.isArray(authorId) ? authorId : authorId ? [authorId] : null;
+  const search = filters.search?.trim().toLowerCase();
+  const posts = (await readPublished(locale)).filter(
+    (post) =>
+      (!authorIds || authorIds.includes(post.authorId)) &&
+      (!level || post.level === level) &&
+      (!travelType || post.travelType.includes(travelType)) &&
+      (!excuseKey || post.excuseKey.includes(excuseKey)) &&
+      (!requireCover || post.coverUrl !== null) &&
+      (!search || post.title.toLowerCase().includes(search)),
+  );
+  if (orderBy === "createdAt")
+    posts.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  return posts.slice(0, take);
 }
 
 /** Locales with a complete translation, from loaded rows or by public post id. */
@@ -278,27 +318,30 @@ export async function availableLocales(
 }
 
 /** Every public post's complete locale slugs (sitemap / hreflang). */
-export async function listPublishedLocaleSlugs(): Promise<
-  { id: string; updatedAt: Date; localeSlugs: BlogLocaleSlugs }[]
-> {
-  const posts = await prisma.blogPost.findMany({
-    where: PUBLIC_POST_WHERE,
-    select: {
-      id: true,
-      updatedAt: true,
-      translationRows: {
-        where: { isComplete: true },
-        select: { locale: true, slug: true },
+export const listPublishedLocaleSlugs = cachePublicRead(
+  "blog-locale-slugs",
+  async (): Promise<
+    { id: string; updatedAt: Date; localeSlugs: BlogLocaleSlugs }[]
+  > => {
+    const posts = await prisma.blogPost.findMany({
+      where: PUBLIC_POST_WHERE,
+      select: {
+        id: true,
+        updatedAt: true,
+        translationRows: {
+          where: { isComplete: true },
+          select: { locale: true, slug: true },
+        },
       },
-    },
-  });
-  return posts.flatMap((post) => {
-    const localeSlugs = toLocaleSlugs(post.translationRows, post.id);
-    return localesOf(localeSlugs).length
-      ? [{ id: post.id, updatedAt: post.updatedAt, localeSlugs }]
-      : [];
-  });
-}
+    });
+    return posts.flatMap((post) => {
+      const localeSlugs = toLocaleSlugs(post.translationRows, post.id);
+      return localesOf(localeSlugs).length
+        ? [{ id: post.id, updatedAt: post.updatedAt, localeSlugs }]
+        : [];
+    });
+  },
+);
 
 // ── Writes: translation rows are the only localized store ──
 

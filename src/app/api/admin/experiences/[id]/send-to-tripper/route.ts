@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { isXsedExperience } from "@/lib/experiences/xsedExperience";
 import { hasXsedDropContent } from "@/lib/xsed/publication";
 import type { XsedPublicationRecord } from "@/types/xsed";
@@ -137,6 +138,7 @@ export async function POST(
       }
     })();
 
+    refreshPublicContent();
     return NextResponse.json({ changedFields });
   } catch (error) {
     console.error("[admin/experiences/send-to-tripper] POST", error);

@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { getExperienceBasePricePerPerson, hasValidExperienceClassificationShape, isValidSharedExperienceClassification, isXsedExperience } from "@/lib/experiences/xsedExperience";
 import { deleteExperienceIfAllowed } from "@/lib/experiences/deletion";
 import { hasXsedDropContent } from "@/lib/xsed/publication";
@@ -367,6 +368,7 @@ export async function PATCH(
       },
     });
 
+    refreshPublicContent();
     return NextResponse.json({ experience: updatedExperience });
   } catch (error) {
     console.error("Error updating experience:", error);
@@ -425,6 +427,7 @@ export async function DELETE(
           );
     }
 
+    refreshPublicContent();
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Error deleting experience:", error);

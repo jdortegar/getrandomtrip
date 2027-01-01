@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { NextRequest, NextResponse } from "next/server";
 import { TRIPPER_PROFILE_TEXT_LIMITS } from "@/lib/constants/TRIPPER_PROFILE_LIMITS";
 import { prisma } from "@/lib/prisma";
@@ -34,6 +35,7 @@ export async function PUT(
     if (issue) return refuse(issue);
 
     await prisma.user.update({ data: { tripperSlug: slug }, where: { id: userId } });
+    refreshPublicContent();
     return NextResponse.json({ slug });
   } catch (error) {
     if (isUniqueConflict(error)) return refuse("tripper_slug_taken");

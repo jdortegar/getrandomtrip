@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -61,6 +62,7 @@ export async function PATCH(
       where: { id: params.id },
     });
 
+    refreshPublicContent();
     return NextResponse.json({ experience });
   } catch (error) {
     console.error("[admin/experiences/[id]] PATCH", error);
@@ -102,6 +104,7 @@ export async function DELETE(
           );
     }
 
+    refreshPublicContent();
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("[admin/experiences] DELETE", error);

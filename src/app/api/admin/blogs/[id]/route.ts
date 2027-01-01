@@ -5,6 +5,7 @@
 // the "manage all blog posts" moderation capability (see blog-review-flow spec).
 // ============================================================================
 
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -61,6 +62,7 @@ export async function DELETE(
 
     await prisma.blogPost.delete({ where: { id: params.id } });
 
+    refreshPublicContent();
     return new NextResponse(null, { status: 204 });
   } catch (error) {
     console.error("[admin/blogs/[id]] DELETE", error);

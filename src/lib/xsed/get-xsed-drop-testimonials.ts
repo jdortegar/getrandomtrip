@@ -1,3 +1,4 @@
+import { cachePublicRead } from "@/lib/cache/publicContent";
 import type { TestimonialData } from "@/components/Testimonials/types";
 import { findAllCompletedXsedTripRequestsForTestimonials } from "@/lib/data/xsed";
 import { getCountryCode } from "@/lib/helpers/flags";
@@ -35,7 +36,10 @@ function mapRowsToTestimonials(
  * Public testimonials from travelers who completed ANY XSED drop and left
  * feedback — used for the general /xsed landing pages (not tied to one drop).
  */
-export async function getAllXsedTestimonials(): Promise<TestimonialData[]> {
-  const rows = await findAllCompletedXsedTripRequestsForTestimonials();
-  return mapRowsToTestimonials(rows);
-}
+export const getAllXsedTestimonials = cachePublicRead(
+  "xsed-testimonials",
+  async (): Promise<TestimonialData[]> => {
+    const rows = await findAllCompletedXsedTripRequestsForTestimonials();
+    return mapRowsToTestimonials(rows);
+  },
+);

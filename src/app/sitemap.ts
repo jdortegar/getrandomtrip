@@ -1,3 +1,4 @@
+import { cachePublicRead } from "@/lib/cache/publicContent";
 import { travelerStorySlugs } from "@/lib/blog/travelerStories";
 import { availableBlogLocales, blogLocalePaths } from "@/lib/seo/blogLocales";
 import {
@@ -13,6 +14,17 @@ import { getPublicTravelerTypeSlugs } from "@/lib/data/traveler-types";
 import { buildAlternates } from "@/lib/seo/urls";
 
 export const dynamic = "force-dynamic";
+
+const readTripperTimestamps = cachePublicRead("tripper-timestamps", () =>
+  prisma.user.findMany({
+    where: {
+      roles: { has: "TRIPPER" },
+      tripperSlug: { not: null },
+      isActive: true,
+    },
+    select: { tripperSlug: true, updatedAt: true },
+  }),
+);
 
 type PathConfig = {
   changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
@@ -80,14 +92,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [blogPosts, trippers, tripperTimestamps] = await Promise.all([
     listPublishedLocaleSlugs(),
     getAllTrippers(),
-    prisma.user.findMany({
-      where: {
-        roles: { has: "TRIPPER" },
-        tripperSlug: { not: null },
-        isActive: true,
-      },
-      select: { tripperSlug: true, updatedAt: true },
-    }),
+    readTripperTimestamps(),
   ]);
 
   const tripperUpdatedAt = new Map(

@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { hasValidExperienceClassificationShape, isValidSharedExperienceClassification } from "@/lib/experiences/xsedExperience";
 // ============================================================================
 // GET  /api/tripper/experiences - List tripper's own experiences
@@ -135,6 +136,7 @@ export async function POST(request: NextRequest) {
       select: { id: true },
     });
 
+    refreshPublicContent();
     return NextResponse.json({ id: experience.id }, { status: 201 });
   } catch (error) {
     console.error("[tripper/experiences] POST", error);

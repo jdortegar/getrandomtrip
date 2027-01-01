@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { normalizeBlogDestinations } from "@/lib/blog/destinations";
 import { ZodError } from "zod";
 // ============================================================================
@@ -293,6 +294,7 @@ export async function POST(request: NextRequest) {
       publishedAt: blog.publishedAt?.toISOString(),
     };
 
+    refreshPublicContent();
     return NextResponse.json({ blog: transformedBlog }, { status: 201 });
   } catch (error) {
     if (error instanceof EditorWriteError) {

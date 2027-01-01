@@ -12,7 +12,7 @@ import Testimonials from "@/components/Testimonials/Testimonials";
 import { FaqBlock } from "@/components/display/FaqBlock";
 import { XsedHero } from "@/components/app/xsed/XsedHero";
 import { DropGrid } from "@/components/app/xsed/DropGrid";
-import { getCurrentXsedDrop, getXsedBlogDropsForGrid } from "@/lib/data/xsed";
+import { getCachedCurrentXsedDrop, getXsedBlogDropsForGrid } from "@/lib/data/xsed";
 import { getAllXsedTestimonials } from "@/lib/xsed/get-xsed-drop-testimonials";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
@@ -51,7 +51,7 @@ export default async function XsedPage(props: LocaleParams) {
   const normalizedLocale = hasLocale(locale) ? locale : "es";
   const dict = await getDictionary(normalizedLocale);
   const [currentDrop, campaign] = await Promise.all([
-    getCurrentXsedDrop(),
+    getCachedCurrentXsedDrop(),
     getXsedCampaignCounter(),
   ]);
   const allGridDrops = await getXsedBlogDropsForGrid(normalizedLocale);

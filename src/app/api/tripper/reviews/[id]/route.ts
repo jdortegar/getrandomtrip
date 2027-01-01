@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -64,6 +65,7 @@ export async function PATCH(
       select: { id: true, isPublic: true },
     });
 
+    refreshPublicContent();
     return NextResponse.json({ review: updated });
   } catch (error) {
     console.error("[tripper/reviews/[id]] PATCH", error);

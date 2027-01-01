@@ -1,3 +1,4 @@
+import { cachePublicRead } from "@/lib/cache/publicContent";
 import { prisma } from "@/lib/prisma";
 
 /**
@@ -16,13 +17,9 @@ async function isOwnerActive(tripperId: string): Promise<boolean> {
   return owner !== null;
 }
 
-/**
- * Fetches packages for a specific tripper and extracts unique type/level combinations
- * @param tripperId - The ID of the tripper (User.id)
- * @returns Array of { type, level } objects representing available combinations
- */
-export async function getTripperAvailableTypesAndLevels(tripperId: string) {
-  try {
+const readTripperAvailableTypesAndLevels = cachePublicRead(
+  "tripper-types-and-levels",
+  async (tripperId: string) => {
     if (!(await isOwnerActive(tripperId))) return [];
 
     const packages = await prisma.experience.findMany({
@@ -41,6 +38,17 @@ export async function getTripperAvailableTypesAndLevels(tripperId: string) {
       type: pkg.type,
       level: pkg.level,
     }));
+  },
+);
+
+/**
+ * Fetches packages for a specific tripper and extracts unique type/level combinations
+ * @param tripperId - The ID of the tripper (User.id)
+ * @returns Array of { type, level } objects representing available combinations
+ */
+export async function getTripperAvailableTypesAndLevels(tripperId: string) {
+  try {
+    return await readTripperAvailableTypesAndLevels(tripperId);
   } catch (error) {
     console.error("Error fetching tripper packages:", error);
     return [];

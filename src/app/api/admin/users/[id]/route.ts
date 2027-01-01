@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -81,6 +82,7 @@ export async function DELETE(
       (tx) => tx.user.delete({ where: { id: target.id } }),
     );
 
+    refreshPublicContent();
     return NextResponse.json({ ok: true }, { headers });
   } catch (error) {
     const conflict = error instanceof Error && error.message === "DOCUMENT_LOCK_SCOPE_MISMATCH";
@@ -286,6 +288,7 @@ export async function PATCH(
       where: { id: params.id },
     });
 
+    refreshPublicContent();
     if (isNewTripper) await announcePreparedProfile(params.id);
 
     return NextResponse.json({ user: updated });

@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { hasXsedDropContent } from "@/lib/xsed/publication";
 import { xsedPublicationData } from "@/lib/xsed/publish";
 import type { XsedPublicationRecord } from "@/types/xsed";
@@ -190,6 +191,7 @@ export async function POST(
       })();
     }
 
+    refreshPublicContent();
     return NextResponse.json({ experience: updated });
   } catch (error) {
     console.error("[admin/experiences/approve] POST", error);
