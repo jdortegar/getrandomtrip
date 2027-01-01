@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Play } from "lucide-react";
+import { Instagram, Music2, Play, Youtube } from "lucide-react";
 import { TripperProfileMediaModal } from "@/components/app/tripper-profile/TripperProfileMediaModal";
 import Img from "@/components/common/Img";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
@@ -15,6 +15,8 @@ interface TripperProfileMediaCardProps {
   index: number;
   item: TripperProfileMediaItem;
 }
+
+const PROVIDER_ICON = { instagram: Instagram, tiktok: Music2, upload: Play, youtube: Youtube };
 
 function isLocalUrl(url: string) {
   return url.startsWith("blob:") || url.startsWith("data:");
@@ -31,6 +33,7 @@ export function TripperProfileMediaCard({ copy, index, item }: TripperProfileMed
   const provider = copy.providers[item.provider];
   const isExternal = item.provider !== "upload";
   const title = item.title.trim();
+  const ProviderIcon = PROVIDER_ICON[item.provider];
 
   const poster = item.posterUrl ? (
     <Img
@@ -43,13 +46,19 @@ export function TripperProfileMediaCard({ copy, index, item }: TripperProfileMed
   ) : item.provider === "upload" && item.url ? (
     <video aria-hidden className="absolute inset-0 h-full w-full object-cover" muted playsInline preload="metadata" src={item.url} tabIndex={-1} />
   ) : null;
+  const fallback = (
+    <span className="mb-6 flex flex-col items-center gap-3 text-primary" data-slot="poster-fallback">
+      <ProviderIcon aria-hidden className="h-12 w-12" strokeWidth={1.25} />
+      <span className="font-barlow-condensed text-2xl font-bold uppercase tracking-[0.05em]">{provider}</span>
+    </span>
+  );
   const overlayClass = cn(
-    "group absolute inset-0 flex items-center justify-center",
+    "group absolute inset-0 flex flex-col items-center justify-center",
     "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-feature",
   );
   const boxClass = cn(
-    "relative flex items-center gap-1.5 border border-white/80 bg-black/35 px-4 py-2.5 text-sm text-white transition-colors",
-    "group-hover:bg-black/55",
+    "relative flex items-center gap-1.5 border px-4 py-2.5 text-sm text-white transition-colors",
+    poster ? "border-white/80 bg-black/35 group-hover:bg-black/55" : "border-primary bg-primary group-hover:bg-primary/90",
   );
 
   return (
@@ -60,7 +69,7 @@ export function TripperProfileMediaCard({ copy, index, item }: TripperProfileMed
       <p className="px-4 py-3 text-[9px] uppercase tracking-[0.13em] text-primary">
         {provider} / {String(index).padStart(2, "0")}
       </p>
-      <div className="relative h-[330px] bg-ink lg:h-[340px]">
+      <div className={cn("relative h-[330px] lg:h-[340px]", poster ? "bg-ink" : "bg-secondary-100")} data-slot="poster">
         <button
           aria-haspopup="dialog"
           aria-label={`${copy.play}: ${title || provider}`}
@@ -69,7 +78,7 @@ export function TripperProfileMediaCard({ copy, index, item }: TripperProfileMed
           ref={triggerRef}
           type="button"
         >
-          {poster}
+          {poster ?? fallback}
           <span className={boxClass}>
             {copy.play}
             <Play aria-hidden className="h-3.5 w-3.5 fill-current" />

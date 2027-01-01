@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { TripperProfileEyebrow } from "@/components/app/tripper-profile/TripperProfileEyebrow";
 import Img from "@/components/common/Img";
 import { Button } from "@/components/ui/Button";
@@ -24,6 +25,8 @@ export function TripperProfileHero({ collectionNumber, copy, hasAbout = true, id
     .filter(Boolean)
     .join(", ");
   const [firstWord, ...rest] = identity.name.trim().split(/\s+/);
+  const lastLine = rest.length ? `${rest.join(" ")}.` : "";
+  const longestWord = Math.max(...`${firstWord} ${lastLine}`.split(" ").map((word) => word.length));
 
   return (
     <section
@@ -31,19 +34,25 @@ export function TripperProfileHero({ collectionNumber, copy, hasAbout = true, id
       className={cn("rt-container grid grid-cols-1 gap-12 pb-12 pt-8", "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center")}
       data-component="TripperProfileHero"
     >
-      <div className="flex flex-col items-start">
+      <div className="@container flex min-w-0 flex-col items-start">
         <TripperProfileEyebrow className="flex items-center gap-3">
           <span aria-hidden className="h-px w-6 bg-ink" />
           {copy.eyebrow}
           {collectionNumber ? ` · ${interpolateTemplate(copy.collection, { number: collectionNumber })}` : null}
         </TripperProfileEyebrow>
         <h1
-          className="mt-8 font-barlow-condensed text-[76px] font-bold uppercase leading-[0.88] tracking-[-0.025em] text-ink md:text-[88px] md:leading-[0.9]"
+          className={cn(
+            "mt-8 max-w-full break-words font-barlow-condensed font-bold uppercase tracking-[-0.025em] text-ink",
+            // Smaller when the longest word would not fit the column: a capital takes about half its size.
+            "text-[min(76px,calc(200cqw/var(--name-letters)))] md:text-[min(88px,calc(200cqw/var(--name-letters)))]",
+            "leading-[0.88] md:leading-[0.9]",
+          )}
           id="tripper-profile-name"
+          style={{ "--name-letters": longestWord } as CSSProperties}
         >
           {firstWord}
           <br />
-          {rest.length ? `${rest.join(" ")}.` : null}
+          {lastLine || null}
         </h1>
         {location ? (
           <p className="mt-6 text-sm text-ink" suppressHydrationWarning>

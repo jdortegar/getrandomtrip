@@ -61,6 +61,9 @@ export function MediaItemEditor({
   const title = (item.title[textLocale] || item.title[sourceLocale]).trim() || copy.untitled;
   const showUrlError = item.provider !== "upload" && item.url.length > 0 && !isValidMediaUrl(item.provider, item.url);
 
+  // An uploaded video shows its first frame instead.
+  const isCoverMissing = item.provider !== "upload" && !item.posterUrl;
+
   const thumbnail = (className: string) => (
     <span
       className={cn(
@@ -102,6 +105,7 @@ export function MediaItemEditor({
           <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">
             {providerLabel}
             {item.isVisible ? null : <EyeOff aria-hidden className="h-3.5 w-3.5" />}
+            {isCoverMissing ? <span className="text-amber-800">· {copy.posterMissing}</span> : null}
           </span>
           <span className="block truncate text-xs text-ink">{title}</span>
         </span>

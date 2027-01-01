@@ -6,7 +6,7 @@ import { ProfilePlaceFields } from "@/components/app/dashboard/tripper/profile-e
 import { AtlasPlaceList } from "@/components/app/dashboard/tripper/profile-editor/steps/AtlasPlaceList";
 import { PanelCard } from "@/components/common/PanelCard";
 import { Button } from "@/components/ui/Button";
-import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
+import { countTemplate } from "@/lib/helpers/interpolateTemplate";
 import {
   addProfilePlace,
   removeProfileCountry,
@@ -22,10 +22,10 @@ export function AtlasStep({ content, copy: editorCopy, locale, onChange }: Profi
   const [message, setMessage] = useState("");
   const [openCountryCode, setOpenCountryCode] = useState("");
 
-  const total = interpolateTemplate(copy.total, {
-    countries: String(new Set(places.map((item) => item.countryCode)).size),
-    places: String(places.filter((item) => item.city).length),
-  });
+  const total = [
+    countTemplate(new Set(places.map((item) => item.countryCode)).size, copy.countryOne, copy.countryMany),
+    countTemplate(places.filter((item) => item.city).length, copy.countOne, copy.countMany),
+  ].join(" · ");
 
   function handleAdd() {
     const { city, countryCode } = place;

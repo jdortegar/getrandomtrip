@@ -181,7 +181,25 @@ describe("the fields of each step, as in the prototype", () => {
   });
 });
 
+describe("social content without a cover", () => {
+  const item = { id: "m1", isVisible: true, posterUrl: "", provider: "instagram" as const, title: { en: "", es: "Uno" }, url: "" };
+
+  it("says the cover is missing, except for an uploaded video or once there is one", () => {
+    content.mediaItems = [item, { ...item, id: "m2", posterUrl: "/cover.webp" }, { ...item, id: "m3", provider: "upload" }];
+    show("media");
+    const rows = [...dom.container.querySelectorAll('[data-component="MediaItemEditor"]')].map((row) => row.textContent);
+    expect(rows.map((text) => text!.includes("Falta portada"))).toEqual([true, false, false]);
+  });
+});
+
 describe("the places step", () => {
+  it("counts one country and one place in the singular", () => {
+    content.places = [{ city: "Oaxaca", coordinates: null, countryCode: "MX", id: "1", isLocalExpert: false }];
+    show("atlas");
+    expect(dom.container.textContent).toContain("1 país · 1 localidad");
+    expect(dom.container.textContent).not.toContain("1 localidades");
+  });
+
   it("asks only for the country and the city", () => {
     show("atlas");
     expect(fields()).toEqual(["atlas-country", "atlas-city"]);
