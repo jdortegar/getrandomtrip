@@ -957,8 +957,7 @@
         "storiesEmpty": "StoriesStep · no posts",
         "submitModal": "ProfileEditorSubmitModal",
         "publicAbout": "TripperProfileAbout",
-        "publicAtlas": "TripperProfileAtlas · map, filters and panel",
-        "publicAtlasList": "TripperProfileAtlasList · list view",
+        "publicAtlas": "TripperProfileAtlas · map and countries",
         "publicClosing": "TripperProfileClosing",
         "publicFaq": "TripperProfileFaq",
         "publicHeroFull": "TripperProfileHero · complete",
@@ -970,7 +969,6 @@
         "publicMediaPoster": "TripperProfileMediaCard · plays on demand",
         "publicMediaProfileLink": "TripperProfileMediaCard · Instagram profile (link only)",
         "publicMediaUpload": "TripperProfileMediaCard · own video",
-        "publicSegmented": "TripperProfileSegmented",
         "publicStoriesEditorial": "TripperProfileStories · Randomtrip editorial picks",
         "publicStoriesTripper": "TripperProfileStories · own stories",
         "publicStrip": "TripperProfileExpertiseStrip",
@@ -1059,7 +1057,7 @@
         "publicAtlas": {
           "nav": "Profile · atlas",
           "title": "The public atlas",
-          "description": "Natural Earth SVG map with no external services, local-knowledge filter, list view and per-country panel."
+          "description": "Natural Earth SVG map with no external services, next to the countries and their places."
         },
         "publicStories": {
           "nav": "Profile · closing",
@@ -3142,6 +3140,17 @@
     "registerSuccessTitle": "Account created!",
     "registerSuccessBody": "We sent you an email to verify your account. Confirm it, then sign in.",
     "registerErrorGeneric": "We couldn't create your account. Please try again.",
+    "activate": {
+      "eyebrow": "Your access",
+      "title": "Activate your access",
+      "subtitle": "{name}, your account and your Tripper profile are ready. Choose a password to sign in and review them.",
+      "emailNote": "This is the email of your account.",
+      "submit": "Activate my access",
+      "submitting": "Activating…",
+      "error": "We couldn't activate your account. Please try again.",
+      "grantedBody": "Your access is active. Review your profile, change anything you like and send it for approval.",
+      "profileCta": "See my profile"
+    },
     "siteAccess": {
       "grantedTitle": "You're in!",
       "grantedBody": "We activated your site access. Sign in to start exploring Randomtrip.",
@@ -3378,20 +3387,6 @@
     "travelTypeTitle": "By traveler type"
   },
   "trippers": {
-    "planner": {
-      "title": "Plan your Randomtrip with {{name}}",
-      "description": "{{name}} specializes in creating unforgettable experiences. Follow these steps to start planning your next great trip.",
-      "fallbackName": "this tripper",
-      "visitedCountries": "Countries visited",
-      "expertise": "Areas of expertise",
-      "originTitle": "Where are you traveling from?",
-      "originDescription": "{{name}} will design your experience from your departure city",
-      "countryLabel": "Departure country",
-      "cityLabel": "Departure city",
-      "countryPlaceholder": "Select your country",
-      "cityPlaceholder": "Select a city",
-      "continueLabel": "Continue →"
-    },
     "hero": {
       "description": "Explore profiles of expert travelers who curate authentic and memorable experiences.",
       "subtitle": "Meet the team",
@@ -3432,17 +3427,6 @@
       "title": "This profile isn't available",
       "description": "{name} has paused their profile for now. You can explore other trippers in the meantime.",
       "ctaLabel": "See all trippers"
-    },
-    "blogSection": {
-      "title": "Inspiration from {name}",
-      "subtitle": "Notes, guides, and moments from this tripper's road.",
-      "viewAllTitle": "View all",
-      "viewAllSubtitle": "Explore more stories"
-    },
-    "travelerTypesSection": {
-      "eyebrow": "Traveler types",
-      "title": "Trips with {name}",
-      "subtitle": "Explore {name}'s packages by traveler type"
     }
   },
   "blogPage": {
@@ -5935,7 +5919,10 @@
       "transport": "Transport",
       "payment": "Payment",
       "excuse": "Reason",
-      "refineDetails": "Refine details"
+      "refineDetails": "Refine details",
+      "avoidDestinations": "Destinations to avoid",
+      "addons": "Add-ons",
+      "none": "None"
     },
     "tripStatus": {
       "DRAFT": "Draft",
@@ -6281,6 +6268,24 @@
       "tripperNoteOptional": "(optional)",
       "tripperNotePlaceholder": "Anything the reviewer should know about this post…",
       "tripperNoteHint": "Visible to the admin reviewing this post.",
+      "destinations": {
+        "add": "Add destination",
+        "city": {
+          "hint": "Optional. Without a city, the article covers the whole country.",
+          "label": "City",
+          "placeholder": "Type: Oaxaca, Lisbon…"
+        },
+        "country": {
+          "label": "Country",
+          "placeholder": "Type: Mexico, Spain…"
+        },
+        "duplicate": "That destination is already on the list.",
+        "hint": "Optional. The article appears at these places on the profile map. You can change them without a new review.",
+        "label": "Destinations",
+        "limit": "You can add up to 10 destinations.",
+        "pickCountry": "Choose a country from the list before adding it.",
+        "remove": "Remove"
+      },
       "changedFieldsBanner": {
         "prefix": "Admin proposed changes to: ",
         "peekShowOriginal": "Click to see original content",
@@ -6301,6 +6306,7 @@
           "tags": "Tags",
           "travelType": "Traveler type",
           "excuseKey": "Excuse",
+          "destinations": "Destinations",
           "level": "Level",
           "label": "Label",
           "translations": "English"
@@ -7582,12 +7588,30 @@
       "TRIPPER": "Tripper"
     },
     "usersCount": "{count} users",
+    "createTripper": {
+      "cta": "Create Tripper",
+      "title": "Create Tripper",
+      "description": "Create the person's account to prepare their profile. We won't send them anything until you send the activation link.",
+      "nameLabel": "Full name",
+      "emailLabel": "Email",
+      "submit": "Create and prepare profile",
+      "submitting": "Creating…",
+      "cancel": "Cancel",
+      "errors": {
+        "generic": "We couldn't create the account. Please try again.",
+        "invalid_email": "Enter a valid email.",
+        "invalid_name": "Enter the person's name.",
+        "user_exists": "An account with this email already exists. Find it in the list and invite it as a Tripper."
+      }
+    },
     "invite": {
+      "activate": "Send activation link",
       "inviteTripper": "Invite as Tripper",
       "inviting": "Inviting…",
       "resend": "Resend invite"
     },
     "inviteStatus": {
+      "notSent": "Not invited",
       "invited": "Invited",
       "expired": "Expired"
     },
@@ -7893,6 +7917,7 @@
     "nightsCount": "{{n}} nights",
     "filtersTitle": "Filters & Preferences",
     "avoidDestinationsLabel": "Destinations to avoid",
+    "avoidDestinationsEmpty": "None",
     "cityChipLabel": "City",
     "addonsTitle": "Add-ons",
     "reviewTitle": "My Review",
@@ -8479,7 +8504,6 @@
       "submitTitle": "Before submitting, check these details:",
       "tooLong": "{{step}}: a text is over the character limit. Shorten it before saving."
     },
-    "launchNotice": "Your new profile will show when we launch the new public page for Trippers. Until then, travelers still see your current page.",
     "language": {
       "done": "Translation ready. Check it before submitting.",
       "failed": "We couldn't translate your texts. Try again.",
@@ -8680,6 +8704,9 @@
       "unsaved": "Unsaved changes"
     },
     "stories": {
+      "emptyBody": "Once you publish one, you'll be able to feature it here. Until then, your profile shows a selection by Randomtrip.",
+      "emptyCta": "Go to my blog",
+      "emptyTitle": "You don't have any published articles yet.",
       "eyebrow": "06 / Your stories",
       "finalBody": "Check how it looks, save your draft and send the version you want the Randomtrip team to see.",
       "finalCta": "See my full profile",
@@ -8778,30 +8805,17 @@
       "disclaimer": "This map shows {{name}}'s personal travels. It doesn't show availability or hint at the destination of a surprise trip.",
       "empty": "No places in this view yet.",
       "eyebrow": "My map",
-      "listTitle": "All places",
       "mapLabel": "Map of {{name}}'s travels",
       "summary": "{{countries}} countries · {{places}} places",
       "title": "Countries and places visited",
-      "views": {
-        "list": "List",
-        "map": "Map"
-      },
       "wholeCountry": "Whole country",
-      "allCountries": "See all countries",
       "atlasEyebrow": "My personal atlas",
-      "disableMove": "Turn off map movement",
-      "enableMove": "Turn on map movement",
       "mapHint": "Tap a country to zoom in. Numbers count places.",
       "countryMarker": "{{country}}: {{count}} places",
       "credit": "Cartography: Natural Earth",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
       "zoomReset": "Show the whole map"
-    },
-    "carousel": {
-      "next": "Next",
-      "position": "{{from}}–{{to}} / {{total}}",
-      "previous": "Previous"
     },
     "closing": {
       "cta": "Start it with {{name}}",
@@ -8838,7 +8852,9 @@
     },
     "journeys": {
       "aside": "Who you travel with changes the trip.\nSo does the way I curate it.",
+      "byRandomtrip": "By",
       "byTripper": "By Tripper",
+      "comingSoon": "Coming soon",
       "ctas": {
         "solo": "Start your trip",
         "couple": "Start your trip",

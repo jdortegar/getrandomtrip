@@ -16,7 +16,6 @@ const PANEL_CLASS = "overflow-hidden bg-ground px-0 pb-0";
 
 export function ProfileCatalogPublicMedia({ catalog, locale, publicCopy }: ProfileCatalogExampleProps) {
   const [view] = useState(() => tripperProfileViewFixture(locale));
-  const [activeId, setActiveId] = useState<string | null>(null);
   const [youtube, instagram] = view.mediaItems;
   const cards: { item: TripperProfileMediaItem; panel: keyof typeof catalog.panels }[] = [
     { item: youtube!, panel: "publicMediaPoster" },
@@ -32,19 +31,16 @@ export function ProfileCatalogPublicMedia({ catalog, locale, publicCopy }: Profi
             <TripperProfileMediaCard
               copy={publicCopy.media}
               index={1}
-              isActive={activeId === item.id}
               item={item}
-              onActivate={() => setActiveId(item.id)}
-              onStop={() => setActiveId(null)}
             />
           </GalleryPanel>
         ))}
       </div>
       <GalleryPanel className={PANEL_CLASS} title={catalog.panels.publicMediaCarousel}>
-        <TripperProfileMediaCarousel carouselCopy={publicCopy.carousel} copy={publicCopy.media} items={view.mediaItems} name={view.identity.name} />
+        <TripperProfileMediaCarousel copy={publicCopy.media} items={view.mediaItems} name={view.identity.name} />
       </GalleryPanel>
       <UsageExample
-        code={`<TripperProfileMediaCarousel carouselCopy={copy.carousel} copy={copy.media} items={view.mediaItems} name={view.identity.name} />`}
+        code={`<TripperProfileMediaCarousel copy={copy.media} items={view.mediaItems} name={view.identity.name} />`}
         label={catalog.panels.publicMediaCarousel}
       />
     </div>

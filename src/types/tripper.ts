@@ -344,34 +344,6 @@ export interface FeaturedTrip {
   isTemplate: boolean;
 }
 
-// Simplified Featured Trip for UI
-export interface FeaturedTripCard {
-  id: string;
-  title: string;
-  teaser: string;
-  heroImage: string;
-  type: TravellerType;
-  level: TierLevel;
-  highlights: string[];
-  tags: string[];
-  likes: number;
-  nights: number;
-  pax: number;
-  displayPrice: string;
-}
-
-// Tripper data for TripperPlanner component
-export interface TripperPlannerData {
-  tripper: {
-    id: string;
-    name: string;
-    slug: string;
-    commission: number;
-    availableTypes: TravellerType[];
-  };
-  featuredTrips: FeaturedTripCard[];
-}
-
 // Trip Like
 export interface TripLike {
   id: string;
@@ -740,6 +712,9 @@ export interface TripperProfilePlace {
 
 export type TripperProfileMediaProvider = "youtube" | "instagram" | "tiktok" | "upload";
 
+/** Shape of the player: wide video, vertical video, social post or own file. */
+export type TripperProfileMediaFormat = "landscape" | "portrait" | "post" | "upload";
+
 export interface TripperProfileMediaItem {
   id: string;
   isVisible: boolean;
@@ -772,6 +747,9 @@ export interface TripperProfileStepProgress {
   essential: boolean;
   id: TripperProfileStepId;
 }
+
+/** Sections of the public profile that its links lead to; also their `id` on the page. */
+export type TripperProfileSectionId = "about" | "atlas" | "journeys" | "stories";
 
 /** Who wrote the stories shown on the public profile. */
 export type TripperProfileStorySource = "tripper" | "editorial";

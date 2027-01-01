@@ -1,10 +1,8 @@
 "use client";
 import { useHydrated } from "@/hooks/useHydrated";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { createPortal } from "react-dom";
-import { useSearchParams } from "next/navigation";
-import { useQuerySync } from "@/hooks/useQuerySync";
 import { Button } from "@/components/ui/Button";
 import RemovableTag from "@/components/RemovableTag";
 import CitySelector from "@/components/journey/CitySelector";
@@ -12,6 +10,7 @@ import type { CityResult } from "@/lib/geo/types";
 import {
   avoidCityLabelsEqual,
   canonicalAvoidCityLabel,
+  MAX_AVOID_DESTINATIONS,
 } from "@/lib/helpers/avoid-destinations";
 
 export interface AvoidSearchModalLabels {
@@ -25,31 +24,24 @@ export interface AvoidSearchModalLabels {
 }
 
 interface AvoidSearchModalProps {
+  /** Cities already selected. */
+  current: string[];
   labels: AvoidSearchModalLabels;
+  onChange: (cities: string[]) => void;
   onClose: () => void;
   open: boolean;
 }
 
 export default function AvoidSearchModal({
+  current,
   labels,
+  onChange,
   onClose,
   open,
 }: AvoidSearchModalProps) {
-  const searchParams = useSearchParams();
-  const updateQuery = useQuerySync();
   const mounted = useHydrated();
   const [query, setQuery] = useState("");
   const [local, setLocal] = useState<string[]>([]);
-
-  const current = useMemo(() => {
-    const raw = searchParams.get("avoidDestinations");
-    return raw
-      ? raw
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean)
-      : [];
-  }, [searchParams]);
 
   // Reset al abrir
   const [previousOpen, setPreviousOpen] = useState(open);
@@ -63,7 +55,7 @@ export default function AvoidSearchModal({
 
   if (!open) return null;
 
-  const max = 15;
+  const max = MAX_AVOID_DESTINATIONS;
   const totalCount = current.length + local.length;
   const selectedCountText = labels.selectedCountTemplate
     .replace("{count}", String(totalCount))
@@ -91,8 +83,8 @@ export default function AvoidSearchModal({
     setLocal((prev) => prev.filter((n) => !avoidCityLabelsEqual(n, name)));
   };
 
-  const save = () => {
-    const merged = [...current, ...local]
+  const saveAndClose = (added: string[]) => {
+    const merged = [...current, ...added]
       .map(canonicalAvoidCityLabel)
       .filter(Boolean)
       .filter(
@@ -100,9 +92,7 @@ export default function AvoidSearchModal({
           a.findIndex((x) => x.toLowerCase() === v.toLowerCase()) === i,
       )
       .slice(0, max);
-    updateQuery({
-      avoidDestinations: merged.length > 0 ? merged : undefined,
-    });
+    if (added.length > 0) onChange(merged);
     onClose();
   };
 
@@ -122,7 +112,8 @@ export default function AvoidSearchModal({
       <div
         aria-hidden
         className="absolute inset-0 bg-black/50"
-        onClick={onClose}
+        // Only Cancel discards: an outside click keeps the added cities.
+        onClick={() => saveAndClose(local)}
       />
       <div
         aria-labelledby="avoid-modal-title"
@@ -193,7 +184,12 @@ export default function AvoidSearchModal({
           <Button onClick={onClose} size="sm" type="button" variant="secondary">
             {labels.cancelButton}
           </Button>
-          <Button onClick={save} size="sm" type="button">
+          <Button
+            // A city typed but not added yet is part of what the traveler saves.
+            onClick={() => saveAndClose(query.trim() ? [...local, query] : local)}
+            size="sm"
+            type="button"
+          >
             {labels.saveDestinationsButton}
           </Button>
         </div>

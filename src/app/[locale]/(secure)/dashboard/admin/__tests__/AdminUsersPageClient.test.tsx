@@ -11,6 +11,7 @@ import type { MarketingDictionary } from "@/lib/types/dictionary";
 
 vi.mock("next/navigation", () => ({
   useParams: () => ({ locale: "es" }),
+  useRouter: () => ({ push: vi.fn() }),
 }));
 
 vi.mock("next-auth/react", () => ({

@@ -37,7 +37,15 @@ async function renderGrid(props: {
   const container = document.createElement("div");
   const root = createRoot(container);
   await act(async () => {
-    root.render(<AvoidGrid labels={labels} showImages={false} {...props} />);
+    root.render(
+      <AvoidGrid
+        avoidDestinations={[]}
+        labels={labels}
+        onAvoidDestinationsChange={() => {}}
+        showImages={false}
+        {...props}
+      />,
+    );
   });
   const text = container.textContent ?? "";
   act(() => root.unmount());

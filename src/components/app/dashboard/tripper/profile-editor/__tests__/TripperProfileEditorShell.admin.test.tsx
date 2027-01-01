@@ -90,7 +90,6 @@ describe("TripperProfileEditorShell for an admin", () => {
     await render(WAITING);
     expect((document.getElementById("profile-name") as HTMLInputElement).matches(":disabled")).toBe(false);
     expect(container.textContent).not.toContain(editor.review.withdraw);
-    expect(container.textContent).not.toContain(editor.launchNotice);
 
     await type("profile-name", "Ana M.");
     await click(container, copy.publish.cta);

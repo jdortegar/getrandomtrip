@@ -40,9 +40,10 @@ export default async function AdminTripperProfilePage(props: {
       <TripperProfileEditorShell
         admin={{ backHref, copy, isTripper: data.isTripper, name: data.name }}
         copy={dict.tripperProfileEditor}
-        editorialStories={[]}
+        editorialStories={data.editorialStories}
         initial={data.initial}
         locale={locale}
+        offeredTypes={data.offeredTypes}
         slug={data.slug}
         stories={data.stories}
         userId={userId}

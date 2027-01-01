@@ -165,6 +165,17 @@ describe("seedProfileContent", () => {
     expect(content.travelTypes.filter((card) => card.isSelected).map((card) => card.type)).toEqual(["couple", "paws"]);
   });
 
+  it("splits a location that ends in its country", () => {
+    const seed = (location: string) => {
+      const { city, countryCode } = seedProfileContent({ ...user, location });
+      return [city, countryCode];
+    };
+    expect(seed("Buenos Aires, Argentina")).toEqual(["Buenos Aires", "AR"]);
+    expect(seed("Mendoza")).toEqual(["Mendoza", ""]);
+    expect(seed("San Francisco, CA")).toEqual(["San Francisco, CA", ""]);
+    expect(seed("Argentina")).toEqual(["Argentina", ""]);
+  });
+
   it("works for an account with nothing filled in", () => {
     const content = seedProfileContent({
       availableTypes: [], bio: null, destinations: [], locale: null, location: null, name: "Ana", nickname: null,

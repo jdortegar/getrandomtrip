@@ -48,6 +48,13 @@ export interface PublicBlogAuthor {
   specialization: string | null;
 }
 
+/** A place a post is about; without `city` it is the whole country. */
+export interface BlogDestination {
+  city?: string;
+  /** ISO 3166-1 alpha-2 code. */
+  countryCode: string;
+}
+
 /** Flattened public list item: shared post fields + one complete translation. */
 export interface PublicBlogSummary {
   id: string;
@@ -64,6 +71,7 @@ export interface PublicBlogSummary {
   tags: string[];
   travelType: string[];
   excuseKey: string[];
+  destinations: BlogDestination[];
   level: string | null;
   label: string | null;
   /** Prisma BlogFormat enum value (e.g. "ARTICLE"). */
@@ -146,6 +154,7 @@ export interface BlogPost {
   tags: string[];
   /** Journey excuse keys (e.g. solo-adventure); used for discovery filters. */
   excuseKey: string[];
+  destinations?: BlogDestination[];
   /** Journey traveler type keys (e.g. solo, couple); used for discovery filters. */
   travelType: string[];
   /** One of EXPERIENCE_LEVELS' values (src/lib/constants/packages.ts), or null for none. XSED is a level, not a travelType. */
@@ -195,6 +204,7 @@ export interface BlogEditorPost {
   tags: string[];
   travelType: string[];
   excuseKey: string[];
+  destinations: BlogDestination[];
   level: string | null;
   label: string | null;
   isActive: boolean;
@@ -245,6 +255,7 @@ export interface BlogEditorDraft {
   gallery: string[];
   travelType: string[];
   excuseKey: string[];
+  destinations: BlogDestination[];
   level: string;
   label: string;
   tripperNote?: string | null;
@@ -268,6 +279,7 @@ export interface BlogEditorPayload {
   coverUrl: string | null;
   travelType: string[];
   excuseKey: string[];
+  destinations: BlogDestination[];
   level: string | null;
   label: string | null;
   tripperNote: string | null;
@@ -293,6 +305,7 @@ export interface BlogFormDraft {
   travelType: string[];
   /** Journey excuse keys (e.g. solo-adventure), scoped to the selected travelType(s). */
   excuseKey: string[];
+  destinations?: BlogDestination[];
   /** One of EXPERIENCE_LEVELS' values, or "" for none. XSED is admin-only (see TitleImageStep). Independent of travelType. */
   level: string;
   /** Display ID shown on the XSED grid (e.g. "XSED Nº1 (AR)"), or "" for none. */

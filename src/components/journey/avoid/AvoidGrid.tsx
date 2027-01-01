@@ -11,6 +11,10 @@ import {
   selectAvoidCities,
   type AvoidCity,
 } from "@/lib/helpers/avoid-cities";
+import {
+  avoidCityLabelsEqual,
+  MAX_AVOID_DESTINATIONS,
+} from "@/lib/helpers/avoid-destinations";
 import { getCityImage } from "@/lib/api/unsplash";
 import AvoidSearchModal, {
   type AvoidSearchModalLabels,
@@ -25,9 +29,14 @@ export interface AvoidGridLabels {
 }
 
 export interface AvoidGridProps {
+  /** Selected cities, from the same query that `onAvoidDestinationsChange` patches. */
+  avoidDestinations: string[];
+
   experienceLevel?: string;
 
   labels: AvoidGridLabels;
+
+  onAvoidDestinationsChange: (cities: string[]) => void;
 
   originCity?: string;
 
@@ -52,8 +61,10 @@ function filterOutPackageDestinations(
 }
 
 export default function AvoidGrid({
+  avoidDestinations,
   experienceLevel,
   labels,
+  onAvoidDestinationsChange,
   originCity: originCityProp,
   originCountry: originCountryProp,
   showImages = true,
@@ -129,6 +140,19 @@ export default function AvoidGrid({
     tripperExperienceDestinations,
   ]);
 
+  const isAvoided = (city: string) =>
+    avoidDestinations.some((name) => avoidCityLabelsEqual(name, city));
+
+  const toggleCity = (city: string) => {
+    if (isAvoided(city)) {
+      onAvoidDestinationsChange(
+        avoidDestinations.filter((name) => !avoidCityLabelsEqual(name, city)),
+      );
+    } else if (avoidDestinations.length < MAX_AVOID_DESTINATIONS) {
+      onAvoidDestinationsChange([...avoidDestinations, city]);
+    }
+  };
+
   return (
     <div className="space-y-4" data-component="AvoidGrid">
       <div className="w-full">
@@ -143,7 +167,9 @@ export default function AvoidGrid({
           ) : (
             visibleSuggestions.map((d) => (
               <DestinationCard
+                isSelected={isAvoided(d.city)}
                 key={d.slug}
+                onToggle={() => toggleCity(d.city)}
                 suggestion={d}
                 variant={showImages ? "image" : "chip"}
               />
@@ -163,7 +189,9 @@ export default function AvoidGrid({
       </div>
 
       <AvoidSearchModal
+        current={avoidDestinations}
         labels={labels.searchModal}
+        onChange={onAvoidDestinationsChange}
         onClose={() => setShowSearch(false)}
         open={showSearch}
       />

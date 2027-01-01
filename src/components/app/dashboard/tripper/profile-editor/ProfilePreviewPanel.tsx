@@ -4,7 +4,7 @@ import { ProfilePreviewFrame } from "@/components/app/dashboard/tripper/profile-
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n/config";
 import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
-import type { TripperProfileStepId, TripperProfileStoryOption } from "@/types/tripper";
+import type { TripperProfileStepId, TripperProfileStoryOption, TripperProfileTravelerType } from "@/types/tripper";
 import type { TripperProfileContent } from "@/types/tripperProfile";
 
 interface ProfilePreviewPanelProps {
@@ -12,6 +12,7 @@ interface ProfilePreviewPanelProps {
   copy: TripperProfileEditorDict["preview"];
   editorialStories: TripperProfileStoryOption[];
   locale: Locale;
+  offeredTypes?: TripperProfileTravelerType[];
   onExpand: () => void;
   slug: string;
   step: TripperProfileStepId;
@@ -44,9 +45,9 @@ export function ProfilePreviewPanel({ copy, onExpand, slug, step, stepTitle, ...
         </span>
       </div>
       <div className="flex min-h-8 items-center gap-1 border-y border-secondary-200 bg-secondary-100 px-3 text-[11px] text-neutral-600">
-        <span aria-hidden className="h-1 w-1 shrink-0 rounded-full bg-secondary-300" />
-        <span aria-hidden className="h-1 w-1 shrink-0 rounded-full bg-secondary-300" />
-        <span aria-hidden className="h-1 w-1 shrink-0 rounded-full bg-secondary-300" />
+        <span aria-hidden className="h-1 w-1 shrink-0 rounded-full bg-secondary" />
+        <span aria-hidden className="h-1 w-1 shrink-0 rounded-full bg-secondary" />
+        <span aria-hidden className="h-1 w-1 shrink-0 rounded-full bg-secondary" />
         <span className="ml-3 min-w-0 truncate">/trippers/{slug || "…"}</span>
       </div>
       <div className="relative overflow-hidden" style={{ height: PANEL_HEIGHT }}>

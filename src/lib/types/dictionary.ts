@@ -327,7 +327,6 @@ export interface ProfileEditorCatalogDict {
     placeListEmpty: string;
     publicAbout: string;
     publicAtlas: string;
-    publicAtlasList: string;
     publicClosing: string;
     publicFaq: string;
     publicHeroFull: string;
@@ -339,7 +338,6 @@ export interface ProfileEditorCatalogDict {
     publicMediaPoster: string;
     publicMediaProfileLink: string;
     publicMediaUpload: string;
-    publicSegmented: string;
     publicStoriesEditorial: string;
     publicStoriesTripper: string;
     publicStrip: string;
@@ -956,6 +954,17 @@ export interface TripperBlogFormDict {
   tripperNoteOptional: string;
   tripperNotePlaceholder: string;
   tripperNoteHint: string;
+  destinations: {
+    add: string;
+    city: { hint: string; label: string; placeholder: string };
+    country: { label: string; placeholder: string };
+    duplicate: string;
+    hint: string;
+    label: string;
+    limit: string;
+    pickCountry: string;
+    remove: string;
+  };
   changedFieldsBanner: {
     prefix: string;
     peekShowOriginal: string;
@@ -976,6 +985,7 @@ export interface TripperBlogFormDict {
       tags: string;
       travelType: string;
       excuseKey: string;
+      destinations: string;
       level: string;
       label: string;
       translations: string;
@@ -3918,6 +3928,18 @@ export interface TripperInviteAcceptDict {
   registerSuccessTitle: string;
   registerSuccessBody: string;
   registerErrorGeneric: string;
+  /** Opening an account an admin prepared. `{name}` in `subtitle`. */
+  activate: {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    emailNote: string;
+    submit: string;
+    submitting: string;
+    error: string;
+    grantedBody: string;
+    profileCta: string;
+  };
   siteAccess: {
     grantedTitle: string;
     grantedBody: string;
@@ -3958,6 +3980,8 @@ export interface TripDetailDict {
   /** "{{n}} noches" — night count in the trip-details header. */
   nightsCount: string;
   filtersTitle: string;
+  /** Shown when the traveler has no destinations to avoid saved. */
+  avoidDestinationsEmpty: string;
   avoidDestinationsLabel: string;
   cityChipLabel: string;
   addonsTitle: string;
@@ -4337,8 +4361,6 @@ export interface TripperProfileEditorDict {
     submitTitle: string;
     tooLong: string;
   };
-  /** Shown until the new public page launches. */
-  launchNotice: string;
   language: {
     done: string;
     failed: string;
@@ -4459,6 +4481,9 @@ export interface TripperProfileEditorDict {
     unsaved: string;
   };
   stories: {
+    emptyBody: string;
+    emptyCta: string;
+    emptyTitle: string;
     eyebrow: string;
     finalBody: string;
     finalCta: string;
@@ -4519,7 +4544,6 @@ export interface TripperPublicProfileDict {
     eyebrow: string;
   };
   atlas: {
-    allCountries: string;
     articles: string;
     aside: string;
     atlasEyebrow: string;
@@ -4527,25 +4551,20 @@ export interface TripperPublicProfileDict {
     countOne: string;
     countryMarker: string;
     credit: string;
-    disableMove: string;
     disclaimer: string;
-    enableMove: string;
     mapHint: string;
     empty: string;
     eyebrow: string;
-    listTitle: string;
     mapLabel: string;
     placesHint: string;
     readArticle: string;
     summary: string;
     title: string;
-    views: { list: string; map: string };
     wholeCountry: string;
     zoomIn: string;
     zoomOut: string;
     zoomReset: string;
   };
-  carousel: { next: string; position: string; previous: string };
   closing: { cta: string; eyebrow: string; payoff: string; title: string };
   faq: {
     aside: string;
@@ -4564,7 +4583,11 @@ export interface TripperPublicProfileDict {
   };
   journeys: {
     aside: string;
+    /** Before "Randomtrip", on a type the Tripper has no active experience for. */
+    byRandomtrip: string;
     byTripper: string;
+    /** In place of the action, on a type the site has not launched yet. */
+    comingSoon: string;
     ctas: Record<TripperProfileTravelerType, string>;
     /** Takes {{name}}, the full name. */
     eyebrow: string;
@@ -5152,20 +5175,6 @@ export interface MarketingDictionary {
     travelTypeTitle: string;
   };
   trippers: {
-    planner: {
-      title: string;
-      description: string;
-      fallbackName: string;
-      visitedCountries: string;
-      expertise: string;
-      originTitle: string;
-      originDescription: string;
-      countryLabel: string;
-      cityLabel: string;
-      countryPlaceholder: string;
-      cityPlaceholder: string;
-      continueLabel: string;
-    };
     hero: {
       description: string;
       subtitle: string;
@@ -5208,26 +5217,6 @@ export interface MarketingDictionary {
       ctaLabel: string;
       /** Contains a literal "{name}" placeholder interpolated at render time. */
       description: string;
-      title: string;
-    };
-    blogSection: {
-      /** Contains `{name}`. */
-      title: string;
-      subtitle: string;
-      viewAllTitle: string;
-      viewAllSubtitle: string;
-    };
-    /**
-     * `TripperTravelerTypesSection` copy (review finding #2) — the section
-     * always renders now (even with zero available types, to show fallback
-     * cards), so it can no longer hide hardcoded-locale text behind an
-     * early-return guard.
-     */
-    travelerTypesSection: {
-      eyebrow: string;
-      /** Contains a literal "{name}" placeholder interpolated at render time. */
-      subtitle: string;
-      /** Contains a literal "{name}" placeholder interpolated at render time. */
       title: string;
     };
   };
@@ -6192,12 +6181,25 @@ export interface MarketingDictionary {
       TRIPPER: string;
     };
     usersCount: string;
+    createTripper: {
+      cta: string;
+      title: string;
+      description: string;
+      nameLabel: string;
+      emailLabel: string;
+      submit: string;
+      submitting: string;
+      cancel: string;
+      /** Keyed by the error the API answers with. */
+      errors: { generic: string; invalid_email: string; invalid_name: string; user_exists: string };
+    };
     invite: {
+      activate: string;
       inviteTripper: string;
       inviting: string;
       resend: string;
     };
-    inviteStatus: { invited: string; expired: string };
+    inviteStatus: { notSent: string; invited: string; expired: string };
     searchPlaceholder: string;
     selectAll: string;
     selectRow: string;
@@ -6227,9 +6229,13 @@ export interface MarketingDictionary {
     destinationLabel: string;
     destinationPlaceholder: string;
     details: {
+      addons: string;
+      avoidDestinations: string;
       dates: string;
       excuse: string;
       nightsPax: string;
+      /** Value of the add-ons and avoided destinations rows when empty. */
+      none: string;
       origin: string;
       payment: string;
       refineDetails: string;

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { TripperProfileEyebrow } from "@/components/app/tripper-profile/TripperProfileEyebrow";
 import { cn } from "@/lib/utils";
 
 interface TripperProfileSectionHeadingProps {
@@ -24,7 +25,7 @@ export function TripperProfileSectionHeading({
       data-component="TripperProfileSectionHeading"
     >
       <div>
-        <p className="text-[11px] uppercase tracking-[0.18em] text-ink">{eyebrow}</p>
+        <TripperProfileEyebrow>{eyebrow}</TripperProfileEyebrow>
         <h2
           className={cn(
             "mt-3 font-barlow-condensed text-[34px] font-bold leading-[1.05] tracking-[-0.01em] text-ink md:text-[42px]",

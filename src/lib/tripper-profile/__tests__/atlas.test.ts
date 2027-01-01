@@ -26,20 +26,31 @@ describe("atlasPlaces", () => {
     ).toEqual([["AR", "Córdoba", "a,b"], ["ES", "Córdoba", ""], ["AR", "Mendoza", "b"]]);
   });
 
-  it("keeps the articles about a country, or a city not listed, under the whole country", () => {
-    const stories = [story("country", { countryCode: "AR" }), story("other", { city: "Salta", countryCode: "AR" })];
-    expect(summary([place("1", "AR", "Mendoza"), place("2", "CL", "Santiago")], stories)).toEqual([
-      ["AR", "Mendoza", ""],
-      ["AR", "", "country,other"],
-      ["CL", "Santiago", ""],
-    ]);
-    expect(summary([place("1", "AR")], stories)).toEqual([["AR", "", "country,other"]]);
+  it("adds the places of the articles that are not on the map yet, once each", () => {
+    expect(
+      summary(
+        [place("1", "AR", "Mendoza")],
+        [
+          story("a", { city: "Salta", countryCode: "AR" }, { countryCode: "JP" }),
+          story("b", { city: "salta ", countryCode: "AR" }),
+        ],
+      ),
+    ).toEqual([["AR", "Mendoza", ""], ["AR", "Salta", "a,b"], ["JP", "", "a"]]);
   });
 
-  it("leaves out articles without a destination or about a country not visited", () => {
-    expect(summary([place("1", "AR", "Mendoza")], [story("none"), story("far", { countryCode: "JP" })])).toEqual([
+  it("keeps the articles about a whole country apart from its cities", () => {
+    expect(summary([place("1", "AR", "Mendoza")], [story("country", { countryCode: "AR" })])).toEqual([
       ["AR", "Mendoza", ""],
+      ["AR", "", "country"],
     ]);
+  });
+
+  it("replaces a country without cities by the city of its article", () => {
+    expect(summary([place("1", "AR")], [story("a", { city: "Salta", countryCode: "AR" })])).toEqual([["AR", "Salta", "a"]]);
+  });
+
+  it("leaves out articles without a destination", () => {
+    expect(summary([place("1", "AR", "Mendoza")], [story("none")])).toEqual([["AR", "Mendoza", ""]]);
   });
 });
 

@@ -13,6 +13,8 @@ interface TripperProfileApprovedProps {
   locale: "es" | "en";
   /** Optional message from the admin. */
   note: string | null;
+  /** Public URL; without one the button opens the editor. */
+  slug: string | null;
   tripperName: string;
 }
 
@@ -22,18 +24,18 @@ const copy = {
     eyebrow: "Tu perfil",
     heading: "¡Felicitaciones!",
     body: (name: string) =>
-      `Hola ${name}, tu perfil fue aprobado. Los viajeros lo verán cuando lancemos la nueva página pública de los Trippers.`,
+      `Hola ${name}, tu perfil fue aprobado. Es la versión que los viajeros ven desde ahora en Randomtrip.`,
     subtext:
-      "Puedes seguir editándolo cuando quieras. Los cambios necesitan una nueva revisión.",
+      "Puedes seguir editándolo cuando quieras. Los cambios se publican después de una nueva revisión.",
     cta: "Ver mi perfil",
     noteLabel: "Nota del equipo",
     updated: {
       preview: "Randomtrip actualizó tu perfil de Tripper.",
       heading: "Actualizamos tu perfil",
       body: (name: string) =>
-        `Hola ${name}, nuestro equipo actualizó tu perfil de Tripper y lo dejó aprobado. Los viajeros lo verán cuando lancemos la nueva página pública de los Trippers.`,
+        `Hola ${name}, nuestro equipo actualizó tu perfil de Tripper. Es la versión que los viajeros ven desde ahora en Randomtrip.`,
       subtext:
-        "Revísalo y cambia lo que quieras. Los cambios necesitan una nueva revisión.",
+        "Revísalo y cambia lo que quieras. Los cambios se publican después de una nueva revisión.",
     },
   },
   en: {
@@ -41,18 +43,18 @@ const copy = {
     eyebrow: "Your profile",
     heading: "Congratulations!",
     body: (name: string) =>
-      `Hi ${name}, your profile was approved. Travelers will see it when the new public page launches.`,
+      `Hi ${name}, your profile was approved. It is the version travelers see on Randomtrip from now on.`,
     subtext:
-      "You can keep editing it whenever you want. Changes need a new review.",
+      "You can keep editing it whenever you want. Changes are published after a new review.",
     cta: "View my profile",
     noteLabel: "Note from the team",
     updated: {
       preview: "Randomtrip updated your Tripper profile.",
       heading: "We updated your profile",
       body: (name: string) =>
-        `Hi ${name}, our team updated your Tripper profile and approved it. Travelers will see it when the new public page launches.`,
+        `Hi ${name}, our team updated your Tripper profile. It is the version travelers see on Randomtrip from now on.`,
       subtext:
-        "Check it and change anything you like. Changes need a new review.",
+        "Check it and change anything you like. Changes are published after a new review.",
     },
   },
 };
@@ -71,11 +73,15 @@ export default function TripperProfileApproved({
   isUpdatedByRandomtrip,
   locale,
   note,
+  slug,
   tripperName,
 }: TripperProfileApprovedProps) {
   const c = copy[locale];
   const { body, heading, preview, subtext } = isUpdatedByRandomtrip ? c.updated : c;
-  const path = pathForLocale(locale, "/dashboard/tripper/profile");
+  const path = pathForLocale(
+    locale,
+    slug ? `/trippers/${encodeURIComponent(slug)}` : "/dashboard/tripper/profile",
+  );
 
   return (
     <EmailLayout locale={locale} preview={preview}>

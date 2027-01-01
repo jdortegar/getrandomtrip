@@ -4,7 +4,7 @@ import { useState, type KeyboardEvent } from "react";
 import CitySelector from "@/components/journey/CitySelector";
 import CountrySelector from "@/components/journey/CountrySelector";
 import { FieldMeta } from "@/components/ui/FieldMeta";
-import { formControlSizes } from "@/components/ui/formControlClass";
+import { formControlSizes, type FormControlSize } from "@/components/ui/formControlClass";
 import { useHydrated } from "@/hooks/useHydrated";
 import { TRIPPER_PROFILE_TEXT_LIMITS } from "@/lib/constants/TRIPPER_PROFILE_LIMITS";
 import { countryLabel, isIsoCountryCode } from "@/lib/geo/countryOptions";
@@ -29,15 +29,20 @@ interface ProfilePlaceFieldsProps extends ProfilePlace {
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
   /** Shown while the typed country is not one from the list. */
   pickCountryHint: string;
+  /** "default" matches the full-size dashboard forms. */
+  size?: FormControlSize;
 }
 
-const { label: labelClass, stack: stackClass } = formControlSizes.sm;
 /** The Journey pickers at the size of the other editor fields. */
 const selectorClass = cn(
-  "h-11 rounded-lg text-base text-ink",
-  "sm:text-[15px] md:text-[15px]",
+  "text-base text-ink",
   "focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20",
 );
+
+const selectorSizeClass: Record<FormControlSize, string> = {
+  default: "h-[50px] rounded-xl md:text-base",
+  sm: "h-11 rounded-lg sm:text-[15px] md:text-[15px]",
+};
 
 /** Country and city with the Journey's search. A city missing from the search can still be typed. */
 export function ProfilePlaceFields({
@@ -49,7 +54,9 @@ export function ProfilePlaceFields({
   onChange,
   onKeyDown,
   pickCountryHint,
+  size = "sm",
 }: ProfilePlaceFieldsProps) {
+  const { label: labelClass, stack: stackClass } = formControlSizes[size];
   const isHydrated = useHydrated();
   /** What was typed or picked; until then, the name of the stored country. */
   const [typedCountry, setTypedCountry] = useState<string | null>(null);
@@ -75,7 +82,7 @@ export function ProfilePlaceFields({
         </label>
         <CountrySelector
           aria-describedby={`${idPrefix}-country-hint`}
-          className={selectorClass}
+          className={cn(selectorClass, selectorSizeClass[size])}
           id={`${idPrefix}-country`}
           onChange={handleCountry}
           onKeyDown={onKeyDown}
@@ -91,7 +98,7 @@ export function ProfilePlaceFields({
           {copy.city.label}
         </label>
         <CitySelector
-          className={selectorClass}
+          className={cn(selectorClass, selectorSizeClass[size])}
           countryCode={countryCode}
           id={`${idPrefix}-city`}
           onChange={(value) => onChange({ city: value.slice(0, TRIPPER_PROFILE_TEXT_LIMITS.city), countryCode })}

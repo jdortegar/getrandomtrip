@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/Badge";
-import { Loader2, Pencil, Trash2, UserPlus } from "lucide-react";
+import { CircleUserRound, Loader2, Pencil, Trash2, UserPlus } from "lucide-react";
 import { TableIconButton, TableIconLink } from "@/components/ui/TableIconButton";
 import type { MarketingDictionary } from "@/lib/types/dictionary";
 import { toCommissionPercent } from "@/lib/tripper/commission";
@@ -14,6 +14,8 @@ export interface AdminUser {
   email: string;
   id: string;
   inviteStatus?: "invited" | "expired" | null;
+  /** An admin prepared this account and its owner has not opened it yet. */
+  isAwaitingActivation?: boolean;
   name: string;
   roles: UserRole[];
   tripperSlug: string | null;
@@ -44,8 +46,10 @@ export function UsersTableRow({
 }: UsersTableRowProps) {
   const displayRoles = [...user.roles].sort((a, b) => a.localeCompare(b));
   const dateLocale = locale.startsWith("en") ? "en-US" : "es-ES";
-  const isTripperOrAdmin =
-    user.roles.includes("TRIPPER") || user.roles.includes("ADMIN");
+  const isTripper = user.roles.includes("TRIPPER");
+  const isPrepared = user.isAwaitingActivation ?? false;
+  const canInvite = !user.roles.includes("ADMIN") && (!isTripper || isPrepared);
+  const inviteStatus = user.inviteStatus ?? (isPrepared ? "notSent" : null);
   const isInviting = invitingId === user.id;
   return (
     <tr className="transition-colors hover:bg-gray-50" data-component="UsersTableRow">
@@ -77,7 +81,7 @@ export function UsersTableRow({
         </div>
       </td>
       <td className="px-5 py-4 text-sm text-ink">
-        {user.roles.includes("TRIPPER")
+        {isTripper
           ? `${toCommissionPercent(user.commission)}%`
           : "—"}
       </td>
@@ -92,17 +96,17 @@ export function UsersTableRow({
         })}
       </td>
       <td className="px-5 py-4">
-        {user.inviteStatus && (
+        {inviteStatus && (
           <Badge
             kind="invitation"
-            label={copy.inviteStatus[user.inviteStatus]}
-            value={user.inviteStatus}
+            label={copy.inviteStatus[inviteStatus]}
+            value={inviteStatus}
           />
         )}
       </td>
       <td className="px-5 py-4">
         <div className="flex items-center gap-2">
-          {!isTripperOrAdmin && (
+          {canInvite && (
             <TableIconButton
               disabled={isInviting}
               onClick={() => onInvite(user.id)}
@@ -111,7 +115,9 @@ export function UsersTableRow({
                   ? copy.invite.inviting
                   : user.inviteStatus
                     ? copy.invite.resend
-                    : copy.invite.inviteTripper
+                    : isPrepared
+                      ? copy.invite.activate
+                      : copy.invite.inviteTripper
               }
             >
               {isInviting ? (
@@ -127,6 +133,14 @@ export function UsersTableRow({
           >
             <Pencil className="h-4 w-4" />
           </TableIconLink>
+          {(isTripper || isPrepared) && (
+            <TableIconLink
+              href={`/${locale}/dashboard/admin/tripper-profiles/${user.id}`}
+              title={copy.editPage.publicProfile.cta}
+            >
+              <CircleUserRound className="h-4 w-4" />
+            </TableIconLink>
+          )}
           <TableIconButton
             danger
             onClick={() => onDelete(user.id)}

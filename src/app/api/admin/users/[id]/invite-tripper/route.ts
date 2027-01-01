@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { hasRoleAccess } from "@/lib/auth/roleAccess";
 import { issueAccessInvite } from "@/lib/auth/accessInviteTokens";
+import { isAwaitingActivation } from "@/lib/auth/preparedAccount";
 import { sendAccessInviteEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import { checkDirectUpgrade } from "@/lib/tripper/proposals.server";
@@ -36,14 +37,17 @@ export async function POST(
 
     const target = await prisma.user.findUnique({
       where: { id: params.id },
-      select: { email: true, locale: true, roles: true },
+      select: { email: true, emailVerified: true, locale: true, password: true, roles: true },
     });
 
     if (!target) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    if (target.roles.includes("TRIPPER") || target.roles.includes("ADMIN")) {
+    // An admin can give the role to a prepared account by hand, and its owner
+    // still needs the link to get in.
+    const isPrepared = isAwaitingActivation(target);
+    if (target.roles.includes("ADMIN") || (target.roles.includes("TRIPPER") && !isPrepared)) {
       return NextResponse.json(
         { error: "User already has TRIPPER or ADMIN role" },
         { status: 400 },
@@ -62,7 +66,7 @@ export async function POST(
       target.email,
       token,
       resolveLocale(target.locale),
-      "TRIPPER",
+      isPrepared ? "PREPARED_ACCOUNT" : "TRIPPER",
     ); // fire-and-forget
 
     return NextResponse.json({ ok: true });

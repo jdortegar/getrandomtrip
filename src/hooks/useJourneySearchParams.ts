@@ -24,6 +24,7 @@ export interface JourneySearchParamsValues {
   maxTravelTime: string | undefined;
   climate: string | undefined;
   accommodationType: string | undefined;
+  avoidDestinations: string[];
   addons: string | undefined;
   /** Draft trip request id for checkout upsert; set when user saves to checkout. */
   tripRequestId: string | undefined;
@@ -106,6 +107,14 @@ export function useJourneySearchParams(
       undefined,
     [searchParams],
   );
+  const avoidDestinations = useMemo(
+    () =>
+      (searchParams.get("avoidDestinations") ?? "")
+        .split(",")
+        .map((city) => city.trim())
+        .filter(Boolean),
+    [searchParams],
+  );
   const addons = useMemo(
     () => searchParams.get("addons") || undefined,
     [searchParams],
@@ -142,6 +151,7 @@ export function useJourneySearchParams(
     maxTravelTime,
     climate,
     accommodationType,
+    avoidDestinations,
     addons,
     tripRequestId,
     paxAdults,

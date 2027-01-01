@@ -105,6 +105,7 @@ export function emptyBlogEditorDraft(
     gallery: [],
     travelType: [],
     excuseKey: [],
+    destinations: [],
     level: "",
     label: "",
     tripperNote: null,
@@ -124,6 +125,7 @@ export function editorDraftFromForm(
     gallery: form.gallery,
     travelType: form.travelType,
     excuseKey: form.excuseKey,
+    destinations: form.destinations ?? [],
     level: form.level,
     label: form.label,
     tripperNote: form.tripperNote,
@@ -246,6 +248,7 @@ export function mapBlogPostToDraft(
     gallery: galleryFromBlocks(post.blocks ?? []),
     travelType: post.travelType ?? [],
     excuseKey: post.excuseKey ?? [],
+    destinations: post.destinations ?? [],
     level: post.level ?? "",
     label: post.label ?? "",
     tripperNote: post.tripperNote ?? null,
@@ -276,6 +279,7 @@ export function mapEditorPostToDraft(post: BlogEditorPost): BlogEditorDraft {
     gallery,
     travelType: post.travelType,
     excuseKey: post.excuseKey,
+    destinations: post.destinations,
     level: post.level ?? "",
     label: post.label ?? "",
     tripperNote: post.tripperNote,
@@ -301,6 +305,7 @@ export function getBlogLocaleView(
     gallery: draft.gallery,
     travelType: draft.travelType,
     excuseKey: draft.excuseKey,
+    destinations: draft.destinations,
     level: draft.level,
     label: draft.label,
     tripperNote: draft.tripperNote,
@@ -418,6 +423,7 @@ export function buildBlogSubmitPayload(draft: BlogEditorDraft): BlogEditorPayloa
     coverUrl: draft.coverUrl || null,
     travelType: draft.travelType,
     excuseKey: draft.excuseKey,
+    destinations: draft.destinations,
     level: draft.level || null,
     label: draft.label.trim() || null,
     tripperNote: draft.tripperNote ?? null,
@@ -452,6 +458,13 @@ export function blogEditorDraftSignature(draft: BlogEditorDraft): string {
     translations[locale] = input;
   }
   return JSON.stringify({ ...payload, translations });
+}
+
+/** Whether two draft signatures differ in the destinations alone: the one change that needs no new review. */
+export function onlyDestinationsChanged(savedSignature: string, signature: string): boolean {
+  const withoutDestinations = (value: string) =>
+    JSON.stringify({ ...(JSON.parse(value) as BlogEditorPayload), destinations: [] });
+  return savedSignature !== signature && withoutDestinations(savedSignature) === withoutDestinations(signature);
 }
 
 export function syncGalleryAcrossLocales(

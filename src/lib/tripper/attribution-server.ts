@@ -164,6 +164,7 @@ async function findLiveTripper(
     where: {
       ...(pointerId ? { id: pointerId } : { tripperSlug: pointer }),
       roles: { has: "TRIPPER" },
+      hiddenUntilProfileApproved: false,
     } as Prisma.UserWhereUniqueInput,
     select: { id: true, name: true, isActive: true, tripperSlug: true },
   });
@@ -237,7 +238,7 @@ export async function resolveLiveAttribution(
 
 /**
  * Resolves a tripper slug to its `User.id`, ONLY if that tripper is still
- * ACTIVE and holds the TRIPPER role — used at registration to validate the
+ * ACTIVE, public and holds the TRIPPER role — used at registration to validate the
  * selected referrer before writing `referredByTripperId`.
  */
 export async function resolveReferrerId(
@@ -246,7 +247,7 @@ export async function resolveReferrerId(
   if (!slug) return null;
 
   const tripper = await prisma.user.findUnique({
-    where: { tripperSlug: slug, roles: { has: "TRIPPER" } },
+    where: { hiddenUntilProfileApproved: false, tripperSlug: slug, roles: { has: "TRIPPER" } },
     select: { id: true, isActive: true },
   });
 

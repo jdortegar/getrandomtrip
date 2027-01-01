@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getMediaEmbedUrl,
+  getMediaFormat,
   getVisibleMediaItems,
   groupPlacesByCountry,
   projectToWorldMap,
@@ -33,8 +34,18 @@ describe("getMediaEmbedUrl", () => {
   it("embeds TikTok videos by id and leaves uploads to a native player", () => {
     expect(
       getMediaEmbedUrl({ provider: "tiktok", url: "https://www.tiktok.com/@scout2015/video/6718335390845095173" }),
-    ).toBe("https://www.tiktok.com/embed/v2/6718335390845095173");
+    ).toBe("https://www.tiktok.com/player/v1/6718335390845095173?autoplay=1&rel=0");
     expect(getMediaEmbedUrl({ provider: "upload", url: "blob:x" })).toBeNull();
+  });
+});
+
+describe("getMediaFormat", () => {
+  it("shapes the player after what each provider shows", () => {
+    expect(getMediaFormat({ provider: "youtube", url: "https://www.youtube.com/watch?v=LXb3EKWsInQ" })).toBe("landscape");
+    expect(getMediaFormat({ provider: "youtube", url: "https://youtube.com/shorts/LXb3EKWsInQ" })).toBe("portrait");
+    expect(getMediaFormat({ provider: "tiktok", url: "https://www.tiktok.com/@a/video/1" })).toBe("portrait");
+    expect(getMediaFormat({ provider: "instagram", url: "https://www.instagram.com/p/abc/" })).toBe("post");
+    expect(getMediaFormat({ provider: "upload", url: "/clip.mp4" })).toBe("upload");
   });
 });
 
