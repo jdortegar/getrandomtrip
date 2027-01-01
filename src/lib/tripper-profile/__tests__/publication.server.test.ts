@@ -5,10 +5,13 @@ const db = vi.hoisted(() => ({
   notification: { create: vi.fn(), findFirst: vi.fn() },
   tripperProfile: { findUniqueOrThrow: vi.fn(), updateMany: vi.fn() },
   tripperProfileVersion: { create: vi.fn(), findFirst: vi.fn(), updateMany: vi.fn() },
+  user: { updateMany: vi.fn() },
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: db }));
 const sendEmail = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/tripper-profile/review-emails.server", () => ({ sendProfilePublishedEmail: sendEmail }));
+const refreshPublicContent = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/cache/publicContent", () => ({ refreshPublicContent }));
 
 import { announcePreparedProfile, publishProfile } from "../publication.server";
 import { completeContent } from "./fixture";
@@ -44,6 +47,31 @@ describe("publishProfile", () => {
     expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining(owner), { isUpdatedByRandomtrip: true, note: "Nueva portada" });
   });
 
+  it("gives a prepared account its public page with the first publication", async () => {
+    await publish();
+    expect(db.user.updateMany).toHaveBeenCalledWith({
+      data: { hiddenUntilProfileApproved: false },
+      where: { hiddenUntilProfileApproved: true, id: "owner_1" },
+    });
+  });
+
+  it("refreshes the public pages once the publication is committed, even if the email fails", async () => {
+    db.$transaction.mockImplementation(async (run) => {
+      const outcome = await run(db);
+      expect(refreshPublicContent).not.toHaveBeenCalled();
+      return outcome;
+    });
+    sendEmail.mockRejectedValue(new Error("email down"));
+    await expect(publish()).rejects.toThrow("email down");
+    expect(refreshPublicContent).toHaveBeenCalledOnce();
+  });
+
+  it("does not refresh the public pages when nothing was published", async () => {
+    db.tripperProfile.updateMany.mockResolvedValue({ count: 0 });
+    await publish();
+    expect(refreshPublicContent).not.toHaveBeenCalled();
+  });
+
   it("approves the submitted version as it is when nothing changed", async () => {
     db.tripperProfileVersion.findFirst.mockResolvedValue({ id: "v1", revision: 5 });
     expect(await publish("v1")).toEqual({ ok: true });
@@ -72,6 +100,7 @@ describe("publishProfile", () => {
   ])("publishes nothing when %s", async (_why, seen, waiting) => {
     db.tripperProfileVersion.findFirst.mockResolvedValue(waiting);
     expect(await publish(seen)).toEqual({ ok: false, reason: "review_changed" });
+    expect(db.user.updateMany).not.toHaveBeenCalled();
     expect(db.tripperProfileVersion.create).not.toHaveBeenCalled();
     expect(db.tripperProfileVersion.updateMany).not.toHaveBeenCalled();
     expect(sendEmail).not.toHaveBeenCalled();

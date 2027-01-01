@@ -76,6 +76,7 @@ const emails: Record<string, (locale: Locale) => React.ReactElement> = {
   TripCompleted: (locale) => <TripCompleted client="Ana" locale={locale} reviewToken="r1" />,
   TripStartVouchers: (locale) => <TripStartVouchers client="Ana" documents={[]} endDate={end} locale={locale} nights={3} pax={2} skippedCount={0} startDate={start} tripId="t1" tripType="couple" />,
   "TripperInvite (tripper)": (locale) => <TripperInvite inviteUrl={url} kind="TRIPPER" locale={locale} />,
+  "TripperInvite (prepared account)": (locale) => <TripperInvite inviteUrl={url} kind="PREPARED_ACCOUNT" locale={locale} />,
   "TripperInvite (site access)": (locale) => <TripperInvite inviteUrl={url} kind="SITE_ACCESS" locale={locale} />,
   VerifyEmail: (locale) => <VerifyEmail locale={locale} name="Ana" verifyUrl={url} />,
   WelcomeEmail: (locale) => <WelcomeEmail locale={locale} name="Ana" />,

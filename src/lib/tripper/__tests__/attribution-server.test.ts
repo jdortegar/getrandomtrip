@@ -37,7 +37,7 @@ describe("resolveReferrerId", () => {
     findUniqueMock.mockResolvedValue({ id: "tripper-1", isActive: true });
     expect(await resolveReferrerId("maria")).toBe("tripper-1");
     expect(findUniqueMock).toHaveBeenCalledWith({
-      where: { tripperSlug: "maria", roles: { has: "TRIPPER" } },
+      where: { hiddenUntilProfileApproved: false, tripperSlug: "maria", roles: { has: "TRIPPER" } },
       select: { id: true, isActive: true },
     });
   });

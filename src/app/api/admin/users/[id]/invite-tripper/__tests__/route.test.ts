@@ -73,6 +73,7 @@ describe("POST /api/admin/users/[id]/invite-tripper", () => {
       .mockResolvedValueOnce({
         id: "target-1",
         email: "bob@example.com",
+        emailVerified: new Date(),
         locale: "en",
         roles: ["TRAVELER", "TRIPPER"],
       });
@@ -95,6 +96,7 @@ describe("POST /api/admin/users/[id]/invite-tripper", () => {
       .mockResolvedValueOnce({
         id: "target-1",
         email: "bob@example.com",
+        emailVerified: new Date(),
         locale: "en",
         roles: ["TRAVELER"],
       });
@@ -128,6 +130,7 @@ describe("POST /api/admin/users/[id]/invite-tripper", () => {
       .mockResolvedValueOnce({
         id: "target-2",
         email: "carol@example.com",
+        emailVerified: new Date(),
         locale: null,
         roles: ["TRAVELER"],
       });
@@ -142,4 +145,21 @@ describe("POST /api/admin/users/[id]/invite-tripper", () => {
       "TRIPPER",
     );
   });
+
+  it.each([[["TRAVELER"]], [["TRAVELER", "TRIPPER"]]])(
+    "sends the activation email to an account an admin prepared, with roles %j",
+    async (roles) => {
+      (getServerSession as ReturnType<typeof vi.fn>).mockResolvedValue({ user: { id: "admin-1" } });
+      (prisma.user.findUnique as ReturnType<typeof vi.fn>)
+        .mockResolvedValueOnce({ id: "admin-1", roles: ["ADMIN"] })
+        .mockResolvedValueOnce({ email: "ana@example.com", emailVerified: null, locale: null, password: null, roles });
+
+      const mod = await import("../route");
+      const res = await mod.POST(makeRequest(), makeProps("ana"));
+
+      expect(res.status).toBe(200);
+      expect(issueAccessInvite).toHaveBeenCalledWith("ana@example.com", "TRIPPER");
+      expect(sendAccessInviteEmail).toHaveBeenCalledWith("ana@example.com", "plaintext-token", "es", "PREPARED_ACCOUNT");
+    },
+  );
 });

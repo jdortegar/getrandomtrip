@@ -8,12 +8,14 @@ vi.mock("@/lib/prisma", () => ({
 
 vi.mock("@/lib/auth/accessInviteTokens", () => ({
   consumeAccessInvite: vi.fn(),
+  peekAccessInvite: vi.fn(),
   grantAccessAndCleanup: vi.fn(),
 }));
 
 import { prisma } from "@/lib/prisma";
 import {
   consumeAccessInvite,
+  peekAccessInvite,
   grantAccessAndCleanup,
 } from "@/lib/auth/accessInviteTokens";
 
@@ -31,6 +33,10 @@ describe("POST /api/tripper-invite/accept", () => {
   });
 
   it("returns 400 with the reason when the token doesn't resolve", async () => {
+    (peekAccessInvite as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: false,
+      reason: "expired",
+    });
     (consumeAccessInvite as ReturnType<typeof vi.fn>).mockResolvedValue({
       ok: false,
       reason: "expired",
@@ -46,6 +52,11 @@ describe("POST /api/tripper-invite/accept", () => {
   });
 
   it("returns 409 no_account when the invite resolves but no User exists for that email", async () => {
+    (peekAccessInvite as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      email: "alice@example.com",
+      kind: "TRIPPER",
+    });
     (consumeAccessInvite as ReturnType<typeof vi.fn>).mockResolvedValue({
       ok: true,
       email: "alice@example.com",
@@ -65,6 +76,11 @@ describe("POST /api/tripper-invite/accept", () => {
   });
 
   it("grants TRIPPER + cleanup for an existing user and returns ok, forwarding kind", async () => {
+    (peekAccessInvite as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      email: "alice@example.com",
+      kind: "TRIPPER",
+    });
     (consumeAccessInvite as ReturnType<typeof vi.fn>).mockResolvedValue({
       ok: true,
       email: "alice@example.com",
@@ -73,6 +89,7 @@ describe("POST /api/tripper-invite/accept", () => {
     (prisma.user.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
       id: "user-1",
       email: "alice@example.com",
+      emailVerified: new Date(),
     });
 
     const mod = await import("../route");
@@ -89,6 +106,11 @@ describe("POST /api/tripper-invite/accept", () => {
   });
 
   it("grants SITE_ACCESS + cleanup for an existing user and returns ok, forwarding kind", async () => {
+    (peekAccessInvite as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      email: "dave@example.com",
+      kind: "SITE_ACCESS",
+    });
     (consumeAccessInvite as ReturnType<typeof vi.fn>).mockResolvedValue({
       ok: true,
       email: "dave@example.com",
@@ -97,6 +119,7 @@ describe("POST /api/tripper-invite/accept", () => {
     (prisma.user.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
       id: "user-2",
       email: "dave@example.com",
+      emailVerified: new Date(),
     });
 
     const mod = await import("../route");

@@ -1,4 +1,5 @@
 import { refreshPublicContent } from "@/lib/cache/publicContent";
+import { normalizeBlogDestinations } from "@/lib/blog/destinations";
 import { ZodError } from "zod";
 // ============================================================================
 // PATCH /api/admin/blogs/[id]/edit-copy
@@ -102,6 +103,7 @@ export async function PATCH(
       tags,
       travelType,
       excuseKey,
+      destinations,
       level,
       label,
       format,
@@ -126,6 +128,7 @@ export async function PATCH(
         ...(tags !== undefined && { tags }),
         ...(travelType !== undefined && { travelType: normalizeStringArray(travelType) }),
         ...(excuseKey !== undefined && { excuseKey: normalizeStringArray(excuseKey) }),
+        ...(destinations !== undefined && { destinations: normalizeBlogDestinations(destinations) }),
         ...(levelValue !== undefined && { level: levelValue }),
         ...(labelValue !== undefined && { label: labelValue }),
         ...(format !== undefined && { format: format.toUpperCase?.() ?? format }),

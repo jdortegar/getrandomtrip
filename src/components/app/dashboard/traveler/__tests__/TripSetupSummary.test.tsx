@@ -60,11 +60,13 @@ it("joins trip info, excuse, filters and avoided destinations in one card", () =
   expect(values).toEqual(["Pareja", "Aniversario", "Playa", "Cálido", "Roma"]);
 });
 
-it("omits empty groups", () => {
+it("says so when no destinations to avoid are saved", () => {
   render();
 
   const text = container.textContent ?? "";
-  expect(text).not.toContain(es.tripDetail.filtersTitle);
-  expect(text).not.toContain(es.tripDetail.avoidDestinationsLabel);
+  expect(text).toContain(es.tripDetail.filtersTitle);
+  expect(text).toContain(
+    `${es.tripDetail.avoidDestinationsLabel}${es.tripDetail.avoidDestinationsEmpty}`,
+  );
   expect(text).not.toContain(es.tripDetail.excuseLabel);
 });

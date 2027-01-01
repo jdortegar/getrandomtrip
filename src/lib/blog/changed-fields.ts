@@ -24,6 +24,7 @@ export const SHARED_BLOG_FIELDS = [
   "tags",
   "travelType",
   "excuseKey",
+  "destinations",
   "level",
   "label",
   "format",
@@ -47,6 +48,7 @@ const JSON_FIELDS = new Set<string>([
   "tags",
   "travelType",
   "excuseKey",
+  "destinations",
 ]);
 
 type FieldRecord = Record<string, unknown>;

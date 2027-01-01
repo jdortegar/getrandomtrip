@@ -5,7 +5,9 @@ import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { trackCustomEvent } from "@/lib/helpers/tracking/gtm";
 import { CheckCircle2, Loader2, MailCheck, XCircle } from "lucide-react";
-import { AuthPageShell } from "@/components/auth/AuthPageShell";
+import { ActivateAccountForm } from "@/components/auth/ActivateAccountForm";
+import { InviteCardShell } from "@/components/auth/InviteCardShell";
+import { InviteGoogleButton } from "@/components/auth/InviteGoogleButton";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { pathForLocale } from "@/lib/i18n/pathForLocale";
@@ -19,7 +21,17 @@ import type { AccessInviteKind } from "@/lib/auth/accessInviteTokens";
 type Reason = "invalid" | "expired" | "used" | "missing";
 
 export type TripperInviteResolution =
-  | { ok: true; email: string; hasAccount: boolean; kind: AccessInviteKind }
+  | {
+      ok: true;
+      email: string;
+      hasAccount: boolean;
+      /** An admin prepared the account and its owner has not opened it yet. */
+      isAwaitingActivation?: boolean;
+      /** The visitor is already signed in to the invited account. */
+      isSignedIn?: boolean;
+      kind: AccessInviteKind;
+      name?: string;
+    }
   | { ok: false; reason: Reason };
 
 type ExistingUserState = "granting" | "granted" | "error";
@@ -54,10 +66,25 @@ export default function TripperInviteClient({
     );
   }
 
+  if (resolution.isAwaitingActivation && token) {
+    return (
+      <ActivateAccountForm
+        authCopy={authCopy}
+        copy={copy}
+        email={resolution.email}
+        locale={locale}
+        name={resolution.name ?? ""}
+        token={token}
+      />
+    );
+  }
+
   return resolution.hasAccount ? (
     <ExistingUserBranch
       copy={copy}
+      isSignedIn={resolution.isSignedIn ?? false}
       kind={resolution.kind}
+      locale={locale}
       loginHref={loginHref}
       token={token} data-component="TripperInviteClient"
     />
@@ -74,16 +101,6 @@ export default function TripperInviteClient({
   );
 }
 
-function CardShell({ children }: { children: React.ReactNode }) {
-  return (
-    <AuthPageShell>
-      <div className="w-full max-w-lg rounded-2xl border border-gray-200 bg-white px-8 py-14 text-center shadow-sm sm:px-12">
-        {children}
-      </div>
-    </AuthPageShell>
-  );
-}
-
 function ErrorCard({
   copy,
   loginHref,
@@ -96,7 +113,7 @@ function ErrorCard({
   reasonCopy: Record<Reason, string>;
 }) {
   return (
-    <CardShell>
+    <InviteCardShell>
       <XCircle aria-hidden className="mx-auto mb-4 h-10 w-10 text-red-600" />
       <h1 className="font-barlow-condensed text-2xl font-bold uppercase text-ink">
         {copy.errorTitle}
@@ -107,18 +124,22 @@ function ErrorCard({
           {copy.loginCta}
         </Button>
       </Link>
-    </CardShell>
+    </InviteCardShell>
   );
 }
 
 function ExistingUserBranch({
   copy,
+  isSignedIn,
   kind,
+  locale,
   loginHref,
   token,
 }: {
   copy: TripperInviteAcceptDict;
+  isSignedIn: boolean;
   kind: AccessInviteKind;
+  locale: Locale;
   loginHref: string;
   token: string | null;
 }) {
@@ -165,7 +186,7 @@ function ExistingUserBranch({
 
   if (state === "granting") {
     return (
-      <CardShell>
+      <InviteCardShell>
         <Loader2
           aria-hidden
           className="mx-auto mb-4 h-10 w-10 animate-spin text-secondary"
@@ -174,13 +195,14 @@ function ExistingUserBranch({
           {copy.loadingTitle}
         </h1>
         <p className="mt-2 text-sm text-neutral-600">{copy.loadingBody}</p>
-      </CardShell>
+      </InviteCardShell>
     );
   }
 
   if (state === "granted") {
+    const goesToProfile = isSignedIn && kind === "TRIPPER";
     return (
-      <CardShell>
+      <InviteCardShell>
         <CheckCircle2
           aria-hidden
           className="mx-auto mb-4 h-10 w-10 text-green-600"
@@ -188,11 +210,11 @@ function ExistingUserBranch({
         <h1 className="font-barlow-condensed text-2xl font-bold uppercase text-ink">
           {c.grantedTitle}
         </h1>
-        <p className="mt-2 text-sm text-neutral-600">{c.grantedBody}</p>
-        <Link className="mt-6 inline-block" href={loginHref}>
-          <Button size="md">{copy.loginCta}</Button>
+        <p className="mt-2 text-sm text-neutral-600">{goesToProfile ? copy.activate.grantedBody : c.grantedBody}</p>
+        <Link className="mt-6 inline-block" href={goesToProfile ? pathForLocale(locale, "/dashboard/tripper/profile") : loginHref}>
+          <Button size="md">{goesToProfile ? copy.activate.profileCta : copy.loginCta}</Button>
         </Link>
-      </CardShell>
+      </InviteCardShell>
     );
   }
 
@@ -307,7 +329,7 @@ function NewUserBranch({
 
   if (state === "success") {
     return (
-      <CardShell>
+      <InviteCardShell>
         <MailCheck
           aria-hidden
           className="mx-auto mb-4 h-10 w-10 text-green-600"
@@ -321,12 +343,12 @@ function NewUserBranch({
         <Link className="mt-6 inline-block" href={loginHref}>
           <Button size="md">{copy.loginCta}</Button>
         </Link>
-      </CardShell>
+      </InviteCardShell>
     );
   }
 
   return (
-    <CardShell>
+    <InviteCardShell>
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
         {c.registerEyebrow}
       </p>
@@ -336,51 +358,12 @@ function NewUserBranch({
       <p className="mt-2 text-sm text-neutral-600">{c.registerSubtitle}</p>
 
       {hasGoogleProvider && (
-        <>
-          <Button
-            aria-busy={isGoogleLoading}
-            className="mt-6 h-14 w-full bg-[#f2f3f8] text-base text-neutral-800 hover:bg-[#e9ebf3] border-neutral-200"
-            disabled={state === "submitting" || isGoogleLoading}
-            onClick={() => void handleGoogleSignIn()}
-            size="lg"
-            type="button"
-            variant="secondary"
-          >
-            {isGoogleLoading && (
-              <Loader2 aria-hidden className="animate-spin h-4 w-4" />
-            )}
-            <svg className="mr-2 h-5 w-5" viewBox="0 0 24 24">
-              <path
-                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                fill="#4285F4"
-              />
-              <path
-                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                fill="#34A853"
-              />
-              <path
-                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                fill="#FBBC05"
-              />
-              <path
-                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                fill="#EA4335"
-              />
-            </svg>
-            {isGoogleLoading ? authCopy.loading : authCopy.continueWithGoogle}
-          </Button>
-
-          <div className="relative my-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-neutral-200" />
-            </div>
-            <div className="relative flex justify-center text-sm">
-              <span className="bg-white px-5 text-neutral-400">
-                {authCopy.orContinueWith}
-              </span>
-            </div>
-          </div>
-        </>
+        <InviteGoogleButton
+          copy={authCopy}
+          disabled={state === "submitting"}
+          isLoading={isGoogleLoading}
+          onClick={() => void handleGoogleSignIn()}
+        />
       )}
 
       {error && (
@@ -435,6 +418,6 @@ function NewUserBranch({
           {state === "submitting" ? copy.submitting : copy.submitLabel}
         </Button>
       </form>
-    </CardShell>
+    </InviteCardShell>
   );
 }

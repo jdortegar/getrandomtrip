@@ -123,6 +123,16 @@ html.lenis {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
+/* Tailwind 4 leaves buttons with the default arrow. Utilities such as
+   `cursor-not-allowed` still win over this layer. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary {
+    cursor: pointer;
+  }
+}
+
 @theme {
   --font-family-sans: var(--font-barlow), sans-serif;
   --font-sans: var(--font-barlow), sans-serif;

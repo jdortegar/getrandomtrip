@@ -11,9 +11,9 @@ The code is in `src/lib/cache/publicContent.ts`:
 
 ## Rules
 
-1. **After a write to users, experiences, blog posts, reviews or site settings,
-   call `refreshPublicContent()`** once the write has committed. Skip it only
-   when no public page shows the data (passwords, travel documents).
+1. **After a write to users, experiences, blog posts, reviews, site settings or
+   published Tripper profiles, call `refreshPublicContent()`** once the write has committed. Skip it only
+   when no public page shows the data (passwords, travel documents, profile drafts).
 2. **Never cache** sessions, bookings, checkout prices or live availability.
    `/xsed/book` and `/api/xsed/drops/[slug]/sold-count` read the database.
 3. Let the cached read throw. Errors are not cached, but a fallback such as `[]`

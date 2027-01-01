@@ -6,7 +6,7 @@ import { DialogDescription, DialogTitle, Modal } from "@/components/ui/Modal";
 import type { Locale } from "@/lib/i18n/config";
 import type { TripperProfileEditorDict } from "@/lib/types/dictionary";
 import { cn } from "@/lib/utils";
-import type { TripperProfileStoryOption } from "@/types/tripper";
+import type { TripperProfileStoryOption, TripperProfileTravelerType } from "@/types/tripper";
 import type { TripperProfileContent } from "@/types/tripperProfile";
 
 interface ProfilePreviewModalProps {
@@ -14,6 +14,7 @@ interface ProfilePreviewModalProps {
   copy: TripperProfileEditorDict["preview"];
   editorialStories: TripperProfileStoryOption[];
   locale: Locale;
+  offeredTypes?: TripperProfileTravelerType[];
   onClose: () => void;
   stories: TripperProfileStoryOption[];
 }

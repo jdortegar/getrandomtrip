@@ -1,10 +1,11 @@
 import type { Prisma } from "@prisma/client";
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { prisma } from "@/lib/prisma";
 import { findMissingProfileFields } from "@/lib/tripper-profile/content";
 import { sendProfilePublishedEmail } from "@/lib/tripper-profile/review-emails.server";
 import type { TripperProfileContent, TripperProfileIssue } from "@/types/tripperProfile";
 
-const OWNER_SELECT = { email: true, id: true, locale: true, name: true, roles: true } satisfies Prisma.UserSelect;
+const OWNER_SELECT = { email: true, id: true, locale: true, name: true, roles: true, tripperSlug: true } satisfies Prisma.UserSelect;
 
 interface Publication {
   isUpdatedByRandomtrip: boolean;
@@ -13,14 +14,14 @@ interface Publication {
 
 const NOTIFICATIONS = {
   en: {
-    approved: { body: "Travelers will see it when the new public page launches.", title: "Your profile was approved!" },
+    approved: { body: "It is the version travelers see from now on.", title: "Your profile was approved!" },
     note: "Note from the team",
-    updated: { body: "Check it and change anything you like. Travelers will see it when the new public page launches.", title: "Randomtrip updated your profile." },
+    updated: { body: "It is the version travelers see from now on. Check it and change anything you like.", title: "Randomtrip updated your profile." },
   },
   es: {
-    approved: { body: "Los viajeros lo verán cuando lancemos la nueva página pública.", title: "¡Tu perfil fue aprobado!" },
+    approved: { body: "Es la versión que los viajeros ven desde ahora.", title: "¡Tu perfil fue aprobado!" },
     note: "Nota del equipo",
-    updated: { body: "Revísalo y cambia lo que quieras. Los viajeros lo verán cuando lancemos la nueva página pública.", title: "Randomtrip actualizó tu perfil." },
+    updated: { body: "Es la versión que los viajeros ven desde ahora. Revísalo y cambia lo que quieras.", title: "Randomtrip actualizó tu perfil." },
   },
 };
 
@@ -125,6 +126,12 @@ export async function publishProfile({
       versionId = created.id;
     }
 
+    // An account an admin prepared gets its public page with this first publication.
+    await tx.user.updateMany({
+      data: { hiddenUntilProfileApproved: false },
+      where: { hiddenUntilProfileApproved: true, id: userId },
+    });
+
     const isUpdatedByRandomtrip = !isAsSubmitted && profile.draftUpdatedById !== userId;
     const publication: Publication = { isUpdatedByRandomtrip, note: note || null };
     const isTripper = profile.user.roles.includes("TRIPPER");
@@ -135,6 +142,7 @@ export async function publishProfile({
   });
 
   if (!outcome.ok) return outcome;
+  refreshPublicContent();
   if (outcome.owner) await sendProfilePublishedEmail(outcome.owner, outcome.publication);
   return { ok: true };
 }

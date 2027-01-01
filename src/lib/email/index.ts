@@ -58,6 +58,7 @@ import PasswordReset, {
 } from "@/emails/PasswordReset";
 import TripperInvite, {
   subjects as tripperInviteSubjects,
+  type InviteEmailKind,
 } from "@/emails/TripperInvite";
 import TravelerInvite, {
   getSubject as getTravelerInviteSubject,
@@ -879,7 +880,7 @@ export function sendAccessInviteEmail(
   email: string,
   token: string,
   locale: "es" | "en",
-  kind: AccessInviteKind,
+  kind: InviteEmailKind,
 ): void {
   void (async () => {
     try {

@@ -32,6 +32,7 @@ export function ProfileCatalogStories({ catalog, copy, locale }: ProfileCatalogE
       <GalleryPanel className="bg-ground" title={catalog.panels.storiesEmpty}>
         <div className="max-w-3xl">
           <StoriesStep
+            blogHref="/dashboard/tripper/blog"
             content={step.content}
             copy={copy}
             onChange={step.onChange}

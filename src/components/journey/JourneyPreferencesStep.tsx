@@ -62,6 +62,7 @@ interface JourneyPreferencesStepProps {
     }
   >;
   arrivePref: string | undefined;
+  avoidDestinations: string[];
   climate: string | undefined;
   departPref: string | undefined;
   experience?: string;
@@ -70,6 +71,7 @@ interface JourneyPreferencesStepProps {
   onAccommodationTypeChange: (value: string) => void;
   onAddonsChange: (value: string | undefined) => void;
   onArrivePrefChange: (value: string) => void;
+  onAvoidDestinationsChange: (cities: string[]) => void;
   onClimateChange: (value: string) => void;
   onDepartPrefChange: (value: string) => void;
   onMaxTravelTimeChange: (value: string) => void;
@@ -86,6 +88,7 @@ export function JourneyPreferencesStep({
   addons,
   addonLabels,
   arrivePref,
+  avoidDestinations,
   climate,
   departPref,
   experience,
@@ -94,6 +97,7 @@ export function JourneyPreferencesStep({
   onAccommodationTypeChange,
   onAddonsChange,
   onArrivePrefChange,
+  onAvoidDestinationsChange,
   onClimateChange,
   onDepartPrefChange,
   onMaxTravelTimeChange,
@@ -194,6 +198,7 @@ export function JourneyPreferencesStep({
             <JourneyFiltersForm
               accommodationType={accommodationType}
               arrivePref={arrivePref}
+              avoidDestinations={avoidDestinations}
               climate={climate}
               departPref={departPref}
               experience={experience}
@@ -201,6 +206,7 @@ export function JourneyPreferencesStep({
               maxTravelTime={maxTravelTime}
               onAccommodationTypeChange={onAccommodationTypeChange}
               onArrivePrefChange={onArrivePrefChange}
+              onAvoidDestinationsChange={onAvoidDestinationsChange}
               onClimateChange={onClimateChange}
               onDepartPrefChange={onDepartPrefChange}
               onMaxTravelTimeChange={onMaxTravelTimeChange}

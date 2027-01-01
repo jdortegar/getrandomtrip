@@ -1,4 +1,5 @@
 import { cachePublicRead } from "@/lib/cache/publicContent";
+import { normalizeBlogDestinations } from "@/lib/blog/destinations";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import type {
@@ -48,6 +49,7 @@ const POST_SELECT = {
   tags: true,
   travelType: true,
   excuseKey: true,
+  destinations: true,
   level: true,
   label: true,
   format: true,
@@ -132,6 +134,7 @@ function toSummary(row: SummaryRow): PublicBlogSummary {
     tags: post.tags,
     travelType: post.travelType,
     excuseKey: post.excuseKey,
+    destinations: normalizeBlogDestinations(post.destinations),
     level: post.level,
     label: post.label,
     format: post.format,
@@ -607,6 +610,7 @@ const EDITOR_POST_SELECT = {
   tags: true,
   travelType: true,
   excuseKey: true,
+  destinations: true,
   level: true,
   label: true,
   isActive: true,
@@ -781,6 +785,7 @@ export async function getForEditor(id: string): Promise<BlogEditorPost | null> {
     tags: post.tags,
     travelType: post.travelType,
     excuseKey: post.excuseKey,
+    destinations: normalizeBlogDestinations(post.destinations),
     level: post.level,
     label: post.label,
     isActive: post.isActive,

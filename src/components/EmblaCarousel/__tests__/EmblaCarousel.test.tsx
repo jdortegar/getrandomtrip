@@ -213,3 +213,39 @@ it("still lets a caller override the scroll containment", () => {
     containScroll: false,
   });
 });
+
+it("starts the row on the left when asked and every slide fits", () => {
+  mockMeasurement(900);
+  harness.render(
+    <EmblaCarousel slidesPerView={3} staticAlign="start">
+      <article>Slide 1</article>
+    </EmblaCarousel>,
+  );
+
+  const slide = harness.container.querySelector("article")?.parentElement;
+  expect(slide?.parentElement?.classList.contains("justify-center")).toBe(false);
+  vi.unstubAllGlobals();
+});
+
+it("labels its arrows and dots in the page's language", () => {
+  const snaps = [0, 1];
+  const api = {
+    canScrollNext: () => true,
+    canScrollPrev: () => false,
+    off: vi.fn(() => api),
+    on: vi.fn(() => api),
+    scrollSnapList: () => snaps,
+    selectedScrollSnap: () => 0,
+  };
+  vi.mocked(useEmblaCarousel).mockReturnValue([viewportRef, api] as unknown as ReturnType<typeof useEmblaCarousel>);
+  harness.render(
+    <EmblaCarousel>
+      {[1, 2, 3, 4].map((index) => (
+        <article key={index}>Slide {index}</article>
+      ))}
+    </EmblaCarousel>,
+  );
+
+  const labels = [...harness.container.querySelectorAll("button")].map((button) => button.getAttribute("aria-label"));
+  expect(labels).toEqual(["Anterior", "Siguiente", "Ir a la tarjeta 1", "Ir a la tarjeta 2"]);
+});

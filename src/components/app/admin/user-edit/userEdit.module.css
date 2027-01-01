@@ -1,6 +1,6 @@
 /* Ported verbatim from the approved prototype
    (https://claude.ai/code/artifact/36347598-b4ca-4068-adf1-52a9432978fc).
-   Tokens match .claude/rules/design-system.md. Scoped under .root instead of
+   Brand colors come from the role tokens in globals.css. Scoped under .root instead of
    :root so these custom properties and base element rules don't leak into
    the rest of the app — only the .root subtree (this page) uses them.
 
@@ -11,11 +11,9 @@
    per Main.dc.html / NotYetTripper.dc.html). */
 
 .root {
-  --ink: #111827;
-  --cyan: #a4b4aa;
-  --cyan-600: #a4b4aa;
+  --ink: var(--color-ink);
   --surface: #ffffff;
-  --ground: #f9fafb;
+  --ground: var(--color-ground);
   --border: #e5e7eb;
 
   --gray-50: #f9fafb;
@@ -27,11 +25,8 @@
   --neutral-500: #6b7280;
   --neutral-600: #4b5563;
   --neutral-700: #374151;
-  --neutral-900: #111827;
+  --neutral-900: var(--color-ink);
 
-  --sky-50: #f0f9ff;
-  --sky-200: #bae6fd;
-  --sky-700: #0369a1;
 
   font-family: "Barlow", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 14px;
@@ -39,12 +34,10 @@
   color: var(--neutral-900);
 }
 
-.root a {
-  color: var(--cyan);
+/* Links with `data-slot` are `Button`s and keep their variant's colors. */
+.root a:not([data-slot]) {
+  color: var(--color-primary);
   text-decoration: none;
-}
-.root a:hover {
-  color: var(--cyan-600);
 }
 
 .root button,
@@ -101,7 +94,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.18em;
-  color: var(--cyan);
+  color: var(--color-primary);
   margin: 0;
 }
 
@@ -124,47 +117,6 @@
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 18px;
-  border-radius: 4px;
-  font-size: 13px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  border: 2px solid transparent;
-  white-space: nowrap;
-}
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.btn svg {
-  width: 15px;
-  height: 15px;
-}
-.btnPrimary {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fff;
-}
-.btnPrimary:hover:not(:disabled) {
-  background: #1f2937;
-}
-.btnSecondary {
-  background: #fff;
-  border-color: var(--border);
-  color: var(--neutral-700);
-}
-.btnSecondary:hover:not(:disabled) {
-  background: var(--gray-50);
 }
 
 /* Panels */
@@ -399,9 +351,11 @@
     font-size: 26px;
   }
   .headerActions {
+    flex-wrap: wrap;
     width: 100%;
   }
-  .headerActions .btn {
-    flex: 1;
+  .headerActions > button {
+    flex: 1 0 auto;
+    white-space: nowrap;
   }
 }

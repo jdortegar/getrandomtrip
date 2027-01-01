@@ -10,6 +10,7 @@ import type { TripperProfileStepId, TripperProfileStoryOption } from "@/types/tr
 import type { ProfileStepProps } from "@/types/tripperProfile";
 
 interface TripperProfileEditorStepProps extends ProfileStepProps {
+  blogHref?: string;
   onPreview: () => void;
   onSlugInput?: (value: string) => void;
   onSlugSave: (slug: string) => Promise<string>;
@@ -21,6 +22,7 @@ interface TripperProfileEditorStepProps extends ProfileStepProps {
 
 /** The step being edited. */
 export function TripperProfileEditorStep({
+  blogHref,
   onPreview,
   onSlugInput,
   onSlugSave,
@@ -44,6 +46,7 @@ export function TripperProfileEditorStep({
     case "stories":
       return (
         <StoriesStep
+          blogHref={blogHref}
           content={props.content}
           copy={props.copy}
           onChange={props.onChange}
