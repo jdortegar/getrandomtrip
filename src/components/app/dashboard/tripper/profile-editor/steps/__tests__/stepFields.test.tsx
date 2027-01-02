@@ -88,7 +88,7 @@ afterEach(() => {
 describe("the fields of each step, as in the prototype", () => {
   it("identity: the link goes between the city and the intro line, in the same card", () => {
     show("identity");
-    expect(fields()).toEqual(["profile-name", "profile-country", "profile-city", "profile-slug", "profile-headline"]);
+    expect(fields()).toEqual(["profile-name", "profile-brand-name", "profile-country", "profile-city", "profile-slug", "profile-headline"]);
     expect(cards()).toHaveLength(2);
     expect(cards()[0].querySelector("#profile-slug")).not.toBeNull();
   });
@@ -130,6 +130,15 @@ describe("the fields of each step, as in the prototype", () => {
       expect(row.textContent).toContain(copy.travelerTypes.image.change);
       expect(row.textContent).toContain(copy.travelerTypes.image.hint);
     }
+  });
+
+  it("identity: a profile saved without a brand name can add one and remove it", () => {
+    show("identity");
+    expect((document.getElementById("profile-brand-name") as HTMLInputElement).value).toBe("");
+    type("profile-brand-name", "The Panamericana");
+    expect(content.brandName).toBe("The Panamericana");
+    type("profile-brand-name", "");
+    expect(content.brandName).toBe("");
   });
 
   it("about you", () => {

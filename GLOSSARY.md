@@ -22,6 +22,10 @@ _Avoid_: Live profile, active profile
 The address of a **Published Profile**. It is not part of the reviewed content: a Tripper or an admin can change it, and the change applies immediately.
 _Avoid_: Slug, public link, handle
 
+**Brand Name**:
+The brand a **Tripper** is known by, used in the buttons and texts of their **Tripper Profile**, such as "Viaja con TramandoViajes" or "La mirada de TramandoViajes". Optional, and it never replaces the public name in the header: without one, those places use the first word of the public name.
+_Avoid_: Short name, display name
+
 **Archetype**:
 The kind of traveler a **Tripper** identifies as, such as "Explorador de sabores", picked from a fixed Randomtrip list. Each **Tripper Profile** has one.
 _Avoid_: Cover note, tagline, specialization

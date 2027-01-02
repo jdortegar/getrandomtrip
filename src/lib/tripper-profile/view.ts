@@ -29,6 +29,11 @@ function shownTravelTypes({ travelTypes }: TripperProfileContent) {
   return selected.length > 0 ? selected : getPublicTravelerTypeSlugs().map((type) => ({ imageUrl: "", type }));
 }
 
+/** How the page refers to the Tripper outside the header: their brand, or the first word of the public one. */
+function resolveCasualName({ brandName, name }: TripperProfileContent): string {
+  return brandName?.trim() || (name.trim().split(/\s+/)[0] ?? "");
+}
+
 /** The profile as a visitor reads it in one language. */
 export function toProfileView(
   content: TripperProfileContent,
@@ -60,6 +65,7 @@ export function toProfileView(
       headline: text(content.headline),
       name: content.name,
       portrait: content.portrait,
+      casualName: resolveCasualName(content),
     },
     linkedinUrl: content.linkedinUrl,
     mediaItems: content.mediaItems.map((item) => ({ ...item, title: text(item.title) })),
