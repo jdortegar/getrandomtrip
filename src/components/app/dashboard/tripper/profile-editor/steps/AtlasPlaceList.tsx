@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, X } from "lucide-react";
+import { ChevronDown, Pencil, X } from "lucide-react";
 import { countryLabel } from "@/lib/geo/countryOptions";
 import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { groupPlacesByCountry } from "@/lib/helpers/tripperPublicProfile";
@@ -12,6 +12,7 @@ interface AtlasPlaceListProps {
   commonCopy: TripperProfileEditorDict["common"];
   copy: TripperProfileEditorDict["atlas"];
   locale: string;
+  onEdit: (place: TripperProfileStoredPlace) => void;
   onRemove: (id: string) => void;
   onRemoveCountry: (countryCode: string) => void;
   /** The country that was just added to, shown open. */
@@ -29,6 +30,7 @@ export function AtlasPlaceList({
   commonCopy,
   copy,
   locale,
+  onEdit,
   onRemove,
   onRemoveCountry,
   openCountryCode,
@@ -97,7 +99,15 @@ export function AtlasPlaceList({
               <ul className="divide-y divide-gray-100 pl-3">
                 {cities.map((place) => (
                   <li className="flex items-center justify-between gap-3 text-sm text-ink" key={place.id}>
-                    <span className="min-w-0 break-words">{place.city}</span>
+                    <span className="min-w-0 flex-1 break-words">{place.city}</span>
+                    <button
+                      aria-label={`${copy.edit}: ${place.city}`}
+                      className={REMOVE_CLASS}
+                      onClick={() => onEdit(place)}
+                      type="button"
+                    >
+                      <Pencil aria-hidden className="h-4 w-4" />
+                    </button>
                     <button
                       aria-label={`${commonCopy.remove}: ${place.city}, ${name}`}
                       className={REMOVE_CLASS}

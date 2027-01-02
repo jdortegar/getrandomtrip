@@ -8395,7 +8395,11 @@
       "pickCountry": "Pick a country from the list before adding it.",
       "title": "Countries and places visited",
       "countryMany": "{{count}} countries",
-      "countryOne": "1 country"
+      "countryOne": "1 country",
+      "cancelEdit": "Cancel editing",
+      "edit": "Change place",
+      "pickCity": "Pick a place from the results before saving.",
+      "updateCta": "Update place"
     },
     "common": {
       "idealSize": "Ideal: {{width}} × {{height}} px.",
