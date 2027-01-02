@@ -5,7 +5,7 @@ import { TripperProfileAtlasMap } from "@/components/app/tripper-profile/Tripper
 import { TripperProfileAtlasPanel } from "@/components/app/tripper-profile/TripperProfileAtlasPanel";
 import { TripperProfileSectionHeading } from "@/components/app/tripper-profile/TripperProfileSectionHeading";
 import { countryLabel } from "@/lib/geo/countryOptions";
-import { countTemplate, interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
+import { countTemplate, nameTemplate } from "@/lib/helpers/interpolateTemplate";
 import { groupPlacesByCountry } from "@/lib/helpers/tripperPublicProfile";
 import { atlasPlaces, isCountryWithCities } from "@/lib/tripper-profile/atlas";
 import { cn } from "@/lib/utils";
@@ -14,14 +14,14 @@ import type { TripperProfilePlace, TripperProfileStoryOption } from "@/types/tri
 
 interface TripperProfileAtlasProps {
   copy: TripperPublicProfileDict["atlas"];
-  firstName: string;
+  shortName: string;
   locale: string;
   places: TripperProfilePlace[];
   stories: TripperProfileStoryOption[];
 }
 
 /** Places the Tripper has visited or written about: the map and, beside it, the countries. */
-export function TripperProfileAtlas({ copy, firstName, locale, places, stories }: TripperProfileAtlasProps) {
+export function TripperProfileAtlas({ copy, shortName, locale, places, stories }: TripperProfileAtlasProps) {
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
 
   const placesWithStories = useMemo(() => atlasPlaces(places, stories), [places, stories]);
@@ -53,7 +53,7 @@ export function TripperProfileAtlas({ copy, firstName, locale, places, stories }
                 <TripperProfileAtlasMap
                   copy={copy}
                   countryName={(code) => countryLabel(code, locale)}
-                  label={interpolateTemplate(copy.mapLabel, { name: firstName })}
+                  label={nameTemplate(copy.mapLabel, shortName)}
                   onSelectCountry={setSelectedCountry}
                   places={mapPlaces}
                   selectedCountry={selectedCountry}
@@ -75,7 +75,7 @@ export function TripperProfileAtlas({ copy, firstName, locale, places, stories }
             </div>
           </div>
         </div>
-        <p className="mt-6 text-xs text-neutral-600">{interpolateTemplate(copy.disclaimer, { name: firstName })}</p>
+        <p className="mt-6 text-xs text-neutral-600">{nameTemplate(copy.disclaimer, shortName)}</p>
       </div>
     </section>
   );

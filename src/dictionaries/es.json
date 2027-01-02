@@ -8465,6 +8465,10 @@
         "hint": "Una foto tuya, con luz natural.",
         "upload": "Subir retrato"
       },
+      "shortName": {
+        "hint": "Opcional. Tu marca o apodo para los botones, como «Viaja con…». Si lo dejas vacío, usamos la primera palabra de tu nombre público.",
+        "label": "Nombre corto"
+      },
       "slug": {
         "failed": "No pudimos guardar tu enlace. Intenta de nuevo.",
         "invalid": "Usa solo letras minúsculas, números y guiones.",
@@ -8498,6 +8502,7 @@
         "name": "Escribe un nombre de al menos 2 caracteres.",
         "places": "Revisa los lugares de tu recorrido.",
         "portrait": "Suma tu retrato.",
+        "shortName": "Revisa tu nombre corto: hasta 30 caracteres.",
         "travelTypes": "Elige al menos un tipo de viaje.",
         "websiteUrl": "Revisa el enlace de tu web: tiene que empezar con https://."
       },

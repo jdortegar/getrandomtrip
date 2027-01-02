@@ -13,13 +13,15 @@ const LINK_ORDER: TripperProfileSectionId[] = ["journeys", "about", "atlas", "st
 
 interface TripperProfileSubnavProps {
   copy: TripperPublicProfileDict["subnav"];
-  firstName: string;
+  shortName: string;
   /** Sections marked false are not on the page, so they get no link. */
   hasContent?: Partial<Record<TripperProfileSectionId, boolean>>;
 }
 
-/** Sticky bar under the site navbar: "TRIPPER / Name", section anchors (a menu on mobile) and the travel CTA. */
-export function TripperProfileSubnav({ copy, firstName, hasContent }: TripperProfileSubnavProps) {
+const LONG_NAME_LENGTH = 15;
+
+/** Sticky bar under the site navbar: "TRIPPER / Name", section anchors (a menu until they fit) and the travel CTA. */
+export function TripperProfileSubnav({ copy, shortName, hasContent }: TripperProfileSubnavProps) {
   const [isOpen, setIsOpen] = useState(false);
   const links = LINK_ORDER.filter((key) => hasContent?.[key] !== false);
   const linkClass = cn(
@@ -30,10 +32,16 @@ export function TripperProfileSubnav({ copy, firstName, hasContent }: TripperPro
   return (
     <div className="sticky top-16 z-30 border-b border-gray-200 bg-ground/95 backdrop-blur" data-component="TripperProfileSubnav">
       <div className="rt-container flex h-16 items-center justify-between gap-4">
-        <p className="shrink-0 font-barlow-condensed text-2xl font-bold text-ink">
-          <span className="uppercase">{copy.label}</span> / {firstName}
+        <p
+          className={cn(
+            "line-clamp-2 min-w-0 break-words font-barlow-condensed text-2xl font-bold leading-[1.1] text-ink",
+            // So that the longest one fits in two lines beside the menu button.
+            shortName.length > LONG_NAME_LENGTH && "max-md:text-lg",
+          )}
+        >
+          <span className="uppercase">{copy.label}</span> / {shortName}
         </p>
-        <nav aria-label={copy.navLabel} className="hidden min-w-0 md:block">
+        <nav aria-label={copy.navLabel} className="hidden shrink-0 lg:block">
           <ul className="flex gap-7">
             {links.map((key) => (
               <li key={key}>
@@ -44,13 +52,13 @@ export function TripperProfileSubnav({ copy, firstName, hasContent }: TripperPro
             ))}
           </ul>
         </nav>
-        <ButtonV2 asChild className="hidden md:inline-flex" size="sm">
-          <a href="#journeys">{interpolateTemplate(copy.cta, { name: firstName })}</a>
+        <ButtonV2 asChild className="hidden shrink-0 whitespace-nowrap md:inline-flex" size="sm">
+          <a href="#journeys">{interpolateTemplate(copy.cta, { name: shortName })}</a>
         </ButtonV2>
         <ButtonV2
           aria-controls="tripper-profile-menu"
           aria-expanded={isOpen}
-          className="md:hidden"
+          className="shrink-0 lg:hidden"
           onClick={() => setIsOpen((current) => !current)}
           size="sm"
           variant="outline"
@@ -63,7 +71,7 @@ export function TripperProfileSubnav({ copy, firstName, hasContent }: TripperPro
         // Over the page: in the flow, closing it would move the section the link just scrolled to.
         <nav
           aria-label={copy.navLabel}
-          className="absolute inset-x-0 top-full border-y border-gray-200 bg-ground shadow-sm md:hidden"
+          className="absolute inset-x-0 top-full border-y border-gray-200 bg-ground shadow-sm lg:hidden"
           id="tripper-profile-menu"
         >
           <ul className="rt-container flex flex-col py-2">

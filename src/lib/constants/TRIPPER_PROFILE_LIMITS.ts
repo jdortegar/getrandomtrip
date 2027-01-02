@@ -16,6 +16,7 @@ export const TRIPPER_PROFILE_TEXT_LIMITS = {
   headline: 170,
   mediaTitle: 60,
   name: 40,
+  shortName: 30,
   slug: 60,
 } as const;
 

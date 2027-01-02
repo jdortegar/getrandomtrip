@@ -4342,6 +4342,7 @@ export interface TripperProfileEditorDict {
       hint: string;
       upload: string;
     };
+    shortName: { hint: string; label: string };
     slug: {
       failed: string;
       invalid: string;

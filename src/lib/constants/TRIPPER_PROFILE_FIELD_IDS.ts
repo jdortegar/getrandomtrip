@@ -22,6 +22,7 @@ export const TRIPPER_PROFILE_FIELD_IDS: Record<TripperProfileIssueField, string>
   name: "profile-name",
   places: "atlas-country",
   portrait: "profile-portrait-button",
+  shortName: "profile-short-name",
   travelTypes: "profile-type-solo",
   websiteUrl: "media-provider",
 };

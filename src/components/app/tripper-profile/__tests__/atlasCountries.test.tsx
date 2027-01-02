@@ -18,7 +18,7 @@ beforeEach(() => {
   harness.render(
     <TripperProfileAtlas
       copy={copy}
-      firstName="Ana"
+      shortName="Ana"
       locale="es"
       places={[
         { city: "Oaxaca", countryCode: "MX", id: "1", isLocalExpert: false },
@@ -59,7 +59,7 @@ it("adds the place of an article to the map with a link to read it", () => {
   harness.render(
     <TripperProfileAtlas
       copy={copy}
-      firstName="Ana"
+      shortName="Ana"
       locale="es"
       places={[{ city: "Oaxaca", countryCode: "MX", id: "1", isLocalExpert: false }]}
       stories={[

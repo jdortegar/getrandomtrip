@@ -63,6 +63,16 @@ export function IdentityStep({
           size="sm"
           value={content.name}
         />
+        <FormField
+          hint={copy.shortName.hint}
+          id="profile-short-name"
+          label={copy.shortName.label}
+          maxLength={LIMITS.shortName}
+          onChange={(e) => patch({ shortName: e.target.value })}
+          showCount
+          size="sm"
+          value={content.shortName ?? ""}
+        />
         <ProfilePlaceFields
           city={content.city}
           copy={copy}

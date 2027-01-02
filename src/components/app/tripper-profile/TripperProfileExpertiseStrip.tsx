@@ -1,13 +1,13 @@
 import { Fragment } from "react";
 import { TripperProfileEyebrow } from "@/components/app/tripper-profile/TripperProfileEyebrow";
 import { TripperProfileStripIcon } from "@/components/app/tripper-profile/TripperProfileStripIcon";
-import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
+import { nameTemplate } from "@/lib/helpers/interpolateTemplate";
 import { cn } from "@/lib/utils";
 import type { TripperPublicProfileDict } from "@/lib/types/dictionary";
 
 interface TripperProfileExpertiseStripProps {
   copy: TripperPublicProfileDict["strip"];
-  firstName: string;
+  shortName: string;
   /** False when the page has no map to go to. */
   hasAtlas?: boolean;
   /** Localized labels of the enabled traveler types, e.g. ["Solo", "Pareja"]. */
@@ -22,7 +22,7 @@ const TITLE_CLASS = cn(
 );
 
 /** Under the hero: the travel types, who stands behind the trip, and the way to the map. */
-export function TripperProfileExpertiseStrip({ copy, firstName, hasAtlas = true, typeLabels }: TripperProfileExpertiseStripProps) {
+export function TripperProfileExpertiseStrip({ copy, shortName, hasAtlas = true, typeLabels }: TripperProfileExpertiseStripProps) {
   return (
     <div className="rt-container" data-component="TripperProfileExpertiseStrip">
       <div
@@ -47,7 +47,7 @@ export function TripperProfileExpertiseStrip({ copy, firstName, hasAtlas = true,
           <TripperProfileStripIcon name="support" />
           <div>
             <h2 className={TITLE_CLASS}>{copy.promiseTitle}</h2>
-            <p className={TEXT_CLASS}>{interpolateTemplate(copy.promise, { name: firstName })}</p>
+            <p className={TEXT_CLASS}>{nameTemplate(copy.promise, shortName)}</p>
           </div>
         </div>
         {hasAtlas ? (

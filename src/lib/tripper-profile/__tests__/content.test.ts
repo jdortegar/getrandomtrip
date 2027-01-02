@@ -25,6 +25,11 @@ describe("parseProfileContent", () => {
     expect(parse(completeContent())).toEqual({ content: completeContent(), ok: true });
   });
 
+  it("keeps the short name as typed", () => {
+    const content = { ...completeContent(), shortName: "TramandoViajes" };
+    expect(parse(content)).toEqual({ content, ok: true });
+  });
+
   it("drops fields that are not part of the profile, such as the public URL", () => {
     const result = parse({ ...completeContent(), isAdmin: true, slug: "other" });
     expect(result).toEqual({ content: completeContent(), ok: true });
@@ -36,6 +41,7 @@ describe("parseProfileContent", () => {
 
   it.each<[string, number, (c: TripperProfileContent, value: string) => void]>([
     ["name", 40, (c, v) => (c.name = v)],
+    ["shortName", 30, (c, v) => (c.shortName = v)],
     ["city", 60, (c, v) => (c.city = v)],
     ["headline.es", 170, (c, v) => (c.headline.es = v)],
     ["headline.en", 170, (c, v) => (c.headline.en = v)],

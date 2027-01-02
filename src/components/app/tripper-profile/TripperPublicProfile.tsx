@@ -50,7 +50,7 @@ export function TripperPublicProfile({
   view,
 }: TripperPublicProfileProps) {
   const { identity, travelTypes } = view;
-  const firstName = identity.name.trim().split(/\s+/)[0] ?? identity.name;
+  const { shortName } = identity;
   const featured = resolveProfileStories(view.featuredStoryIds, stories, editorialStories);
   const { affinities, body, lead, more, title } = view.bio;
   const hasContent: Record<TripperProfileSectionId, boolean> = {
@@ -62,7 +62,7 @@ export function TripperPublicProfile({
 
   return (
     <div className="bg-ground text-ink" data-component="TripperPublicProfile">
-      <TripperProfileSubnav copy={copy.subnav} firstName={firstName} hasContent={hasContent} />
+      <TripperProfileSubnav copy={copy.subnav} shortName={shortName} hasContent={hasContent} />
       <TripperProfileHero
         collectionNumber={collectionNumber}
         copy={copy.hero}
@@ -72,7 +72,7 @@ export function TripperPublicProfile({
       />
       <TripperProfileExpertiseStrip
         copy={copy.strip}
-        firstName={firstName}
+        shortName={shortName}
         hasAtlas={hasContent.atlas}
         typeLabels={travelTypes.map(({ type }) => typeCopy[type].label)}
       />
@@ -85,6 +85,7 @@ export function TripperPublicProfile({
           offeredTypes={offeredTypes}
           portrait={identity.portrait}
           ratings={ratings}
+          shortName={shortName}
           typeCopy={typeCopy}
         />
       ) : null}
@@ -93,13 +94,13 @@ export function TripperPublicProfile({
       ) : null}
       <TripperProfileMediaCarousel copy={copy.media} items={view.mediaItems} name={identity.name} />
       {hasContent.atlas ? (
-        <TripperProfileAtlas copy={copy.atlas} firstName={firstName} locale={locale} places={view.places} stories={stories} />
+        <TripperProfileAtlas copy={copy.atlas} shortName={shortName} locale={locale} places={view.places} stories={stories} />
       ) : null}
-      <TripperProfileStories copy={copy.stories} firstName={firstName} name={identity.name} source={featured.source} stories={featured.stories} />
+      <TripperProfileStories copy={copy.stories} shortName={shortName} name={identity.name} source={featured.source} stories={featured.stories} />
       {testimonials}
       <TripperProfileFaq copy={copy.faq} />
-      <TripperProfileClosing copy={copy.closing} firstName={firstName} />
-      <TripperProfileMobileCta copy={copy.mobileCta} firstName={firstName} />
+      <TripperProfileClosing copy={copy.closing} shortName={shortName} />
+      <TripperProfileMobileCta copy={copy.mobileCta} shortName={shortName} />
       <div aria-hidden className="h-16 md:hidden" />
     </div>
   );

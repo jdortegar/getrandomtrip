@@ -128,6 +128,7 @@ function buildSchema(ownerId: string) {
       .max(TRIPPER_PROFILE_MAX_PLACES)
       .refine((places) => isUnique(places.map((place) => place.id))),
     portrait: framedImage,
+    shortName: z.string().max(LIMITS.shortName).optional(),
     sourceLocale: z.enum(LOCALES),
     travelTypes: z
       .array(

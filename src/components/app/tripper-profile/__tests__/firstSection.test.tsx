@@ -43,8 +43,8 @@ describe("first section of the public profile", () => {
   it("has no icons in the top bar and mobile buttons", () => {
     const copy = es.tripperPublicProfile;
     const bars = [
-      <TripperProfileSubnav copy={copy.subnav} firstName="Nico" key="top" />,
-      <TripperProfileMobileCta copy={copy.mobileCta} firstName="Nico" key="mobile" />,
+      <TripperProfileSubnav copy={copy.subnav} shortName="Nico" key="top" />,
+      <TripperProfileMobileCta copy={copy.mobileCta} shortName="Nico" key="mobile" />,
     ];
 
     expect(parse(renderToStaticMarkup(<>{bars}</>)).querySelectorAll("a svg")).toHaveLength(0);
@@ -55,7 +55,7 @@ describe("first section of the public profile", () => {
     ["en", en.tripperPublicProfile.strip, "Nico's perspective. Randomtrip's logistics and support."],
   ])("shows formats, support and map as titled items (%s)", (_locale, copy, promise) => {
     const root = parse(
-      renderToStaticMarkup(<TripperProfileExpertiseStrip copy={copy} firstName="Nico" typeLabels={["Solo", "En pareja"]} />),
+      renderToStaticMarkup(<TripperProfileExpertiseStrip copy={copy} shortName="Nico" typeLabels={["Solo", "En pareja"]} />),
     );
 
     expect(root.textContent).toContain(`${copy.label}Solo · En pareja`);

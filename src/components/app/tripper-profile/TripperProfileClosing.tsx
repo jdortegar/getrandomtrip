@@ -7,7 +7,7 @@ import type { TripperPublicProfileDict } from "@/lib/types/dictionary";
 
 interface TripperProfileClosingProps {
   copy: TripperPublicProfileDict["closing"];
-  firstName: string;
+  shortName: string;
 }
 
 const ISO_MASK: CSSProperties = {
@@ -25,7 +25,7 @@ const ISO_MASK: CSSProperties = {
  * Closing band as in the approved prototype: Deep Teal with the all-Ochre
  * isologo (an approved Brand Book lockup) and the sage payoff.
  */
-export function TripperProfileClosing({ copy, firstName }: TripperProfileClosingProps) {
+export function TripperProfileClosing({ copy, shortName }: TripperProfileClosingProps) {
   return (
     <section aria-labelledby="tripper-closing-title" className="bg-primary text-ground" data-component="TripperProfileClosing">
       <div
@@ -44,7 +44,7 @@ export function TripperProfileClosing({ copy, firstName }: TripperProfileClosing
           </h2>
           <ButtonV2 asChild className="mt-8 bg-feature text-ink hover:bg-feature/90" variant="light">
             <a href="#journeys">
-              {interpolateTemplate(copy.cta, { name: firstName })}
+              {interpolateTemplate(copy.cta, { name: shortName })}
             </a>
           </ButtonV2>
         </div>

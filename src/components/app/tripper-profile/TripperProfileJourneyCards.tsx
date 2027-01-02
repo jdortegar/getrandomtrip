@@ -24,6 +24,7 @@ interface TripperProfileJourneyCardsProps {
   portrait: TripperProfileView["identity"]["portrait"];
   /** Averages of real reviews out of 5; a type without one shows no rating. */
   ratings?: Partial<Record<TripperProfileTravelerType, string>>;
+  shortName: string;
   typeCopy: TripperProfileEditorDict["travelerTypes"]["types"];
 }
 
@@ -36,10 +37,10 @@ export function TripperProfileJourneyCards({
   offeredTypes,
   portrait,
   ratings,
+  shortName,
   typeCopy,
 }: TripperProfileJourneyCardsProps) {
-  const firstName = name.trim().split(/\s+/)[0] ?? name;
-  const title = interpolateTemplate(copy.title, { name: firstName });
+  const title = interpolateTemplate(copy.title, { name: shortName });
   const items = cards.map(({ imageUrl, type }) => {
     const isComingSoon = PREVIEW_TRAVELER_TYPES.includes(type);
     const isByTripper = offeredTypes?.includes(type) ?? true;
