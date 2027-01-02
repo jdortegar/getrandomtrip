@@ -24,7 +24,7 @@ function parse(node: React.ReactElement) {
 
 describe("lower public profile sections", () => {
   it("links each story card with its byline and a call to read it", () => {
-    const root = parse(<TripperProfileStories copy={copy.stories} shortName="Nico" name="Nico Aranda" source="tripper" stories={STORIES} />);
+    const root = parse(<TripperProfileStories copy={copy.stories} ctaName="Nico" name="Nico Aranda" source="tripper" stories={STORIES} />);
     const cards = [...root.querySelectorAll("a")];
 
     expect(cards.map((card) => card.getAttribute("href"))).toEqual(["/blog/uno", "/blog/dos"]);
@@ -35,7 +35,7 @@ describe("lower public profile sections", () => {
   });
 
   it("shows each place with its articles", () => {
-    const atlas = parse(<TripperProfileAtlas copy={copy.atlas} shortName="Nico" locale="es" places={PLACES} stories={STORIES} />);
+    const atlas = parse(<TripperProfileAtlas copy={copy.atlas} ctaName="Nico" locale="es" places={PLACES} stories={STORIES} />);
 
     expect(atlas.textContent).toContain("2 países · 2 lugares");
     expect(atlas.textContent).not.toContain("Conozco de cerca");
@@ -48,6 +48,6 @@ describe("lower public profile sections", () => {
   });
 
   it("closes with a button without an arrow", () => {
-    expect(parse(<TripperProfileClosing copy={copy.closing} shortName="Nico" />).querySelector("a svg")).toBeNull();
+    expect(parse(<TripperProfileClosing copy={copy.closing} ctaName="Nico" />).querySelector("a svg")).toBeNull();
   });
 });

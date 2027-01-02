@@ -25,7 +25,7 @@ export function ProfileCatalogPublicJourneys({ catalog, copy, locale, publicCopy
           hrefs={HREFS}
           name={view.identity.name}
           portrait={view.identity.portrait}
-          shortName={view.identity.shortName}
+          ctaName={view.identity.ctaName}
           typeCopy={copy.travelerTypes.types}
         />
       </GalleryPanel>
@@ -37,7 +37,7 @@ export function ProfileCatalogPublicJourneys({ catalog, copy, locale, publicCopy
           name={view.identity.name}
           portrait={view.identity.portrait}
           ratings={{ couple: "4.8", solo: "4.7" }}
-          shortName={view.identity.shortName}
+          ctaName={view.identity.ctaName}
           typeCopy={copy.travelerTypes.types}
         />
       </GalleryPanel>
@@ -50,7 +50,7 @@ export function ProfileCatalogPublicJourneys({ catalog, copy, locale, publicCopy
         />
       </GalleryPanel>
       <UsageExample
-        code={`<TripperProfileJourneyCards cards={view.travelTypes} copy={copy.journeys} hrefs={journeyHrefs} name={name} portrait={view.identity.portrait} ratings={ratings} shortName={view.identity.shortName} typeCopy={editorCopy.travelerTypes.types} />
+        code={`<TripperProfileJourneyCards cards={view.travelTypes} copy={copy.journeys} hrefs={journeyHrefs} name={name} portrait={view.identity.portrait} ratings={ratings} ctaName={view.identity.ctaName} typeCopy={editorCopy.travelerTypes.types} />
 <TripperProfileAbout bio={view.bio} copy={copy.about} name={name} portrait={view.identity.portrait} />`}
         label={catalog.panels.publicJourneysAll}
       />

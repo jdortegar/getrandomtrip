@@ -64,14 +64,14 @@ export function IdentityStep({
           value={content.name}
         />
         <FormField
-          hint={copy.shortName.hint}
-          id="profile-short-name"
-          label={copy.shortName.label}
-          maxLength={LIMITS.shortName}
-          onChange={(e) => patch({ shortName: e.target.value })}
+          hint={copy.brandName.hint}
+          id="profile-brand-name"
+          label={copy.brandName.label}
+          maxLength={LIMITS.brandName}
+          onChange={(e) => patch({ brandName: e.target.value })}
           showCount
           size="sm"
-          value={content.shortName ?? ""}
+          value={content.brandName ?? ""}
         />
         <ProfilePlaceFields
           city={content.city}

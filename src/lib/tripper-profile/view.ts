@@ -29,9 +29,9 @@ function shownTravelTypes({ travelTypes }: TripperProfileContent) {
   return selected.length > 0 ? selected : getPublicTravelerTypeSlugs().map((type) => ({ imageUrl: "", type }));
 }
 
-/** The name for the calls to action: the one they chose, or the first word of the public one. */
-function resolveShortName({ name, shortName }: TripperProfileContent): string {
-  return shortName?.trim() || (name.trim().split(/\s+/)[0] ?? "");
+/** The name for the calls to action: their brand, or the first word of the public one. */
+function resolveCtaName({ brandName, name }: TripperProfileContent): string {
+  return brandName?.trim() || (name.trim().split(/\s+/)[0] ?? "");
 }
 
 /** The profile as a visitor reads it in one language. */
@@ -65,7 +65,7 @@ export function toProfileView(
       headline: text(content.headline),
       name: content.name,
       portrait: content.portrait,
-      shortName: resolveShortName(content),
+      ctaName: resolveCtaName(content),
     },
     linkedinUrl: content.linkedinUrl,
     mediaItems: content.mediaItems.map((item) => ({ ...item, title: text(item.title) })),

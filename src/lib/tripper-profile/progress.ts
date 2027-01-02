@@ -30,7 +30,7 @@ const STEP_BY_FIELD = {
   name: "identity",
   places: "atlas",
   portrait: "identity",
-  shortName: "identity",
+  brandName: "identity",
   travelTypes: "travelerTypes",
   websiteUrl: "media",
 } as const satisfies Record<string, TripperProfileStepId>;

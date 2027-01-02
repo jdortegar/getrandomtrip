@@ -19,7 +19,7 @@ function render(locale: "en" | "es", ratings?: { solo: string }, count?: number)
       name="Nico Aranda"
       portrait={view.identity.portrait}
       ratings={ratings}
-      shortName="Nico"
+      ctaName="Nico"
       typeCopy={dict.tripperProfileEditor.travelerTypes.types}
     />,
   );

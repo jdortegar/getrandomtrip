@@ -22,7 +22,7 @@ export function ProfileCatalogPublicHero({ catalog, copy, locale, publicCopy }: 
     <div className="flex flex-col gap-6">
       <GalleryPanel className={PANEL_CLASS} title={catalog.panels.publicSubnav}>
         <div className="relative [&_[data-component=TripperProfileSubnav]]:static">
-          <TripperProfileSubnav copy={publicCopy.subnav} shortName="Nico" />
+          <TripperProfileSubnav copy={publicCopy.subnav} ctaName="Nico" />
         </div>
       </GalleryPanel>
       <GalleryPanel className={PANEL_CLASS} title={catalog.panels.publicHeroFull}>
@@ -34,19 +34,19 @@ export function ProfileCatalogPublicHero({ catalog, copy, locale, publicCopy }: 
       <GalleryPanel className={PANEL_CLASS} title={catalog.panels.publicStrip}>
         <TripperProfileExpertiseStrip
           copy={publicCopy.strip}
-          shortName="Nico"
+          ctaName="Nico"
           typeLabels={(["solo", "couple", "group"] as const).map((type) => copy.travelerTypes.types[type].label)}
         />
       </GalleryPanel>
       <GalleryPanel className="bg-ground" title={catalog.panels.publicMobileCta}>
         <div className="mx-auto max-w-[390px] overflow-hidden rounded-xl ring-1 ring-gray-200 [&_[data-component=TripperProfileMobileCta]]:static [&_[data-component=TripperProfileMobileCta]]:flex">
-          <TripperProfileMobileCta copy={publicCopy.mobileCta} shortName="Nico" />
+          <TripperProfileMobileCta copy={publicCopy.mobileCta} ctaName="Nico" />
         </div>
       </GalleryPanel>
       <UsageExample
-        code={`<TripperProfileSubnav copy={copy.subnav} shortName={shortName} />
+        code={`<TripperProfileSubnav copy={copy.subnav} ctaName={ctaName} />
 <TripperProfileHero collectionNumber="014" copy={copy.hero} identity={view.identity} locale={locale} />
-<TripperProfileExpertiseStrip copy={copy.strip} shortName={shortName} typeLabels={typeLabels} />`}
+<TripperProfileExpertiseStrip copy={copy.strip} ctaName={ctaName} typeLabels={typeLabels} />`}
         label={catalog.panels.publicHeroFull}
       />
     </div>

@@ -30,7 +30,7 @@ function page(locale: Locale, change: Partial<TripperProfileContent>) {
   return (name: string) => root.querySelector(`[data-component="${name}"]`)!;
 }
 
-describe("the short name on the public page", () => {
+describe("the brand name on the public page", () => {
   it.each([
     ["es", {
       TripperProfileAtlas: "el recorrido personal de Tramando Viaje.",
@@ -51,28 +51,28 @@ describe("the short name on the public page", () => {
       TripperProfileSubnav: "Travel with Tramando Viaje",
     }],
   ] as const)("is used whole in every call to action (%s)", (locale, expected) => {
-    const section = page(locale, { shortName: "Tramando Viaje" });
+    const section = page(locale, { brandName: "Tramando Viaje" });
     for (const [name, text] of Object.entries(expected)) expect(section(name).textContent, name).toContain(text);
     expect(section("TripperProfileSubnav").textContent).toContain("Tripper / Tramando Viaje");
   });
 
   it("leaves the public name in the header, the About heading and the author signature", () => {
-    const section = page("es", { shortName: "Tramando Viaje" });
+    const section = page("es", { brandName: "Tramando Viaje" });
     expect(section("TripperProfileHero").querySelector("h1")?.textContent?.replace(/\s+/g, " ")).toMatch(/Flor ?y Diego/);
     expect(section("TripperProfileAbout").textContent).toContain("Acerca de Flor y Diego");
     expect(section("TripperProfileJourneyCards").textContent).toContain("Flor y Diego");
     expect(section("TripperProfileHero").textContent).not.toContain("Tramando");
   });
 
-  it.each([undefined, "", "   "])("uses the first word of the public name without one: %j", (shortName) => {
-    const section = page("es", { shortName });
+  it.each([undefined, "", "   "])("uses the first word of the public name without one: %j", (brandName) => {
+    const section = page("es", { brandName });
     expect(section("TripperProfileSubnav").textContent).toContain("Viaja con Flor");
     expect(section("TripperProfileSubnav").textContent).not.toContain("Diego");
     expect(section("TripperProfileJourneyCards").textContent).toContain("Planifica tu Randomtrip con Flor.");
   });
 
   it("adds only the apostrophe in English to a name ending in s", () => {
-    const section = page("en", { shortName: "TramandoViajes" });
+    const section = page("en", { brandName: "TramandoViajes" });
     expect(section("TripperProfileExpertiseStrip").textContent).toContain("TramandoViajes' perspective.");
     expect(section("TripperProfileMobileCta").textContent).toContain("through TramandoViajes' eyes");
     expect(section("TripperProfileAtlas").textContent).toContain("TramandoViajes' personal travels");
