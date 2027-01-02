@@ -24,11 +24,11 @@ export function TripperProfileSectionHeading({
       className={cn("mb-6 flex flex-col gap-4", "md:mb-8 md:flex-row md:items-end md:justify-between md:gap-8")}
       data-component="TripperProfileSectionHeading"
     >
-      <div>
+      <div className="min-w-0">
         <TripperProfileEyebrow>{eyebrow}</TripperProfileEyebrow>
         <h2
           className={cn(
-            "mt-3 font-barlow-condensed text-[34px] font-bold leading-[1.05] tracking-[-0.01em] text-ink md:text-[42px]",
+            "mt-3 break-words font-barlow-condensed text-[34px] font-bold leading-[1.05] tracking-[-0.01em] text-ink md:text-[42px]",
             titleClassName,
           )}
           id={id}

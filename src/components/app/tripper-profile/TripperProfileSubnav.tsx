@@ -35,8 +35,8 @@ export function TripperProfileSubnav({ copy, shortName, hasContent }: TripperPro
         <p
           className={cn(
             "line-clamp-2 min-w-0 break-words font-barlow-condensed text-2xl font-bold leading-[1.1] text-ink",
-            // So that the longest one fits in two lines beside the menu button.
-            shortName.length > LONG_NAME_LENGTH && "max-md:text-lg",
+            // So that the longest one fits whole beside the buttons and links.
+            shortName.length > LONG_NAME_LENGTH && "max-xl:line-clamp-3 max-xl:text-base",
           )}
         >
           <span className="uppercase">{copy.label}</span> / {shortName}

@@ -42,7 +42,7 @@ export function TripperProfileClosing({ copy, shortName }: TripperProfileClosing
           >
             {copy.title}
           </h2>
-          <ButtonV2 asChild className="mt-8 bg-feature text-ink hover:bg-feature/90" variant="light">
+          <ButtonV2 asChild className="mt-8 max-w-full wrap-anywhere bg-feature text-ink hover:bg-feature/90" variant="light">
             <a href="#journeys">
               {interpolateTemplate(copy.cta, { name: shortName })}
             </a>
