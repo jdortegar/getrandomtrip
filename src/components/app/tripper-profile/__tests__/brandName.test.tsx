@@ -50,7 +50,7 @@ describe("the brand name on the public page", () => {
       TripperProfileStories: "while Tramando Viaje prepares",
       TripperProfileSubnav: "Travel with Tramando Viaje",
     }],
-  ] as const)("is used whole in every call to action (%s)", (locale, expected) => {
+  ] as const)("is used whole in every button and text (%s)", (locale, expected) => {
     const section = page(locale, { brandName: "Tramando Viaje" });
     for (const [name, text] of Object.entries(expected)) expect(section(name).textContent, name).toContain(text);
     expect(section("TripperProfileSubnav").textContent).toContain("Tripper / Tramando Viaje");

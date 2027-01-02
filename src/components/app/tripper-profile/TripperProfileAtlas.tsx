@@ -14,14 +14,14 @@ import type { TripperProfilePlace, TripperProfileStoryOption } from "@/types/tri
 
 interface TripperProfileAtlasProps {
   copy: TripperPublicProfileDict["atlas"];
-  ctaName: string;
+  casualName: string;
   locale: string;
   places: TripperProfilePlace[];
   stories: TripperProfileStoryOption[];
 }
 
 /** Places the Tripper has visited or written about: the map and, beside it, the countries. */
-export function TripperProfileAtlas({ copy, ctaName, locale, places, stories }: TripperProfileAtlasProps) {
+export function TripperProfileAtlas({ copy, casualName, locale, places, stories }: TripperProfileAtlasProps) {
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null);
 
   const placesWithStories = useMemo(() => atlasPlaces(places, stories), [places, stories]);
@@ -53,7 +53,7 @@ export function TripperProfileAtlas({ copy, ctaName, locale, places, stories }: 
                 <TripperProfileAtlasMap
                   copy={copy}
                   countryName={(code) => countryLabel(code, locale)}
-                  label={nameTemplate(copy.mapLabel, ctaName)}
+                  label={nameTemplate(copy.mapLabel, casualName)}
                   onSelectCountry={setSelectedCountry}
                   places={mapPlaces}
                   selectedCountry={selectedCountry}
@@ -75,7 +75,7 @@ export function TripperProfileAtlas({ copy, ctaName, locale, places, stories }: 
             </div>
           </div>
         </div>
-        <p className="mt-6 text-xs text-neutral-600">{nameTemplate(copy.disclaimer, ctaName)}</p>
+        <p className="mt-6 text-xs text-neutral-600">{nameTemplate(copy.disclaimer, casualName)}</p>
       </div>
     </section>
   );

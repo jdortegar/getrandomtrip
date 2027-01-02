@@ -103,7 +103,7 @@ export interface TripperProfileContent {
   name: string;
   places: TripperProfileStoredPlace[];
   portrait: TripperProfileFramedImage;
-  /** Brand or nickname for the calls to action; the header keeps `name`. Missing in profiles saved before it existed; empty uses the public name. */
+  /** Brand used in buttons and texts; the header keeps `name`. Missing in profiles saved before it existed; empty uses the public name. */
   brandName?: string;
   /** Language the Tripper writes in; required texts are checked in this one. */
   sourceLocale: Locale;
@@ -127,8 +127,8 @@ export interface TripperProfileView {
     headline: string;
     name: string;
     portrait: TripperProfileFramedImage;
-    /** For the calls to action; never empty while there is a name. */
-    ctaName: string;
+    /** How buttons and texts refer to the Tripper: the brand, or the first word of `name`. */
+    casualName: string;
   };
   linkedinUrl: string;
   mediaItems: TripperProfileMediaItem[];

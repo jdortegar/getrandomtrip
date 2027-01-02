@@ -7,7 +7,7 @@ import type { TripperPublicProfileDict } from "@/lib/types/dictionary";
 
 interface TripperProfileExpertiseStripProps {
   copy: TripperPublicProfileDict["strip"];
-  ctaName: string;
+  casualName: string;
   /** False when the page has no map to go to. */
   hasAtlas?: boolean;
   /** Localized labels of the enabled traveler types, e.g. ["Solo", "Pareja"]. */
@@ -22,7 +22,7 @@ const TITLE_CLASS = cn(
 );
 
 /** Under the hero: the travel types, who stands behind the trip, and the way to the map. */
-export function TripperProfileExpertiseStrip({ copy, ctaName, hasAtlas = true, typeLabels }: TripperProfileExpertiseStripProps) {
+export function TripperProfileExpertiseStrip({ copy, casualName, hasAtlas = true, typeLabels }: TripperProfileExpertiseStripProps) {
   return (
     <div className="rt-container" data-component="TripperProfileExpertiseStrip">
       <div
@@ -47,7 +47,7 @@ export function TripperProfileExpertiseStrip({ copy, ctaName, hasAtlas = true, t
           <TripperProfileStripIcon name="support" />
           <div>
             <h2 className={TITLE_CLASS}>{copy.promiseTitle}</h2>
-            <p className={TEXT_CLASS}>{nameTemplate(copy.promise, ctaName)}</p>
+            <p className={TEXT_CLASS}>{nameTemplate(copy.promise, casualName)}</p>
           </div>
         </div>
         {hasAtlas ? (

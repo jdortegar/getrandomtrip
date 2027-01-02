@@ -22,7 +22,7 @@ describe("map counts", () => {
     parse(
       <TripperProfileAtlas
         copy={DICTS[lang].atlas}
-        ctaName="Ana"
+        casualName="Ana"
         locale={lang}
         places={cities.map((city, index) => ({ city, countryCode: index === 2 ? "AR" : "MX", id: String(index), isLocalExpert: false }))}
         stories={[]}

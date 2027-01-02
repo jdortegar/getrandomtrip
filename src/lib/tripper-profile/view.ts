@@ -29,8 +29,8 @@ function shownTravelTypes({ travelTypes }: TripperProfileContent) {
   return selected.length > 0 ? selected : getPublicTravelerTypeSlugs().map((type) => ({ imageUrl: "", type }));
 }
 
-/** The name for the calls to action: their brand, or the first word of the public one. */
-function resolveCtaName({ brandName, name }: TripperProfileContent): string {
+/** How the page refers to the Tripper outside the header: their brand, or the first word of the public one. */
+function resolveCasualName({ brandName, name }: TripperProfileContent): string {
   return brandName?.trim() || (name.trim().split(/\s+/)[0] ?? "");
 }
 
@@ -65,7 +65,7 @@ export function toProfileView(
       headline: text(content.headline),
       name: content.name,
       portrait: content.portrait,
-      ctaName: resolveCtaName(content),
+      casualName: resolveCasualName(content),
     },
     linkedinUrl: content.linkedinUrl,
     mediaItems: content.mediaItems.map((item) => ({ ...item, title: text(item.title) })),

@@ -11,7 +11,7 @@ import type { TripperProfileStoryOption, TripperProfileStorySource } from "@/typ
 interface TripperProfileStoriesProps {
   copy: TripperPublicProfileDict["stories"];
   /** Used in the editorial-fallback note ("while Nico prepares…"). */
-  ctaName: string;
+  casualName: string;
   /** Byline for the Tripper's own stories. */
   name: string;
   source: TripperProfileStorySource;
@@ -23,7 +23,7 @@ const START_ALIGNED = { align: "start" } as const;
 /** Heading beside the featured stories; Randomtrip's editorial picks (with their own bylines) when the Tripper has none. */
 export function TripperProfileStories({
   copy,
-  ctaName,
+  casualName,
   name,
   source,
   stories,
@@ -59,7 +59,7 @@ export function TripperProfileStories({
             {title}
           </h2>
           <p className={cn("mt-3 text-neutral-600", "lg:mt-6 lg:whitespace-pre-line")}>
-            {isEditorial ? interpolateTemplate(copy.editorialAside, { name: ctaName }) : copy.aside}
+            {isEditorial ? interpolateTemplate(copy.editorialAside, { name: casualName }) : copy.aside}
           </p>
         </header>
         <EmblaCarousel

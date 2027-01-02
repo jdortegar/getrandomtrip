@@ -8466,8 +8466,8 @@
         "upload": "Subir retrato"
       },
       "brandName": {
-        "hint": "Opcional. Se usa en botones como «Viaja con…». Tu nombre público sigue en el encabezado de tu perfil. Si lo dejas vacío, los botones usan su primera palabra.",
-        "label": "Marca o apodo"
+        "hint": "Opcional. Se usa en botones y textos como «Viaja con…» o «La mirada de…». Tu nombre público sigue en el encabezado de tu perfil. Si lo dejas vacío, usamos su primera palabra.",
+        "label": "Marca"
       },
       "slug": {
         "failed": "No pudimos guardar tu enlace. Intenta de nuevo.",
@@ -8502,7 +8502,7 @@
         "name": "Escribe un nombre de al menos 2 caracteres.",
         "places": "Revisa los lugares de tu recorrido.",
         "portrait": "Suma tu retrato.",
-        "brandName": "Revisa tu marca o apodo: hasta 30 caracteres.",
+        "brandName": "Revisa tu marca: hasta 30 caracteres.",
         "travelTypes": "Elige al menos un tipo de viaje.",
         "websiteUrl": "Revisa el enlace de tu web: tiene que empezar con https://."
       },

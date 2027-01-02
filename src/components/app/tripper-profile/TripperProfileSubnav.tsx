@@ -13,7 +13,7 @@ const LINK_ORDER: TripperProfileSectionId[] = ["journeys", "about", "atlas", "st
 
 interface TripperProfileSubnavProps {
   copy: TripperPublicProfileDict["subnav"];
-  ctaName: string;
+  casualName: string;
   /** Sections marked false are not on the page, so they get no link. */
   hasContent?: Partial<Record<TripperProfileSectionId, boolean>>;
 }
@@ -21,7 +21,7 @@ interface TripperProfileSubnavProps {
 const LONG_NAME_LENGTH = 15;
 
 /** Sticky bar under the site navbar: "TRIPPER / Name", section anchors (a menu until they fit) and the travel CTA. */
-export function TripperProfileSubnav({ copy, ctaName, hasContent }: TripperProfileSubnavProps) {
+export function TripperProfileSubnav({ copy, casualName, hasContent }: TripperProfileSubnavProps) {
   const [isOpen, setIsOpen] = useState(false);
   const links = LINK_ORDER.filter((key) => hasContent?.[key] !== false);
   const linkClass = cn(
@@ -36,10 +36,10 @@ export function TripperProfileSubnav({ copy, ctaName, hasContent }: TripperProfi
           className={cn(
             "line-clamp-2 min-w-0 break-words font-barlow-condensed text-2xl font-bold leading-[1.1] text-ink",
             // So that the longest one fits whole beside the buttons and links.
-            ctaName.length > LONG_NAME_LENGTH && "max-xl:line-clamp-3 max-xl:text-base",
+            casualName.length > LONG_NAME_LENGTH && "max-xl:line-clamp-3 max-xl:text-base",
           )}
         >
-          <span className="uppercase">{copy.label}</span> / {ctaName}
+          <span className="uppercase">{copy.label}</span> / {casualName}
         </p>
         <nav aria-label={copy.navLabel} className="hidden shrink-0 lg:block">
           <ul className="flex gap-7">
@@ -53,7 +53,7 @@ export function TripperProfileSubnav({ copy, ctaName, hasContent }: TripperProfi
           </ul>
         </nav>
         <ButtonV2 asChild className="hidden shrink-0 whitespace-nowrap md:inline-flex" size="sm">
-          <a href="#journeys">{interpolateTemplate(copy.cta, { name: ctaName })}</a>
+          <a href="#journeys">{interpolateTemplate(copy.cta, { name: casualName })}</a>
         </ButtonV2>
         <ButtonV2
           aria-controls="tripper-profile-menu"

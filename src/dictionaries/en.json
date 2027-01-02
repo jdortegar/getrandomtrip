@@ -8466,8 +8466,8 @@
         "upload": "Upload portrait"
       },
       "brandName": {
-        "hint": "Optional. Used in buttons such as “Travel with…”. Your public name stays at the top of your profile. If you leave this empty, buttons use its first word.",
-        "label": "Brand or nickname"
+        "hint": "Optional. Used in buttons and texts such as “Travel with…”. Your public name stays at the top of your profile. If you leave this empty, we use its first word.",
+        "label": "Brand"
       },
       "slug": {
         "failed": "We couldn't save your link. Try again.",
@@ -8502,7 +8502,7 @@
         "name": "Write a name of at least 2 characters.",
         "places": "Check the places on your map.",
         "portrait": "Add your portrait.",
-        "brandName": "Check your brand or nickname: up to 30 characters.",
+        "brandName": "Check your brand: up to 30 characters.",
         "travelTypes": "Pick at least one travel type.",
         "websiteUrl": "Check your website link: it has to start with https://."
       },

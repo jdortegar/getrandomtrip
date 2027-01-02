@@ -21,22 +21,22 @@ export function ProfileCatalogPublicStories({ catalog, locale, publicCopy }: Pro
   return (
     <div className="flex flex-col gap-6">
       <GalleryPanel className={PANEL_CLASS} title={catalog.panels.publicStoriesTripper}>
-        <TripperProfileStories copy={publicCopy.stories} ctaName="Nico" name="Nico Aranda" source="tripper" stories={stories} />
+        <TripperProfileStories copy={publicCopy.stories} casualName="Nico" name="Nico Aranda" source="tripper" stories={stories} />
       </GalleryPanel>
       <GalleryPanel className={PANEL_CLASS} title={catalog.panels.publicStoriesEditorial}>
-        <TripperProfileStories copy={publicCopy.stories} ctaName="Nico" name="Nico Aranda" source="editorial" stories={editorial} />
+        <TripperProfileStories copy={publicCopy.stories} casualName="Nico" name="Nico Aranda" source="editorial" stories={editorial} />
       </GalleryPanel>
       <GalleryPanel className={PANEL_CLASS} title={catalog.panels.publicFaq}>
         <TripperProfileFaq copy={publicCopy.faq} />
       </GalleryPanel>
       <GalleryPanel className={PANEL_CLASS} title={catalog.panels.publicClosing}>
-        <TripperProfileClosing copy={publicCopy.closing} ctaName="Nico" />
+        <TripperProfileClosing copy={publicCopy.closing} casualName="Nico" />
       </GalleryPanel>
       <UsageExample
         code={`const featured = resolveProfileStories(view.featuredStoryIds, stories, editorialStories);
 <TripperProfileStories copy={copy.stories} name={name} source={featured.source} stories={featured.stories} />
 <TripperProfileFaq copy={copy.faq} />
-<TripperProfileClosing copy={copy.closing} ctaName={ctaName} />`}
+<TripperProfileClosing copy={copy.closing} casualName={casualName} />`}
         label={catalog.panels.publicStoriesTripper}
       />
     </div>

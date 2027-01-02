@@ -23,7 +23,7 @@ The address of a **Published Profile**. It is not part of the reviewed content: 
 _Avoid_: Slug, public link, handle
 
 **Brand Name**:
-The brand or nickname a **Tripper** uses in the calls to action of their **Tripper Profile**, such as "Viaja con TramandoViajes". Optional, and it never replaces the public name in the header: without one, calls to action use the first word of the public name.
+The brand a **Tripper** is known by, used in the buttons and texts of their **Tripper Profile**, such as "Viaja con TramandoViajes" or "La mirada de TramandoViajes". Optional, and it never replaces the public name in the header: without one, those places use the first word of the public name.
 _Avoid_: Short name, display name
 
 **Archetype**:
