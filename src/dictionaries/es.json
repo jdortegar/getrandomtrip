@@ -8394,7 +8394,8 @@
       "listEmpty": "Todavía no agregaste lugares. Tu recorrido es opcional.",
       "pickCountry": "Elige un país de la lista antes de agregarlo.",
       "title": "Países y localidades visitadas",
-      "total": "{{countries}} países · {{places}} localidades"
+      "countryMany": "{{count}} países",
+      "countryOne": "1 país"
     },
     "common": {
       "idealSize": "Ideal: {{width}} × {{height}} px.",
@@ -8530,7 +8531,8 @@
         "expand": "Editar",
         "invalidUrl": "Revisa el enlace: tiene que ser una publicación pública de esta plataforma.",
         "posterChange": "Cambiar portada",
-        "posterHint": "Ideal 1.280 × 720 px, 16:9. JPG, PNG o WebP · hasta 8 MB.",
+        "posterMissing": "Falta portada",
+          "posterHint": "Ideal 1.280 × 720 px, 16:9. JPG, PNG o WebP · hasta 8 MB.",
         "replaceVideo": "Reemplazar video",
         "show": "Mostrar en mi perfil",
         "titleHint": "Breve, para mantener equilibradas las tarjetas del carrusel.",
@@ -8806,12 +8808,15 @@
       "empty": "Todavía no hay lugares en esta vista.",
       "eyebrow": "Mi recorrido",
       "mapLabel": "Mapa del recorrido de {{name}}",
-      "summary": "{{countries}} países · {{places}} lugares",
+      "countryMany": "{{count}} países",
+      "countryOne": "1 país",
+      "placeMany": "{{count}} lugares",
+      "placeOne": "1 lugar",
       "title": "Países y localidades visitadas",
       "wholeCountry": "Todo el país",
       "atlasEyebrow": "Mi atlas personal",
       "mapHint": "Toca un país para acercarte. Los números cuentan lugares.",
-      "countryMarker": "{{country}}: {{count}} lugares",
+      "countryMarker": "{{country}}: {{places}}",
       "credit": "Cartografía: Natural Earth",
       "zoomIn": "Acercar",
       "zoomOut": "Alejar",
@@ -8829,7 +8834,7 @@
       "items": [
         {
           "question": "¿Qué significa viajar con un Tripper?",
-          "answer": "Eliges una mirada que conecta con la tuya. El Tripper aporta conocimiento y curaduría; Randomtrip gestiona la experiencia, la logística y el soporte. La presencia del Tripper durante el viaje depende de lo que indique cada experiencia."
+          "answer": "Eliges una mirada que conecta con la tuya. El Tripper aporta su conocimiento y su forma de descubrir el mundo; Randomtrip se encarga de diseñar y gestionar tu escapada, respetando tus preferencias."
         },
         {
           "question": "¿Voy a conocer mi destino antes de reservar?",
@@ -8837,7 +8842,7 @@
         },
         {
           "question": "¿Todos los viajes incluyen vuelos?",
-          "answer": "Las inclusiones dependen de la experiencia y del punto de partida. El transporte, el alojamiento y los demás servicios se detallan antes de confirmar, para que sepas exactamente qué estás comprando."
+          "answer": "No necesariamente. El transporte depende del nivel de experiencia que elijas, tu punto de partida y la ruta. Cuando está incluido, Randomtrip selecciona la opción más adecuada para tu escapada. Conocerás los detalles con la revelación de tu destino, 48 horas antes de salir."
         }
       ],
       "title": "La sorpresa, con confianza."

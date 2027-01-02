@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { hasValidExperienceClassificationShape, isValidSharedExperienceClassification } from "@/lib/experiences/xsedExperience";
 // ============================================================================
 // PATCH /api/admin/experiences/[id]/edit-copy
@@ -127,6 +128,7 @@ export async function PATCH(
       },
     });
 
+    refreshPublicContent();
     return NextResponse.json({ experience: updated });
   } catch (error) {
     console.error("[admin/experiences/edit-copy] PATCH", error);

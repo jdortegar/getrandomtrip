@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { NextAuthOptions } from "next-auth";
 import { getServerSession } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
@@ -261,6 +262,7 @@ export const authOptions: NextAuthOptions = {
             data: { deactivatedAt: null, isActive: true },
             where: { id: dbUser.id },
           });
+          refreshPublicContent();
         }
       }
 

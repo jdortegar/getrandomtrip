@@ -4,6 +4,7 @@
 // Auth: tripper role + ownership
 // ============================================================================
 
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -180,6 +181,7 @@ export async function POST(
       sendExperienceSubmitted(updated.id, user.id);
     }
 
+    refreshPublicContent();
     return NextResponse.json({ experience: updated });
   } catch (error) {
     console.error("[tripper/experiences/submit] POST", error);

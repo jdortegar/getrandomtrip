@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { normalizeBlogDestinations } from "@/lib/blog/destinations";
 import { equalBlogJson } from "@/lib/blog/equal-json";
 import { ZodError } from "zod";
@@ -354,6 +355,7 @@ export async function PATCH(
       publishedAt: updatedBlog.publishedAt?.toISOString(),
     };
 
+    refreshPublicContent();
     return NextResponse.json({ blog: transformedBlog });
   } catch (error) {
     if (error instanceof EditorWriteError) {
@@ -440,6 +442,7 @@ export async function DELETE(
       where: { id: blogId },
     });
 
+    refreshPublicContent();
     return new NextResponse(null, { status: 204 });
   } catch (error) {
     if (error instanceof ZodError) {

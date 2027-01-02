@@ -9,3 +9,8 @@ export function interpolateTemplate(
   }
   return result;
 }
+
+/** Singular or plural copy for a number; both may use `{{count}}`. */
+export function countTemplate(count: number, one: string, many: string): string {
+  return interpolateTemplate(count === 1 ? one : many, { count: String(count) });
+}

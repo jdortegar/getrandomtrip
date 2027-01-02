@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { isXsedExperience } from "@/lib/experiences/xsedExperience";
 import { hasXsedDropContent } from "@/lib/xsed/publication";
 import type { XsedPublicationRecord } from "@/types/xsed";
@@ -100,6 +101,7 @@ export async function POST(
     // Fire-and-forget email to admin
     sendExperienceCopyApproved(params.id, user.id);
 
+    refreshPublicContent();
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("[tripper/experiences/approve-copy] POST", error);

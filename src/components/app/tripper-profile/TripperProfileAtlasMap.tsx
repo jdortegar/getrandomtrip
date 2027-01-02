@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Minus, Plus, RotateCcw } from "lucide-react";
-import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
+import { countTemplate, interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { WORLD_MAP_SIZE, groupPlacesByCountry, projectToWorldMap } from "@/lib/helpers/tripperPublicProfile";
 import {
   ATLAS_HOME,
@@ -229,8 +229,8 @@ export function TripperProfileAtlasMap({
           {shownMarkers.map(({ count, countryCode, x, y }) => (
             <g
               aria-label={interpolateTemplate(copy.countryMarker, {
-                count: String(count),
                 country: countryName(countryCode),
+                places: countTemplate(count, copy.placeOne, copy.placeMany),
               })}
               className="cursor-pointer outline-none [&:focus-visible>circle]:stroke-feature"
               data-marker

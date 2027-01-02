@@ -8394,7 +8394,8 @@
       "listEmpty": "No places yet. Your map is optional.",
       "pickCountry": "Pick a country from the list before adding it.",
       "title": "Countries and places visited",
-      "total": "{{countries}} countries · {{places}} places"
+      "countryMany": "{{count}} countries",
+      "countryOne": "1 country"
     },
     "common": {
       "idealSize": "Ideal: {{width}} × {{height}} px.",
@@ -8530,7 +8531,8 @@
         "expand": "Edit",
         "invalidUrl": "Check the link: it has to be a public post from this platform.",
         "posterChange": "Change cover",
-        "posterHint": "Ideal 1,280 × 720 px, 16:9. JPG, PNG or WebP · up to 8 MB.",
+        "posterMissing": "Missing cover",
+          "posterHint": "Ideal 1,280 × 720 px, 16:9. JPG, PNG or WebP · up to 8 MB.",
         "replaceVideo": "Replace video",
         "show": "Show on my profile",
         "titleHint": "Keep it short so the carousel cards stay balanced.",
@@ -8806,12 +8808,15 @@
       "empty": "No places in this view yet.",
       "eyebrow": "My map",
       "mapLabel": "Map of {{name}}'s travels",
-      "summary": "{{countries}} countries · {{places}} places",
+      "countryMany": "{{count}} countries",
+      "countryOne": "1 country",
+      "placeMany": "{{count}} places",
+      "placeOne": "1 place",
       "title": "Countries and places visited",
       "wholeCountry": "Whole country",
       "atlasEyebrow": "My personal atlas",
       "mapHint": "Tap a country to zoom in. Numbers count places.",
-      "countryMarker": "{{country}}: {{count}} places",
+      "countryMarker": "{{country}}: {{places}}",
       "credit": "Cartography: Natural Earth",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
@@ -8829,7 +8834,7 @@
       "items": [
         {
           "question": "What does traveling with a Tripper mean?",
-          "answer": "You pick a perspective that connects with yours. The Tripper brings knowledge and curation; Randomtrip handles the experience, logistics and support. Whether the Tripper joins the trip depends on each experience."
+          "answer": "You choose a perspective that resonates with yours. The Tripper brings their knowledge and way of discovering the world; Randomtrip designs and manages your getaway around your preferences."
         },
         {
           "question": "Will I know my destination before booking?",
@@ -8837,7 +8842,7 @@
         },
         {
           "question": "Do all trips include flights?",
-          "answer": "Inclusions depend on the experience and where you leave from. Transport, lodging and other services are detailed before you confirm, so you know exactly what you're buying."
+          "answer": "Not necessarily. Transport depends on your experience level, departure point and route. When included, Randomtrip selects the most suitable option for your getaway. You'll receive the details when your destination is revealed, 48 hours before departure."
         }
       ],
       "title": "Surprise, with confidence."

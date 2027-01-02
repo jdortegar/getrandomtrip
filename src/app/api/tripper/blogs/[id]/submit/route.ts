@@ -6,6 +6,7 @@
 // Auth: tripper role + ownership
 // ============================================================================
 
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -152,6 +153,7 @@ export async function POST(
       sendBlogSubmitted(updated.id, user.id);
     }
 
+    refreshPublicContent();
     return NextResponse.json({ blog: updated });
   } catch (error) {
     console.error("[tripper/blogs/submit] POST", error);

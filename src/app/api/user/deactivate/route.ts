@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -60,6 +61,7 @@ export async function POST() {
       where: { id: user.id },
     });
 
+    refreshPublicContent();
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("[user/deactivate] POST", error);

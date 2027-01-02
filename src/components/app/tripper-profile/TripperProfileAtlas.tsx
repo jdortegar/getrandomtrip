@@ -5,7 +5,7 @@ import { TripperProfileAtlasMap } from "@/components/app/tripper-profile/Tripper
 import { TripperProfileAtlasPanel } from "@/components/app/tripper-profile/TripperProfileAtlasPanel";
 import { TripperProfileSectionHeading } from "@/components/app/tripper-profile/TripperProfileSectionHeading";
 import { countryLabel } from "@/lib/geo/countryOptions";
-import { interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
+import { countTemplate, interpolateTemplate } from "@/lib/helpers/interpolateTemplate";
 import { groupPlacesByCountry } from "@/lib/helpers/tripperPublicProfile";
 import { atlasPlaces, isCountryWithCities } from "@/lib/tripper-profile/atlas";
 import { cn } from "@/lib/utils";
@@ -46,7 +46,7 @@ export function TripperProfileAtlas({ copy, firstName, locale, places, stories }
             <div className="relative flex flex-col bg-secondary-100">
               <div className="relative z-10 px-5 pt-[18px]">
                 <p className="text-[11px] uppercase tracking-[0.1em] text-ink">
-                  {interpolateTemplate(copy.summary, { countries: String(countries), places: String(mapPlaces.length) })}
+                  {countTemplate(countries, copy.countryOne, copy.countryMany)} · {countTemplate(mapPlaces.length, copy.placeOne, copy.placeMany)}
                 </p>
               </div>
               <div className="relative z-0 h-[264px] lg:-mt-2 lg:h-[420px]">

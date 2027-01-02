@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -40,6 +41,7 @@ export async function PATCH(request: NextRequest) {
       select: { isActive: true, tripperSlug: true },
     });
 
+    refreshPublicContent();
     return NextResponse.json({ user: updated });
   } catch (error) {
     console.error("[tripper/status] PATCH", error);

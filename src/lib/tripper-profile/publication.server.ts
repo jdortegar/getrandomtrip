@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { prisma } from "@/lib/prisma";
 import { findMissingProfileFields } from "@/lib/tripper-profile/content";
 import { sendProfilePublishedEmail } from "@/lib/tripper-profile/review-emails.server";
@@ -141,6 +142,7 @@ export async function publishProfile({
   });
 
   if (!outcome.ok) return outcome;
+  refreshPublicContent();
   if (outcome.owner) await sendProfilePublishedEmail(outcome.owner, outcome.publication);
   return { ok: true };
 }

@@ -10,7 +10,7 @@ import { hasLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import {
   getPublicXsedBlogDropEntries,
-  getCurrentXsedDrop,
+  getCachedCurrentXsedDrop,
 } from "@/lib/data/xsed";
 import { AllDropsGrid } from "@/components/app/xsed/AllDropsGrid";
 import { XsedInternalHero } from "@/components/app/xsed/XsedInternalHero";
@@ -28,7 +28,7 @@ export default async function XsedDropsPage(props: LocaleParams) {
   const dict = await getDictionary(normalizedLocale);
 
   const [currentDrop, campaign] = await Promise.all([
-    getCurrentXsedDrop(),
+    getCachedCurrentXsedDrop(),
     getXsedCampaignCounter(),
   ]);
   const { drops, hasMore } = await getPublicXsedBlogDropEntries(

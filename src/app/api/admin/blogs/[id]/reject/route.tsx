@@ -4,6 +4,7 @@
 // Auth: admin role only
 // ============================================================================
 
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -127,6 +128,7 @@ export async function POST(
       })();
     }
 
+    refreshPublicContent();
     return NextResponse.json({ blog: updated });
   } catch (error) {
     console.error("[admin/blogs/reject] POST", error);

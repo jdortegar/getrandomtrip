@@ -1,14 +1,14 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import dictionary from "@/dictionaries/en.json";
-import { getCurrentXsedDrop, getXsedBlogDropsForGrid } from "@/lib/data/xsed";
+import { getCachedCurrentXsedDrop, getXsedBlogDropsForGrid } from "@/lib/data/xsed";
 import { CountDown } from "@/components/app/xsed/CountDown";
 import type { DropEntry } from "@/types/core";
 import XsedPage from "../page";
 import XsedDropsPage from "../drops/page";
 
 vi.mock("@/lib/data/xsed", () => ({
-  getCurrentXsedDrop: vi.fn().mockResolvedValue(null),
+  getCachedCurrentXsedDrop: vi.fn().mockResolvedValue(null),
   getXsedBlogDropsForGrid: vi.fn(),
   getPublicXsedBlogDropEntries: vi
     .fn()
@@ -65,7 +65,7 @@ async function renderPage() {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(getCurrentXsedDrop).mockResolvedValue(null);
+  vi.mocked(getCachedCurrentXsedDrop).mockResolvedValue(null);
   vi.mocked(getXsedBlogDropsForGrid).mockResolvedValue([]);
 });
 
@@ -73,7 +73,7 @@ describe("campaign counter page wiring", () => {
   it.each([XsedPage, XsedDropsPage])(
     "uses the campaign week without changing drop identity or capacity",
     async (page) => {
-      vi.mocked(getCurrentXsedDrop).mockResolvedValue({
+      vi.mocked(getCachedCurrentXsedDrop).mockResolvedValue({
         id: "drop-id",
         slug: "23",
         number: 23,

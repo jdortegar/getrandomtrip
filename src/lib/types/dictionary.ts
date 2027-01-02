@@ -4288,7 +4288,8 @@ export interface TripperProfileEditorDict {
     listEmpty: string;
     pickCountry: string;
     title: string;
-    total: string;
+    countryMany: string;
+    countryOne: string;
   };
   common: {
     idealSize: string;
@@ -4385,6 +4386,7 @@ export interface TripperProfileEditorDict {
       invalidUrl: string;
       posterChange: string;
       posterHint: string;
+      posterMissing: string;
       replaceVideo: string;
       show: string;
       titleHint: string;
@@ -4549,16 +4551,20 @@ export interface TripperPublicProfileDict {
     atlasEyebrow: string;
     countMany: string;
     countOne: string;
+    countryMany: string;
+    /** `{{country}}: {{places}}`, with the places already counted. */
     countryMarker: string;
+    countryOne: string;
     credit: string;
     disclaimer: string;
     mapHint: string;
     empty: string;
     eyebrow: string;
     mapLabel: string;
+    placeMany: string;
+    placeOne: string;
     placesHint: string;
     readArticle: string;
-    summary: string;
     title: string;
     wholeCountry: string;
     zoomIn: string;

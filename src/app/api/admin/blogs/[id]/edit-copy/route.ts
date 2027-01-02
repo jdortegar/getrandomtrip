@@ -1,3 +1,4 @@
+import { refreshPublicContent } from "@/lib/cache/publicContent";
 import { normalizeBlogDestinations } from "@/lib/blog/destinations";
 import { ZodError } from "zod";
 // ============================================================================
@@ -149,6 +150,7 @@ export async function PATCH(
       return rows ? { ...written, translations: rows } : written;
     });
 
+    refreshPublicContent();
     return NextResponse.json({ blog: updated });
   } catch (error) {
     if (error instanceof EditorWriteError) {

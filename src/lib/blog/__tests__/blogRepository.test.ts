@@ -4,7 +4,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     blogPost: { findMany: vi.fn() },
     blogPostTranslation: { findFirst: vi.fn(), findMany: vi.fn() },
-    blogPostSlugHistory: { findFirst: vi.fn() },
+    blogPostSlugHistory: { findFirst: vi.fn(), findMany: vi.fn() },
   },
 }));
 
@@ -19,6 +19,7 @@ import {
 const translationFindFirst = vi.mocked(prisma.blogPostTranslation.findFirst);
 const translationFindMany = vi.mocked(prisma.blogPostTranslation.findMany);
 const historyFindFirst = vi.mocked(prisma.blogPostSlugHistory.findFirst);
+const historyFindMany = vi.mocked(prisma.blogPostSlugHistory.findMany);
 const postFindMany = vi.mocked(prisma.blogPost.findMany);
 
 const CUID = "c000000000000000000000000";
@@ -70,10 +71,27 @@ beforeEach(() => {
   translationFindFirst.mockResolvedValue(null);
   translationFindMany.mockResolvedValue([]);
   historyFindFirst.mockResolvedValue(null);
+  historyFindMany.mockResolvedValue([]);
   postFindMany.mockResolvedValue([]);
 });
 
 describe("findPublishedBySlug", () => {
+  beforeEach(() => {
+    translationFindMany.mockResolvedValue([
+      { postId: CUID, slug: "trip" },
+      { postId: CUID, slug: "viaje" },
+      { postId: CUID, slug: "draft-slug" },
+      { postId: CUID, slug: "not-an-id" },
+    ] as never);
+    historyFindMany.mockResolvedValue([{ slug: "old-trip" }] as never);
+  });
+
+  it("answers an address no post ever had without looking it up", async () => {
+    expect(await findPublishedBySlug("es", "invented")).toEqual({ kind: "not_found" });
+    expect(translationFindFirst).not.toHaveBeenCalled();
+    expect(historyFindFirst).not.toHaveBeenCalled();
+  });
+
   it("finds a complete translation of a public post by (locale, slug) and flattens it", async () => {
     translationFindFirst.mockResolvedValueOnce(row() as never);
 
@@ -182,47 +200,54 @@ describe("findPublishedBySlug", () => {
 });
 
 describe("listPublished", () => {
-  it("filters by locale + isComplete + public post filters and sorts by publishedAt desc", async () => {
+  const listed = (id: string, overrides: Record<string, unknown> = {}, title = id) =>
+    row({ post: { ...post, id, ...overrides }, slug: id, title });
+  const ids = async (filters: Parameters<typeof listPublished>[1]) =>
+    (await listPublished("en", filters)).map((item) => item.id);
+
+  it("reads the locale's complete translations of public posts, newest first", async () => {
     translationFindMany.mockResolvedValueOnce([row()] as never);
 
-    const result = await listPublished("en", {
-      authorId: ["a", "b"],
-      level: "xsed",
-      travelType: "solo",
-      excuseKey: "solo-adventure",
-      requireCover: true,
-      take: 5,
-    });
+    const result = await listPublished("en");
 
     const args = translationFindMany.mock.calls[0][0];
-    expect(args?.where).toEqual({
-      locale: "en",
-      isComplete: true,
-      post: {
-        ...PUBLIC_POST,
-        authorId: { in: ["a", "b"] },
-        level: "xsed",
-        travelType: { has: "solo" },
-        excuseKey: { has: "solo-adventure" },
-        coverUrl: { not: null },
-      },
-    });
+    expect(args?.where).toEqual({ locale: "en", isComplete: true, post: PUBLIC_POST });
     expect(args?.orderBy).toEqual({ post: { publishedAt: "desc" } });
-    expect(args?.take).toBe(5);
     expect(result[0]).toMatchObject({ id: CUID, slug: "trip", title: "Trip" });
   });
 
-  it("searches the requested locale's translation title, case-insensitively", async () => {
-    await listPublished("es", { search: " Perú ", orderBy: "createdAt" });
+  it("applies each filter and the limit, keeping the order", async () => {
+    translationFindMany.mockResolvedValue([
+      listed("a", { authorId: "x", level: "xsed" }),
+      listed("b", { authorId: "y", travelType: ["couple"] }),
+      listed("c", { authorId: "z", coverUrl: null, excuseKey: ["solo-adventure"] }),
+    ] as never);
 
-    const args = translationFindMany.mock.calls[0][0];
-    expect(args?.where).toMatchObject({
-      locale: "es",
-      isComplete: true,
-      title: { contains: "Perú", mode: "insensitive" },
-    });
-    expect(args?.orderBy).toEqual({ post: { createdAt: "desc" } });
-    expect(args?.take).toBeUndefined();
+    expect(await ids({})).toEqual(["a", "b", "c"]);
+    expect(await ids({ authorId: "y" })).toEqual(["b"]);
+    expect(await ids({ authorId: ["z", "x"] })).toEqual(["a", "c"]);
+    expect(await ids({ level: "xsed" })).toEqual(["a"]);
+    expect(await ids({ travelType: "solo" })).toEqual(["a", "c"]);
+    expect(await ids({ excuseKey: "solo-adventure" })).toEqual(["c"]);
+    expect(await ids({ requireCover: true })).toEqual(["a", "b"]);
+    expect(await ids({ take: 2 })).toEqual(["a", "b"]);
+    expect(await ids({ authorId: "x", travelType: "couple" })).toEqual([]);
+  });
+
+  it("sends the same query whatever a visitor filters by", async () => {
+    await listPublished("en", { authorId: "invented", excuseKey: "invented" });
+    await listPublished("en");
+    const [[filtered], [plain]] = translationFindMany.mock.calls;
+    expect(filtered).toEqual(plain);
+  });
+
+  it("searches the title, case-insensitively, and can sort by creation date", async () => {
+    translationFindMany.mockResolvedValue([
+      listed("a", { createdAt: new Date("2025-01-01") }, "Un viaje a Perú"),
+      listed("b", { createdAt: new Date("2025-06-01") }, "PERÚ otra vez"),
+      listed("c", {}, "Chile"),
+    ] as never);
+    expect(await ids({ orderBy: "createdAt", search: " perú " })).toEqual(["b", "a"]);
   });
 
   it("falls back to the post id when a translation has no slug", async () => {
